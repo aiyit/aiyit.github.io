@@ -914,7 +914,7 @@ function place(d ){
 const env=new T.Group( );env.name='FAB_Environment';scene.add(env );
 function rep(t,a,b ){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(a,b );return t}
 const floorT=rep(tex(256,256,(x,w,h )=>{x.fillStyle='#4A5057';x.fillRect(0,0,w,h );x.strokeStyle='#3A4046';x.lineWidth=3;x.strokeRect(0,0,w,h );x.fillStyle='#41474D';for(let i=0;i<8;i++ )for(let j=0;j<8;j++ ){x.beginPath( );x.arc(16+i*32,16+j*32,3,0,7 );x.fill( )}} ),W/.6,L/.6 );
-const fl=new T.Mesh(new T.PlaneGeometry(W,L ),new T.MeshStandardMaterial({map:floorT,roughness:.2,metalness:.22,envMap:ENVMAP||null,envMapIntensity:.65} ) );fl.rotation.x=-Math.PI/2;fl.name='Raised_Floor';env.add(fl );
+const fl=new T.Mesh(new T.PlaneGeometry(W,L ),new T.MeshStandardMaterial({map:floorT,roughness:.82,metalness:.04,envMap:ENVMAP||null,envMapIntensity:.12} ) );fl.rotation.x=-Math.PI/2;fl.name='Raised_Floor';env.add(fl );
 function wallT(len ){return rep(tex(256,512,(x,w,h )=>{x.fillStyle='#DCE5EA';x.fillRect(0,0,w,h );x.fillStyle='#c6d0da';x.fillRect(0,h*.86,w,h*.14 );x.fillStyle='#0f5fa8';x.fillRect(0,h*.84,w,h*.02 );x.fillStyle='#d4dbe2';x.fillRect(0,0,3,h );x.fillRect(0,h*.5,w,2 )} ),len/1.5,1 )}
 [[-HW,0,W>0?L:0,Math.PI/2],[HW,0,L,-Math.PI/2],[0,-HL,W,0],[0,HL,W,Math.PI]].forEach(([x,z,len,ry],i )=>{
  const m=new T.Mesh(new T.PlaneGeometry(len,H ),new T.MeshStandardMaterial({map:wallT(len ),roughness:.36,metalness:.1,envMap:ENVMAP||null,envMapIntensity:.35} ) );
@@ -937,36 +937,36 @@ C(ceil,'Fire_Sprinkler_Main',.06,L-4,0,H-.7,0,PIPE_R,{ax:'z',m:.4,s:10} );
 const oht=new T.Group( );oht.name='OHT_Rail_System';ceil.add(oht );
 for(const s of[-1,1] ){B(oht,'OHT_Rail',.15,.15,L-6,s*12,H-1.5,0,0x3d4652,{m:.6} );[-20,2,24].forEach((z,i )=>{B(oht,'OHT_Hanger',.05,.5,.05,s*12,H-1.8,z+i*s,gray );foup(oht,s*12,H-2.2,z+i*s )} )}
 // lights
-const FXHL=new T.HemisphereLight(0xffffff,0xaab6c2,.95 );scene.add(FXHL );const FXAL=new T.AmbientLight(0xffffff,.25 );scene.add(FXAL );
-const FXDL=new T.DirectionalLight(0xffffff,.55 );FXDL.position.set(8,20,12 );scene.add(FXDL );
+const FXHL=new T.HemisphereLight(0xfff0cf,0x76674e,.88 );scene.add(FXHL );const FXAL=new T.AmbientLight(0xfff3d8,.38 );scene.add(FXAL );
+const FXDL=new T.DirectionalLight(0xffe8b0,.72 );FXDL.position.set(8,20,12 );scene.add(FXDL );const FXFILL=new T.DirectionalLight(0xffd77a,.24 );FXFILL.position.set(-18,11,-16 );scene.add(FXFILL );
 EQ.forEach(place );
 dynamicBuild();
 /* ===== 조명 연출: 장비별 스포트라이트 · 바닥 광원 웅덩이 · 천장 빛줄기 ===== */
-const FXC=[0xff8a3d,0xff5a30,0x8a6bff,0xd04fff,0x3fd0ff,0x3fe0b8,0x5cff7a,0xffd24a];
+const FXC=[0xffd36b,0xffc857,0xffdf82,0xffc247,0xffd878,0xffe28a,0xffcc58,0xffe9a6];
 const FX={on:true,list:[],t:0};
 function fxBuild(){
  const rt=tex(256,256,(x,w,h)=>{const g=x.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)});
  const bt=tex(8,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#000000');x.fillStyle=g;x.fillRect(0,0,w,h)});
- const pg=new T.CircleGeometry(6.2,48),bg=new T.CylinderGeometry(.35,3.0,7.6,28,1,true);
- EQ.forEach((d,i)=>{const c=new T.Color(FXC[i]),gx=d.side*(HW-3.4),gz=d.z;
-  const sp=new T.SpotLight(c.clone().lerp(new T.Color(0xffffff),.22),0,22,.62,.85,1.1);sp.position.set(gx-d.side*2.2,7.6,gz);sp.target.position.set(gx,2.0,gz);sp.name='FX_Spot_0'+d.n;scene.add(sp);scene.add(sp.target);
+ const pg=new T.CircleGeometry(7.2,48),bg=new T.CylinderGeometry(.42,4.8,9.2,32,1,true);
+ EQ.forEach((d,i)=>{const c=new T.Color(FXC[i]),gx=d.side*(HW-2.5),gz=d.z;
+  const sp=new T.SpotLight(c.clone().lerp(new T.Color(0xffffff),.34),0,34,.82,.92,.72);sp.position.set(gx-d.side*1.0,9.2,gz);sp.target.position.set(gx,2.8,gz);sp.name='FX_Spot_0'+d.n;scene.add(sp);scene.add(sp.target);
   const pm=new T.MeshBasicMaterial({map:rt,color:c,transparent:true,opacity:.4,blending:T.AdditiveBlending,depthWrite:false});
   const pool=new T.Mesh(pg,pm);pool.rotation.x=-Math.PI/2;pool.position.set(gx,.03,gz);pool.name='FX_Pool_0'+d.n;scene.add(pool);
   const bm=new T.MeshBasicMaterial({color:c,alphaMap:bt,transparent:true,opacity:.07,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
-  const beam=new T.Mesh(bg,bm);beam.position.set(gx-d.side*.4,4.0,gz);beam.name='FX_Beam_0'+d.n;scene.add(beam);
+  const beam=new T.Mesh(bg,bm);beam.position.set(gx-d.side*.25,4.65,gz);beam.name='FX_Beam_0'+d.n;scene.add(beam);
   FX.list.push({n:d.n,gx,gz,sp,pm,bm,pool,beam})})}
 function fxApply(on){FX.on=on;
- FXHL.intensity=on?.38:.95;FXAL.intensity=on?.1:.25;FXDL.intensity=on?.22:.55;scene.background.set(on?0x8fa0b2:0xdfe6ee);scene.fog.color.set(on?0x93a3b4:0xe4eaf0);
- FX.list.forEach(f=>{f.sp.visible=f.pool.visible=f.beam.visible=on});
+ FXHL.intensity=on?.52:1.02;FXAL.intensity=on?.16:.36;FXDL.intensity=on?.40:.72;FXFILL.intensity=on?.10:.26;FXHL.color.set(on?0xfff0cf:0xffffff);FXHL.groundColor.set(on?0x76674e:0xb8c2cc);FXAL.color.set(on?0xfff3d8:0xffffff);FXDL.color.set(on?0xffe8b0:0xffffff);FXFILL.color.set(on?0xffd77a:0xd9e8ff);scene.background.set(on?0xdfe6ee:0xe9eef3);scene.fog.color.set(on?0xe4eaf0:0xe9eef3);
+ FX.list.forEach(f=>{f.sp.visible=f.beam.visible=on;f.pool.visible=false});
  const b=document.getElementById('fxb');if(b){b.textContent='조명 연출 '+(on?'ON':'OFF')+' (L)';b.classList.toggle('on',on)}}
 function fxUpdate(dt){if(!FX.on)return;FX.t+=dt;const t=FX.t;
  FX.list.forEach(f=>{
-  const k=Math.max(0,Math.min(1,1-(Math.hypot(P.x-f.gx,P.z-f.gz)-3)/12)),ks=k*k*(3-2*k);
+  const k=Math.max(0,Math.min(1,1-(Math.hypot(P.x-f.gx,P.z-f.gz)-4)/16)),ks=k*k*(3-2*k);
   let bst=1;if(maint&&mn===f.n)bst=1.5;else if(panelOpen&&target===f.n)bst=1.3;
   const br=.9+.1*Math.sin(t*1.3+f.n),fl=(f.n===4||f.n===5||f.n===6)?1+.16*Math.sin(t*29+f.n)*Math.sin(t*6.1):1;
-  f.sp.intensity=3.4*(.6+.9*ks)*bst*br*fl;
-  f.pm.opacity=Math.min(.95,(.5+.4*ks)*bst*br);
-  f.bm.opacity=(.08+.12*ks)*bst*fl})}
+  f.sp.intensity=2.15*(.68+.52*ks)*bst*br*fl;
+  f.pm.opacity=Math.min(.44,(.20+.20*ks)*bst*br);
+  f.bm.opacity=(.035+.055*ks)*bst*fl})}
 fxBuild( );
 /* 재질 세부 조정: 스테인리스 배관 / 진공 챔버 / 플라스틱 외장 */
 {const PIPE_RE=/Pipe|Gas_Line|Exhaust_Line|Vacuum_Line|Foreline|Cooling_Water_Line|Fire_Sprinkler_Main/,VAC_RE=/Chamber|Dome|Transfer_Module|Mainframe_Base/,PLASTIC_RE=/Housing|Cabinet|Console|Base_Cabinet|Machine_Deck|Prober_Frame|EFEM_Housing|Light_Source_Cabinet|RF_Generator|Gas_Panel|DC_Power_Supply|Safety_Cover/;
@@ -1041,7 +1041,7 @@ fxBuild( );
  scene.traverse(o=>{if(o.isMesh&&o.name==='LED_Light_Panel' ){const p=o.geometry.parameters;add(o,new T.BoxGeometry(p.width+.06,p.depth+.04,p.height+.06 ),SS,0,0,0,'LED_Frame')}});
 }
 // ---------- first-person controller (cursor mode default + keyboard + mouse + wheel) ----------
-const EYE=2.65,R=.4,SPEED=4.2,TURN_SPEED=1.9,SENS=.0009,LIM=Math.PI/2-.14,BX=HW-.6,BZ=HL-.6;
+const EYE=1.65,R=.4,SPEED=4.2,TURN_SPEED=1.9,SENS=.0009,LIM=Math.PI/2-.14,BX=HW-.6,BZ=HL-.6;
 const P={x:0,z:32},V={x:0,z:0},keys={};let yaw=0,pitch=0,locked=false,fallback=true,wf=0;var TF=0,TS=0,TOUCHMODE=false,cbOn=false,cbWalk=false,gyroOn=false,cbIntro=0;
 const cv=rn.domElement,ov=document.getElementById('ov' ),hint=document.getElementById('hint' ),xh=document.getElementById('xh' );
 const active=( )=>locked||fallback||maint||xrOn||dashOpen;
@@ -1376,7 +1376,7 @@ document.addEventListener('fullscreenchange',( )=>{if(document.fullscreenElement
 // ----- performance: freeze static transforms, then first dashboard paint -----
 scene.updateMatrixWorld(true );[env,...GR].forEach(r=>r.traverse(o=>{o.updateMatrix( );o.matrixAutoUpdate=false} ) );
 czSetup( );oxSetup( );etSetup( );cvdSetup( );
-fxApply(!(typeof TOUCHMODE!=='undefined'&&TOUCHMODE ) );document.getElementById('fxb' ).onclick=()=>fxApply(!FX.on );addEventListener('keydown',e=>{if(e.code==='KeyL'&&!e.repeat)fxApply(!FX.on )} );
+fxApply(true );document.getElementById('fxb' ).onclick=()=>fxApply(!FX.on );addEventListener('keydown',e=>{if(e.code==='KeyL'&&!e.repeat)fxApply(!FX.on )} );
 dashUpdate( );
 const clock=new T.Clock( );
 rn.setAnimationLoop(function loop( ){const dt=Math.min(clock.getDelta( ),.05 );step(dt );
