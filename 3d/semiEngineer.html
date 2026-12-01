@@ -518,8 +518,8 @@ function etcher(g ){
  C(g,'Process_Chamber',1.35,1.6,0,2.15,.2,SS,{m:.92,r:.16,s:36} );
  C(g,'Chamber_Upper_Lid',1.45,.35,0,3.05,.2,SS,{m:.9,r:.18,s:32} );
  C(g,'Chamber_Top_Cylinder',.55,.9,0,3.7,.2,SS,{m:.88,r:.2,s:24} );
- B(g,'Viewport_Window',.7,.4,.08,0,2.25,1.55,0x1a1008,{e:0x6080a0} );
- B(g,'Viewport_Frame',.85,.52,.06,0,2.25,1.52,SS,{m:.8,r:.25} );
+	 const etViewport=B(g,'Viewport_Window',.58,.34,.05,-1.39,2.25,.2,0x1a1008,{e:0x6080a0} );etViewport.rotation.y=Math.PI/2;
+	 const etViewportFrame=B(g,'Viewport_Frame',.72,.46,.04,-1.41,2.25,.2,SS,{m:.8,r:.25} );etViewportFrame.rotation.y=Math.PI/2;
  // 챔버 상단 배관·밸브 다발
  pipe(g,'Top_Pipe_1',.05,1.0,-.4,4.2,.5,PIPE_B,'y' );
  pipe(g,'Top_Pipe_2',.05,.9,.4,4.1,.4,PIPE_B,'y' );
@@ -527,10 +527,10 @@ function etcher(g ){
  B(g,'RF_Match_Box',.7,.5,.55,1.0,3.6,.6,WHT,{m:.15,r:.45} );
  C(g,'ICP_Coil',.7,.08,0,3.35,.2,0xd08a2a,{m:.9,r:.2,s:20} );
  // 중앙 하부 패널 (장비 식별 패널)
- B(g,'Center_Lower_Panel',3.2,1.3,1.4,0,1.0,.3,WHT,{m:.12,r:.5} );
- B(g,'Center_Blue_Stripe',3.0,.04,1.35,0,1.35,.35,BLU,{m:.1} );
- B(g,'Center_Lower_Door_L',1.4,.7,.04,-.7,.7,1.0,WHT,{m:.12} );
- B(g,'Center_Lower_Door_R',1.4,.7,.04,.7,.7,1.0,WHT,{m:.12} );
+ const lowerPanel=B(g,'Center_Lower_Panel',3.2,1.3,1.4,-5.15,1.35,-1.05,WHT,{m:.12,r:.5} );lowerPanel.scale.set(.04,1,1);
+ const panelStripe=B(g,'Center_Blue_Stripe',3.0,.04,1.35,-5.075,1.35,-1.05,BLU,{m:.1} );panelStripe.scale.set(.04,1,1);
+ const sideDoorL=B(g,'Center_Lower_Door_L',1.4,.7,.04,-5.075,.85,-1.40,WHT,{m:.12} );sideDoorL.scale.set(.05,1,16);
+ const sideDoorR=B(g,'Center_Lower_Door_R',1.4,.7,.04,-5.075,.85,-.70,WHT,{m:.12} );sideDoorR.scale.set(.05,1,16);
  // 우측 유틸리티 캐비닛
  B(g,'Right_Utility_Cabinet',1.8,3.6,1.6,3.2,1.9,.2,WHT,{m:.12,r:.5} );
  B(g,'Right_Upper_Box',1.5,1.2,1.3,3.2,3.5,.3,WHT,{m:.15} );
@@ -620,11 +620,11 @@ function etBuild(g){
  const sheath=new T.Mesh(new T.CylinderGeometry(.40,.40,.09,64,1,true),ET.plasmaMat);
  sheath.name='ET_Plasma_Sheath';sheath.position.set(0,1.66,.2);sheath.renderOrder=6;g.add(sheath);ET.sheath=sheath;ET.anim.push(sheath);
  /* 방향성 이온 스트릭 */
- const ionGeo=new T.CylinderGeometry(.003,.003,.13,6);
+ const ionGeo=new T.CylinderGeometry(.006,.006,.19,6);
  const ionMat=new T.MeshBasicMaterial({color:0xd0a8ff,transparent:true,opacity:.7,blending:T.AdditiveBlending,depthWrite:false});
- for(let i=0;i<36;i++){
+ for(let i=0;i<56;i++){
   const m=new T.Mesh(ionGeo,ionMat);m.name='ET_Ion_Beam_'+(i+1);m.renderOrder=7;m.visible=false;
-  m.userData={a:i/36*Math.PI*2,r:.08+((i*31)%10)/10*.27,ph:i/36};
+  m.userData={a:i/56*Math.PI*2,r:.08+((i*31)%10)/10*.27,ph:i/56};
   g.add(m);ET.ions.push(m);ET.anim.push(m);
  }
  /* 식각 진행바 */
@@ -642,6 +642,9 @@ function etBuild(g){
 }
 function etSetup(){const g=ET.g;if(!g)return;
  ET.anim.forEach(o=>{o.matrixAutoUpdate=true});
+ const shell=g.getObjectByName('Process_Chamber');if(shell){shell.material=shell.material.clone();shell.material.transparent=true;shell.material.opacity=.24;shell.material.depthWrite=false;shell.material.side=T.DoubleSide;shell.renderOrder=3}
+ const lid=g.getObjectByName('Chamber_Upper_Lid');if(lid){lid.material=lid.material.clone();lid.material.transparent=true;lid.material.opacity=.38;lid.material.depthWrite=false;lid.renderOrder=3}
+	 const view=g.getObjectByName('Viewport_Window'),viewFrame=g.getObjectByName('Viewport_Frame');if(view){view.material=view.material.clone();view.material.color.setHex(0x51347c);view.material.emissive.setHex(0x6b44a3);view.material.emissiveIntensity=.35}if(viewFrame){viewFrame.material=viewFrame.material.clone();viewFrame.material.transparent=true;viewFrame.material.opacity=.72;viewFrame.material.depthWrite=false;viewFrame.renderOrder=4}
  g.traverse(o=>{if(o.isMesh&&o.name.startsWith('Signal_Tower_Lamp_')){const i=+o.name.slice(-1);o.material=o.material.clone();o.material.color.multiplyScalar(.35);o.material.emissiveIntensity=.12;ET.lamps[i]=o.material}});
  etUpdate(0);etDraw()}
 const ET_TOT=32;let etT=0,etD=0;const etS={st:'',power:0,flow:0,depth:0,pressure:0,bias:0};
@@ -654,9 +657,9 @@ function etUpdate(dt){if(!ET.st||!simRunning)return;etT+=dt;const recipe=recipes
  else if(t<28){st='플라즈마 소등 · 퍼지';power=1-etease((t-25)/3);flow=1-etease((t-25)/3);pressure=.55*(1-etease((t-25)/3));depth=1}
  else{st='대기 압력 회복 · 언로딩';power=0;flow=0;pressure=.02;depth=1}
  const visualPower=power*(recipe.rf/650),actualFlow=flow*recipe.gas,actualPressure=pressure*(recipe.pressure/.76);etS.st=st;etS.power=recipe.rf*power;etS.flow=actualFlow;etS.depth=depth;etS.pressure=actualPressure;etS.bias=bias;
- ET.plasmaMat.opacity=.03+visualPower*.20;ET.ring.scale.setScalar(.82+visualPower*.28+.03*Math.sin(etT*9));ET.sheath.scale.y=.55+visualPower*.85;ET.ring.rotation.z+=dt*.8;if(ET.coilMat)ET.coilMat.emissiveIntensity=.08+visualPower*(1.05+.25*Math.sin(etT*8));ET.st.rotation.y+=dt*(.20+visualPower*.70);ET.st.position.x=Math.sin(etT*.5)*.015*visualPower;ET.st.position.z=.2+Math.cos(etT*.4)*.012*visualPower;
+ ET.plasmaMat.opacity=active?.15+visualPower*.32:.006;ET.ring.scale.setScalar(.82+visualPower*.28+.03*Math.sin(etT*9));ET.sheath.scale.y=.55+visualPower*.85;ET.ring.rotation.z+=dt*.8;if(ET.coilMat)ET.coilMat.emissiveIntensity=.08+visualPower*(1.05+.25*Math.sin(etT*8));ET.st.rotation.y+=dt*(.20+visualPower*.70);ET.st.position.x=Math.sin(etT*.5)*.015*visualPower;ET.st.position.z=.2+Math.cos(etT*.4)*.012*visualPower;
  const th=.018*(1-depth)+.0012;ET.sac.scale.y=th/.018;ET.sac.position.y=.080+th/2;ET.sac.material.opacity=.96-depth*.42;ET.patternMat.opacity=Math.min(1,depth*1.25);ET.patternMat.emissiveIntensity=.05+depth*1.05;
- ET.ions.forEach(m=>{const on=active&&flow>.1;m.visible=on;if(!on)return;const f=((etT*.9+m.userData.ph)%1),y=2.08-f*.60,spread=.10+f*.20;m.position.set(Math.cos(m.userData.a)*m.userData.r*spread,y,.2+Math.sin(m.userData.a)*m.userData.r*spread);m.material.opacity=(.16+.60*visualPower)*(1-f*.55);m.scale.y=.7+visualPower*.7});ET.fill.scale.x=Math.max(.01,depth*.70);if(ET.lamps[3])ET.lamps[3].emissiveIntensity=active?1:.12;if(ET.lamps[2])ET.lamps[2].emissiveIntensity=((t<3)||(t>=25))&&Math.floor(etT*2)%2?1:.12;etD-=dt;if(etD<=0){etD=.25;etDraw()}}
+ ET.ions.forEach(m=>{const on=active&&flow>.1;m.visible=on;if(!on)return;const f=((etT*.9+m.userData.ph)%1),y=2.08-f*.60,spread=.10+f*.20;m.position.set(Math.cos(m.userData.a)*m.userData.r*spread,y,.2+Math.sin(m.userData.a)*m.userData.r*spread);m.material.opacity=(.36+.58*visualPower)*(1-f*.42);m.scale.y=.7+visualPower*.7});ET.fill.scale.x=Math.max(.01,depth*.70);if(ET.lamps[3])ET.lamps[3].emissiveIntensity=active?1:.12;if(ET.lamps[2])ET.lamps[2].emissiveIntensity=((t<3)||(t>=25))&&Math.floor(etT*2)%2?1:.12;etD-=dt;if(etD<=0){etD=.25;etDraw()}}
 function etDraw(){const x=ET.dx;if(!x)return;const w=300,h=220;
  x.fillStyle='#0a1a2e';x.fillRect(0,0,w,h);x.fillStyle='#1e5fa8';x.fillRect(0,0,w,30);
  x.fillStyle='#fff';x.font='700 17px system-ui,Arial';x.textBaseline='middle';x.fillText('ICP Dry Etch · 패턴 식각',8,16);
@@ -935,7 +938,10 @@ for(const s of[-1,1] ){B(ceil,'HVAC_Duct',1.2,.7,L-4,s*(HW-4 ),H-1.3,0,METAL,{m:
 C(ceil,'Fire_Sprinkler_Main',.06,L-4,0,H-.7,0,PIPE_R,{ax:'z',m:.4,s:10} );
 // overhead transport rails + carriers
 const oht=new T.Group( );oht.name='OHT_Rail_System';ceil.add(oht );
-for(const s of[-1,1] ){B(oht,'OHT_Rail',.15,.15,L-6,s*12,H-1.5,0,0x3d4652,{m:.6} );[-20,2,24].forEach((z,i )=>{B(oht,'OHT_Hanger',.05,.5,.05,s*12,H-1.8,z+i*s,gray );foup(oht,s*12,H-2.2,z+i*s )} )}
+const OHT_SIDE= L-8,OHT_CROSS=24,OHT_LOOP=OHT_SIDE*2+OHT_CROSS*2,OHT_CARRIERS=[];
+for(const side of[-1,1] ){B(oht,'OHT_Rail',.22,.20,L-6,side*12,H-1.5,0,0x3d4652,{m:.65,r:.32} );B(oht,'OHT_Conveyor_Belt',.48,.07,L-6,side*12,H-1.64,0,0x59636c,{m:.38,r:.58} );B(oht,'OHT_Belt_Edge_L',.035,.11,L-6,side*12-.25,H-1.56,0,0xc2a342,{m:.32,r:.48} );B(oht,'OHT_Belt_Edge_R',.035,.11,L-6,side*12+.25,H-1.56,0,0xc2a342,{m:.32,r:.48} );for(let i=0;i<6;i++){const cart=new T.Group();cart.name='OHT_Moving_Conveyor_Carrier_'+(side<0?'L':'R')+'_'+(i+1);cart.position.set(side*12,H-1.5,-32+i*12);oht.add(cart);B(cart,'OHT_Trolley',.92,.16,.72,0,.12,0,0x313b45,{m:.72,r:.3} );for(const wx of[-.34,.34])for(const wz of[-.24,.24])C(cart,'OHT_Roller',.075,.12,wx,.22,wz,0x77838d,{ax:'z',m:.8,r:.3,s:12} );B(cart,'OHT_Hanger',.065,.62,.065,0,-.27,0,gray,{m:.65,r:.4} );B(cart,'OHT_Yellow_Conveyor_Carrier',1.02,.54,.82,0,-.82,0,0xffd04b,{m:.24,r:.48} );B(cart,'OHT_Carrier_Door',.68,.28,.045,0,-.84,.435,0xeaa12a,{m:.32,r:.42} );const z=cart.position.z,progress=side>0?z+OHT_SIDE/2:OHT_SIDE+OHT_CROSS+OHT_SIDE/2-z;OHT_CARRIERS.push({cart,progress,phase:i*1.7+side*.8})}}
+for(const [end,z] of[['Front',-34],['Back',34]]){B(oht,'OHT_Rail_Cross_'+end,OHT_CROSS,.20,.22,0,H-1.5,z,0x3d4652,{m:.65,r:.32});B(oht,'OHT_Conveyor_Belt_Cross_'+end,OHT_CROSS,.07,.48,0,H-1.64,z,0x59636c,{m:.38,r:.58});B(oht,'OHT_Belt_Edge_Cross_'+end+'_L',OHT_CROSS,.11,.035,0,H-1.56,z-.25,0xc2a342,{m:.32,r:.48});B(oht,'OHT_Belt_Edge_Cross_'+end+'_R',OHT_CROSS,.11,.035,0,H-1.56,z+.25,0xc2a342,{m:.32,r:.48})}
+function ohtUpdate(dt){for(const item of OHT_CARRIERS){item.progress=(item.progress+dt*12.5)%OHT_LOOP;let d=item.progress,x,z;if(d<OHT_SIDE){x=12;z=-OHT_SIDE/2+d}else if((d-=OHT_SIDE)<OHT_CROSS){x=12-d;z=OHT_SIDE/2}else if((d-=OHT_CROSS)<OHT_SIDE){x=-12;z=OHT_SIDE/2-d}else{d-=OHT_SIDE;x=-12+d;z=-OHT_SIDE/2}item.cart.position.set(x,H-1.5+.025*Math.sin(performance.now()*.002+item.phase),z)}}
 // lights
 const FXHL=new T.HemisphereLight(0xfff0cf,0x76674e,.88 );scene.add(FXHL );const FXAL=new T.AmbientLight(0xfff3d8,.38 );scene.add(FXAL );
 const FXDL=new T.DirectionalLight(0xffe8b0,.72 );FXDL.position.set(8,20,12 );scene.add(FXDL );const FXFILL=new T.DirectionalLight(0xffd77a,.24 );FXFILL.position.set(-18,11,-16 );scene.add(FXFILL );
@@ -1041,7 +1047,7 @@ fxBuild( );
  scene.traverse(o=>{if(o.isMesh&&o.name==='LED_Light_Panel' ){const p=o.geometry.parameters;add(o,new T.BoxGeometry(p.width+.06,p.depth+.04,p.height+.06 ),SS,0,0,0,'LED_Frame')}});
 }
 // ---------- first-person controller (cursor mode default + keyboard + mouse + wheel) ----------
-const EYE=1.65,R=.4,SPEED=4.2,TURN_SPEED=1.9,SENS=.0009,LIM=Math.PI/2-.14,BX=HW-.6,BZ=HL-.6;
+const EYE=2.9,R=.4,SPEED=4.2,TURN_SPEED=1.9,SENS=.0009,LIM=Math.PI/2-.14,BX=HW-.6,BZ=HL-.6;
 const P={x:0,z:32},V={x:0,z:0},keys={};let yaw=0,pitch=0,locked=false,fallback=true,wf=0;var TF=0,TS=0,TOUCHMODE=false,cbOn=false,cbWalk=false,gyroOn=false,cbIntro=0;
 const cv=rn.domElement,ov=document.getElementById('ov' ),hint=document.getElementById('hint' ),xh=document.getElementById('xh' );
 const active=( )=>locked||fallback||maint||xrOn||dashOpen;
@@ -1374,7 +1380,7 @@ document.addEventListener('fullscreenchange',( )=>{if(document.fullscreenElement
    if(mv<16&&performance.now( )-t0<500&&e.type==='pointerup' ){taps++;clearTimeout(tapT );tapT=setTimeout(( )=>{const n=taps;taps=0;cbAct(n )},300 )}}};
  cv.addEventListener('pointerup',up );cv.addEventListener('pointercancel',up )})( );
 // ----- performance: freeze static transforms, then first dashboard paint -----
-scene.updateMatrixWorld(true );[env,...GR].forEach(r=>r.traverse(o=>{o.updateMatrix( );o.matrixAutoUpdate=false} ) );
+scene.updateMatrixWorld(true );[env,...GR].forEach(r=>r.traverse(o=>{o.updateMatrix( );o.matrixAutoUpdate=false} ) );OHT_CARRIERS.forEach(({cart})=>{cart.matrixAutoUpdate=true;cart.updateMatrix( )});
 czSetup( );oxSetup( );etSetup( );cvdSetup( );
 fxApply(true );document.getElementById('fxb' ).onclick=()=>fxApply(!FX.on );addEventListener('keydown',e=>{if(e.code==='KeyL'&&!e.repeat)fxApply(!FX.on )} );
 dashUpdate( );
@@ -1382,7 +1388,7 @@ const clock=new T.Clock( );
 rn.setAnimationLoop(function loop( ){const dt=Math.min(clock.getDelta( ),.05 );step(dt );
  if((panelOpen||auto )&&focus&&!cbOn ){const dx=focus.x-P.x,dz=focus.z-P.z,ty=Math.atan2(-dx,-dz ),tp=Math.max(-LIM,Math.min(LIM,Math.atan2(focus.y-EYE,Math.hypot(dx,dz ) ) ) );
   let da=ty-yaw;da=Math.atan2(Math.sin(da ),Math.cos(da ) );const k=1-Math.exp(-dt*5 );yaw+=da*k;pitch+=(tp-pitch )*k}
- if(maint )mUpdate(dt );guideUpdate(dt );czUpdate(dt );oxUpdate(dt );etUpdate(dt );cvdUpdate(dt );dynamicUpdate(dt );sampleGraphs(dt );fxUpdate(dt );
+ ohtUpdate(dt );if(maint )mUpdate(dt );guideUpdate(dt );czUpdate(dt );oxUpdate(dt );etUpdate(dt );cvdUpdate(dt );dynamicUpdate(dt );sampleGraphs(dt );fxUpdate(dt );
  if(cbOn ){rig.position.set(P.x,0,P.z );rig.rotation.y=yaw;cam.position.set(0,EYE,0 );cbOrient( );if(cbIntro>0 )cbIntro-=dt;vrFrame(dt )}else if(xrOn ){rig.position.set(P.x,0,P.z );rig.rotation.y=yaw;vrFrame(dt )}else{rig.position.set(0,0,0 );rig.rotation.y=0;cam.position.set(P.x,EYE,P.z );cam.rotation.set(pitch,yaw,0 )}
  touchUI( );detect( );if(cbOn )cbRender( );else rn.render(scene,cam )} );
 </script></body></html>
