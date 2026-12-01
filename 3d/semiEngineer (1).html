@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>반도체 FAB 설비 유지보수 교육 시뮬레이션</title>
+<style>
+:root{--bg:#dfe6ee;--panel:rgba(255,255,255,.88 );--ink:#10202e;--mute:#556574;--acc:#0f5fa8;--line:rgba(16,32,46,.15 );box-sizing:border-box;padding-top:env(safe-area-inset-top,0px );padding-bottom:env(safe-area-inset-bottom,0px )}
+@media (prefers-color-scheme:dark ){:root:not([data-theme="light"] ){--bg:#1b232c;--panel:rgba(22,30,38,.88 );--ink:#e8eef4;--mute:#9fb0be;--acc:#6db3f2;--line:rgba(232,238,244,.18 )}}
+:root[data-theme="dark"]{--bg:#1b232c;--panel:rgba(22,30,38,.88 );--ink:#e8eef4;--mute:#9fb0be;--acc:#6db3f2;--line:rgba(232,238,244,.18 )}
+html,body{height:100%;margin:0;background:var(--bg );font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink );overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.box{position:absolute;background:var(--panel );border:1px solid var(--line );border-radius:6px;backdrop-filter:blur(6px )}
+#hd{left:12px;top:calc(env(safe-area-inset-top,0px ) + 12px );padding:10px 14px;max-width:290px}
+#hd b{font-size:15px}#hd p{margin:4px 0 0;font-size:12px;color:var(--mute );line-height:1.4}
+#lg{left:12px;top:calc(env(safe-area-inset-top,0px ) + 96px );padding:8px 10px;font-size:12px;max-height:40%;overflow:auto}
+#lg div{padding:2px 0;white-space:nowrap}#lg i{font-style:normal;color:var(--acc );font-weight:700;margin-right:6px}
+#bt{left:50%;transform:translateX(-50% );bottom:calc(env(safe-area-inset-bottom,0px ) + 14px );display:flex;gap:6px;padding:6px}
+#bt button{font:inherit;font-size:13px;padding:8px 14px;border:1px solid var(--line );border-radius:4px;background:transparent;color:var(--ink );cursor:pointer}
+#bt button.on{background:var(--acc );color:#fff;border-color:var(--acc )}
+#bt button:focus-visible{outline:2px solid var(--acc );outline-offset:2px}
+#ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(16,32,46,.45 );padding:16px;box-sizing:border-box}
+.card{position:static;max-width:380px;padding:20px 22px}
+.card b{font-size:17px}.card p{margin:8px 0;font-size:13px;color:var(--mute );line-height:1.5}
+.card ul{margin:8px 0 14px;padding:0;list-style:none;font-size:13px;line-height:1.8}.card kbd{font:inherit;font-weight:700;color:var(--acc )}
+#go{font:inherit;font-size:14px;padding:10px 18px;border:0;border-radius:4px;background:var(--acc );color:#fff;cursor:pointer}
+#go:focus-visible{outline:2px solid var(--ink );outline-offset:2px}
+#xh{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.5 );display:none;pointer-events:none}
+#hint{left:12px;top:calc(env(safe-area-inset-top,0px ) + 12px );padding:8px 12px;font-size:12px;color:var(--mute );display:none}
+#pr{left:50%;transform:translateX(-50% );bottom:calc(env(safe-area-inset-bottom,0px ) + 64px );padding:10px 18px;text-align:center;display:none;pointer-events:none;border-color:var(--acc )}
+#pr b{display:block;font-size:15px}#pr span{font-size:12px;color:var(--mute )}
+#pn{right:16px;top:50%;transform:translateY(-50% );width:min(360px,calc(100vw - 32px ) );max-height:80vh;overflow:auto;padding:16px 18px;display:none;box-sizing:border-box}
+#pn .pt{font-size:12px;color:var(--acc );font-weight:700}
+#pn h2{margin:2px 0 10px;font-size:19px}
+#pn h3{margin:12px 0 4px;font-size:12px;color:var(--mute );font-weight:600}
+#pn p{margin:0;font-size:13px;line-height:1.5}
+#pn ul{margin:0;padding-left:18px;font-size:13px;line-height:1.6}
+#pn .nt{margin-top:10px;font-size:12px;color:var(--mute )}
+#openCtl,#ctlui button{font:inherit;font-size:13px;padding:8px 12px;border:1px solid var(--acc);border-radius:4px;background:var(--acc);color:#fff;cursor:pointer;margin-top:10px}
+#ctlui{display:none;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+#ctlui.open{display:block}#ctlui .ctlhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700}
+#ctlui .ctlrow{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;margin:9px 0;font-size:12px}
+#ctlui input[type=range]{width:100%;accent-color:var(--acc)}#ctlui output{min-width:65px;text-align:right;font-variant-numeric:tabular-nums}
+#ctlui .ctlactions{display:flex;gap:6px;flex-wrap:wrap}#ctlui .ctlactions button{margin-top:6px}
+#recipeGraph{display:block;width:100%;height:128px;margin-top:10px;border:1px solid var(--line);border-radius:4px}
+#ctlNotice{font-size:11px;line-height:1.45;color:var(--mute);margin-top:6px}
+#px{font:inherit;font-size:13px;margin-top:12px;padding:7px 14px;border:1px solid var(--line );border-radius:4px;background:transparent;color:var(--ink );cursor:pointer}
+#px:focus-visible,#pm:focus-visible,#mt button:focus-visible{outline:2px solid var(--acc );outline-offset:2px}
+#pm,#mt button{font:inherit;font-size:13px;padding:8px 12px;border:1px solid var(--line );border-radius:4px;background:transparent;color:var(--ink );cursor:pointer}
+#pm{margin:12px 6px 0 0;background:var(--acc );border-color:var(--acc );color:#fff}
+#mt{right:0;top:0;bottom:0;width:min(350px,100vw );border-radius:0;overflow:auto;padding:calc(env(safe-area-inset-top,0px ) + 14px ) 16px 16px;display:none;box-sizing:border-box}
+#mt h2{margin:2px 0 6px;font-size:18px}#mt h3{margin:12px 0 4px;font-size:12px;color:var(--mute );font-weight:600}
+#mt p{margin:0;font-size:13px;line-height:1.5}#mt .pt{font-size:12px;color:var(--acc );font-weight:700}
+#mt .sf{margin-top:10px;padding:8px 10px;border-left:3px solid #e8a317;font-size:12px;line-height:1.45;color:var(--mute )}
+#mt .sf b{color:var(--ink )}
+#m7{margin:0;padding:0;list-style:none;font-size:13px;line-height:1.7}#m7 .dn{color:#2fbf62}#m7 .cu{color:#e8860c;font-weight:700}
+#mbar{height:8px;border-radius:4px;background:var(--line );margin:6px 0 4px;overflow:hidden}#mf{height:100%;width:0;background:#2fbf62;transition:width .3s}
+#mt .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#mt button:disabled{opacity:.4;cursor:default}
+#mbc{background:var(--acc );border-color:var(--acc );color:#fff}#mi{margin-top:10px;font-size:12px;color:var(--mute )}
+.kh{margin-top:12px;padding:9px 11px;border-radius:5px;border:1px solid var(--line );background:rgba(15,95,168,.06);font-size:12px;line-height:1.65}
+.kh b{display:block;margin-bottom:2px;color:var(--acc )}
+.kh ul{margin:0;padding:0;list-style:none}
+.kh kbd{font:inherit;font-weight:700;color:var(--acc );margin-right:4px}
+#gd{left:12px;top:52px;width:min(500px,calc(100vw - 24px ) );padding:10px 12px;font-size:12px;display:none;box-sizing:border-box}
+#gd table{width:100%;min-width:820px;border-collapse:collapse}#gd th{text-align:left;color:var(--mute );font-weight:600;padding:2px 5px}#gd td{padding:3px 5px;border-top:1px solid var(--line )}
+#gd button{font:inherit;font-size:11px;padding:3px 8px;border:1px solid var(--line );border-radius:3px;background:transparent;color:var(--ink );cursor:pointer}
+.dt{display:inline-block;width:11px;height:11px;border-radius:50%}
+#gu{top:12px;left:50%;transform:translateX(-50% );padding:8px 16px;font-size:15px;display:none;pointer-events:none;border-color:#ffd000}
+#gb,#vrb{font:inherit;font-size:13px;padding:8px 12px;color:var(--ink );cursor:pointer;bottom:calc(env(safe-area-inset-bottom,0px ) + 14px );left:12px}
+#vrb{left:150px;display:none}#gb:focus-visible,#vrb:focus-visible{outline:2px solid var(--acc );outline-offset:2px}
+
+/* ===== 모바일 터치 조작 · 카드보드 VR ===== */
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:manipulation}
+#gd{overflow:auto;max-height:calc(100% - 140px)}
+#tbr{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom,0px ) + 14px );display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100% - 24px )}
+#tbr .box{position:static;left:auto;bottom:auto}
+#fxb{font:inherit;font-size:13px;padding:8px 12px;color:var(--ink );cursor:pointer}#fxb.on{border-color:var(--acc )}
+#cbb,#tI,#tF,#cbx{font:inherit;font-size:13px;padding:8px 12px;color:var(--ink );cursor:pointer}
+#tc{position:absolute;inset:0;pointer-events:none;display:none;z-index:5}
+.touch #tc{display:block}
+#js{position:absolute;left:calc(env(safe-area-inset-left,0px ) + 22px );bottom:calc(env(safe-area-inset-bottom,0px ) + 26px );width:88px;height:88px;border-radius:50%;background:var(--panel );border:1px solid var(--line );pointer-events:auto;touch-action:none;backdrop-filter:blur(6px )}
+#jk{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:var(--acc );opacity:.85;pointer-events:none}
+#ta{position:absolute;right:calc(env(safe-area-inset-right,0px ) + 22px );bottom:calc(env(safe-area-inset-bottom,0px ) + 26px );display:flex;flex-direction:column;gap:10px;align-items:flex-end;pointer-events:auto}
+#ta button{position:static;touch-action:manipulation}
+#tI{width:64px;height:64px;border-radius:50%;padding:0;text-align:center;line-height:1.2;font-weight:700;font-size:11px;word-break:keep-all}
+#tI.on{background:var(--acc );color:#fff;border-color:var(--acc )}
+#tF{padding:6px 10px;font-size:12px}
+.tonly{display:none}
+.touch ul.tonly{display:block}
+.touch ul.konly{display:none}
+.touch #tbr{left:auto;right:calc(env(safe-area-inset-right,0px ) + 12px );bottom:auto;top:calc(env(safe-area-inset-top,0px ) + 12px );flex-direction:column;align-items:flex-end}
+.touch #hint{display:none!important}
+.touch #gd{top:calc(env(safe-area-inset-top,0px ) + 12px );width:calc(100% - 170px );max-height:calc(100% - 130px )}
+.touch .kh{display:none}
+@media (orientation:portrait){
+ .touch #mt{top:auto;bottom:0;left:0;right:0;width:auto;max-height:46%;border-radius:14px 14px 0 0;padding:12px 14px calc(env(safe-area-inset-bottom,0px ) + 12px )}
+ .touch #pn{top:auto;bottom:0;left:0;right:0;transform:none;width:auto;max-height:50%;border-radius:14px 14px 0 0}
+}
+@media (orientation:landscape){
+ .touch #mt{width:min(330px,46% );padding-top:calc(env(safe-area-inset-top,0px ) + 10px )}
+ .touch #pn{right:8px;width:min(330px,46% );max-height:88%}
+}
+#cbx{display:none;left:50%;transform:translateX(-50% );bottom:calc(env(safe-area-inset-bottom,0px ) + 8px );padding:6px 14px;z-index:20}
+.cb #cbx{display:block}
+.cb .box:not(#cbx),.cb #tc,.cb #tbr,.cb #xh,.cb #hint,.cb #ov{display:none!important}
+#rot{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:rgba(16,32,46,.94 );color:#fff;font-size:16px;line-height:1.6;text-align:center;padding:24px;z-index:15}
+@media (orientation:portrait){.cb #rot{display:flex}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="ov"><div class="box card"><b>반도체 FAB 설비 유지보수 교육</b><p>1인칭 시점으로 클린룸을 이동하며 8대 공정 장비를 확인하고 유지보수 교육을 진행합니다.</p><ul class="konly"><li><kbd>W S</kbd> · <kbd>↑ ↓</kbd> 또는 <kbd>마우스 휠</kbd>: 전진 · 후진</li><li><kbd>A D</kbd> · <kbd>← →</kbd> 또는 <kbd>마우스 드래그</kbd>: 좌우 방향 회전</li><li><kbd>E</kbd>: 바라보는 장비와 상호작용</li><li><kbd>Tab</kbd>: 전체 진행 현황 · <kbd>1–8</kbd>: 장비 위치 안내</li><li><kbd>더블클릭</kbd>: 포인터 잠금 전환 (<kbd>Esc</kbd> 해제)</li></ul><ul class="tonly"><li>왼쪽 <kbd>조이스틱</kbd>: 이동 (전진 · 후진 · 좌우)</li><li>화면 <kbd>드래그</kbd>: 시점 회전</li><li><kbd>장비 유지보수</kbd> 버튼: 바라보는 장비 선택</li><li>오른쪽 위 <kbd>전체 현황</kbd> · <kbd>VR 모드</kbd> 버튼</li></ul><p>VR: 스마트폰은 <b>VR 모드(카드보드)</b>로 VR 뷰어에 끼워 사용하고, VR 헤드셋은 <b>VR 시작</b> 버튼을 사용합니다.</p><button id="go">FAB 입장</button></div></div>
+<div id="xh"></div><div class="box" id="hint"></div>
+<div class="box" id="pr"></div>
+<div class="box" id="gd"><b>전체 장비 유지보수 현황</b><table><thead><tr><th></th><th>No.</th><th>장비명</th><th>전체</th><th>완료</th><th>잔여</th><th>%</th><th>상태</th><th></th></tr></thead><tbody id="gt"></tbody></table><div class="nt" id="gall"></div><div class="nt">Tab: 대시보드 닫기 · 숫자 1–8: 장비 안내 · 0: 안내 해제</div></div>
+<div class="box" id="gu"></div>
+<div id="tbr"><button class="box" id="gb">전체 현황 (Tab )</button><button class="box" id="fxb">조명 연출 ON (L)</button><button class="box" id="vrb">VR 시작</button><button class="box" id="cbb">VR 모드 (카드보드)</button></div><div id="tc"><div id="js"><div id="jk"></div></div><div id="ta"><button class="box" id="tF">전체화면</button><button class="box" id="tI">장비<br>유지보수</button></div></div><div id="rot"><div style="font-size:34px">↻</div><div>휴대폰을 가로로 돌려<br>VR 뷰어에 끼워 주세요</div></div><button class="box" id="cbx">✕ VR 종료</button>
+<div class="box" id="pn"><div class="pt" id="pn1"></div><h2 id="pn2"></h2><h3>장비 기능</h3><p id="pn3"></p><h3>공정 설명</h3><p id="pn4"></p><h3>유지보수 교육 항목</h3><ul id="pn5"></ul><div class="nt" id="pnp"></div><div class="nt">교육용 시뮬레이션: 구성요소 식별 및 가상 레시피·추이 확인용이며 실제 생산 설정에 사용할 수 없습니다.</div><button id="openCtl" type="button">전면 제어 패널 · 레시피 / 그래프</button><div id="ctlui"><div class="ctlhead"><span id="ctlTitle">공정 제어</span><span id="ctlState">RUN</span></div><div id="ctlRows"></div><div class="ctlactions"><button id="ctlRun" type="button">시뮬레이션 일시정지</button><button id="ctlReset" type="button">레시피 초기화</button></div><canvas id="recipeGraph" width="640" height="256" aria-label="공정 파라미터 실시간 추이 그래프"></canvas><div id="ctlNotice">그래프는 조절 파라미터와 시뮬레이션 추이를 표시합니다. 교육용 가상 값이며 실제 장비 레시피가 아닙니다.</div></div><button id="pm">유지보수 교육 시작 (M )</button><button id="px">닫기 (E )</button></div>
+<div class="box" id="mt"><div class="pt" id="m1"></div><h2 id="m2"></h2>
+<div class="sf"><b>교육용 시뮬레이션입니다.</b> 제조사 정비 매뉴얼 또는 승인된 작업 절차가 아닙니다. 본 교육은 구성요소 식별을 위한 시각적 교육입니다. 실제 장비 정비는 자격을 갖춘 담당자가 승인된 절차와 잠금·표찰(LOTO )을 적용하여 수행해야 합니다. <b id="m6"></b></div>
+<h3 id="m3"></h3><p id="m4"></p><h3>중요성</h3><p id="m5"></p><div id="mi"></div>
+<h3>교육 단계</h3><ul id="m7"></ul><div id="mbar"><div id="mf"></div></div><div id="mp" class="nt"></div>
+<div class="row"><button id="mbp">이전 단계 (B )</button><button id="mbn">다음 단계 (N )</button></div>
+<div class="row"><button id="mbc">단계 완료 (C )</button><button id="mbx">교육 종료 (X )</button></div>
+<div class="kh"><b>유지보수 교육 단축키 안내</b><ul><li><kbd>[B]</kbd> 이전 단계: 직전 교육 단계로 이동합니다.</li><li><kbd>[N]</kbd> 다음 단계: 현재 단계를 완료한 뒤 다음 단계로 진행합니다.</li><li><kbd>[C]</kbd> 단계 완료: 대상 구성요소를 확인한 후 현재 단계를 완료 처리합니다.</li><li><kbd>[X]</kbd> 교육 종료: 강조 표시를 해제하고 유지보수 교육을 마칩니다.</li><li><kbd>[F]</kbd> 위치·시점 재안내: 현재 구성요소 위치로 다시 이동하고 시점을 맞춥니다.</li></ul></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=THREE,W=44,L=76,H=8,HW=W/2,HL=L/2;
+const scene=new T.Scene( );scene.background=new T.Color(0xdfe6ee );scene.fog=new T.Fog(0xe4eaf0,45,140 );
+const cam=new T.PerspectiveCamera(68,1,.1,300 );cam.rotation.order='YXZ';
+const rn=new T.WebGLRenderer({canvas:document.getElementById('c' ),antialias:true} );
+rn.setPixelRatio(Math.min(devicePixelRatio,1.5 ) );rn.outputEncoding=T.sRGBEncoding;
+// ---------- helpers ----------
+const M={};
+/* 금속 반사용 절차적 환경맵 (천장 조명 패널·벽·바닥이 비치는 클린룸 느낌) */
+const ENVMAP=(()=>{try{const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,512);
+ g.addColorStop(0,'#ffffff');g.addColorStop(.3,'#eef3f7');g.addColorStop(.5,'#b9c5d0');g.addColorStop(.62,'#6e7b87');g.addColorStop(1,'#a3aeb8');x.fillStyle=g;x.fillRect(0,0,1024,512);
+ x.fillStyle='#ffffff';for(let i=0;i<16;i++){x.fillRect(i*64+8,36,48,24);x.fillRect(i*64+8,92,48,14)}
+ x.fillStyle='rgba(38,54,70,.5)';for(let i=0;i<8;i++)x.fillRect(i*128+44,196,26,130);
+ x.fillStyle='rgba(120,200,255,.35)';for(let i=0;i<4;i++)x.fillRect(i*256+90,160,90,28);
+ const t=new T.CanvasTexture(c);t.mapping=T.EquirectangularReflectionMapping;t.encoding=T.sRGBEncoding;
+ const pm=new T.PMREMGenerator(rn);const e=pm.fromEquirectangular(t).texture;pm.dispose();t.dispose();return e}catch(err){return null}})();
+function mat(c,o={} ){const k=[c,o.m,o.r,o.e,o.t].join('|' );if(M[k])return M[k];
+ let m=o.m??.3,r=o.r??.55;
+ if(c===EQC ){m=.15;r=.48}
+ else if(c===METAL ){m=.92;r=.24}
+ const mt=new T.MeshStandardMaterial({color:c,metalness:m,roughness:r,emissive:o.e||0,transparent:!!o.t,opacity:o.t||1,side:o.t?T.DoubleSide:T.FrontSide} );
+ if(ENVMAP&&m>=.5&&!o.t ){mt.envMap=ENVMAP;mt.envMapIntensity=m>.8?1.45:1.15}
+ return M[k]=mt}
+function add(p,n,geo,x,y,z,c,o={} ){const m=new T.Mesh(geo,mat(c,o ) );m.name=n;m.position.set(x,y,z );p.add(m );return m}
+const GC={};const gk=(k,f )=>GC[k]||(GC[k]=f( ) );
+const B=(p,n,w,h,d,x,y,z,c,o )=>add(p,n,gk('b'+w+'_'+h+'_'+d,( )=>new T.BoxGeometry(w,h,d ) ),x,y,z,c,o );
+function C(p,n,r,h,x,y,z,c,o={} ){const m=add(p,n,gk('c'+(o.rt??r )+'_'+r+'_'+h+'_'+(o.s||28 ),( )=>new T.CylinderGeometry(o.rt??r,r,h,o.s||28 ) ),x,y,z,c,o );if(o.ax==='x' )m.rotation.z=Math.PI/2;if(o.ax==='z' )m.rotation.x=Math.PI/2;return m}
+function Tr(p,n,R,t,x,y,z,c,o ){const m=add(p,n,new T.TorusGeometry(R,t,10,32 ),x,y,z,c,o );m.rotation.x=Math.PI/2;return m}
+const D=(p,n,r,x,y,z,c,o )=>add(p,n,new T.SphereGeometry(r,24,12,0,Math.PI*2,0,Math.PI/2 ),x,y,z,c,o );
+function tex(w,h,fn ){const c=document.createElement('canvas' );c.width=w;c.height=h;fn(c.getContext('2d' ),w,h );const t=new T.CanvasTexture(c );t.encoding=T.sRGBEncoding;t.anisotropy=8;return t}
+const COL=[];
+const S=c=>new T.Color(c).convertSRGBToLinear().getHex();/* FAB 권장 색상: 장비 청색 #527D9B, 금속 #929DA5, 안전 #E9C84A, 배관 적/청/황 */const EQC=S(0x527D9B),METAL=S(0x929DA5),SAFE=S(0xE9C84A),PIPE_R=S(0xB94E4E),PIPE_B=S(0x397DAE),PIPE_Y=S(0xD4B64C);const white=EQC,steel=METAL,gray=METAL,dark=0x2a3038,blue=EQC,orange=0xff7a2f,glass=0x1b2a3a;
+// common sub-assemblies
+function tower(g,x,y,z ){B(g,'Signal_Tower_Pole',.05,.8,.05,x,y,z,gray );[[0xff3b30,0],[0xffc400,.14],[0x2ecc40,.28]].forEach(([c,o],i )=>C(g,'Signal_Tower_Lamp_'+(i+1 ),.07,.12,x,y+.45+o,z,c,{e:c,m:0,r:.3} ) )}
+function screen(g,x,y,z,w=.7,h=.5 ){return B(g,'Control_Panel_Display',w,h,.06,x,y,z,0x0a1a2e,{e:0x1e5fa8,r:.2} )}
+function console_(g,x,z ){B(g,'Operator_Console_Base',.7,1.1,.6,x,.55,z,white );screen(g,x,1.4,z+.05 );}
+function foup(g,x,y,z ){B(g,'FOUP_Carrier',.42,.34,.46,x,y,z,0xf0a830,{r:.4,m:.1} )}
+function efem(g,x,z,w,n ){B(g,'EFEM_Housing',w,1.9,1.1,x,.95,z,white,{m:.2} );B(g,'EFEM_Fan_Filter_Unit',w,.25,1.1,x,2.02,z,EQC );
+ for(let i=0;i<n;i++ ){const fx=x+(i-(n-1 )/2 )*1.25;B(g,'Loadport_'+(i+1 )+'_Shelf',.75,.1,.7,fx,1.0,z+.9,gray );B(g,'Loadport_'+(i+1 )+'_Door',.5,.5,.04,fx,1.35,z+.56,dark );foup(g,fx,1.22,z+.9 )}
+ C(g,'Wafer_Handling_Robot',.18,.5,x,1.0,z-.1,steel,{m:.7} )}
+function pipe(g,n,r,h,x,y,z,c,ax ){return C(g,n,r,h,x,y,z,c,{ax,m:.6,r:.35,s:12} )}
+// ---------- equipment ----------
+function czochralski(g ){
+ const WHT=0xf0f4f8,DRK=0x262e36,CAB=0x3f4952,SIG_R=0xd93829,SIG_Y=0xf2b705,SIG_G=0x27ae60;
+ // 하부 원통형 베이스 스커트 & 레벨링 풋 & 사각 베이스 캐비닛
+ C(g,'Base_Cabinet',2.35,1.15,0,.575,0,WHT,{m:.15,r:.48,s:36} );
+ B(g,'Base_Skirt_Front',3.8,.22,.9,0,.11,1.75,EQC,{m:.35,r:.42} );
+ [[-1.75,-1.55],[1.75,-1.55],[-1.75,1.55],[1.75,1.55]].forEach(([x,z],i )=>{
+  C(g,'Leveling_Foot_'+(i+1 ),.12,.14,x,.07,z,DRK,{m:.5,r:.4,s:16} );
+ });
+ // 중앙 성장 챔버, 히터 밴드, 관찰창, 게이트 밸브
+ C(g,'Growth_Chamber',1.12,1.65,0,1.95,0,steel,{m:.9,r:.22,s:32} );
+ C(g,'Heater_Band',1.17,.28,0,1.52,0,orange,{e:0x802000,s:32} );
+ B(g,'Viewport_Window',.46,.42,.08,0,2.25,1.12,0x3a1a08,{e:0xc05a10} );
+ B(g,'Gate_Valve',.95,.28,.95,0,2.92,0,DRK );
+ // 수직 칼럼(OCD 1200 스타일 중앙 타워) & 상부 인상/회전 구동부
+ B(g,'Vertical_Lift_Column',.92,3.45,.45,4.78,2.65,-.12,WHT,{m:.15,r:.45} );
+ C(g,'Pull_Chamber',.46,1.35,0,4.55,0,steel,{m:.9,r:.22,s:28} );
+ B(g,'Seed_Lift_Drive',1.35,.72,1.15,0,5.68,0,WHT,{m:.15,r:.45} );
+ C(g,'Rotation_Motor',.28,.55,0,6.22,0,DRK,{s:24} );
+ B(g,'Top_Head_Housing',1.55,.85,1.35,0,6.72,-.15,WHT,{m:.15,r:.45} );
+ // 상부 청회색 캐노피 프레임 & 수직 케이블 체인
+ B(g,'Top_Canopy_Ring',4.9,.22,4.3,0,5.25,-.15,EQC,{m:.2,r:.45} );
+ [[-2.25,-.2],[2.25,-.2]].forEach(([x,z],i )=>{
+  const sfx=i===0?'_L':'_R';
+  B(g,'Frame_Post'+sfx,.22,5.1,.24,x,2.65,z,EQC,{m:.25,r:.45} );
+  for(let k=0;k<18;k++ ){
+   B(g,'Cable_Track'+sfx+'_'+(k+1 ),.24,.16,.28,x+(i===0?-.22:.22),.75+k*.22,z+.15,DRK,{m:.35,r:.5} );
+  }
+ });
+ B(g,'Rear_Frame_Crossbar',4.5,.24,.22,0,4.65,-2.15,EQC,{m:.25,r:.45} );
+ // 측면 조작 패널, 비상정지 버튼, 시그널 타워
+ B(g,'Side_Control_Box',.68,.82,.22,-1.65,2.35,1.25,WHT,{m:.15,r:.45} );
+ screen(g,-1.65,2.42,1.37,.46,.34 );
+ C(g,'Side_EStop',.045,.05,-1.82,2.08,1.38,SIG_R,{ax:'z',m:.1,e:0x5a0d0a} );
+ B(g,'Signal_Tower_Pole',.05,.75,.05,-1.55,3.15,1.25,gray );
+ [[SIG_R,0],[SIG_Y,.13],[SIG_G,.26]].forEach(([c,dy],i )=>{
+  C(g,'Signal_Tower_Lamp_'+(i+1 ),.065,.11,-1.55,3.55+dy,1.25,c,{e:c,m:0,r:.25} );
+ });
+ // 하부/측면 전기 캐비닛 및 냉각수·유틸리티 배관
+ B(g,'Lower_Cabinet_L',.75,1.15,.65,-1.75,.575,1.35,WHT,{m:.15,r:.5} );
+ B(g,'Right_Utility_Cabinet',.78,1.25,.85,1.85,.625,.95,CAB,{m:.25,r:.5} );
+ pipe(g,'Coolant_Pipe_L',.075,3.2,-.85,2.65,-1.45,PIPE_B,'y' );
+ pipe(g,'Coolant_Pipe_R',.075,3.2,.85,2.65,-1.45,PIPE_B,'y' );
+ pipe(g,'Side_Utility_Pipe',.055,1.65,1.55,2.15,.85,PIPE_B,'z' );
+ // 잉곳 크래들 및 실리콘 잉곳
+ B(g,'Ingot_Cradle',1.75,.85,.65,2.85,.425,0,gray );
+ C(g,'Silicon_Ingot',.28,1.45,2.85,1.12,0,0x808a96,{ax:'x',m:.9,r:.2} );
+ czBuild(g );return [8.2,4.8,0,.25];
+}
+
+/* ===== 1공정 초크랄스키 성장로 애니메이션 (도가니·용융 실리콘·단결정 인상) ===== */
+const CZ={anim:[],lamps:{}};
+function czBuild(g){
+ const MY=1.9;/* 용융 실리콘 표면 높이(장비 로컬) */
+ const gc=g.getObjectByName('Growth_Chamber');
+ gc.material=new T.MeshStandardMaterial({color:0xb4bec8,metalness:.55,roughness:.15,transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide,envMap:ENVMAP||null,envMapIntensity:1});gc.renderOrder=3;
+ /* 흑연 히터 (챔버 내부, 발열 표현) */
+ CZ.hm=new T.MeshStandardMaterial({color:0x2b2623,emissive:0xff5a10,emissiveIntensity:.9,metalness:.3,roughness:.5});
+ const hg=new T.BoxGeometry(.05,.8,.07);
+ for(let i=0;i<14;i++){const a=i/14*Math.PI*2,m=new T.Mesh(hg,CZ.hm);m.position.set(Math.cos(a)*.93,1.75,Math.sin(a)*.93);m.rotation.y=-a;m.name='Anim_Graphite_Heater_'+(i+1);g.add(m)}
+ /* 도가니 (회전) */
+ const cr=new T.Group();cr.name='Anim_Crucible';cr.position.set(0,1.7,0);g.add(cr);CZ.cr=cr;CZ.anim.push(cr);
+ const qm=new T.MeshStandardMaterial({color:0xbfe6f2,metalness:.1,roughness:.1,transparent:true,opacity:.35,side:T.DoubleSide,depthWrite:false});
+ const bowl=new T.Mesh(new T.CylinderGeometry(.8,.62,.7,28,1,true),qm);bowl.renderOrder=2;bowl.name='Anim_Crucible_Bowl';cr.add(bowl);
+ const bot=new T.Mesh(new T.CircleGeometry(.62,28),qm);bot.rotation.x=-Math.PI/2;bot.position.y=-.35;bot.renderOrder=2;cr.add(bot);
+ const sh=new T.Mesh(new T.CylinderGeometry(.1,.1,.225,6),mat(0x6d7782,{m:.8,r:.3}));sh.position.y=-.4625;sh.name='Anim_Crucible_Shaft';cr.add(sh);
+ const tg=new T.BoxGeometry(.03,.5,.03),tm=mat(0x3a3f46,{m:.3,r:.5});
+ [0,1,2,3].forEach(k=>{const a=k*Math.PI/2,m=new T.Mesh(tg,tm);m.position.set(Math.cos(a)*.76,0,Math.sin(a)*.76);m.name='Anim_Crucible_Mark';cr.add(m)});
+ /* 용융 실리콘 표면 (소용돌이 텍스처가 도가니와 함께 회전) */
+ const sw=tex(256,256,(x,w,h)=>{const gr=x.createRadialGradient(128,128,10,128,128,128);gr.addColorStop(0,'#ffd27a');gr.addColorStop(.7,'#ff8a1f');gr.addColorStop(1,'#c4480a');x.fillStyle=gr;x.fillRect(0,0,w,h);
+  x.lineWidth=7;x.lineCap='round';for(let k=0;k<4;k++){x.strokeStyle='rgba(255,246,200,.55)';x.beginPath();for(let a=0;a<4.2;a+=.12){const r=14+a*26,aa=a+k*Math.PI/2;x[a?'lineTo':'moveTo'](128+Math.cos(aa)*r,128+Math.sin(aa)*r)}x.stroke()}});
+ const melt=new T.Mesh(new T.CircleGeometry(.72,40),new T.MeshStandardMaterial({color:0x201000,emissive:0xffffff,emissiveMap:sw,emissiveIntensity:.95,roughness:.3,metalness:.2}));
+ melt.rotation.x=-Math.PI/2;melt.position.y=MY-1.7;melt.name='Anim_Melt_Surface';cr.add(melt);CZ.melt=melt.material;
+ /* 단결정 잉곳 (종자결정→넥킹→숄더→바디, 회전하며 상승) */
+ const cy=new T.Group();cy.name='Anim_Crystal';cy.position.set(0,MY,0);g.add(cy);CZ.cy=cy;CZ.anim.push(cy);
+ const sm=new T.MeshStandardMaterial({color:0x8d98a4,metalness:.9,roughness:.18,flatShading:true,envMap:ENVMAP||null,envMapIntensity:1.4});
+ const mk=(geo,n)=>{const m=new T.Mesh(geo,sm);m.name=n;cy.add(m);CZ.anim.push(m);return m};
+ CZ.neck=mk(new T.CylinderGeometry(.04,.04,1,10),'Anim_Crystal_Neck');
+ CZ.cone=mk(new T.CylinderGeometry(.04,.3,1,12),'Anim_Crystal_Shoulder');
+ CZ.body=mk(new T.CylinderGeometry(.3,.3,1,12),'Anim_Crystal_Body');
+ CZ.cable=new T.Mesh(new T.CylinderGeometry(.02,.02,1,8),mat(0xc8d0d8,{m:.9,r:.2}));CZ.cable.name='Anim_Seed_Cable';cy.add(CZ.cable);CZ.anim.push(CZ.cable);
+ /* 용융부 복사광 */
+ const pl=new T.PointLight(0xff7a2a,.9,6,2);pl.position.set(0,2.0,.3);pl.name='Anim_Melt_Glow';g.add(pl);CZ.pl=pl;
+ /* 승강부 전면: 회전 표시 휠 + 인상 진행 바 */
+ const wh=new T.Group();wh.name='Anim_Rotation_Indicator';wh.position.set(.42,5.7,.6);g.add(wh);CZ.wh=wh;CZ.anim.push(wh);
+ const wm=new T.MeshStandardMaterial({color:0x6db3f2,emissive:0x2a6fb0,emissiveIntensity:.8});
+ wh.add(new T.Mesh(new T.TorusGeometry(.13,.015,8,24),wm));
+ [0,1,2].forEach(k=>{const b=new T.Mesh(new T.BoxGeometry(.24,.025,.01),wm);b.rotation.z=k*Math.PI/3;wh.add(b)});
+ B(g,'Anim_Progress_Track',.7,.07,.02,-.15,5.5,.59,0x10202e,{m:.2,r:.6});
+ const fg=new T.BoxGeometry(1,.05,.02);fg.translate(.5,0,0);
+ const fl=new T.Mesh(fg,new T.MeshStandardMaterial({color:0x2fbf62,emissive:0x2fbf62,emissiveIntensity:.8}));fl.name='Anim_Progress_Fill';fl.position.set(-.48,5.5,.6);g.add(fl);CZ.fill=fl;CZ.anim.push(fl);
+ /* 측면 제어반 화면: 실시간 공정 값 */
+ const pc=document.createElement('canvas');pc.width=280;pc.height=200;CZ.pc=pc;CZ.px=pc.getContext('2d');
+ CZ.pt=new T.CanvasTexture(pc);CZ.pt.encoding=T.sRGBEncoding;
+ const pp=new T.Mesh(new T.PlaneGeometry(.42,.3),new T.MeshBasicMaterial({map:CZ.pt,toneMapped:false}));pp.name='Anim_Status_Display';pp.position.set(-1.65,2.42,1.405);g.add(pp);
+ CZ.g=g;
+}
+function czSetup(){const g=CZ.g;if(!g)return;
+ CZ.anim.forEach(o=>{o.matrixAutoUpdate=true});
+ const cl=n=>{const m=g.getObjectByName(n);if(m){m.material=m.material.clone();return m.material}};
+ CZ.hb=cl('Heater_Band');CZ.vw=cl('Viewport_Window');if(CZ.vw){CZ.vw.transparent=true;CZ.vw.opacity=.16;CZ.vw.depthWrite=false;CZ.vw.needsUpdate=true;const vm=g.getObjectByName('Viewport_Window');if(vm)vm.renderOrder=4}
+ g.traverse(o=>{if(o.isMesh&&o.name.startsWith('Signal_Tower_Lamp_')){const i=+o.name.slice(-1);o.material=o.material.clone();o.material.color.multiplyScalar(.35);o.material.emissiveIntensity=.12;CZ.lamps[i]=o.material}});
+ czUpdate(0);czDraw(0)}
+let czT=0,czD=0;const CZ_GROW=26,CZ_HOLD=3,CZ_SWAP=1.5,CZ_TOT=CZ_GROW+CZ_HOLD+CZ_SWAP,CZ_PMAX=2.4,CZ_SEED=.14;
+const czS={st:'',L:0,p:0};
+function czUpdate(dt){if(!CZ.cy||!simRunning)return;czT+=dt*recipes[1].growth;const t=czT%CZ_TOT;let L,p,vis=true,st;
+ if(t<2){p=CZ_SEED+.5*(1-t/2);L=CZ_SEED;st='종자결정 접촉'}
+ else if(t<CZ_GROW){const k=(t-2)/(CZ_GROW-2);p=L=CZ_SEED+CZ_PMAX*k;st=L<.42?'넥킹 (Necking)':L<.72?'숄더 성장 (Shoulder)':'바디 성장 (Body)'}
+ else if(t<CZ_GROW+CZ_HOLD){p=L=CZ_SEED+CZ_PMAX;st='성장 완료 · 서냉'}
+ else{p=L=0;vis=false;st='잉곳 교체 대기'}
+ czS.st=st;czS.L=L;czS.p=p;
+ CZ.cy.visible=vis;
+ if(vis){CZ.cy.rotation.y+=dt*.9;
+  const ln=Math.min(L,.42),lc=Math.max(0,Math.min(L-.42,.3)),lb=Math.max(0,L-.72);
+  const set=(m,len,top,xz)=>{m.visible=len>.003;if(m.visible){m.scale.set(xz,len,xz);m.position.y=top-len/2}};
+  set(CZ.neck,ln,p,1);set(CZ.cone,lc,p-ln,.35+.65*(lc/.3));set(CZ.body,lb,p-ln-lc,1);
+  const cl=1.25-p;CZ.cable.visible=cl>.03;if(CZ.cable.visible){CZ.cable.scale.y=cl;CZ.cable.position.y=p+cl/2}
+  CZ.fill.scale.x=.66*Math.max(.02,(L-CZ_SEED)/CZ_PMAX)}
+ else CZ.fill.scale.x=.01;
+ CZ.cr.rotation.y-=dt*.45;CZ.wh.rotation.z-=dt*.9*(vis?1:.2);
+ const pu=.5+.5*Math.sin(czT*1.7),fk=.9+.1*Math.sin(czT*13)*Math.sin(czT*5.3);
+ if(CZ.hb)CZ.hb.emissiveIntensity=(.7+.5*pu)*recipes[1].heater/72;CZ.hm.emissiveIntensity=(.7+.5*pu)*recipes[1].heater/72;
+ if(CZ.vw)CZ.vw.emissiveIntensity=.8+.4*pu;
+ CZ.melt.emissiveIntensity=.85*fk+.15;CZ.pl.intensity=.7+.3*pu;
+ if(CZ.lamps[3])CZ.lamps[3].emissiveIntensity=1;
+ if(CZ.lamps[2])CZ.lamps[2].emissiveIntensity=(t<8||t>=CZ_GROW+CZ_HOLD)&&Math.floor(czT*2)%2?1:.12;
+ czD-=dt;if(czD<=0){czD=.25;czDraw(czT)}}
+function czDraw(T0){const x=CZ.px;if(!x)return;const w=280,h=200,L=czS.L;
+ x.fillStyle='#0a1a2e';x.fillRect(0,0,w,h);x.fillStyle='#1e5fa8';x.fillRect(0,0,w,30);
+ x.fillStyle='#fff';x.font='700 17px system-ui,Arial';x.textBaseline='middle';x.fillText('CZ 단결정 성장로 · 자동 운전',8,16);
+ const dia=L<.42?5:L<.72?Math.round(5+295*((L-.42)/.3)):300;
+ const temp=Math.round(1420+3*Math.sin(T0*.9)+2*Math.sin(T0*2.3)+(recipes[1].heater-72)*.12);
+ const rows=[['상태',czS.st,'#ffd54a'],['용융 온도',temp.toLocaleString()+' °C','#fff'],['잉곳 길이',Math.round(Math.max(0,L-CZ_SEED)*500)+' mm','#fff'],['잉곳 직경',dia+' mm','#fff'],['결정 회전','9 rpm (시계)','#8fd0ff'],['도가니 회전','4 rpm (반시계)','#8fd0ff']];
+ rows.forEach((r,i)=>{const y=48+i*25;x.fillStyle='#9fb6c9';x.font='500 15px system-ui,Arial';x.fillText(r[0],10,y);x.fillStyle=r[2];x.font='700 16px system-ui,Arial';x.fillText(r[1],108,y)});
+ x.fillStyle='#8fa3b5';x.font='500 11px system-ui,Arial';x.fillText('교육용 시뮬레이션 표시값',10,190);
+ CZ.pt.needsUpdate=true}
+function oxidation(g ){
+ const WHT=0xf0f4f8,DRK=0x262e36,CAB=0x4a5560,SS=0x929da5,SIG_R=0xd93829,SIG_Y=0xf2b705,SIG_G=0x27ae60;
+ // 하부 베이스 캐비닛 & 레벨링 풋
+ B(g,'Base_Cabinet_Front',4.6,.95,1.1,0,.48,1.35,WHT,{m:.12,r:.5} );
+ B(g,'Base_Cabinet_Door_L',1.1,.7,.04,-1.1,.48,1.91,WHT,{m:.12} );
+ B(g,'Base_Cabinet_Door_R',1.1,.7,.04,1.1,.48,1.91,WHT,{m:.12} );
+ B(g,'Base_Cabinet_Center',1.4,.75,.04,0,.48,1.91,WHT,{m:.12} );
+ [[-2.0,-1.4],[2.0,-1.4],[-2.0,1.6],[2.0,1.6]].forEach(([x,z],i)=>C(g,'Leveling_Foot_'+(i+1),.11,.12,x,.06,z,DRK,{m:.5,s:12}));
+ // 중앙 성장/산화 챔버 (스테인리스)
+ C(g,'Growth_Chamber',1.05,2.4,0,2.35,0,SS,{m:.92,r:.18,s:36} );
+ C(g,'Chamber_Mid_Ring',1.12,.18,0,1.55,0,SS,{m:.9,r:.2,s:32} );
+ C(g,'Chamber_Upper_Flange',1.18,.22,0,3.55,0,SS,{m:.9,r:.2,s:32} );
+ B(g,'Viewport_Window',.38,.32,.06,0,2.55,1.08,0x1a1008,{e:0xa05020} );
+ // 상부 헤드 & 인상/배기 타워
+ C(g,'Top_Head_Cylinder',.55,1.1,0,4.35,0,SS,{m:.9,r:.2,s:28} );
+ B(g,'Top_Head_Housing',1.4,.55,1.3,0,5.15,0,WHT,{m:.15,r:.45} );
+ C(g,'Exhaust_Duct_Top',.32,.9,0,5.85,0,SS,{m:.7,r:.3,s:16} );
+ B(g,'Top_Flange_Plate',1.6,.12,1.5,0,5.55,0,SS,{m:.85,r:.25} );
+ // 좌측 컨트롤 패널 (모니터·비상정지·버튼)
+ B(g,'Left_Control_Cabinet',1.15,3.6,.75,-2.35,1.9,1.0,WHT,{m:.12,r:.5} );
+ B(g,'Control_Panel_Display',.62,.48,.04,-2.35,2.55,1.38,0x0a1a2e,{e:0x1e5fa8,r:.2} );
+ C(g,'E_Stop_Button',.06,.05,-2.55,1.85,1.4,SIG_R,{ax:'z',m:.1,e:0x5a0d0a} );
+ C(g,'Start_Button',.045,.04,-2.4,1.85,1.4,SIG_G,{ax:'z',m:.1,e:0x0a4a20} );
+ B(g,'Left_Lower_Door',1.0,.9,.04,-2.35,.7,1.38,WHT,{m:.12} );
+ // 시그널 타워
+ B(g,'Signal_Tower_Pole',.05,.85,.05,-2.55,3.7,1.0,gray );
+ [[SIG_R,0],[SIG_Y,.14],[SIG_G,.28]].forEach(([c,dy],i)=>C(g,'Signal_Tower_Lamp_'+(i+1),.065,.12,-2.55,4.15+dy,1.0,c,{e:c,m:0,r:.25}));
+ // 우측 유틸리티 캐비닛 & 배관 다발
+ B(g,'Right_Utility_Cabinet',1.25,3.8,.9,2.45,2.0,.9,CAB,{m:.2,r:.5} );
+ B(g,'Right_Upper_Box',1.1,1.0,.85,2.4,4.0,.85,WHT,{m:.15,r:.45} );
+ // 냉각수/가스 배관 (우측 및 후면)
+ pipe(g,'Coolant_Pipe_Main',.06,2.8,1.6,3.2,.4,PIPE_B,'y' );
+ pipe(g,'Coolant_Pipe_Side',.05,1.8,2.1,2.6,1.2,PIPE_B,'z' );
+ pipe(g,'Gas_Line_1',.04,1.6,1.9,3.5,-.3,PIPE_B,'y' );
+ pipe(g,'Gas_Line_2',.04,1.4,2.3,2.8,.6,PIPE_Y,'z' );
+ pipe(g,'Exhaust_Line',.08,1.5,0,4.0,-1.2,PIPE_Y,'x' );
+ // 게이지 및 밸브
+ C(g,'Pressure_Gauge_1',.08,.04,2.55,2.8,1.35,0xc0c8d0,{ax:'z',m:.3} );
+ C(g,'Pressure_Gauge_2',.08,.04,2.55,2.4,1.35,0xc0c8d0,{ax:'z',m:.3} );
+ B(g,'Valve_Block',.35,.4,.25,2.0,1.6,1.3,DRK,{m:.4} );
+ // 하단 개방부 흑색 코일/보트 (사진의 흑색 나선형 구조)
+ C(g,'Heater_Coil_Base',.85,.15,0,.95,0,0x1a1e22,{m:.3,r:.6,s:24} );
+ for(let i=0;i<7;i++){
+  C(g,'Heater_Zone_Coil_'+(i+1),.72,.08,0,1.05+i*.12,0,0x22262b,{m:.4,r:.5,s:20} );
+ }
+ B(g,'Boat_Loader_Platform',1.6,.08,1.0,0,.82,0,SS,{m:.7,r:.3} );
+ // 추가 석영관/튜브 힌트 (측면)
+ C(g,'Quartz_Tube_1',.18,1.8,-.7,2.0,.9,0xbfe6f2,{ax:'z',m:.1,r:.1,t:.55} );
+ C(g,'Quartz_Tube_2',.18,1.8,.7,2.0,.9,0xbfe6f2,{ax:'z',m:.1,r:.1,t:.55} );
+ // 후면 프레임
+ B(g,'Rear_Frame',4.2,.2,3.2,0,4.8,-1.4,EQC,{m:.2,r:.45} );
+ B(g,'Side_Frame_L',.18,4.5,.22,-2.4,2.4,-.8,EQC,{m:.25,r:.45} );
+ B(g,'Side_Frame_R',.18,4.5,.22,2.4,2.4,-.8,EQC,{m:.25,r:.45} );
+ oxBuild(g );return [9.2,5.2,0,.3]}
+
+/* ===== 2공정 수직 산화로 애니메이션 (웨이퍼 보트 승강 · 히터 발열 · 가스 흐름 · 산화막 색 변화) ===== */
+const OX={anim:[],lamps:{},gas:[],up:[],nd:[]};
+function oxBuild(g){
+ const gc=g.getObjectByName('Growth_Chamber');
+ gc.material=new T.MeshStandardMaterial({color:0xb4bec8,metalness:.55,roughness:.15,transparent:true,opacity:.18,depthWrite:false,side:T.DoubleSide,envMap:ENVMAP||null,envMapIntensity:1});gc.renderOrder=3;
+ const mr=g.getObjectByName('Chamber_Mid_Ring');mr.geometry=new T.TorusGeometry(1.07,.06,10,40);mr.rotation.x=Math.PI/2;
+ /* 히터 존: 속이 빈 코일 링으로 바꿔 내부가 보이게 하고 발열 표현 */
+ OX.hm=new T.MeshStandardMaterial({color:0x3a2a22,emissive:0xff4d08,emissiveIntensity:.1,metalness:.3,roughness:.5});
+ const cg=new T.TorusGeometry(.72,.045,8,36);
+ for(let i=1;i<=7;i++){const c=g.getObjectByName('Heater_Zone_Coil_'+i);c.geometry=cg;c.rotation.x=Math.PI/2;c.material=OX.hm}
+ /* 가스 공급 배관: 챔버 측면 → 하부 캐비닛으로 이어지는 금속 배관 (좌: O₂, 우: 수증기) */
+ const pmx=mat(0x929da5,{m:.9,r:.25});
+ [1,2].forEach(k=>{const x=k===1?-.7:.7;
+  const hp=g.getObjectByName('Quartz_Tube_'+k);hp.name='Gas_Pipe_H_'+k;hp.geometry=new T.CylinderGeometry(.06,.06,.5,16);hp.material=pmx;hp.position.set(x,2.0,1.03);
+  add(g,'Gas_Pipe_Elbow_'+k,new T.SphereGeometry(.075,16,12),x,2.0,1.25,0x929da5,{m:.9,r:.25});
+  C(g,'Gas_Pipe_V_'+k,.06,1.05,x,1.475,1.25,0x929da5,{m:.9,r:.25,s:16});
+  C(g,'Gas_Pipe_Flange_'+k,.1,.03,x,.975,1.25,0x929da5,{m:.9,r:.25,s:16});
+  B(g,'Gas_Pipe_Valve_'+k,.16,.16,.16,x,1.4,1.25,PIPE_B,{m:.5,r:.4});
+  C(g,'Gas_Pipe_Handwheel_'+k,.07,.02,x,1.52,1.25,0xd93829,{m:.2,r:.5,s:16})});
+ /* 승강 엘리베이터: 로더 플랫폼 + 하부 도어 + 웨이퍼 보트 */
+ const el=new T.Group();el.name='Anim_Elevator';g.add(el);OX.el=el;OX.anim.push(el);
+ ['Boat_Loader_Platform','Heater_Coil_Base'].forEach(n=>el.add(g.getObjectByName(n)));
+ OX.wm=new T.MeshStandardMaterial({color:0x7a8494,metalness:.9,roughness:.25,envMap:ENVMAP||null,envMapIntensity:1.3});
+ const qm=mat(0xcfe8f0,{m:.1,r:.15});
+ const add2=(geo,m,x,y,z,n)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.name=n;el.add(o);return o};
+ add2(new T.CylinderGeometry(.5,.5,.04,28),qm,0,1.045,0,'Anim_Boat_Base');
+ add2(new T.CylinderGeometry(.5,.5,.03,28),qm,0,1.865,0,'Anim_Boat_Top');
+ const rg=new T.CylinderGeometry(.02,.02,.8,8);
+ [[1,1],[-1,1],[1,-1],[-1,-1]].forEach(([a,b],i)=>add2(rg,qm,a*.3,1.455,b*.3,'Anim_Boat_Rod_'+(i+1)));
+ const wg=new T.CylinderGeometry(.46,.46,.012,32);
+ for(let i=0;i<10;i++)add2(wg,OX.wm,0,1.13+i*.075,0,'Anim_Wafer_'+(i+1));
+ /* 가스 공급: 석영관 내부 입자 (좌: O₂, 우: 수증기) */
+ const pg=new T.TorusGeometry(.075,.016,6,14);
+ [[-.7,0x6db3f2],[.7,0xffffff]].forEach(([x,c],k)=>{const pm=new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.6,transparent:true,opacity:.9});
+  for(let i=0;i<8;i++){const m=new T.Mesh(pg,pm);m.name='Anim_Gas_Tube'+(k+1);m.userData={x,i};m.visible=false;g.add(m);OX.gas.push(m);OX.anim.push(m)}});
+ /* 챔버 내부 상승 기류 */
+ const ug=new T.SphereGeometry(.028,8,6),um=new T.MeshStandardMaterial({color:0xbfe6ff,emissive:0x6db3f2,emissiveIntensity:.5,transparent:true,opacity:.75});
+ for(let i=0;i<22;i++){const a=i*2.399,r=.12+((i*37)%10)/10*.5,m=new T.Mesh(ug,um);m.name='Anim_Gas_Flow';m.userData={x:Math.cos(a)*r,z:Math.sin(a)*r,ph:i/22};m.visible=false;g.add(m);OX.up.push(m);OX.anim.push(m)}
+ /* 압력 게이지 바늘 */
+ ['Pressure_Gauge_1','Pressure_Gauge_2'].forEach((n,k)=>{const gm=g.getObjectByName(n),nd=new T.Mesh(new T.BoxGeometry(.065,.01,.005),mat(0xd93829,{m:.1,r:.4}));nd.position.set(gm.position.x,gm.position.y,gm.position.z+.025);nd.name='Anim_Gauge_Needle_'+(k+1);g.add(nd);OX.nd.push(nd);OX.anim.push(nd)});
+ /* 노 내부 복사광 */
+ const pl=new T.PointLight(0xff6a20,0,6,2);pl.position.set(0,1.6,.3);pl.name='Anim_Furnace_Glow';g.add(pl);OX.pl=pl;
+ /* 제어반 화면 */
+ const pc=document.createElement('canvas');pc.width=280;pc.height=210;OX.px=pc.getContext('2d');
+ OX.pt=new T.CanvasTexture(pc);OX.pt.encoding=T.sRGBEncoding;
+ const pp=new T.Mesh(new T.PlaneGeometry(.56,.42),new T.MeshBasicMaterial({map:OX.pt,toneMapped:false}));pp.name='Anim_Status_Display';pp.position.set(-2.35,2.55,1.405);g.add(pp);
+ OX.g=g;
+}
+function oxSetup(){const g=OX.g;if(!g)return;
+ OX.anim.forEach(o=>{o.matrixAutoUpdate=true});
+ const vm=g.getObjectByName('Viewport_Window');if(vm){OX.vw=vm.material=vm.material.clone();OX.vw.transparent=true;OX.vw.opacity=.2;OX.vw.depthWrite=false;OX.vw.needsUpdate=true;vm.renderOrder=4}
+ g.traverse(o=>{if(o.isMesh&&o.name.startsWith('Signal_Tower_Lamp_')){const i=+o.name.slice(-1);o.material=o.material.clone();o.material.color.multiplyScalar(.35);o.material.emissiveIntensity=.12;OX.lamps[i]=o.material}});
+ oxUpdate(0);oxDraw()}
+const OX_TOT=36,OX_COL=[new T.Color(0x7a8494),new T.Color(0x3a64c8),new T.Color(0x7a3fb0),new T.Color(0xd6b24a)];
+let oxT=0,oxD=0,oxGs=0;
+const oxS={st:'',temp:800,nm:0,pos:0,gas:'-'};
+const oxEase=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+function oxUpdate(dt){if(!OX.el||!simRunning)return;oxT+=dt;const t=oxT%OX_TOT,recipe=recipes[2];let st,pos,temp,k=0,gas=0,gname='-';
+ const tempFactor=Math.max(.15,Math.min(1.6,(recipe.temperature-700)/300)),gasFactor=recipe.gas/65,growthFactor=tempFactor*gasFactor;
+ if(t<3){st='웨이퍼 장입 (대기)';pos=0;temp=800}
+ else if(t<9){st='보트 로딩 (상승)';pos=oxEase((t-3)/6);temp=800}
+ else if(t<11){st='온도 상승 · 안정화';pos=1;temp=800+(recipe.temperature-800)*oxEase((t-9)/2)}
+ else if(t<27){st='산화 진행 (SiO₂ 성장)';pos=1;k=Math.min(1,(t-11)/16*growthFactor);temp=recipe.temperature+15*Math.sin((t-11)/16*Math.PI*2);gas=recipe.gas/65;gname=k<.5?'건식 O₂':'습식 H₂O'}
+ else if(t<29){st='질소 퍼지 · 냉각';pos=1;k=Math.min(1,growthFactor);temp=recipe.temperature-(recipe.temperature-800)*oxEase((t-27)/2);gas=.7;gname='N₂ 퍼지'}
+ else if(t<35){st='보트 언로딩 (하강)';pos=1-oxEase((t-29)/6);k=Math.min(1,growthFactor);temp=800}
+ else{st='언로딩 완료';pos=0;k=Math.min(1,growthFactor);temp=800}
+ oxS.st=st;oxS.temp=temp;oxS.pos=pos;oxS.gas=gname;oxS.nm=Math.round(300*k);
+ OX.el.position.y=-.75*(1-pos);
+ const kk=Math.min(.999,k)*3,ci=Math.floor(kk);OX.wm.color.copy(OX_COL[ci]).lerp(OX_COL[ci+1],kk-ci);
+ const gl=Math.max(0,Math.min(1,(temp-600)/450)),pu=.5+.5*Math.sin(oxT*1.7);OX.hm.emissiveIntensity=.1+gl*(1.0+.3*pu);OX.pl.intensity=gl*(.7+.25*pu);if(OX.vw)OX.vw.emissiveIntensity=.2+gl*.8;
+ oxGs+=(gas-oxGs)*Math.min(1,dt*3);const on=oxGs>.05;
+ OX.gas.forEach(m=>{m.visible=on;if(on){const f=((oxT*.45+m.userData.i/8)%1),d=f*1.52,x=m.userData.x;if(d<1.05){m.position.set(x,.97+d,1.25);m.rotation.x=Math.PI/2}else{m.position.set(x,2.0,1.25-(d-1.05));m.rotation.x=0}}});
+ OX.up.forEach(m=>{m.visible=on;if(on){const f=((oxT*.35+m.userData.ph)%1);m.position.set(m.userData.x,1.2+f*2.1,m.userData.z)}});
+ OX.nd.forEach((n,i)=>{n.rotation.z=-.9+1.8*oxGs*(.9+.1*Math.sin(oxT*3+i))+(1-oxGs)*.1*Math.sin(oxT+i)});
+ const moving=(t>=3&&t<9)||(t>=29&&t<35),bl=Math.floor(oxT*2)%2;if(OX.lamps[3])OX.lamps[3].emissiveIntensity=(t>=9&&t<29)?1:.12;if(OX.lamps[2])OX.lamps[2].emissiveIntensity=moving&&bl?1:.12;
+ oxD-=dt;if(oxD<=0){oxD=.25;oxDraw()}}
+function oxDraw(){const x=OX.px;if(!x)return;const w=280,h=210;
+ x.fillStyle='#0a1a2e';x.fillRect(0,0,w,h);x.fillStyle='#1e5fa8';x.fillRect(0,0,w,30);
+ x.fillStyle='#fff';x.font='700 17px system-ui,Arial';x.textBaseline='middle';x.fillText('수직 산화로 · 자동 운전',8,16);
+ const rows=[['상태',oxS.st,'#ffd54a'],['노 온도',Math.round(oxS.temp).toLocaleString()+' °C','#fff'],['공급 가스',oxS.gas,'#8fd0ff'],['산화막 두께',oxS.nm+' nm','#fff'],['보트 위치',Math.round(oxS.pos*100)+' % 장입','#fff']];
+ rows.forEach((r,i)=>{const y=50+i*26;x.fillStyle='#9fb6c9';x.font='500 15px system-ui,Arial';x.fillText(r[0],10,y);x.fillStyle=r[2];x.font='700 16px system-ui,Arial';x.fillText(r[1],108,y)});
+ x.fillStyle='#8fa3b5';x.font='500 11px system-ui,Arial';x.fillText('교육용 시뮬레이션 표시값',10,198);
+ OX.pt.needsUpdate=true}
+function litho(g ){
+ const WHT=0xf2f5f8,DRK=0x2a3038,NAV=0x1e2a38,SS=0x929da5,SIG_R=0xd93829,SIG_Y=0xf2b705,SIG_G=0x27ae60;
+ // 좌측 컨트롤 캐비닛 + 시그널 타워 + 모니터
+ B(g,'Left_Cabinet',1.6,4.2,1.4,-4.2,2.15,0,WHT,{m:.12,r:.5} );
+ B(g,'Left_Cabinet_Door_U',1.4,1.8,.04,-4.2,3.1,.72,WHT,{m:.12} );
+ B(g,'Left_Cabinet_Door_L',1.4,1.6,.04,-4.2,1.1,.72,WHT,{m:.12} );
+ B(g,'Left_Vent_U',.7,.35,.03,-4.2,2.6,.72,DRK,{m:.3} );
+ B(g,'Left_Vent_L',.7,.35,.03,-4.2,.7,.72,DRK,{m:.3} );
+ B(g,'Control_Panel_Display',.7,.55,.05,-3.35,2.35,.75,0x0a1a2e,{e:0x1e5fa8,r:.2} );
+ C(g,'E_Stop',.055,.05,-3.55,1.85,.78,SIG_R,{ax:'z',m:.1,e:0x5a0d0a} );
+ C(g,'Start_Btn',.04,.04,-3.35,1.85,.78,SIG_G,{ax:'z',m:.1,e:0x0a4a20} );
+ C(g,'Yellow_Btn',.04,.04,-3.15,1.85,.78,SIG_Y,{ax:'z',m:.1,e:0x6a4a00} );
+ B(g,'Keyboard_Tray',.9,.06,.35,-3.35,1.55,.9,DRK,{m:.3} );
+ B(g,'Signal_Tower_Pole',.05,1.1,.05,-4.7,4.3,.4,gray );
+ [[SIG_R,0],[SIG_Y,.14],[SIG_G,.28]].forEach(([c,dy],i)=>C(g,'Signal_Tower_Lamp_'+(i+1),.06,.12,-4.7,4.85+dy,.4,c,{e:c,m:0,r:.25}));
+ // 중앙 본체 상부 패널
+ B(g,'Upper_Panel_Block',7.2,1.4,2.6,0,4.0,0,WHT,{m:.12,r:.5} ).visible=false;
+ B(g,'Upper_Panel_Seam',7.0,.04,2.55,0,3.4,0,NAV,{m:.2} );
+ // 중앙 개방 챔버 영역
+ B(g,'Main_Frame_L',.8,2.4,2.4,-2.6,2.3,0,WHT,{m:.15,r:.45} ).visible=false;
+ B(g,'Main_Frame_R',.8,2.4,2.4,2.6,2.3,0,WHT,{m:.15,r:.45} ).visible=false;
+ B(g,'Main_Frame_Top',5.2,.5,2.4,0,3.55,0,WHT,{m:.15,r:.45} ).visible=false;
+ // 중앙 은색 공정 챔버 (실린더)
+ C(g,'Process_Chamber',.85,1.15,0,2.05,.15,SS,{m:.9,r:.18,s:32} );
+ const lithChamber=g.getObjectByName('Process_Chamber');lithChamber.material=lithChamber.material.clone();lithChamber.material.transparent=true;lithChamber.material.opacity=.16;lithChamber.material.depthWrite=false;lithChamber.material.side=T.DoubleSide;lithChamber.renderOrder=3;
+ C(g,'Chamber_Upper_Ring',.95,.18,0,2.7,.15,SS,{m:.88,r:.2,s:28} );
+ C(g,'Projection_Lens_Column',.55,.7,0,1.4,.15,0x3d4652,{m:.6,r:.3} );
+ Tr(g,'Lens_Flange',.6,.06,0,1.75,.15,SS,{m:.8} );
+ B(g,'Wafer_Stage_Base',1.6,.12,1.2,0,1.05,.15,DRK,{m:.4} );
+ C(g,'Wafer_Chuck',.45,.05,0,1.15,.15,SS,{m:.85} );
+ // 챔버 주변 실린더/액추에이터
+ [-.9,.9].forEach((x,i)=>{
+  C(g,'Actuator_Cylinder_'+(i+1),.12,.55,x,2.55,.55,SS,{m:.7,s:12} );
+  B(g,'Actuator_Mount_'+(i+1),.25,.2,.25,x,2.9,.55,DRK,{m:.3} );
+ });
+ // 좌우 사이드 모듈
+ B(g,'Side_Module_L',1.4,2.0,1.8,-2.0,2.0,1.0,WHT,{m:.12,r:.5} );
+ B(g,'Side_Module_R',1.4,2.0,1.8,2.0,2.0,1.0,WHT,{m:.12,r:.5} );
+ // 우측 글라스 윈도우 모듈
+ B(g,'Right_Window_Frame',1.3,1.6,.9,3.3,2.2,.6,WHT,{m:.15} );
+ B(g,'Right_Window_Glass',.9,1.1,.04,3.3,2.25,1.05,0x1a2a3a,{t:.35,m:.1,e:0x1e3a5a} );
+ // 우측 컨트롤/유틸 캐비닛
+ B(g,'Right_Cabinet',1.8,4.2,1.5,4.5,2.15,0,WHT,{m:.12,r:.5} );
+ B(g,'Right_Cabinet_Door_U',1.5,1.6,.04,4.5,3.0,.76,WHT,{m:.12} );
+ B(g,'Right_Cabinet_Door_L',1.5,1.5,.04,4.5,1.1,.76,WHT,{m:.12} );
+ B(g,'Right_Vent',.6,.4,.03,4.5,2.5,.76,DRK,{m:.3} );
+ B(g,'Right_Small_Display',.4,.3,.04,4.1,2.3,.78,0x0a1a2e,{e:0x1e5fa8,r:.25} );
+ C(g,'Right_E_Stop',.05,.05,4.85,2.0,.78,SIG_R,{ax:'z',m:.1,e:0x5a0d0a} );
+ // 하부 캐비닛 열
+ for(let i=0;i<6;i++){
+  const x=-3.0+i*1.2;
+  B(g,'Lower_Cabinet_'+(i+1),1.1,1.0,1.6,x,.55,0,WHT,{m:.12,r:.5} );
+  B(g,'Lower_Vent_'+(i+1),.55,.25,.03,x,.45,.82,DRK,{m:.3} );
+ }
+ // 상단 배기/유틸 파이프
+ pipe(g,'Exhaust_Pipe_1',.08,1.2,3.8,4.6,.8,SS,'y' );
+ pipe(g,'Exhaust_Pipe_2',.08,1.0,4.2,4.4,.6,SS,'z' );
+ B(g,'Top_Utility_Box',1.4,.6,1.0,4.0,4.6,.5,WHT,{m:.15} );
+ // 후면 프레임
+ B(g,'Rear_Frame',9.0,.25,2.8,0,4.5,-1.3,NAV,{m:.2,r:.45} );
+ return [11.5,5.8,0,.2]}
+function etcher(g ){
+ const WHT=0xf2f5f8,DRK=0x2a3038,NAV=0x1e2a38,SS=0x929da5,SIG_R=0xd93829,SIG_Y=0xf2b705,SIG_G=0x27ae60,BLU=0x1b6ca8;
+ // 좌측 컨트롤 캐비닛 (산업용 식각 장비 스타일)
+ B(g,'Left_Control_Cabinet',2.2,3.8,1.5,-3.3,1.95,0,WHT,{m:.12,r:.5} );
+ B(g,'Left_Upper_Door',1.9,1.5,.04,-3.3,2.9,.76,WHT,{m:.12} );
+ B(g,'Left_Lower_Door',1.9,1.4,.04,-3.3,1.0,.76,WHT,{m:.12} );
+ B(g,'Left_Vent_L',.7,.3,.03,-3.3,.55,.76,DRK,{m:.3} );
+ B(g,'Left_Vent_R',.7,.3,.03,-2.5,.55,.76,DRK,{m:.3} );
+ // 모니터 + 버튼 + 키보드
+ B(g,'Control_Panel_Display',.95,.7,.05,-3.0,2.45,.78,0x0a1a2e,{e:0x1e5fa8,r:.2} );
+ C(g,'E_Stop',.07,.06,-3.5,1.85,.8,SIG_R,{ax:'z',m:.1,e:0x5a0d0a} );
+ C(g,'Yellow_Btn',.05,.05,-3.25,1.85,.8,SIG_Y,{ax:'z',m:.1,e:0x6a4a00} );
+ C(g,'Green_Btn',.045,.04,-3.05,1.85,.8,SIG_G,{ax:'z',m:.1,e:0x0a4a20} );
+ C(g,'Green_Btn2',.045,.04,-2.85,1.85,.8,SIG_G,{ax:'z',m:.1,e:0x0a4a20} );
+ B(g,'Keyboard_Tray',1.4,.06,.4,-3.0,1.55,.95,DRK,{m:.3} );
+ // 시그널 타워
+ B(g,'Signal_Tower_Pole',.05,1.0,.05,-4.2,4.0,.3,gray );
+ [[SIG_R,0],[SIG_Y,.14],[SIG_G,.28]].forEach(([c,dy],i)=>C(g,'Signal_Tower_Lamp_'+(i+1),.06,.12,-4.2,4.55+dy,.3,c,{e:c,m:0,r:.25}));
+ // 중앙 메인 챔버 (스테인리스 실린더 + 뷰포트)
+ C(g,'Process_Chamber',1.35,1.6,0,2.15,.2,SS,{m:.92,r:.16,s:36} );
+ C(g,'Chamber_Upper_Lid',1.45,.35,0,3.05,.2,SS,{m:.9,r:.18,s:32} );
+ C(g,'Chamber_Top_Cylinder',.55,.9,0,3.7,.2,SS,{m:.88,r:.2,s:24} );
+ B(g,'Viewport_Window',.7,.4,.08,0,2.25,1.55,0x1a1008,{e:0x6080a0} );
+ B(g,'Viewport_Frame',.85,.52,.06,0,2.25,1.52,SS,{m:.8,r:.25} );
+ // 챔버 상단 배관·밸브 다발
+ pipe(g,'Top_Pipe_1',.05,1.0,-.4,4.2,.5,PIPE_B,'y' );
+ pipe(g,'Top_Pipe_2',.05,.9,.4,4.1,.4,PIPE_B,'y' );
+ pipe(g,'Top_Pipe_3',.04,.8,0,4.3,.8,SS,'z' );
+ B(g,'RF_Match_Box',.7,.5,.55,1.0,3.6,.6,WHT,{m:.15,r:.45} );
+ C(g,'ICP_Coil',.7,.08,0,3.35,.2,0xd08a2a,{m:.9,r:.2,s:20} );
+ // 중앙 하부 패널 (장비 식별 패널)
+ B(g,'Center_Lower_Panel',3.2,1.3,1.4,0,1.0,.3,WHT,{m:.12,r:.5} );
+ B(g,'Center_Blue_Stripe',3.0,.04,1.35,0,1.35,.35,BLU,{m:.1} );
+ B(g,'Center_Lower_Door_L',1.4,.7,.04,-.7,.7,1.0,WHT,{m:.12} );
+ B(g,'Center_Lower_Door_R',1.4,.7,.04,.7,.7,1.0,WHT,{m:.12} );
+ // 우측 유틸리티 캐비닛
+ B(g,'Right_Utility_Cabinet',1.8,3.6,1.6,3.2,1.9,.2,WHT,{m:.12,r:.5} );
+ B(g,'Right_Upper_Box',1.5,1.2,1.3,3.2,3.5,.3,WHT,{m:.15} );
+ B(g,'Right_Vent',.7,.55,.04,3.2,2.6,1.0,DRK,{m:.3} );
+ B(g,'Right_Lower_Door',1.5,1.5,.04,3.2,1.0,1.0,WHT,{m:.12} );
+ // 우측 추가 모듈·배관
+ B(g,'Far_Right_Module',1.2,3.2,1.2,4.6,1.7,.4,WHT,{m:.12,r:.5} );
+ pipe(g,'Side_Gas_Line',.04,1.6,3.5,2.8,1.2,PIPE_B,'y' );
+ pipe(g,'Side_Exhaust',.06,1.4,4.0,2.5,.8,PIPE_Y,'z' );
+ C(g,'Dry_Vacuum_Pump',.35,1.0,4.5,.6,-.3,0x5a6570,{m:.7,r:.35} );
+ // 하부 베이스 & 풋
+ B(g,'Base_Plinth',8.5,.15,2.4,0,.08,0,NAV,{m:.2} );
+ [[-3.8,-.9],[3.8,-.9],[-3.8,.9],[3.8,.9],[-1.5,-.9],[1.5,-.9]].forEach(([x,z],i)=>C(g,'Leveling_Foot_'+(i+1),.1,.12,x,.06,z,DRK,{m:.5,s:12}));
+ // 후면 프레임
+ B(g,'Rear_Frame',8.0,.2,2.6,0,4.0,-1.2,NAV,{m:.2,r:.45} );
+ etBuild(g );return [10.2,5.4,0,.25]}
+
+/* ===== 4공정 ICP Dry Etch: 사실적 웨이퍼 · 패턴 식각 · 플라즈마 ===== */
+const ET={anim:[],lamps:{},ions:[]};
+function waferTextures(){
+ /* 다이 그리드 + 회로 패턴 텍스처 */
+ const c=document.createElement('canvas');c.width=1024;c.height=1024;const x=c.getContext('2d');
+ x.fillStyle='#0b1620';x.fillRect(0,0,1024,1024);
+ /* 다이 경계 */
+ x.strokeStyle='rgba(120,180,220,.35)';x.lineWidth=2;
+ for(let i=0;i<=16;i++){const p=i*64;x.beginPath();x.moveTo(p,0);x.lineTo(p,1024);x.stroke();x.beginPath();x.moveTo(0,p);x.lineTo(1024,p);x.stroke()}
+ /* 다이 내부 회로 */
+ for(let d=0;d<256;d++){
+  const cx=32+(d%16)*64,cy=32+Math.floor(d/16)*64;
+  x.save();x.translate(cx,cy);
+  x.strokeStyle='rgba(0,190,255,.55)';x.lineWidth=1.1;
+  for(let k=0;k<7;k++){const y=-22+k*7;x.beginPath();x.moveTo(-24,y);x.lineTo(24,y);x.stroke()}
+  x.strokeStyle='rgba(255,196,64,.5)';
+  for(let k=0;k<5;k++){const xx=-20+k*10;x.beginPath();x.moveTo(xx,-24);x.lineTo(xx,24);x.stroke()}
+  x.fillStyle='rgba(160,220,255,.20)';x.fillRect(-18,-18,36,10);x.fillRect(-18,6,20,12);
+  x.restore();
+ }
+ /* 웨이퍼 엣지 배제 영역 */
+ x.strokeStyle='rgba(20,30,40,.9)';x.lineWidth=42;x.beginPath();x.arc(512,512,486,0,Math.PI*2);x.stroke();
+ const pattern=new T.CanvasTexture(c);pattern.encoding=T.sRGBEncoding;pattern.anisotropy=8;
+ /* 실리콘 표면 미세 노이즈 */
+ const n=document.createElement('canvas');n.width=512;n.height=512;const nx=n.getContext('2d');
+ nx.fillStyle='#20262e';nx.fillRect(0,0,512,512);
+ for(let i=0;i<9000;i++){nx.fillStyle='rgba(255,255,255,'+(Math.random()*.05)+')';nx.fillRect(Math.random()*512,Math.random()*512,1,1)}
+ const rough=new T.CanvasTexture(n);rough.encoding=T.sRGBEncoding;rough.wrapS=rough.wrapT=T.RepeatWrapping;rough.repeat.set(4,4);
+ return {pattern,rough};
+}
+function etBuild(g){
+ const chamber=g.getObjectByName('Process_Chamber');
+ if(chamber){
+  chamber.material=chamber.material.clone();chamber.material.transparent=true;chamber.material.opacity=.10;
+  chamber.material.depthWrite=false;chamber.material.side=T.DoubleSide;chamber.renderOrder=2;
+ }
+ const lid=g.getObjectByName('Chamber_Upper_Lid');
+ if(lid){
+  lid.material=lid.material.clone();lid.material.transparent=true;lid.material.opacity=.14;
+  lid.material.depthWrite=false;lid.material.side=T.DoubleSide;lid.renderOrder=2;
+ }
+ const metal=mat(0x9db6c8,{m:.8,r:.22}),dark=mat(0x2f3844,{m:.35,r:.45});
+ const addM=(geo,material,x,y,z,name,parent,order)=>{const m=new T.Mesh(geo,material);m.position.set(x,y,z);m.name=name;if(order)m.renderOrder=order;(parent||g).add(m);ET.anim.push(m);return m};
+ const coil=g.getObjectByName('ICP_Coil');
+ if(coil){ET.coilMat=coil.material.clone();ET.coilMat.emissive=new T.Color(0x8e4fc7);ET.coilMat.emissiveIntensity=.1;coil.material=ET.coilMat;coil.renderOrder=4}
+ /* 웨이퍼 스테이지 */
+ const st=new T.Group();st.name='ET_Wafer_Stage';st.position.set(0,1.42,.2);st.renderOrder=4;g.add(st);ET.st=st;ET.anim.push(st);
+ addM(new T.CylinderGeometry(.50,.55,.08,64),dark,0,0,0,'ET_Chuck_Base',st,4);
+ addM(new T.CylinderGeometry(.52,.52,.02,64),new T.MeshStandardMaterial({color:0x1b2430,metalness:.5,roughness:.5}),0,.05,0,'ET_Chuck_Ring',st,4);
+ /* 실리콘 웨이퍼: 얇고 반사성 있는 베이스 */
+ const tex=waferTextures();
+ ET.waferMat=new T.MeshStandardMaterial({color:0x2b3542,metalness:.82,roughness:.16,envMap:ENVMAP||null,envMapIntensity:1.6,roughnessMap:tex.rough});
+ const wafer=new T.Mesh(new T.CylinderGeometry(.44,.44,.014,96),ET.waferMat);
+ wafer.name='ET_Silicon_Wafer';wafer.position.y=.068;wafer.renderOrder=4;st.add(wafer);ET.wafer=wafer;ET.anim.push(wafer);
+ /* 웨이퍼 노치: 실제 웨이퍼 방향 식별용 홈 */
+ const notch=new T.Mesh(new T.BoxGeometry(.035,.018,.05),new T.MeshStandardMaterial({color:0x141b24,metalness:.4,roughness:.5}));
+ notch.name='ET_Wafer_Notch';notch.position.set(.435,.068,0);notch.renderOrder=4;st.add(notch);ET.anim.push(notch);
+ /* 하부 회로 패턴층: 식각 후 드러남 */
+ ET.patternMat=new T.MeshStandardMaterial({map:tex.pattern,emissiveMap:tex.pattern,emissive:new T.Color(0x00e5ff),emissiveIntensity:.05,metalness:.55,roughness:.22,transparent:true,opacity:.0});
+ const pattern=new T.Mesh(new T.CylinderGeometry(.415,.415,.006,96),ET.patternMat);
+ pattern.name='ET_Circuit_Pattern';pattern.position.y=.079;pattern.renderOrder=5;st.add(pattern);ET.pattern=pattern;ET.anim.push(pattern);
+ /* 상부 희생층: 식각되며 사라짐 */
+ ET.sacrificialMat=new T.MeshStandardMaterial({color:0x51708a,metalness:.30,roughness:.34,transparent:true,opacity:.96,envMap:ENVMAP||null,envMapIntensity:1.1});
+ const sac=new T.Mesh(new T.CylinderGeometry(.415,.415,.018,96),ET.sacrificialMat);
+ sac.name='ET_Sacrificial_Layer';sac.position.y=.089;sac.renderOrder=5;st.add(sac);ET.sac=sac;ET.anim.push(sac);
+ /* 플라즈마 */
+ ET.plasmaMat=new T.MeshBasicMaterial({color:0xa45cff,transparent:true,opacity:.06,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
+ const ring=new T.Mesh(new T.TorusGeometry(.40,.07,12,64),ET.plasmaMat);
+ ring.name='ET_Plasma_Ring';ring.rotation.x=Math.PI/2;ring.position.set(0,1.72,.2);ring.renderOrder=6;g.add(ring);ET.ring=ring;ET.anim.push(ring);
+ const sheath=new T.Mesh(new T.CylinderGeometry(.40,.40,.09,64,1,true),ET.plasmaMat);
+ sheath.name='ET_Plasma_Sheath';sheath.position.set(0,1.66,.2);sheath.renderOrder=6;g.add(sheath);ET.sheath=sheath;ET.anim.push(sheath);
+ /* 방향성 이온 스트릭 */
+ const ionGeo=new T.CylinderGeometry(.003,.003,.13,6);
+ const ionMat=new T.MeshBasicMaterial({color:0xd0a8ff,transparent:true,opacity:.7,blending:T.AdditiveBlending,depthWrite:false});
+ for(let i=0;i<36;i++){
+  const m=new T.Mesh(ionGeo,ionMat);m.name='ET_Ion_Beam_'+(i+1);m.renderOrder=7;m.visible=false;
+  m.userData={a:i/36*Math.PI*2,r:.08+((i*31)%10)/10*.27,ph:i/36};
+  g.add(m);ET.ions.push(m);ET.anim.push(m);
+ }
+ /* 식각 진행바 */
+ const track=new T.Mesh(new T.BoxGeometry(.70,.05,.02),new T.MeshStandardMaterial({color:0x10202e,metalness:.2,roughness:.6}));
+ track.name='ET_Progress_Track';track.position.set(-2.55,1.55,.79);g.add(track);ET.anim.push(track);
+ const fillGeo=new T.BoxGeometry(1,.05,.02);fillGeo.translate(.5,0,0);
+ ET.fill=new T.Mesh(fillGeo,new T.MeshStandardMaterial({color:0x00e5ff,emissive:0x00e5ff,emissiveIntensity:.8}));
+ ET.fill.name='ET_Progress_Fill';ET.fill.position.set(-2.90,1.55,.79);ET.fill.scale.x=.01;g.add(ET.fill);ET.anim.push(ET.fill);
+ /* 제어반 화면 */
+ const dc=document.createElement('canvas');dc.width=300;dc.height=220;ET.dc=dc;ET.dx=dc.getContext('2d');
+ ET.dt=new T.CanvasTexture(dc);ET.dt.encoding=T.sRGBEncoding;
+ const disp=new T.Mesh(new T.PlaneGeometry(.95,.70),new T.MeshBasicMaterial({map:ET.dt,toneMapped:false}));
+ disp.name='ET_Status_Display';disp.position.set(-3.0,2.45,.79);g.add(disp);ET.anim.push(disp);
+ ET.g=g;
+}
+function etSetup(){const g=ET.g;if(!g)return;
+ ET.anim.forEach(o=>{o.matrixAutoUpdate=true});
+ g.traverse(o=>{if(o.isMesh&&o.name.startsWith('Signal_Tower_Lamp_')){const i=+o.name.slice(-1);o.material=o.material.clone();o.material.color.multiplyScalar(.35);o.material.emissiveIntensity=.12;ET.lamps[i]=o.material}});
+ etUpdate(0);etDraw()}
+const ET_TOT=32;let etT=0,etD=0;const etS={st:'',power:0,flow:0,depth:0,pressure:0,bias:0};
+const etease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+function etUpdate(dt){if(!ET.st||!simRunning)return;etT+=dt;const recipe=recipes[4],t=etT%ET_TOT;let st,power=0,flow=0,depth=0,pressure=0,bias=0,active=false;
+ if(t<3){st='챔버 진공 · 리크 체크';pressure=.02+.03*etease(t/3)}
+ else if(t<7){st='식각 가스 주입';flow=etease((t-3)/4);pressure=.22+.38*flow}
+ else if(t<9){st='RF 플라즈마 점화';power=etease((t-7)/2);flow=1;pressure=.62+.16*power;active=power>.25}
+ else if(t<25){const k=(t-9)/16;st='패턴 식각 진행';power=.88+.12*Math.sin(etT*6.5);flow=1;pressure=.76+.06*Math.sin(etT*2.1);depth=k;bias=.75+.25*Math.sin(etT*3.1);active=true}
+ else if(t<28){st='플라즈마 소등 · 퍼지';power=1-etease((t-25)/3);flow=1-etease((t-25)/3);pressure=.55*(1-etease((t-25)/3));depth=1}
+ else{st='대기 압력 회복 · 언로딩';power=0;flow=0;pressure=.02;depth=1}
+ const visualPower=power*(recipe.rf/650),actualFlow=flow*recipe.gas,actualPressure=pressure*(recipe.pressure/.76);etS.st=st;etS.power=recipe.rf*power;etS.flow=actualFlow;etS.depth=depth;etS.pressure=actualPressure;etS.bias=bias;
+ ET.plasmaMat.opacity=.03+visualPower*.20;ET.ring.scale.setScalar(.82+visualPower*.28+.03*Math.sin(etT*9));ET.sheath.scale.y=.55+visualPower*.85;ET.ring.rotation.z+=dt*.8;if(ET.coilMat)ET.coilMat.emissiveIntensity=.08+visualPower*(1.05+.25*Math.sin(etT*8));ET.st.rotation.y+=dt*(.20+visualPower*.70);ET.st.position.x=Math.sin(etT*.5)*.015*visualPower;ET.st.position.z=.2+Math.cos(etT*.4)*.012*visualPower;
+ const th=.018*(1-depth)+.0012;ET.sac.scale.y=th/.018;ET.sac.position.y=.080+th/2;ET.sac.material.opacity=.96-depth*.42;ET.patternMat.opacity=Math.min(1,depth*1.25);ET.patternMat.emissiveIntensity=.05+depth*1.05;
+ ET.ions.forEach(m=>{const on=active&&flow>.1;m.visible=on;if(!on)return;const f=((etT*.9+m.userData.ph)%1),y=2.08-f*.60,spread=.10+f*.20;m.position.set(Math.cos(m.userData.a)*m.userData.r*spread,y,.2+Math.sin(m.userData.a)*m.userData.r*spread);m.material.opacity=(.16+.60*visualPower)*(1-f*.55);m.scale.y=.7+visualPower*.7});ET.fill.scale.x=Math.max(.01,depth*.70);if(ET.lamps[3])ET.lamps[3].emissiveIntensity=active?1:.12;if(ET.lamps[2])ET.lamps[2].emissiveIntensity=((t<3)||(t>=25))&&Math.floor(etT*2)%2?1:.12;etD-=dt;if(etD<=0){etD=.25;etDraw()}}
+function etDraw(){const x=ET.dx;if(!x)return;const w=300,h=220;
+ x.fillStyle='#0a1a2e';x.fillRect(0,0,w,h);x.fillStyle='#1e5fa8';x.fillRect(0,0,w,30);
+ x.fillStyle='#fff';x.font='700 17px system-ui,Arial';x.textBaseline='middle';x.fillText('ICP Dry Etch · 패턴 식각',8,16);
+ const rows=[['상태',etS.st,'#ffd54a'],['RF 파워',Math.round(etS.power)+' W','#fff'],['바이어스 상대 지표',Math.round(etS.bias*100)+' %','#8fd0ff'],['가스 유량',Math.round(etS.flow)+' sccm','#8fd0ff'],['챔버 압력',etS.pressure.toFixed(2)+' Torr','#fff'],['식각 깊이',Math.round(etS.depth*480)+' nm','#7ef7c0'],['식각 진행',Math.round(etS.depth*100)+' %','#fff']];
+ rows.forEach((r,i)=>{const y=50+i*24;x.fillStyle='#9fb6c9';x.font='500 13px system-ui,Arial';x.fillText(r[0],10,y);x.fillStyle=r[2];x.font='700 14px system-ui,Arial';x.fillText(r[1],118,y)});
+ x.fillStyle='#8fa3b5';x.font='500 11px system-ui,Arial';x.fillText('교육용 시뮬레이션 표시값',10,206);
+ ET.dt.needsUpdate=true}
+
+function cvd(g ){
+ const WHT=0xf2f5f8,DRK=0x2a3038,NAV=0x1e2a38,SS=0x929da5,SIG_R=0xd93829,SIG_Y=0xf2b705,SIG_G=0x27ae60,BLU=0x1b6ca8;
+ // 좌측 컨트롤 캐비닛 (Applied Materials Producer SE)
+ B(g,'Left_Control_Cabinet',2.0,4.0,1.5,-4.0,2.05,0,WHT,{m:.12,r:.5} );
+ B(g,'Left_Upper_Door',1.7,1.6,.04,-4.0,3.1,.76,WHT,{m:.12} );
+ B(g,'Left_Lower_Door',1.7,1.5,.04,-4.0,1.1,.76,WHT,{m:.12} );
+ B(g,'Left_Vent_L',.65,.35,.03,-4.15,.55,.76,DRK,{m:.3} );
+ B(g,'Left_Vent_R',.65,.35,.03,-3.5,.55,.76,DRK,{m:.3} );
+ B(g,'Control_Panel_Display',.9,.65,.05,-3.55,2.45,.78,0x0a1a2e,{e:0x1e5fa8,r:.2} );
+ C(g,'E_Stop',.07,.06,-3.9,1.85,.8,SIG_R,{ax:'z',m:.1,e:0x5a0d0a} );
+ C(g,'Green_Btn',.045,.04,-3.65,1.85,.8,SIG_G,{ax:'z',m:.1,e:0x0a4a20} );
+ C(g,'Blue_Btn',.045,.04,-3.45,1.85,.8,BLU,{ax:'z',m:.1,e:0x0a2a5a} );
+ B(g,'Keyboard_Tray',1.3,.06,.4,-3.55,1.55,.95,DRK,{m:.3} );
+ // 시그널 타워
+ B(g,'Signal_Tower_Pole',.05,1.1,.05,-4.85,4.2,.3,gray );
+ [[SIG_R,0],[SIG_Y,.14],[SIG_G,.28]].forEach(([c,dy],i)=>C(g,'Signal_Tower_Lamp_'+(i+1),.06,.12,-4.85,4.8+dy,.3,c,{e:c,m:0,r:.25}));
+ // 중앙 메인 트랜스퍼/공정 챔버 클러스터
+ C(g,'Transfer_Chamber',1.5,1.3,0,1.9,.15,SS,{m:.9,r:.18,s:28} );
+ C(g,'Mainframe_Base',1.55,.5,0,.85,.15,WHT,{m:.15,r:.45,s:24} );
+ // 중앙 뷰포트
+ B(g,'Viewport_Window',.55,.55,.08,0,2.0,1.65,0x0a1018,{e:0x304050} );
+ B(g,'Viewport_Frame',.7,.7,.06,0,2.0,1.62,SS,{m:.8,r:.25} );
+ // 상부 공정 챔버 3기 (좌·중·우)
+ [[-1.8,.3],[0,.6],[1.8,.3]].forEach(([x,z],k)=>{
+  const n=k+1;
+  C(g,'Reaction_Chamber_'+n,1.0,1.1,x,2.8,z,SS,{m:.9,r:.18,s:28} );
+  C(g,'Chamber_Lid_'+n,1.1,.25,x,3.45,z,SS,{m:.88,r:.2,s:24} );
+  C(g,'Showerhead_Plate_'+n,.45,.08,x,2.55,z,gray,{m:.9} );
+  Tr(g,'Heater_Ring_'+n,.55,.05,x,2.2,z,0xff7a2f,{e:0x7a2a08} );
+  C(g,'Gas_Inlet_Manifold_'+n,.12,.55,x,3.7,z,SS,{m:.8,s:12} );
+  B(g,'Remote_Plasma_Unit_'+n,.5,.4,.5,x,4.15,z,WHT,{m:.15} );
+ });
+ // 챔버 상단 복잡한 배관·밸브
+ pipe(g,'Top_Gas_1',.05,1.2,-1.2,4.0,.8,PIPE_B,'y' );
+ pipe(g,'Top_Gas_2',.05,1.0,1.2,3.9,.6,PIPE_B,'y' );
+ pipe(g,'Top_Exhaust_1',.07,1.4,0,4.3,1.0,SS,'z' );
+ pipe(g,'Top_Exhaust_2',.06,1.1,2.0,3.8,.5,SS,'x' );
+ B(g,'Upper_Manifold_Box',1.2,.6,.9,0,4.4,.3,WHT,{m:.15} );
+ // 중앙 하부 캐비닛
+ for(let i=0;i<5;i++){
+  const x=-2.4+i*1.2;
+  B(g,'Lower_Cabinet_'+(i+1),1.1,1.1,1.5,x,.6,.2,WHT,{m:.12,r:.5} );
+  B(g,'Lower_Vent_'+(i+1),.5,.28,.03,x,.5,.95,DRK,{m:.3} );
+ }
+ // 우측 유틸리티 타워
+ B(g,'Right_Utility_Tower',1.6,3.8,1.4,3.8,2.0,.3,WHT,{m:.12,r:.5} );
+ B(g,'Right_Upper_Door',1.3,1.4,.04,3.8,3.0,1.0,WHT,{m:.12} );
+ B(g,'Right_Window',.35,.7,.04,3.8,2.3,1.02,0x1a2a3a,{t:.3,m:.1} );
+ B(g,'Right_Lower_Door',1.3,1.3,.04,3.8,1.0,1.0,WHT,{m:.12} );
+ // 우측 하단 펌프 모듈
+ B(g,'Pump_Module',1.3,.7,1.0,4.5,.4,.8,WHT,{m:.15} );
+ C(g,'Pump_Body',.35,.55,4.5,.55,1.0,0x5a6570,{m:.7,r:.35} );
+ // 측면 가스/냉각 배관
+ pipe(g,'Side_Coolant',.05,2.0,3.0,2.5,1.2,PIPE_B,'y' );
+ pipe(g,'Side_Gas_Line',.04,1.8,2.5,2.8,-.5,PIPE_B,'z' );
+ pipe(g,'Exhaust_Line',.08,2.2,4.2,1.5,-.3,PIPE_Y,'x' );
+ // 베이스 & 레벨링 풋
+ B(g,'Base_Plinth',9.5,.12,2.6,0,.06,0,NAV,{m:.2} );
+ [[-4.2,-1.0],[4.2,-1.0],[-4.2,1.0],[4.2,1.0],[-1.5,-1.0],[1.5,-1.0],[3.0,1.0]].forEach(([x,z],i)=>
+  C(g,'Leveling_Foot_'+(i+1),.1,.12,x,.06,z,DRK,{m:.5,s:12}));
+ // 후면 프레임
+ B(g,'Rear_Frame',9.0,.2,2.8,0,4.2,-1.3,NAV,{m:.2,r:.45} );
+ cvdBuild(g);return [11.0,5.8,0,.2]}
+/* ===== 5공정 CVD 동작 시뮬레이션: 웨이퍼 장입·전구체 공급·박막 성장 ===== */
+const CVD={anim:[],chambers:[],particles:[],lamps:{}};
+function cvdBuild(g){
+ const filmMat=new T.MeshStandardMaterial({color:0x6bd8e8,metalness:.48,roughness:.26,transparent:true,opacity:.12,emissive:0x145466,emissiveIntensity:.18});
+ const waferMat=new T.MeshStandardMaterial({color:0x586a7a,metalness:.78,roughness:.2,envMap:ENVMAP||null,envMapIntensity:1.25});
+ const particleMat=new T.MeshBasicMaterial({color:0x8feaff,transparent:true,opacity:.78,blending:T.AdditiveBlending,depthWrite:false});
+ const add=(geo,mt,x,y,z,name,parent)=>{const m=new T.Mesh(geo,mt);m.position.set(x,y,z);m.name=name;(parent||g).add(m);CVD.anim.push(m);return m};
+ for(let i=1;i<=3;i++){
+  const chamber=g.getObjectByName('Reaction_Chamber_'+i),lid=g.getObjectByName('Chamber_Lid_'+i),x=chamber.position.x,z=chamber.position.z;
+  chamber.material=chamber.material.clone();chamber.material.transparent=true;chamber.material.opacity=.17;chamber.material.depthWrite=false;chamber.material.side=T.DoubleSide;chamber.renderOrder=2;
+  lid.material=lid.material.clone();lid.material.transparent=true;lid.material.opacity=.28;lid.material.depthWrite=false;lid.material.side=T.DoubleSide;lid.renderOrder=2;
+  const stage=new T.Group();stage.name='CVD_Wafer_Stage_'+i;stage.position.set(x,2.34,z);g.add(stage);CVD.anim.push(stage);
+  add(new T.CylinderGeometry(.43,.43,.035,64),mat(0x424d59,{m:.75,r:.28}),0,0,0,'CVD_Heated_Pedestal_'+i,stage);
+  add(new T.CylinderGeometry(.395,.395,.012,64),waferMat,0,.027,0,'CVD_Silicon_Wafer_'+i,stage);
+  const film=add(new T.CylinderGeometry(.38,.38,.004,64),filmMat.clone(),0,.037,0,'CVD_Thin_Film_'+i,stage);film.material=filmMat.clone();film.material.opacity=.08;CVD.chambers.push({stage,film,heater:g.getObjectByName('Heater_Ring_'+i),rf:g.getObjectByName('Remote_Plasma_Unit_'+i),x,z,i});
+  for(let j=0;j<18;j++){
+   const m=add(new T.SphereGeometry(.032,10,8),particleMat.clone(),0,0,0,'CVD_Precursor_'+i+'_'+j);m.userData={ch:i-1,j};m.visible=false;CVD.particles.push(m);
+  }
+ }
+ const dc=document.createElement('canvas');dc.width=300;dc.height=220;CVD.dx=dc.getContext('2d');CVD.dt=new T.CanvasTexture(dc);CVD.dt.encoding=T.sRGBEncoding;
+ const display=new T.Mesh(new T.PlaneGeometry(.9,.65),new T.MeshBasicMaterial({map:CVD.dt,toneMapped:false}));display.name='CVD_Status_Display';display.position.set(-3.55,2.45,.815);g.add(display);CVD.anim.push(display);CVD.g=g;
+}
+let cvdT=0,cvdD=0;const CVDS={st:'',temp:0,flow:0,thick:0,pressure:0};
+function cvdUpdate(dt){if(!CVD.g||!simRunning)return;const recipe=recipes[5];cvdT+=dt;const tot=19+recipe.duration,t=cvdT%tot,targetThick=Math.min(1,(recipe.temperature/400)*(recipe.flow/80));let st,temp=25,flow=0,thick=0,pressure=.02,active=false;
+ if(t<3){st='웨이퍼 장입 · 챔버 준비';temp=25;pressure=.02+.10*(t/3)}
+ else if(t<7){st='챔버 진공 · 온도 상승';temp=25+(recipe.temperature-25)*((t-3)/4);pressure=.12+(recipe.pressure-.12)*((t-3)/4)}
+ else if(t<10){st='전구체 가스 안정화';temp=recipe.temperature;flow=(recipe.flow/80)*(t-7)/3;pressure=recipe.pressure}
+ else if(t<10+recipe.duration){st='CVD 박막 성장 진행';temp=recipe.temperature+4*Math.sin((t-10)/recipe.duration*Math.PI);flow=recipe.flow/80;thick=Math.min(targetThick,((t-10)/recipe.duration)*targetThick);pressure=recipe.pressure;active=true}
+ else if(t<13+recipe.duration){st='전구체 차단 · 퍼지';const purge=t-(10+recipe.duration);temp=recipe.temperature-80*(purge/3);flow=(recipe.flow/80)*(1-purge/3);thick=targetThick;pressure=recipe.pressure*(1-.2*purge/3)}
+ else{st='냉각 · 웨이퍼 언로딩';const cool=(t-(13+recipe.duration))/6;temp=(recipe.temperature-80)+((105-recipe.temperature)*cool);flow=0;thick=targetThick;pressure=recipe.pressure*.8+(.08-recipe.pressure*.8)*cool}
+ CVDS.st=st;CVDS.temp=temp;CVDS.flow=flow;CVDS.thick=thick;CVDS.pressure=pressure;
+ CVD.chambers.forEach((c,k)=>{const phase=(k/3)*.12,local=Math.max(0,Math.min(1,(thick-phase*targetThick)/(Math.max(.001,targetThick)*(1-phase))));c.stage.rotation.y+=dt*(.18+flow*.22);c.film.material.opacity=.08+local*.76;c.film.material.emissiveIntensity=.18+local*.36;if(c.heater){c.heater.material.emissive=new T.Color(0xff7a2f);c.heater.material.emissiveIntensity=.12+(temp/400)*(.45+.18*Math.sin(cvdT*3+k))}if(c.rf){c.rf.material.emissive=new T.Color(0x218ac0);c.rf.material.emissiveIntensity=active?.45+.25*Math.sin(cvdT*7+k):.04}});
+ CVD.particles.forEach(m=>{const c=CVD.chambers[m.userData.ch],j=m.userData.j,on=flow>.06&&t>=7&&t<10+recipe.duration;m.visible=on;if(on){const f=(cvdT*.62+j/18)%1,angle=j*2.399+cvdT*.22,r=.08+(j%4)*.075;m.position.set(c.x+Math.cos(angle)*r,3.18-f*.78,c.z+Math.sin(angle)*r);m.scale.setScalar(.65+.5*Math.sin(cvdT*5+j))}});
+ CVD.lamps[3]&&(CVD.lamps[3].emissiveIntensity=active?1:.12);CVD.lamps[2]&&(CVD.lamps[2].emissiveIntensity=(t<3||t>=10+recipe.duration)&&Math.floor(cvdT*2)%2?1:.12);cvdD-=dt;if(cvdD<=0){cvdD=.3;cvdDraw()}}
+function cvdDraw(){const x=CVD.dx;if(!x)return;const w=300,h=220;x.fillStyle='#0a1a2e';x.fillRect(0,0,w,h);x.fillStyle='#1e5fa8';x.fillRect(0,0,w,30);x.fillStyle='#fff';x.font='700 16px system-ui,Arial';x.textBaseline='middle';x.fillText('Producer SE · CVD 공정',8,16);
+ const rows=[['상태',CVDS.st,'#ffd54a'],['웨이퍼 온도',Math.round(CVDS.temp)+' °C','#fff'],['전구체 유량',Math.round(CVDS.flow*80)+' sccm','#8fd0ff'],['챔버 압력',CVDS.pressure.toFixed(2)+' Torr','#fff'],['박막 두께',Math.round(CVDS.thick*320)+' nm','#7ef7c0'],['성장 진행',Math.round(CVDS.thick*100)+' %','#fff']];
+ rows.forEach((r,i)=>{const y=48+i*25;x.fillStyle='#9fb6c9';x.font='500 12px system-ui,Arial';x.fillText(r[0],9,y);x.fillStyle=r[2];x.font='700 13px system-ui,Arial';x.fillText(r[1],112,y)});x.fillStyle='#8fa3b5';x.font='500 10px system-ui,Arial';x.fillText('교육용 시뮬레이션 표시값',10,208);CVD.dt.needsUpdate=true}
+function cvdSetup(){const g=CVD.g;if(!g)return;CVD.anim.forEach(o=>o.matrixAutoUpdate=true);g.traverse(o=>{if(o.isMesh&&o.name.startsWith('Signal_Tower_Lamp_')){const i=+o.name.slice(-1);o.material=o.material.clone();o.material.color.multiplyScalar(.35);o.material.emissiveIntensity=.12;CVD.lamps[i]=o.material}});cvdUpdate(0);cvdDraw()}
+
+/* ===== 공정별 동적 제어 모델: 개념 시뮬레이션 전용 ===== */
+const PROC={
+ 1:{name:'결정 성장',fields:[['growth','인상 속도',.2,1.8,.1,0.8,'상대'],['heater','히터 출력',40,100,1,72,'%']],defaults:{growth:.8,heater:72}},
+ 2:{name:'열산화',fields:[['temperature','온도 설정',800,1200,10,1000,'°C'],['gas','산화 가스 유량',0,100,1,65,'%']],defaults:{temperature:1000,gas:65}},
+ 3:{name:'포토리소그래피',fields:[['scan','스캔 속도',.2,2,.1,1.0,'상대'],['dose','노광량',20,100,1,65,'%'],['focus','초점 보정',-1,1,.05,0,'상대']],defaults:{scan:1,dose:65,focus:0}},
+ 4:{name:'건식 식각',fields:[['rf','RF 파워',100,1000,10,650,'W'],['gas','가스 유량',10,150,1,80,'sccm'],['pressure','챔버 압력',.05,1,.01,.45,'Torr']],defaults:{rf:650,gas:80,pressure:.45}},
+ 5:{name:'CVD 박막 증착',fields:[['temperature','웨이퍼 온도',250,650,5,400,'°C'],['flow','전구체 유량',5,160,1,80,'sccm'],['pressure','챔버 압력',.05,1,.01,.24,'Torr'],['duration','증착 시간',5,30,1,14,'초']],defaults:{temperature:400,flow:80,pressure:.24,duration:14}},
+ 6:{name:'PVD 스퍼터링',fields:[['power','타깃 전력',100,1200,10,700,'W'],['pressure','챔버 압력',.02,.8,.01,.18,'Torr'],['rotation','웨이퍼 회전',2,30,1,12,'rpm']],defaults:{power:700,pressure:.18,rotation:12}},
+ 7:{name:'EDS 웨이퍼 검사',fields:[['test','검사 속도',1,12,1,6,'die/s'],['temperature','척 온도',20,150,1,25,'°C'],['contact','접촉력',10,100,1,55,'%']],defaults:{test:6,temperature:25,contact:55}},
+ 8:{name:'와이어 본딩',fields:[['bond','본딩 속도',1,10,1,5,'bond/s'],['heater','스테이지 온도',80,240,5,150,'°C'],['ultrasonic','초음파 출력',10,100,1,55,'%']],defaults:{bond:5,heater:150,ultrasonic:55}}
+};
+const recipes={};Object.keys(PROC).forEach(n=>recipes[n]={...PROC[n].defaults});
+let simRunning=true,ctlProcess=0,graphAccum=0;
+const histories={};for(let n=1;n<=8;n++)histories[n]=[];
+const DYN={time:{},litho:null,pvd:[],prober:null,bonder:null};
+function dynamicBuild(){
+ const group=n=>scene.children.find(g=>g.userData&&g.userData.process===n),add=(g,geo,mt,x,y,z,name)=>{const m=new T.Mesh(geo,mt);m.name=name;m.position.set(x,y,z);m.userData.equipmentId=g.userData?.process;g.add(m);return m};
+ const g3=group(3),waferMat=new T.MeshStandardMaterial({color:0x526879,metalness:.38,roughness:.32,envMap:ENVMAP||null,envMapIntensity:.8});
+ const lithStage=new T.Group();lithStage.name='LITHO_Animated_Stage';lithStage.position.set(0,1.23,.15);g3.add(lithStage);DYN.litho=lithStage;
+ const lithWafer=add(lithStage,new T.CylinderGeometry(.43,.43,.018,64),waferMat,0,0,0,'LITHO_Wafer');
+ const scanStripe=add(lithStage,new T.BoxGeometry(.74,.008,.032),new T.MeshBasicMaterial({color:0x39e4ff,transparent:true,opacity:.95,blending:T.AdditiveBlending,depthWrite:false}),0,.014,-.35,'LITHO_Active_Scan_Stripe');DYN.litho.userData.scanStripe=scanStripe;
+ const scanBeam=add(g3,new T.BoxGeometry(.56,.012,.075),new T.MeshBasicMaterial({color:0x70d8ff,transparent:true,opacity:.35,blending:T.AdditiveBlending,depthWrite:false}),0,1.25,.15,'LITHO_Exposure_Slit');DYN.litho.userData.beam=scanBeam;
+ const reticle=add(g3,new T.BoxGeometry(.62,.025,.5),new T.MeshStandardMaterial({color:0x263746,metalness:.45,roughness:.3}),0,2.72,.15,'LITHO_Reticle_Stage');DYN.litho.userData.reticle=reticle;
+ for(let i=-2;i<=2;i++){const pattern=new T.Mesh(new T.BoxGeometry(.42,.006,.008),new T.MeshBasicMaterial({color:0x45c9ff}));pattern.name='LITHO_Reticle_Pattern_'+i;pattern.position.set(i*.09,.016,0);reticle.add(pattern)}
+ const g6=group(6);DYN.pvd=[];
+ [[-2.3,-.5],[2.3,-.5],[0,-2.4]].forEach(([x,z],k)=>{const wm=new T.MeshStandardMaterial({color:0x526879,metalness:.48,roughness:.3});const wafer=add(g6,new T.CylinderGeometry(.43,.43,.018,48),wm,x,.68,z,'PVD_Wafer_'+(k+1));const fm=new T.MeshStandardMaterial({color:0xb6c6d5,metalness:.65,roughness:.25,transparent:true,opacity:.05,depthWrite:false,emissive:0x25415a,emissiveIntensity:.08});const film=add(g6,new T.CylinderGeometry(.43,.43,.006,48),fm,x,.694,z,'PVD_Thin_Film_'+(k+1));film.renderOrder=3;const plume=[];for(let j=0;j<10;j++){const m=add(g6,new T.SphereGeometry(.032,10,8),new T.MeshBasicMaterial({color:0xffc46b,transparent:true,opacity:.8,blending:T.AdditiveBlending,depthWrite:false}),x,.9,z,'PVD_Sputter_Atom_'+(k+1)+'_'+j);plume.push(m)}DYN.pvd.push({x,z,wafer,film,target:g6.getObjectByName('Target_Plate_'+(k+1)),mag:g6.getObjectByName('Magnetron_Motor_'+(k+1)),plume,k})});
+ const g7=group(7),chuckGroup=new T.Group();chuckGroup.name='Probe_Chuck_Assembly';g7.add(chuckGroup);const chuck=g7.getObjectByName('Wafer_Chuck_Stage'),wafer7=g7.getObjectByName('Wafer_On_Chuck');chuck.parent.remove(chuck);wafer7.parent.remove(wafer7);chuckGroup.add(chuck);chuckGroup.add(wafer7);wafer7.material=wafer7.material.clone();
+ const dies=[];for(let row=0;row<3;row++)for(let col=0;col<3;col++){const dm=new T.Mesh(new T.BoxGeometry(.075,.003,.075),new T.MeshStandardMaterial({color:0x8395a1,metalness:.3,roughness:.45,emissive:0x071018}));dm.name='Probe_Die_'+(row*3+col+1);dm.position.set((col-1)*.105,2.344,.3+(row-1)*.105);chuckGroup.add(dm);dies.push(dm)}
+ const oldNeedle=g7.getObjectByName('Probe_Needle_Array');if(oldNeedle)oldNeedle.visible=false;const probeAssembly=new T.Group();probeAssembly.name='Probe_Contact_Assembly';g7.add(probeAssembly);['Probe_Card_Ring','Probe_Card'].forEach(n=>{const o=g7.getObjectByName(n);if(o){o.parent.remove(o);probeAssembly.add(o)}});const pins=[];for(let row=0;row<3;row++)for(let col=0;col<3;col++){const pin=add(probeAssembly,new T.CylinderGeometry(.006,.003,.22,6),new T.MeshStandardMaterial({color:0xd6b25a,metalness:.85,roughness:.22}), (col-1)*.025,2.65,.3+(row-1)*.025,'Probe_Pin_'+(row*3+col+1));pins.push(pin)}DYN.prober={chuck:chuckGroup,needle:probeAssembly,wafer:wafer7,head:g7.getObjectByName('Tester_Head'),dies,pins,t:0,scan:0};
+ const g8=group(8),head=g8.getObjectByName('Bond_Head'),cap=g8.getObjectByName('캐필러리'),tableMesh=g8.getObjectByName('XY_Table'),heater=g8.getObjectByName('Heater_Block'),lead=g8.getObjectByName('Leadframe'),spool=g8.getObjectByName('Wire_Spool');head.remove(cap);head.add(cap);cap.position.set(0,-.68,.45);
+ const workpiece=new T.Group();workpiece.name='Bond_XY_Workpiece';workpiece.position.copy(tableMesh.position);g8.add(workpiece);for(const o of [tableMesh,heater,lead]){const pos=o.position.clone();o.parent.remove(o);workpiece.add(o);o.position.copy(pos).sub(workpiece.position)}
+ const bondSites=[];for(const x of [-.1,.1]){const ball=new T.Mesh(new T.SphereGeometry(.018,12,8),new T.MeshStandardMaterial({color:0xd6af57,metalness:.85,roughness:.2,emissive:0x241500}));ball.position.set(x,.165,.05);ball.name='Wire_Bond_Site';workpiece.add(ball);bondSites.push(ball)}
+ const wireGeom=new T.BufferGeometry(),wireArray=new Float32Array(27);wireGeom.setAttribute('position',new T.BufferAttribute(wireArray,3));const wire=new T.Line(wireGeom,new T.LineBasicMaterial({color:0xffdf83,transparent:true,opacity:.95}));wire.name='BOND_Animated_Wire';g8.add(wire);const wireSegMat=new T.MeshStandardMaterial({color:0xffd56a,metalness:.72,roughness:.2,emissive:0x704b08,emissiveIntensity:.38}),wireSegGeo=new T.CylinderGeometry(.007,.007,1,6),wireSegments=[];for(let i=0;i<8;i++)wireSegments.push(add(g8,wireSegGeo,wireSegMat,0,0,0,'Bond_Wire_Loop_Segment_'+(i+1)));DYN.bonder={head,table:workpiece,tableMesh,heater,lead,spool,cap,wire,wireSegments,bondSites,capBaseX:0,capBaseY:-.68,capBaseZ:.45,t:0};
+}
+function dynamicUpdate(dt){if(!simRunning)return;const r=n=>recipes[n];
+ if(DYN.litho){const q=r(3),t=(DYN.time[3]=(DYN.time[3]||0)+dt*q.scan),phase=(t%8)/8,sweep=phase<.5?phase*2:2-phase*2,row=Math.floor(t/8)%3;DYN.litho.position.x=(sweep-.5)*.24;DYN.litho.position.z=.15+(row-1)*.08;const focus=Math.max(0,Math.min(1,(q.focus+1)/2));DYN.litho.userData.beam.material.opacity=.25+.68*(q.dose/100)*(.35+.65*focus);DYN.litho.userData.beam.scale.x=.8+.5*focus;DYN.litho.userData.beam.material.color.setRGB(.25+.5*focus,.55+.35*focus,1);const stripe=DYN.litho.userData.scanStripe;stripe.position.z=-.35+.70*sweep;stripe.material.opacity=.65+.3*(.5+.5*Math.sin(t*7))}
+ const pvdT=DYN.pvd.length?(DYN.time[6]=(DYN.time[6]||0)+dt):0;DYN.pvd.forEach((c,i)=>{const q=r(6),phase=(pvdT%12)/12,deposit=Math.max(0,Math.min(1,(phase-.12)/.68));c.wafer.rotation.y+=dt*q.rotation*.16;c.film.rotation.y=c.wafer.rotation.y;c.film.material.opacity=.05+.58*deposit;c.film.material.emissiveIntensity=.05+.2*deposit;c.mag.rotation.y+=dt*(.5+q.power/700);if(c.target&&c.target.material.emissive)c.target.material.emissiveIntensity=.08+q.power/1200*(.6+.3*Math.sin(pvdT*8+i));const sputtering=phase>=.12&&phase<.92;c.plume.forEach((m,j)=>{const f=(pvdT*.65+j/10+i*.13)%1,ang=j*2.4+pvdT*.4,rad=.06+f*.14;m.position.set(c.x+Math.cos(ang)*rad,2.45-f*1.75,c.z+Math.sin(ang)*rad);m.visible=sputtering&&f<.995;m.material.opacity=(.18+.62*q.power/1200)*(1-f*.5)*(.75+q.pressure)})});
+ if(DYN.prober){const q=r(7),d=DYN.prober,t=(DYN.time[7]=(DYN.time[7]||0)+dt),run=t*q.test/24,phase=run%1,scan=phase*9,die=Math.min(8,Math.floor(scan)),slot=scan-die,row=Math.floor(die/3),col=die%3,touch=slot<.6?Math.sin(Math.PI*slot/.6):0;d.chuck.position.x=Math.sin(t*q.test*.25)*.12;d.chuck.position.z=Math.cos(t*q.test*.25)*.08;d.needle.position.x=d.chuck.position.x+(col-1)*.105;d.needle.position.z=d.chuck.position.z+(row-1)*.105;d.needle.position.y=-.22*touch;d.head.position.y=4.2-.12*touch;const heat=Math.max(0,Math.min(1,(q.temperature-20)/130));d.wafer.material.emissive.setRGB(.22*heat,.06*heat,.01*heat);d.wafer.material.emissiveIntensity=.8;d.dies.forEach((m,i)=>{m.material.emissive.setHex(i===die&&touch>.3?0x174020:0x071018);m.material.color.setHex(i===die?0x82d49a:0x8395a1)});d.scan=phase}
+ if(DYN.bonder){const q=r(8),d=DYN.bonder,t=(DYN.time[8]=(DYN.time[8]||0)+dt),phase=(t*q.bond)%1,contact=phase<.18||(phase>=.50&&phase<.68),site=phase<.32?0:1,tx=site===0?-.1:.1,previousTx=-tx,press=contact?.08:0;d.table.position.x=Math.sin(t*q.bond*.45)*.12;d.table.position.z=.25+Math.cos(t*q.bond*.45)*.06;d.head.position.x=d.table.position.x+tx;d.head.position.y=2.1-press;d.cap.position.y=d.capBaseY+press;d.cap.position.x=d.capBaseX+(contact?.008*(q.ultrasonic/100)*Math.sin(t*90):0);d.spool.rotation.z+=dt*q.bond*.8;d.heater.material.emissiveIntensity=.10+.5*Math.max(0,Math.min(1,(q.heater-80)/160));d.cap.material.emissive.setHex(contact?0x9b6b19:0x17120a);d.cap.material.emissiveIntensity=contact?.3+.55*q.ultrasonic/100:.08;d.bondSites.forEach((b,i)=>{b.material.emissiveIntensity=contact&&i===site?1.1:.12});d.wire.material.opacity=contact?.9:.75;const a=new T.Vector3(d.head.position.x+d.cap.position.x,d.head.position.y+d.cap.position.y-.15,d.head.position.z+d.cap.position.z),b=new T.Vector3(d.table.position.x+previousTx,d.table.position.y+.165,d.table.position.z+.05),arr=d.wire.geometry.attributes.position.array,arch=contact?.045:.14,points=[];for(let i=0;i<=8;i++){const u=i/8,p=a.clone().lerp(b,u);p.y+=arch*4*u*(1-u);points.push(p);arr[i*3]=p.x;arr[i*3+1]=p.y;arr[i*3+2]=p.z}for(let i=0;i<8;i++){const seg=d.wireSegments[i],delta=points[i+1].clone().sub(points[i]),length=delta.length();seg.position.copy(points[i]).add(points[i+1]).multiplyScalar(.5);seg.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());seg.scale.set(1,length,1)}d.wire.geometry.attributes.position.needsUpdate=true;d.wire.geometry.computeBoundingSphere()}
+}
+function collectProcessValue(n){if(n===1)return Math.max(0,Math.min(100,(czS.L-CZ_SEED)/CZ_PMAX*100));if(n===2)return OX.el?oxS.nm:0;if(n===3)return ((DYN.time[3]||0)%12)/12*100;if(n===4)return etS.depth*100;if(n===5)return CVDS.thick*100;if(n===6)return ((DYN.time[6]||0)%12)/12*100;if(n===7)return (DYN.prober?.scan||0)*100;if(n===8)return ((DYN.time[8]||0)*recipes[8].bond%1)*100;return 0}
+function graphDraw(){const c=$('recipeGraph'),x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);x.fillStyle='#0b1420';x.fillRect(0,0,w,h);x.strokeStyle='rgba(150,180,210,.22)';x.lineWidth=1;for(let i=1;i<5;i++){x.beginPath();x.moveTo(32,i*h/5);x.lineTo(w-8,i*h/5);x.stroke()}x.fillStyle='#b7c8d7';x.font='16px system-ui';x.fillText('최근 시뮬레이션 공정 응답 · 교육용 가상 데이터',12,22);const a=histories[ctlProcess]||[];if(a.length<2){x.fillText('데이터 수집 중…',w/2-50,h/2);return}const vals=a.map(v=>v.v),lo=Math.min(...vals),hi=Math.max(...vals),range=Math.max(1,hi-lo);x.strokeStyle='#52d7ee';x.lineWidth=3;x.beginPath();a.forEach((v,i)=>{const px=32+i*(w-44)/(a.length-1),py=h-22-(v.v-lo)/range*(h-62);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();x.fillStyle='#fff';x.fillText('실시간 공정 응답값 · 현재 '+vals.at(-1).toFixed(1),12,h-8)}
+function sampleGraphs(dt){graphAccum+=dt;if(graphAccum<.35)return;const step=graphAccum;graphAccum=0;for(let n=1;n<=8;n++){const a=histories[n];a.push({t:Date.now(),v:collectProcessValue(n)});if(a.length>100)a.shift()}if($('ctlui').classList.contains('open'))graphDraw()}
+
+function pvd(g ){
+ efem(g,0,1.7,5.2,2 );
+ C(g,'Transfer_Chamber',1.3,1.0,0,1.4,-.4,METAL,{s:12,m:.7} );C(g,'Mainframe_Base',1.25,.7,0,.35,-.4,white,{s:12} );
+ [[-2.3,-.5],[2.3,-.5],[0,-2.4]].forEach(([x,z],k )=>{const n=k+1;
+  C(g,'Chamber_Body_'+n,.9,1.0,x,.5,z,METAL,{m:.8} );C(g,'Sputter_Chamber_Wall_'+n,.9,.7,x,1.35,z,steel,{m:.8,r:.25} );
+  D(g,'Chamber_Dome_'+n,.9,x,1.7,z,METAL,{m:.8,r:.2} );C(g,'Target_Plate_'+n,.5,.08,x,2.6,z,0xd6b25a,{m:.9,r:.25} );
+  C(g,'Magnetron_Housing_'+n,.4,.5,x,2.95,z,dark,{m:.5} );B(g,'Magnetron_Motor_'+n,.3,.4,.3,x,3.4,z,gray )} );
+ C(g,'Cryopump',.45,1.4,-4.0,.7,-.8,0xd0a840,{m:.7,r:.3} );B(g,'DC_Power_Supply',1.0,1.6,.8,4.1,.8,-1.2,EQC );
+ pipe(g,'Vacuum_Line',.1,1.8,-3.1,1.0,-.8,PIPE_Y,'x' );tower(g,2.6,2.3,1.0 );
+ return [9.6,6.2,0,-.5]}
+function prober(g ){
+ B(g,'Granite_Base',3.8,.9,3.0,0,.45,0,0x5a626b,{m:.1,r:.3} );B(g,'Prober_Frame',3.4,1.3,2.6,0,1.55,0,white );
+ C(g,'Wafer_Chuck_Stage',.55,.12,0,2.26,.3,steel,{m:.8} );C(g,'Wafer_On_Chuck',.45,.02,0,2.33,.3,0x6d7890,{m:.9,r:.15} );
+ Tr(g,'Probe_Card_Ring',.62,.05,0,2.75,.3,0x2e8b57,{m:.3} );C(g,'Probe_Card',.6,.05,0,2.8,.3,0x2e8b57,{m:.2} );
+ C(g,'Probe_Needle_Array',.08,.2,0,2.65,.3,0xd0a840,{rt:.01,m:.9,s:10} );
+ [-1.5,1.5].forEach((x,i )=>B(g,'Test_Head_Support_'+(i+1 ),.3,1.8,.3,x,3.0,.3,gray ) );
+ B(g,'Tester_Head',2.8,1.2,1.7,0,4.2,.3,EQC );B(g,'Tester_Interface_Ring',1.2,.1,1.2,0,3.55,.3,dark );
+ B(g,'Loader_Unit',1.5,1.8,2.2,2.9,.9,.2,white );B(g,'Wafer_Cassette',.5,.6,.5,2.9,2.1,.9,0xf0a830 );
+ C(g,'Alignment_Microscope',.12,.7,-1.0,3.0,.9,dark,{m:.6} );
+ B(g,'Monitor',.8,.55,.06,-2.7,1.8,.6,0x0a1a2e,{e:0x1e5fa8} );B(g,'Monitor_Arm',.1,1.2,.1,-2.7,1.1,.6,gray );
+ tower(g,-1.4,1.0,-1.1 );
+ return [7.4,3.6,.6]}
+function bonder(g ){
+ const CR=0xdadad3,GR2=0xb8bcc0,BLU=0x2a4fb0,YEL=0xf2c200,DKK=0x1b1f24;
+ B(g,'Base_Cabinet',4.0,.82,2.0,0,.53,0,CR,{m:.1,r:.55} );
+ [-1.3,0,1.3].forEach((x,i )=>{B(g,'Base_Cabinet_Door_'+(i+1 ),1.22,.7,.03,x,.53,1.01,CR,{m:.1,r:.55} );
+  B(g,'Warning_Label_'+(i+1 ),.2,.1,.01,x-.3,.75,1.03,YEL,{m:0,r:.8} )} );
+ B(g,'Cabinet_Vent',.45,.4,.02,1.3,.5,1.03,DKK,{m:.2} );B(g,'Cabinet_Port',.28,.28,.02,0,.45,1.03,DKK,{m:.2} );B(g,'Cabinet_Handle_Plate',.16,.22,.02,-1.3,.5,1.03,DKK,{m:.2} );
+ [[-1.7,-.8],[1.7,-.8],[-1.7,.8],[1.7,.8]].forEach(([x,z],i )=>{C(g,'Caster_'+(i+1 ),.09,.08,x,.1,z,DKK,{ax:'x',m:.3} );C(g,'Caster_Stem_'+(i+1 ),.03,.1,x,.2,z,GR2,{m:.8} )} );
+ B(g,'Machine_Deck',4.2,.12,2.2,0,1.0,0,0xcfd0cc,{m:.15,r:.5} );
+ B(g,'Blue_Stripe',4.2,.13,.02,0,1.0,1.11,BLU,{m:.1,r:.5} );B(g,'Blue_Stripe_L',.02,.13,2.2,-2.11,1.0,0,BLU,{m:.1,r:.5} );B(g,'Blue_Stripe_R',.02,.13,2.2,2.11,1.0,0,BLU,{m:.1,r:.5} );
+ B(g,'Base_Table',3.8,.04,1.9,0,.1,0,DKK,{m:.3} );
+ B(g,'XY_Table',1.9,.05,1.1,0,1.09,.25,0x3b4148,{m:.8,r:.3} );
+ B(g,'Heater_Block',.7,.1,.5,0,1.17,.3,YEL,{e:0xb88a00,m:.2,r:.4} );B(g,'Leadframe',.5,.02,.28,0,1.24,.3,0xe9e3a0,{m:.9,r:.2} );
+ B(g,'Input_Magazine',.35,.3,.6,-.95,1.2,.4,0xf0a830,{m:.1} );B(g,'Output_Magazine',.35,.3,.6,.95,1.2,.4,0xf0a830,{m:.1} );
+ // 좌측 개방형 도어 + 알루미늄 프레임
+ [-2.05,-1.35].forEach((x,i )=>B(g,'Aluminum_Post_'+(i+1 ),.07,1.4,.07,x,1.76,.45,GR2,{m:.9,r:.25} ) );
+ B(g,'Door_Glass_Left',.04,1.2,.85,-2.05,1.76,.0,0x9fc4e0,{t:.28,m:.1} );
+ B(g,'Left_Door_Frame_Top',.7,.06,.07,-1.7,2.43,.45,GR2,{m:.9,r:.25} );B(g,'Left_Door_Frame_Bottom',.7,.06,.07,-1.7,1.1,.45,GR2,{m:.9,r:.25} );
+ B(g,'Left_Door_Blue_Trim',.7,.06,.04,-1.7,1.14,.5,BLU,{m:.1} );
+ B(g,'Left_Door_Panel',.04,1.2,.8,-1.35,1.76,-.1,0x9fc4e0,{t:.25,m:.1} );
+ // 중앙 암흑색 갠트리 + 백색 패널
+ B(g,'Gantry_Frame',1.9,1.45,.55,-.1,1.8,-.55,DKK,{m:.3,r:.5} );
+ B(g,'Gantry_Panel_L',.7,.5,.03,-.55,1.55,-.26,0xe6e6e2,{m:.1} );B(g,'Gantry_Panel_R',.7,.5,.03,.4,1.55,-.26,0xe6e6e2,{m:.1} );
+ B(g,'Bond_Head',.85,.75,.55,-.1,2.1,-.15,0xe9e9e6,{m:.1,r:.5} );B(g,'Head_Warning_Label',.18,.18,.01,-.3,2.3,.13,YEL,{m:0,r:.8} );
+ C(g,'Transducer_Arm',.16,.5,-.1,1.65,.15,DKK,{m:.5,r:.35} );C(g,'Transducer_Arm_Lower',.11,.3,-.1,1.38,.15,0x2a2e34,{m:.6} );
+ C(g,'Microscope_Tube',.13,.55,.35,1.62,.15,DKK,{m:.5,r:.35} );C(g,'Microscope_Camera',.09,.25,.35,1.3,.15,0x2a2e34,{m:.6} );
+ C(g,'캐필러리',.05,.3,-.1,1.28,.3,0xd8d8d0,{m:.2} );(g.children.at(-1 ).geometry=new T.CylinderGeometry(.05,.012,.3,12 ) );
+ C(g,'Wire_Spool',.2,.12,-.35,2.62,-.1,0xd0a840,{ax:'z',m:.9} );B(g,'Spool_Bracket',.06,.4,.2,-.35,2.45,-.1,GR2,{m:.8} );
+ // 모니터 + 암
+ B(g,'Monitor_Arm',.1,.55,.1,.1,2.7,-.55,GR2,{m:.8} );
+ B(g,'Monitor',1.0,.7,.07,.1,3.15,-.55,DKK,{m:.2} );B(g,'Monitor_Screen',.9,.58,.02,.1,3.15,-.5,0xe9eef2,{e:0x8fa3b5,m:0,r:.3} );
+ // 우측 인클로저 + 조작 패널
+ B(g,'Right_Enclosure',1.35,1.55,1.2,1.45,1.8,-.2,0xe4e4e0,{m:.1,r:.5} );
+ B(g,'Window_Frame',1.05,1.2,.04,1.45,1.95,.41,GR2,{m:.8,r:.3} );B(g,'Window_Pane',.95,1.1,.03,1.45,1.95,.44,0x7d8a90,{m:.1,r:.2} );
+ B(g,'Keypad_Panel',1.2,.32,.55,1.45,1.22,.6,0xdcdcd8,{m:.1,r:.5} );
+ B(g,'Keypad_LCD',.4,.1,.02,1.3,1.3,.88,0x7e8a82,{e:0x394238,m:0} );
+ for(let i=0;i<9;i++ )B(g,'Keypad_Key_'+(i+1 ),.06,.04,.02,1.12+(i%3 )*.08,1.2+Math.floor(i/3 )*.05,.88,0xf0f0ec,{m:0} );
+ B(g,'Button_Red',.06,.05,.03,1.68,1.3,.88,0xc9302c,{e:0x5a0d0a,m:0} );B(g,'Button_Green',.06,.05,.03,1.68,1.22,.88,0x2fbf62,{e:0x0b4d22,m:0} );
+ C(g,'Emergency_Stop_Button',.045,.05,1.82,1.3,.88,0xc9302c,{ax:'z',m:.1} );
+ const ms=new T.Mesh(new T.SphereGeometry(.09,16,10 ),mat(DKK,{m:.3} ) );ms.name='Mouse';ms.scale.set(1,.5,1.3 );ms.position.set(.8,1.1,.9 );g.add(ms );
+ // 신호 타워
+ B(g,'Signal_Tower_Mast',.04,1.0,.04,-1.85,1.55,-.9,GR2,{m:.8} );tower(g,-1.85,2.45,-.9 );
+ return [4.4,2.4]}
+const EQ=[
+ {n:1,proc:'웨이퍼 제조',name:'초크랄스키 단결정 성장로',short:'단결정 성장로',eq:'Czochralski_Furnace',fn:czochralski,side:-1,z:-27},
+ {n:2,proc:'산화',name:'수직 산화로',short:'수직 산화로',eq:'Vertical_Oxidation_Furnace',fn:oxidation,side:-1,z:-9},
+ {n:3,proc:'포토리소그래피',name:'노광 장비',short:'노광 장비',eq:'Lithography_Scanner',fn:litho,side:-1,z:9},
+ {n:4,proc:'식각',name:'ICP Dry Etch',short:'ICP Dry Etch',eq:'ICP_Dry_Etcher',fn:etcher,side:-1,z:27},
+ {n:5,proc:'박막 증착',name:'Producer SE CVD',short:'Producer SE',eq:'Applied_Producer_SE',fn:cvd,side:1,z:-27},
+ {n:6,proc:'금속 배선',name:'PVD 스퍼터링 장비명',short:'PVD 스퍼터링',eq:'PVD_Sputtering',fn:pvd,side:1,z:-9},
+ {n:7,proc:'EDS 검사',name:'웨이퍼 프로버',short:'웨이퍼 프로버',eq:'Wafer_Prober',fn:prober,side:1,z:9},
+ {n:8,proc:'패키징',name:'와이어 본더',short:'와이어 본더',eq:'Wire_Bonder',fn:bonder,side:1,z:27}];
+function fitText(x,s,max,f,wt ){do{x.font=wt+' '+f+'px system-ui,Arial';f-=2}while(x.measureText(s ).width>max&&f>16 )}
+function place(d ){
+ const g=new T.Group( );g.name='EQ0'+d.n+'_'+d.eq;
+ const [w,dp,cx=0,cz=0]=d.fn(g );const ow=w+1,od=dp+1;
+ [[cx,cz-od/2,ow,.12],[cx,cz+od/2,ow,.12],[cx-ow/2,cz,.12,od],[cx+ow/2,cz,.12,od]].forEach(([x,z,a,b] )=>B(g,'Safety_Zone_Line',a,.02,b,x,.011,z,SAFE,{m:0,r:.8} ) );
+ // equipment ID stand (floor-standing label )
+ const sz=cz+od/2+.8;C(g,'ID_Stand_Post',.03,.9,0,.45,sz,gray,{s:8} );B(g,'ID_Stand_Foot',.5,.04,.4,0,.02,sz,dark );
+ const lt=tex(512,200,(x,w,h )=>{x.fillStyle='#10202e';x.fillRect(0,0,w,h );x.fillStyle='#f2c200';x.font='700 120px system-ui,Arial';x.textBaseline='middle';x.fillText('0'+d.n,24,h/2+4 );
+  x.fillStyle='#fff';fitText(x,d.short,330,40,'700' );x.fillText(d.short,150,76 );x.fillStyle='#9fb6c9';x.font='500 28px system-ui,Arial';x.fillText(d.proc,150,132 )} );
+ const pl=new T.Mesh(new T.PlaneGeometry(1.3,.5 ),new T.MeshBasicMaterial({map:lt,side:T.DoubleSide} ) );pl.name='ID_Label_Plate';pl.position.set(0,1.05,sz );pl.rotation.x=-.3;g.add(pl );
+ g.position.set(d.side*(HW-3.4 ),0,d.z );g.rotation.y=d.side<0?Math.PI/2:-Math.PI/2;
+ g.userData={process:d.n,processName:d.proc,equipment:d.name};
+ {const px=g.position.x,pz=g.position.z,wp=(lx,lz )=>d.side<0?[px+lz,pz-lx]:[px-lz,pz+lx];
+  const a=wp(cx-w/2,cz-dp/2 ),b=wp(cx+w/2,cz+dp/2 ),s0=wp(0,sz );
+  COL.push({x0:Math.min(a[0],b[0] ),x1:Math.max(a[0],b[0] ),z0:Math.min(a[1],b[1] ),z1:Math.max(a[1],b[1] )} );
+  COL.push({x0:s0[0]-.3,x1:s0[0]+.3,z0:s0[1]-.3,z1:s0[1]+.3} );
+  // 중앙 통로 → 장비 전면 황색 유도선(점선 + 화살표)
+  const fr=wp(cx+Math.min(.9,ow/2-.3 ),cz+od/2+.05 ),gx0=d.side*.95,gx1=fr[0]-d.side*.1,gz=fr[1],glen=Math.abs(gx1-gx0 );
+  for(let t=0;t+.9<=glen-.9;t+=1.4 )B(env,'Guide_Line_0'+d.n,.9,.02,.14,gx0+d.side*(t+.45 ),.012,gz,SAFE,{m:0,r:.8} );
+  const ar=add(env,'Guide_Arrow_0'+d.n,new T.CircleGeometry(.4,3,d.side>0?0:Math.PI ),gx1-d.side*.45,.013,gz,SAFE,{m:0,r:.8} );ar.rotation.x=-Math.PI/2}
+ g.traverse(o=>{if(o.isMesh )o.userData.equipmentId=d.n} );scene.add(g );
+ // wall banner
+ const st=tex(1024,224,(x,w,h )=>{x.fillStyle='#f4f7fa';x.fillRect(0,0,w,h );x.fillStyle='#0f5fa8';x.fillRect(0,0,200,h );x.fillStyle='#fff';x.font='700 120px system-ui,Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('0'+d.n,100,h/2+4 );
+  x.textAlign='left';x.fillStyle='#4a5866';x.font='500 40px system-ui,Arial';x.fillText('공정 '+d.n+' · '+d.proc,236,66 );x.fillStyle='#10202e';fitText(x,d.name,770,50,'700' );x.fillText(d.name,236,140 )} );
+ const s=new T.Mesh(new T.PlaneGeometry(6.4,1.4 ),new T.MeshBasicMaterial({map:st} ) );s.name='Wall_Banner_0'+d.n;s.position.set(d.side*(HW-.05 ),6.9,d.z );s.rotation.y=d.side<0?Math.PI/2:-Math.PI/2;scene.add(s );
+}
+// ---------- environment ----------
+const env=new T.Group( );env.name='FAB_Environment';scene.add(env );
+function rep(t,a,b ){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(a,b );return t}
+const floorT=rep(tex(256,256,(x,w,h )=>{x.fillStyle='#4A5057';x.fillRect(0,0,w,h );x.strokeStyle='#3A4046';x.lineWidth=3;x.strokeRect(0,0,w,h );x.fillStyle='#41474D';for(let i=0;i<8;i++ )for(let j=0;j<8;j++ ){x.beginPath( );x.arc(16+i*32,16+j*32,3,0,7 );x.fill( )}} ),W/.6,L/.6 );
+const fl=new T.Mesh(new T.PlaneGeometry(W,L ),new T.MeshStandardMaterial({map:floorT,roughness:.2,metalness:.22,envMap:ENVMAP||null,envMapIntensity:.65} ) );fl.rotation.x=-Math.PI/2;fl.name='Raised_Floor';env.add(fl );
+function wallT(len ){return rep(tex(256,512,(x,w,h )=>{x.fillStyle='#DCE5EA';x.fillRect(0,0,w,h );x.fillStyle='#c6d0da';x.fillRect(0,h*.86,w,h*.14 );x.fillStyle='#0f5fa8';x.fillRect(0,h*.84,w,h*.02 );x.fillStyle='#d4dbe2';x.fillRect(0,0,3,h );x.fillRect(0,h*.5,w,2 )} ),len/1.5,1 )}
+[[-HW,0,W>0?L:0,Math.PI/2],[HW,0,L,-Math.PI/2],[0,-HL,W,0],[0,HL,W,Math.PI]].forEach(([x,z,len,ry],i )=>{
+ const m=new T.Mesh(new T.PlaneGeometry(len,H ),new T.MeshStandardMaterial({map:wallT(len ),roughness:.36,metalness:.1,envMap:ENVMAP||null,envMapIntensity:.35} ) );
+ if(i<2 ){m.position.set(x,H/2,0 )}else m.position.set(x,H/2,z );m.rotation.y=ry;m.name='Wall_'+i;env.add(m )} );
+for(const s of[-1,1] )for(const z of[-18,0,18] ){B(env,'Structural_Column',.6,H,.6,s*(HW-.3 ),H/2,z,METAL,{m:.2} );COL.push({x0:s*(HW-.3 )-.3,x1:s*(HW-.3 )+.3,z0:z-.3,z1:z+.3} )}
+const door=new T.Group( );door.name='Cleanroom_Entry_Door';B(door,'Door_Frame',3.4,3.2,.12,0,1.6,HL-.06,METAL );B(door,'Door_Leaf_L',1.6,3.0,.06,-.8,1.5,HL-.12,METAL );B(door,'Door_Leaf_R',1.6,3.0,.06,.8,1.5,HL-.12,METAL );B(door,'Door_Window_L',.8,1.0,.07,-.8,1.9,HL-.13,0x9fc4e0,{t:.5} );B(door,'Door_Window_R',.8,1.0,.07,.8,1.9,HL-.13,0x9fc4e0,{t:.5} );B(door,'Exit_Sign',.8,.25,.05,0,3.6,HL-.1,0x2ecc40,{e:0x1a7a28} );env.add(door );
+for(const s of[-1,1] ){B(env,'Aisle_Line',.12,.02,L-8,s*(HW-9.5 ),.011,0,SAFE,{m:0} );}
+// 바닥 중앙 안전 통로 표시 (황색 외곽선 + 중앙 점선 + 양끝 마감선)
+for(const sx of[-.8,.8] )B(env,'Center_Safety_Line',.14,.02,L-8,sx,.011,0,SAFE,{m:0,r:.8} );
+for(const sz2 of[-(HL-4 ),HL-4] )B(env,'Center_Safety_End',1.74,.02,.14,0,.011,sz2,SAFE,{m:0,r:.8} );
+for(let z=-(HL-5 );z<=HL-5;z+=2 )B(env,'Center_Safety_Dash',.12,.02,1.1,0,.011,z,SAFE,{m:0,r:.8} );
+// ceiling
+const ceil=new T.Group( );ceil.name='Ceiling_System';env.add(ceil );
+const cm=new T.Mesh(new T.PlaneGeometry(W,L ),new T.MeshStandardMaterial({map:rep(tex(128,128,(x,w,h )=>{x.fillStyle='#E9EEF2';x.fillRect(0,0,w,h );x.strokeStyle='#C2CDD5';x.lineWidth=3;x.strokeRect(0,0,w,h )} ),W/1.2,L/1.2 ),roughness:.8} ) );cm.rotation.x=Math.PI/2;cm.position.y=H;ceil.add(cm );
+for(const x of[-16,-6,6,16] )for(let z=-33;z<=33;z+=9.4 )B(ceil,'LED_Light_Panel',1.2,.05,2.4,x,H-.03,z,0xffffff,{e:0xdfe8f0,m:0} );
+for(const z of[-36,-18,0,18,36] )B(ceil,'Steel_Truss_Beam',W,.5,.3,0,H-.8,z,METAL,{m:.5} );
+for(const s of[-1,1] ){B(ceil,'HVAC_Duct',1.2,.7,L-4,s*(HW-4 ),H-1.3,0,METAL,{m:.4} );B(ceil,'Cable_Tray',.5,.1,L-4,s*6,H-1.0,0,METAL,{m:.6} );}
+C(ceil,'Fire_Sprinkler_Main',.06,L-4,0,H-.7,0,PIPE_R,{ax:'z',m:.4,s:10} );
+// overhead transport rails + carriers
+const oht=new T.Group( );oht.name='OHT_Rail_System';ceil.add(oht );
+for(const s of[-1,1] ){B(oht,'OHT_Rail',.15,.15,L-6,s*12,H-1.5,0,0x3d4652,{m:.6} );[-20,2,24].forEach((z,i )=>{B(oht,'OHT_Hanger',.05,.5,.05,s*12,H-1.8,z+i*s,gray );foup(oht,s*12,H-2.2,z+i*s )} )}
+// lights
+const FXHL=new T.HemisphereLight(0xffffff,0xaab6c2,.95 );scene.add(FXHL );const FXAL=new T.AmbientLight(0xffffff,.25 );scene.add(FXAL );
+const FXDL=new T.DirectionalLight(0xffffff,.55 );FXDL.position.set(8,20,12 );scene.add(FXDL );
+EQ.forEach(place );
+dynamicBuild();
+/* ===== 조명 연출: 장비별 스포트라이트 · 바닥 광원 웅덩이 · 천장 빛줄기 ===== */
+const FXC=[0xff8a3d,0xff5a30,0x8a6bff,0xd04fff,0x3fd0ff,0x3fe0b8,0x5cff7a,0xffd24a];
+const FX={on:true,list:[],t:0};
+function fxBuild(){
+ const rt=tex(256,256,(x,w,h)=>{const g=x.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)});
+ const bt=tex(8,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#000000');x.fillStyle=g;x.fillRect(0,0,w,h)});
+ const pg=new T.CircleGeometry(6.2,48),bg=new T.CylinderGeometry(.35,3.0,7.6,28,1,true);
+ EQ.forEach((d,i)=>{const c=new T.Color(FXC[i]),gx=d.side*(HW-3.4),gz=d.z;
+  const sp=new T.SpotLight(c.clone().lerp(new T.Color(0xffffff),.22),0,22,.62,.85,1.1);sp.position.set(gx-d.side*2.2,7.6,gz);sp.target.position.set(gx,2.0,gz);sp.name='FX_Spot_0'+d.n;scene.add(sp);scene.add(sp.target);
+  const pm=new T.MeshBasicMaterial({map:rt,color:c,transparent:true,opacity:.4,blending:T.AdditiveBlending,depthWrite:false});
+  const pool=new T.Mesh(pg,pm);pool.rotation.x=-Math.PI/2;pool.position.set(gx,.03,gz);pool.name='FX_Pool_0'+d.n;scene.add(pool);
+  const bm=new T.MeshBasicMaterial({color:c,alphaMap:bt,transparent:true,opacity:.07,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
+  const beam=new T.Mesh(bg,bm);beam.position.set(gx-d.side*.4,4.0,gz);beam.name='FX_Beam_0'+d.n;scene.add(beam);
+  FX.list.push({n:d.n,gx,gz,sp,pm,bm,pool,beam})})}
+function fxApply(on){FX.on=on;
+ FXHL.intensity=on?.38:.95;FXAL.intensity=on?.1:.25;FXDL.intensity=on?.22:.55;scene.background.set(on?0x8fa0b2:0xdfe6ee);scene.fog.color.set(on?0x93a3b4:0xe4eaf0);
+ FX.list.forEach(f=>{f.sp.visible=f.pool.visible=f.beam.visible=on});
+ const b=document.getElementById('fxb');if(b){b.textContent='조명 연출 '+(on?'ON':'OFF')+' (L)';b.classList.toggle('on',on)}}
+function fxUpdate(dt){if(!FX.on)return;FX.t+=dt;const t=FX.t;
+ FX.list.forEach(f=>{
+  const k=Math.max(0,Math.min(1,1-(Math.hypot(P.x-f.gx,P.z-f.gz)-3)/12)),ks=k*k*(3-2*k);
+  let bst=1;if(maint&&mn===f.n)bst=1.5;else if(panelOpen&&target===f.n)bst=1.3;
+  const br=.9+.1*Math.sin(t*1.3+f.n),fl=(f.n===4||f.n===5||f.n===6)?1+.16*Math.sin(t*29+f.n)*Math.sin(t*6.1):1;
+  f.sp.intensity=3.4*(.6+.9*ks)*bst*br*fl;
+  f.pm.opacity=Math.min(.95,(.5+.4*ks)*bst*br);
+  f.bm.opacity=(.08+.12*ks)*bst*fl})}
+fxBuild( );
+/* 재질 세부 조정: 스테인리스 배관 / 진공 챔버 / 플라스틱 외장 */
+{const PIPE_RE=/Pipe|Gas_Line|Exhaust_Line|Vacuum_Line|Foreline|Cooling_Water_Line|Fire_Sprinkler_Main/,VAC_RE=/Chamber|Dome|Transfer_Module|Mainframe_Base/,PLASTIC_RE=/Housing|Cabinet|Console|Base_Cabinet|Machine_Deck|Prober_Frame|EFEM_Housing|Light_Source_Cabinet|RF_Generator|Gas_Panel|DC_Power_Supply|Safety_Cover/;
+ scene.traverse(o=>{if(!o.isMesh||!o.material||o.material.transparent||/Safety|Guide|Aisle|ID_|Banner/.test(o.name ) )return;
+  const n=o.name;let spec=null;
+  if(VAC_RE.test(n ) )spec=[.97,.14,1.65];
+  else if(PIPE_RE.test(n ) )spec=[.95,.2,1.5];
+  else if(PLASTIC_RE.test(n ) )spec=[.1,.52,0];
+  else if(o.material.metalness>=.7 )spec=[.9,.25,1.3];
+  if(!spec )return;
+  const c=o.material.clone( );c.metalness=spec[0];c.roughness=spec[1];
+  if(ENVMAP&&spec[2]>0 ){c.envMap=ENVMAP;c.envMapIntensity=spec[2]}o.material=c} )}
+/* 장비 경계선·패널 디테일: 모서리 윤곽선, 도어/패널 이음선, 환기 슬릿, 손잡이, 하부 걸레받이 */
+{const EDG=new T.LineBasicMaterial({color:0x0f1923,transparent:true,opacity:.75} ),SEAM=new T.LineBasicMaterial({color:0x0c151e,transparent:true,opacity:.6} ),
+ EC=new WeakMap(),PG={},noRay=()=>{};
+ const plinthGeo=(w,d)=>{const k=w+'_'+d;return PG[k]||(PG[k]=new T.BoxGeometry(w+.05,.12,d+.05 ) )};
+ function panelLines(w,h,d ){const P=[],e=.012,hw=w/2,hh=h/2,hd=d/2,nW=Math.max(1,Math.round(w/.9 )),nD=Math.max(1,Math.round(d/.9 ));
+  const seg=(a,b )=>P.push(a[0],a[1],a[2],b[0],b[1],b[2] );
+  const face=(n,len,mk )=>{ // mk(u,y) -> 3D 좌표, u는 면 가로 방향 -len/2..len/2
+   for(let i=1;i<n;i++ ){const u=-len/2+len*i/n;seg(mk(u,-hh ),mk(u,hh ) )}
+   if(h>=1.0 )seg(mk(-len/2,-hh+h*.64 ),mk(len/2,-hh+h*.64 ) );
+   if(h>=1.2 )seg(mk(-len/2,-hh+.14 ),mk(len/2,-hh+.14 ) );
+   if(h>=1.4 )for(let k=0;k<5;k++ ){const y=hh-.22-k*.05;seg(mk(-len/2+len*.12,y ),mk(-len/2+len*.12+Math.min(.4,len*.3 ),y ) )}};
+  for(const sg of[-1,1] ){face(nW,w,(u,y )=>[u,y,sg*(hd+e )] );face(nD,d,(u,y )=>[sg*(hw+e ),y,u] )}
+  return new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(P,3 ) )}
+ scene.children.filter(g=>/^EQ0/.test(g.name ) ).forEach(g=>{const list=[];g.traverse(o=>{if(o.isMesh )list.push(o )} );
+  list.forEach(o=>{if(!o.material||o.material.transparent||/Safety|Guide|Aisle|ID_|Banner/.test(o.name ) )return;
+   o.material.polygonOffset=true;o.material.polygonOffsetFactor=1;o.material.polygonOffsetUnits=1; // 경계선이 면에 묻히지 않도록
+   const geo=o.geometry,ty=geo.type;if(ty!=='BoxGeometry'&&ty!=='CylinderGeometry'&&ty!=='TorusGeometry' )return;
+   if(!geo.boundingBox )geo.computeBoundingBox( );const sz=geo.boundingBox.getSize(new T.Vector3( ));if(Math.max(sz.x,sz.y,sz.z )<.15 )return;
+   let eg=EC.get(geo );if(!eg ){eg=new T.EdgesGeometry(geo,35 );EC.set(geo,eg )}
+   const ln=new T.LineSegments(eg,EDG );ln.name='ID_Edges';ln.raycast=noRay;o.add(ln );
+   if(ty==='BoxGeometry'&&o.material.color.getHex()===EQC&&Math.max(sz.x,sz.z )>=.9&&sz.y>=.8 ){
+    const sm=new T.LineSegments(panelLines(sz.x,sz.y,sz.z ),SEAM );sm.name='ID_Seams';sm.raycast=noRay;o.add(sm );
+    const hh=sz.y/2,eid=o.userData.equipmentId;
+    if(Math.abs(o.position.y-hh )<.06&&sz.y>=1.2 ){const pl=add(o,'ID_Plinth',plinthGeo(sz.x,sz.z ),0,-hh+.06,0,0x1b232b,{m:.3,r:.6} );pl.userData.equipmentId=eid}
+    if(sz.y>=1.2 )for(const sg of[-1,1] ){const nW=Math.max(1,Math.round(sz.x/.9 )),hx=nW>1?-sz.x/2+sz.x*Math.ceil(nW/2 )/nW:sz.x*.3;
+     for(const dx of nW>1?[-.06,.06]:[0] ){const hd=B(o,'ID_Handle',.03,.3,.03,hx+dx,-hh+sz.y*.5,sg*(sz.z/2+.015 ),0xcfd8e0,{m:.9,r:.25} );hd.userData.equipmentId=eid}}}
+  } )} )}
+/* 실사감 디테일: 진공 플랜지·볼트, FOUP·로드포트, 배관 클램프, 조작반, FFU */
+{
+ const SS=new T.MeshStandardMaterial({color:0xb9c2c9,metalness:.95,roughness:.18,envMap:ENVMAP,envMapIntensity:1.6});
+ const DK=new T.MeshStandardMaterial({color:0x1d242c,metalness:.2,roughness:.55});
+ const RD=new T.MeshStandardMaterial({color:0xc9302c,metalness:.1,roughness:.35,emissive:0x5a0d0a});
+ const WH=new T.MeshStandardMaterial({color:0xf2f5f7,metalness:.05,roughness:.5});
+ const BL=new T.MeshStandardMaterial({color:0x1e5fa8,metalness:.1,roughness:.4,emissive:0x0d2f55});
+ const add=(p,geo,mt,x,y,z,n)=>{const m=new T.Mesh(geo,mt);m.position.set(x,y,z);m.name=n;m.userData.equipmentId=p.userData.equipmentId;p.add(m);return m};
+ scene.children.filter(g=>/^EQ0/.test(g.name ) ).forEach(g=>{
+  const list=[];g.traverse(o=>{if(o.isMesh )list.push(o)} );
+  list.forEach(o=>{
+   const n=o.name,geo=o.geometry;
+   if(/Chamber|Transfer_Module/.test(n )&&geo.type==='CylinderGeometry' ){
+    const r=geo.parameters.radiusTop,h=geo.parameters.height;
+    [h/2,-h/2].forEach(y=>{
+     const f=add(o,new T.TorusGeometry(r*1.08,.045,8,28 ),SS,0,y,0,'Vacuum_Flange');f.rotation.x=Math.PI/2;
+     for(let i=0;i<10;i++){const a=i/10*Math.PI*2;add(o,new T.CylinderGeometry(.018,.018,.05,6 ),SS,Math.cos(a )*r*1.08,y,Math.sin(a )*r*1.08,'Flange_Bolt')}
+    })}
+   if(n==='FOUP_Carrier' ){
+    add(o,new T.BoxGeometry(.36,.03,.03 ),DK,0,.12,.24,'FOUP_Handle');
+    add(o,new T.PlaneGeometry(.22,.12 ),WH,0,0,.235,'FOUP_Label')}
+   if(/Loadport_._Door/.test(n ) )add(o,new T.BoxGeometry(.08,.03,.05 ),SS,.18,.16,.03,'Loadport_Latch');
+   if(/Pipe|Gas_Line|Exhaust_Line|Vacuum_Line|Foreline|Cooling_Water_Line/.test(n )&&geo.type==='CylinderGeometry' ){
+    const r=geo.parameters.radiusBottom,h=geo.parameters.height;
+    for(let t=-.35;t<=.35;t+=.35 ){const c=add(o,new T.TorusGeometry(r*1.35,.016,6,18 ),SS,0,t*h,0,'Pipe_Clamp');c.rotation.x=Math.PI/2}}
+   if(n==='Operator_Console_Base' ){
+    add(o,new T.CylinderGeometry(.045,.045,.05,16 ),RD,.22,.58,.31,'Emergency_Stop');
+    [WH,BL,WH].forEach((mt,i )=>add(o,new T.CylinderGeometry(.02,.02,.03,10 ),mt,-.18+i*.09,.58,.31,'Console_Button_'+(i+1 ) ))}
+   if(n==='Control_Panel_Display' ){
+    const p=geo.parameters;add(o,new T.BoxGeometry(p.width+.06,p.height+.06,.02 ),DK,0,0,-.04,'Display_Bezel')}
+   if(n==='EFEM_Fan_Filter_Unit' )for(let i=0;i<6;i++ )add(o,new T.BoxGeometry(.02,.2,1.05 ),SS,-.5+i*.2,0,0,'FFU_Grille_'+(i+1 ))
+  })});
+ scene.traverse(o=>{if(o.isMesh&&o.name==='LED_Light_Panel' ){const p=o.geometry.parameters;add(o,new T.BoxGeometry(p.width+.06,p.depth+.04,p.height+.06 ),SS,0,0,0,'LED_Frame')}});
+}
+// ---------- first-person controller (cursor mode default + keyboard + mouse + wheel) ----------
+const EYE=1.65,R=.4,SPEED=4.2,TURN_SPEED=1.9,SENS=.0009,LIM=Math.PI/2-.14,BX=HW-.6,BZ=HL-.6;
+const P={x:0,z:32},V={x:0,z:0},keys={};let yaw=0,pitch=0,locked=false,fallback=true,wf=0;var TF=0,TS=0,TOUCHMODE=false,cbOn=false,cbWalk=false,gyroOn=false,cbIntro=0;
+const cv=rn.domElement,ov=document.getElementById('ov' ),hint=document.getElementById('hint' ),xh=document.getElementById('xh' );
+const active=( )=>locked||fallback||maint||xrOn||dashOpen;
+function ui( ){const a=active( );ov.style.display=a?'none':'flex';xh.style.display=a?'block':'none';hint.style.display=a?'block':'none';hint.textContent=maint?'[B] 이전 · [N] 다음 · [C] 완료 · [X] 종료 · [F] 재안내 · 드래그/WASD/화살표 회전':locked?'WASD·화살표·휠: 이동/방향회전 · 마우스: 시점회전 · Esc: 커서 표시':'커서 모드 · 드래그·A/D·←/→: 방향회전 · W/S·↑/↓·휠: 전진/후진 · 더블클릭: 포인터 잠금'}
+function hit(x,z ){if(Math.abs(x )>BX||Math.abs(z )>BZ )return true;
+ for(const c of COL ){const dx=Math.max(c.x0-x,0,x-c.x1 ),dz=Math.max(c.z0-z,0,z-c.z1 );if(dx*dx+dz*dz<R*R )return true}return false}
+function step(dt ){
+ let f=(keys.KeyW||keys.ArrowUp?1:0 )-(keys.KeyS||keys.ArrowDown?1:0 )+wf;
+ let rot=(keys.KeyA||keys.ArrowLeft?1:0 )-(keys.KeyD||keys.ArrowRight?1:0 );
+ let s=0;
+ if(!active( )||panelOpen||auto ){f=0;rot=0;wf=0;}
+ wf*=Math.exp(-dt*10 );if(Math.abs(wf )<.01 )wf=0;
+ if(rot!==0 )yaw+=rot*TURN_SPEED*dt;
+ if(TOUCHMODE&&!xrOn&&!panelOpen&&!auto&&active( ) ){f+=TF;s+=TS}f+=VF;s+=VS;const l=Math.max(1,Math.hypot(f,s ) );f/=l;s/=l;
+ const my=xrOn?headYaw( ):yaw,sp=xrOn?2.3:SPEED,tx=(-Math.sin(my )*f+Math.cos(my )*s )*sp,tz=(-Math.cos(my )*f-Math.sin(my )*s )*sp,k=1-Math.exp(-dt*12 );
+ V.x+=(tx-V.x )*k;V.z+=(tz-V.z )*k;
+ const nx=P.x+V.x*dt;if(hit(nx,P.z ) )V.x=0;else P.x=nx;
+ const nz=P.z+V.z*dt;if(hit(P.x,nz ) )V.z=0;else P.z=nz}
+function look(dx,dy ){if(panelOpen||auto )return;
+ const cx=Math.max(-60,Math.min(60,dx ) ),cy=Math.max(-60,Math.min(60,dy ) );
+ yaw-=cx*SENS;pitch=Math.max(-LIM,Math.min(LIM,pitch-cy*SENS ) )}
+function toFallback( ){fallback=true;ui( )}
+function enter( ){fallback=true;ui( )}
+function lockPtr( ){fallback=true;ui( );try{const p=cv.requestPointerLock&&cv.requestPointerLock( );if(p&&p.catch )p.catch(( )=>{} )}catch(e ){}}
+document.getElementById('go' ).onclick=enter;
+cv.addEventListener('dblclick',( )=>{if(!locked&&!xrOn&&!TOUCHMODE )lockPtr( )} );
+document.addEventListener('pointerlockchange',( )=>{locked=document.pointerLockElement===cv;fallback=true;ui( )} );
+document.addEventListener('pointerlockerror',toFallback );
+addEventListener('mousemove',e=>{if(locked||(active( )&&!xrOn&&(e.buttons&1 ) ) )look(e.movementX||0,e.movementY||0 )} );
+addEventListener('wheel',e=>{if(!active( )||panelOpen||auto||xrOn )return;
+ if(e.target&&e.target.closest&&e.target.closest('#pn,#mt,#gd' ) )return;
+ e.preventDefault( );const d=e.deltaMode===1?e.deltaY*32:e.deltaY;
+ wf=Math.max(-2.2,Math.min(2.2,wf-Math.sign(d )*Math.min(1.4,Math.abs(d )/90 ) ) )},{passive:false} );
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&!e.repeat )toggleInteract( );if(e.code==='KeyM'&&panelOpen&&!e.repeat )startMaint(target );if(e.code==='KeyP'&&panelOpen&&!e.repeat )$('openCtl').click();if(maint&&!e.repeat )mkey(e.code );if(e.code==='Tab' ){e.preventDefault( );if(!e.repeat )toggleDash( )}if(!maint&&!e.repeat&&e.code.length===6&&e.code.startsWith('Digit' ) )setGuide(+e.code[5] );if((e.code==='Escape'||e.code==='KeyQ' )&&panelOpen )closePanel( );if(active( )&&e.code.startsWith('Arrow' ) )e.preventDefault( )} );
+addEventListener('keyup',e=>{keys[e.code]=false} );
+addEventListener('blur',( )=>{for(const k in keys )keys[k]=false;wf=0} );
+function rs( ){const w=innerWidth,h=innerHeight;rn.setSize(w,h,false );cam.aspect=(cbOn?w/2:w)/h;cam.fov=cbOn?80:68;cam.updateProjectionMatrix( )}
+addEventListener('resize',rs );rs( );ui( );
+// ---------- equipment detection and interaction ----------
+const INFO={
+1:{fn:'용융된 다결정 실리콘으로부터 단결정 실리콘 잉곳을 성장시킵니다.',ds:'종자 결정을 석영 도가니의 용융 실리콘에 담근 뒤 회전시키며 끌어올립니다. 실리콘이 종자 결정에 응고되면서 원통형 잉곳이 형성되고, 이후 웨이퍼로 절단됩니다.',tr:['도가니 및 히터 밴드 외관 확인','종자 결정 승강·회전 구동부 확인','냉각수 배관 및 챔버 실링 확인']},
+2:{fn:'웨이퍼 표면에 얇은 이산화규소(SiO₂) 막을 형성합니다.',ds:'웨이퍼를 약 800~1,200°C로 가열된 석영관에 넣고 산소 또는 수증기를 공급합니다. 실리콘 표면이 산화되어 두께가 제어된 절연 산화막을 형성합니다.',tr:['석영관 오염 및 교체 상태 확인','히터 존 및 열전대 상태 확인','가스 배관 누설 여부 확인']},
+3:{fn:'포토레지스트가 도포된 웨이퍼에 회로 패턴을 전사합니다.',ds:'DUV 또는 EUV 광원이 패턴이 형성된 레티클과 투영 광학계를 통과해 웨이퍼에 회로 패턴을 축소 전사합니다. 웨이퍼 스테이지가 이동·스캔하며 각 다이를 노광합니다.',tr:['광원 빔 경로 정렬 상태 확인','투영 렌즈 컬럼 오염 상태 확인','웨이퍼 스테이지 및 척 상태 확인']},
+4:{fn:'포토레지스트 패턴을 박막에 전사하기 위해 선택적으로 재료를 제거합니다.',ds:'진공 챔버 내부에서 RF 전력으로 반응 가스를 플라즈마화합니다. 이온과 라디칼이 포토레지스트로 보호되지 않은 영역의 박막을 제거합니다.',tr:['챔버 리드 및 ICP 코일 상태 확인','RF 매칭 박스 상태 확인','드라이 펌프 및 포어라인 상태 확인']},
+5:{fn:'웨이퍼 위에 절연막 또는 도전막을 얇게 증착합니다.',ds:'진공 챔버에서 전구체 가스가 가열된 웨이퍼 표면과 반응하여 산화막, 질화막, 다결정 실리콘 등의 고체 박막을 형성합니다. 샤워헤드가 가스를 균일하게 분배합니다.',tr:['샤워헤드 플레이트 오염 상태 확인','히터 페데스털 상태 확인','가스 패널 및 원격 플라즈마 유닛 확인']},
+6:{fn:'배선과 접점에 사용되는 금속 박막을 증착합니다.',ds:'진공 챔버에서 플라즈마 이온이 금속 타깃에 충돌해 원자를 방출시킵니다. 방출된 원자가 웨이퍼 표면에 쌓여 알루미늄, 티타늄, 구리 등의 금속막을 형성합니다.',tr:['타깃 플레이트 마모 및 교체 상태 확인','마그네트론 및 모터 상태 확인','크라이오펌프 재생 상태 확인']},
+7:{fn:'Tests every die electrically before the wafer is cut (EDS ).',ds:'A probe card presses fine needles onto each die\u2019s pads while the tester runs electrical checks. Good and bad dies are recorded in a wafer map for later sorting.',tr:['프로브 카드 오염 및 교체 상태 확인','척 스테이지 평탄도 확인','테스터 헤드 도킹 상태 확인']},
+8:{fn:'미세 금속 와이어를 이용해 다이와 패키지 리드프레임을 연결합니다.',ds:'캐필러리가 금 또는 구리 와이어를 다이 패드와 리드프레임에 차례로 접합합니다. 열, 압력, 초음파 에너지를 이용해 양쪽 접합부를 형성합니다.',tr:['캐필러리 마모 및 교체 상태 확인','트랜스듀서 암 상태 확인','와이어 스풀 장착 및 공급 경로 확인']}};
+scene.updateMatrixWorld(true );
+const GR=scene.children.filter(o=>o.name.startsWith('EQ0' ) ).sort((a,b )=>a.userData.process-b.userData.process );
+const skipN=n=>n.startsWith('Safety_Zone' )||n.startsWith('ID_' );
+const BOXES={},HELP={};
+GR.forEach(g=>{const n=g.userData.process,b=new T.Box3( );g.traverse(o=>{if(o.isMesh&&!skipN(o.name ) ){const ob=new T.Box3( ).setFromObject(o ),sz=ob.getSize(new T.Vector3( )),mc=ob.getCenter(new T.Vector3( ));if([sz.x,sz.y,sz.z,mc.x,mc.y,mc.z].every(Number.isFinite)&&sz.x<20&&sz.y<20&&sz.z<20&&Math.abs(mc.x-g.position.x)<20&&Math.abs(mc.y-g.position.y)<20&&Math.abs(mc.z-g.position.z)<20)b.union(ob )}} );BOXES[n]=b;
+ const h=new T.Box3Helper(b,0xf2c200 );h.visible=false;h.name='Selection_Outline_0'+n;scene.add(h );HELP[n]=h} );
+const RAY=new T.Raycaster( ),DIR=new T.Vector3( ),REACH=6,NEAR=4.5,$=id=>document.getElementById(id );
+let target=0,panelOpen=false,autoPanel=false,focus=null,autoDismissedTarget=0;
+const AUTO_PANEL_NEAR=6.2,AUTO_PANEL_FAR=7.4;
+function detect(){let t=0;
+ if(maint){if(autoPanel)closePanel();return}
+ if(panelOpen)t=target;
+ else{
+  let best=Infinity;
+  for(let n=1;n<=8;n++){
+   const b=BOXES[n],dx=Math.max(b.min.x-P.x,0,P.x-b.max.x),dz=Math.max(b.min.z-P.z,0,P.z-b.max.z),d=Math.hypot(dx,dz);
+   const limit=n===target?AUTO_PANEL_FAR:AUTO_PANEL_NEAR;
+   if(d<=limit&&d<best){best=d;t=n}
+  }
+ }
+ if(t!==target){
+  if(target)HELP[target].visible=false;
+  if(autoPanel){$('pn').style.display='none';$('ctlui').classList.remove('open');$('openCtl').textContent='전면 제어 패널 · 레시피 / 그래프';autoPanel=false}
+  target=t;
+  if(t){HELP[t].visible=true;const d=EQ[t-1];$('pr').innerHTML='<b>근접 장비 · 제어 패널 자동 표시</b><span>0'+d.n+' · '+d.name+' · 레시피 및 그래프</span>';
+   if(!panelOpen&&autoDismissedTarget!==t){autoPanel=true;showEquipmentPanel(t);$('ctlui').classList.add('open');$('openCtl').textContent='제어 패널 자동 표시 중';renderRecipeControls(t)}
+  }else autoDismissedTarget=0;
+ }
+ if(autoPanel&&target&&panelOpen===false){$('pn').style.display='block';$('pr').style.display='none'}
+ else $('pr').style.display=target&&!panelOpen?'block':'none';
+}
+function showEquipmentPanel(n){n=Number(n);const d=EQ.find(x=>x.n===n),i=INFO[n];if(!d||!i)return false;
+ $('pn1' ).textContent='공정 0'+d.n+' · '+d.proc;$('pn2' ).textContent=d.name;$('pn3' ).textContent=i.fn;$('pn4' ).textContent=i.ds;
+ $('pn5' ).innerHTML=i.tr.map(x=>'<li>'+x+'</li>' ).join('' );const motion={3:'내부 동작: 웨이퍼 스테이지가 다이별로 스캔하고 청록색 선이 현재 노광 위치를 표시합니다.',5:'내부 동작: 전구체 입자가 투명 챔버 안에서 웨이퍼로 이동하고 박막이 성장합니다.',6:'내부 동작: 타깃에서 방출된 입자가 회전하는 웨이퍼에 쌓여 금속막을 만듭니다.',7:'내부 동작: 프로브 핀이 웨이퍼 다이에 차례로 접촉합니다. 초록색 다이는 현재 검사 위치입니다.',8:'내부 동작: 캐필러리가 두 본딩 지점 사이를 이동합니다. 금색 곡선은 와이어 루프입니다.'};$('pnp' ).textContent=motion[n]||'유지보수 교육 진행률: '+pct(n )+'%';$('pn' ).style.display='block';return true}
+function openPanel(n){n=Number(n);if(!Number.isInteger(n)||!PROC[n]||!BOXES[n])return;autoPanel=false;autoDismissedTarget=0;showEquipmentPanel(n);renderRecipeControls(n);panelOpen=true;V.x=V.z=0;$('ctlui').classList.remove('open');$('openCtl').textContent='전면 제어 패널 · 레시피 / 그래프';const c=BOXES[n].getCenter(new T.Vector3());focus=new T.Vector3(c.x,Math.min(Math.max(c.y,1.2),2.4),c.z)}
+function closePanel(){if(panelOpen){panelOpen=false;focus=null;$('pn').style.display='none'}else if(autoPanel){autoDismissedTarget=target;autoPanel=false;$('pn').style.display='none';$('ctlui').classList.remove('open');$('openCtl').textContent='전면 제어 패널 · 레시피 / 그래프'}}
+function toggleInteract( ){if(maint )return;if(panelOpen )closePanel( );else if(target&&active( ) )openPanel(target )}
+$('px' ).onclick=( )=>{closePanel( );if(!active( ) )enter( )};
+function renderRecipeControls(n){n=Number(n);const conf=PROC[n];if(!conf)return;ctlProcess=n;const box=$('ctlRows');$('ctlTitle').textContent='공정 0'+n+' · '+conf.name+' 제어';$('ctlState').textContent=simRunning?'RUN · 가상 시뮬레이션':'PAUSE';box.innerHTML='';conf.fields.forEach(([key,label,min,max,step,initial,unit])=>{const row=document.createElement('label');row.className='ctlrow';const title=document.createElement('span');title.textContent=label;const input=document.createElement('input');input.type='range';input.min=min;input.max=max;input.step=step;input.value=recipes[n][key];input.dataset.key=key;const out=document.createElement('output');out.textContent=Number(input.value).toFixed(step<1?2:0)+' '+unit;input.addEventListener('input',()=>{recipes[n][key]=Number(input.value);out.textContent=Number(input.value).toFixed(step<1?2:0)+' '+unit});input.addEventListener('pointerdown',e=>e.stopPropagation());input.addEventListener('keydown',e=>e.stopPropagation());row.append(title,input,out);box.appendChild(row)});graphDraw()}
+$('openCtl').addEventListener('click',()=>{const ui=$('ctlui'),open=!ui.classList.contains('open');ui.classList.toggle('open',open);$('openCtl').textContent=open?'제어 패널 닫기':'전면 제어 패널 · 레시피 / 그래프';if(open)renderRecipeControls(target)});
+$('ctlRun').addEventListener('click',()=>{simRunning=!simRunning;$('ctlRun').textContent=simRunning?'시뮬레이션 일시정지':'시뮬레이션 재개';$('ctlState').textContent=simRunning?'RUN · 가상 시뮬레이션':'PAUSE';});
+$('ctlReset').addEventListener('click',()=>{recipes[ctlProcess]={...PROC[ctlProcess].defaults};renderRecipeControls(ctlProcess)});
+$('ctlui').addEventListener('pointerdown',e=>e.stopPropagation());$('ctlui').addEventListener('keydown',e=>e.stopPropagation());
+
+// ---------- maintenance training (first-person, educational ) ----------
+var maint=false,auto=false;
+let mn=0,WP=[],dwell=0,settle=0;
+const PR={},ORG=new Map( ),CMC={};
+const GRAYM=new T.MeshStandardMaterial({color:0x6c7682,metalness:.2,roughness:.7} ),
+ CURM=new T.MeshStandardMaterial({color:0xffa21a,emissive:0xff7a00,emissiveIntensity:.8,roughness:.4} ),
+ DONEM=new T.MeshStandardMaterial({color:0x2fbf62,emissive:0x0b4d22,roughness:.5} );
+const OUT=new T.Box3Helper(new T.Box3( ),0xffd000 );OUT.visible=false;scene.add(OUT );
+const LBL=new T.Sprite(new T.SpriteMaterial({depthTest:false,transparent:true} ) );LBL.visible=false;LBL.renderOrder=999;scene.add(LBL );
+const HZ=['고온 · 냉각수 · 회전 부품','고온 · 공정 가스','광원 · 고전압 · 정밀 스테이지','유해 가스 · RF 고전압 · 진공','유해 가스 · 고온 표면 · 진공','진공 · 고전압 · 극저온 펌프','전기 위험 · 가열 척','가열 스테이지 · 구동부 · 초음파 에너지'];
+// [component, mesh-name prefixes, what to inspect, why it matters]
+const MT={
+1:[['히터',['Heater_Band'],'성장 챔버 주변의 히터 밴드를 찾아 용융 영역과의 위치 관계를 확인합니다.','히터는 실리콘을 약 1,414°C 이상의 용융 상태로 유지하며, 안정적인 열 분포는 균일한 결정 성장에 중요합니다.'],
+['온도 센서',['Temperature_Sensor'],'관찰창을 향하는 파이로미터를 찾아 측정 방향을 확인합니다.','비접촉 방식으로 용융 실리콘의 온도를 측정해 히터 제어에 활용합니다.'],
+['회전 모터',['Rotation_Motor','Seed_Lift_Drive'],'인상 챔버 상부의 구동부를 찾아 모터와 승강 장치의 위치를 식별합니다.','종자 결정의 회전과 인상 속도는 잉곳 직경 및 결정 품질을 제어합니다.'],
+['냉각 시스템',['Coolant_Pipe_'],'챔버 후면을 따라 배치된 두 개의 파란색 냉각수 배관을 확인합니다.','수냉은 챔버 내부의 열로부터 벽면과 실링 부품을 보호합니다.'],
+['성장 챔버',['Growth_Chamber','Viewport_Window'],'챔버 본체와 내부 상태를 관찰하는 관찰창을 확인합니다.','밀폐된 챔버는 불활성 가스 분위기를 유지해 용융 실리콘의 오염을 줄입니다.']],
+2:[['가열 요소',['Heater_Zone_'],'석영관 주변의 주황색 히터 존 세 곳을 확인합니다.','분리된 히터 존은 웨이퍼 적재 구간 전체의 온도 분포를 균일하게 유지합니다.'],
+['가스 공급 배관',['Gas_Pipe_'],'챔버 측면에서 아래 캐비닛으로 이어지는 두 개의 가스 공급 배관과 밸브를 확인합니다.','건식 O₂와 수증기가 각각의 배관으로 공급되어 웨이퍼 표면에 산화막을 형성합니다.'],
+['웨이퍼 보트',['Anim_Boat_','Anim_Wafer_','Boat_Loader_Platform'],'웨이퍼 보트와 이를 노 안으로 승강시키는 로더 플랫폼을 확인합니다.','보트는 웨이퍼를 일정한 간격으로 고정해 가스가 각 표면에 균일하게 닿도록 합니다.'],
+['온도 센서',['Thermocouple_Probe'],'석영관 전면 옆에 있는 열전대 프로브를 확인합니다.','열전대는 각 히터 존의 온도를 제어기에 전달합니다.'],
+['가스 공급 계통',['Gas_Cabinet','Gas_Line','Exhaust_Duct'],'가스 캐비닛에서 이어지는 가스 배관과 상부 배기 덕트를 확인합니다.','산소 또는 수증기가 공급되며, 배기 계통은 반응 부산물을 배출합니다.']],
+3:[['광학 시스템',['Illuminator_Module','Projection_Lens_Column','Lens_Flange','Reticle_Stage'],'조명 모듈에서 렌즈 컬럼을 거쳐 레티클 스테이지로 이어지는 광 경로를 확인합니다.','투영 렌즈는 레티클 패턴을 축소해 웨이퍼에 전사합니다.'],
+['웨이퍼 스테이지',['Wafer_Chuck','Wafer_Stage_Base','Stage_Enclosure_Glass'],'투명 커버를 통해 웨이퍼 척과 스테이지를 확인합니다.','스테이지는 나노미터 수준의 정밀도로 이동하여 노광 위치를 맞춥니다.'],
+['광원',['Light_Source_Cabinet','Laser_Beam_Tube'],'광원 캐비닛과 조명 모듈로 연결되는 빔 튜브를 식별합니다.','광원은 심자외선(DUV)을 생성하며, 밀폐된 빔 경로가 광을 내부에 유지합니다.'],
+['정렬 센서',['Alignment_Sensor_Head'],'스테이지 커버 위쪽의 소형 센서 헤드를 확인합니다.','웨이퍼 얼라인먼트 마크를 읽어 이전 층과의 정렬을 맞춥니다.']],
+4:[['챔버',['Process_Chamber_','Chamber_Lid_'],'트랜스퍼 모듈 주변의 공정 챔버 세 개와 각 리드를 확인합니다.','각 챔버는 플라즈마가 웨이퍼를 식각하는 밀폐형 진공 용기입니다.'],
+['Electrode (ICP coil )',['ICP_Coil_'],'Spot the copper coil resting on top / each lid.','코일은 RF 에너지를 가스에 전달해 플라즈마를 생성합니다.'],
+['진공 펌프',['Dry_Vacuum_Pump','Foreline_Pipe'],'드라이 펌프와 펌프로 연결되는 포어라인 배관을 확인합니다.','식각 needs low pressure; the pump removes gas and by-products.'],
+['RF 전원 시스템',['RF_Generator','RF_Match_Box_'],'RF 발생기 캐비닛과 챔버 리드의 매칭 박스를 식별합니다.','Match boxes tune the load so power goes into the plasma instead / reflecting.'],
+['가스 유량 제어기',['Gas_Flow_Controller','Gas_Line_'],'RF 캐비닛의 파란색 제어기와 가스 배관을 확인합니다.','정밀한 가스 유량 제어는 식각 속도와 형상에 영향을 줍니다.']],
+5:[['챔버',['Reaction_Chamber_','Chamber_Lid_','Showerhead_Plate_'],'반응 챔버 세 개와 리드 및 샤워헤드 플레이트를 확인합니다.','샤워헤드는 전구체 가스를 웨이퍼 전체에 균일하게 분배합니다.'],
+['히터',['Heater_Ring_'],'각 챔버 아래쪽의 주황색 히터 링을 확인합니다.','웨이퍼 온도는 박막 성장 속도와 품질에 영향을 줍니다.'],
+['가스 배관',['Gas_Inlet_Manifold_','Gas_Panel'],'가스 인렛 매니폴드를 따라 왼쪽 가스 패널까지 연결 상태를 확인합니다.','가스 배관은 전구체를 챔버로 공급하므로 누설 없는 연결이 중요합니다.'],
+['질량 유량 제어기(MFC)',['Mass_Flow_Controller'],'가스 패널 상부에 장착된 파란색 제어기를 확인합니다.','각 가스의 유량을 정밀하게 계량해 균일한 박막 형성을 돕습니다.'],
+['진공 펌프',['Pump_Module_','Exhaust_Line'],'오른쪽의 펌프 모듈 두 개와 배기 라인을 확인합니다.','펌프는 챔버 압력을 유지하고 반응 부산물을 배출합니다.']],
+6:[['타깃',['Target_Plate_','Magnetron_Housing_','Magnetron_Motor_'],'각 마그네트론 하우징 아래의 금색 타깃 플레이트를 확인합니다.','플라즈마 이온이 타깃 원자를 튀어나오게 하고, 방출된 원자가 웨이퍼에 증착됩니다.'],
+['챔버',['Sputter_Chamber_Wall_','Chamber_Dome_','Chamber_Body_'],'메인프레임 주변의 돔 형태 스퍼터 챔버 세 개를 식별합니다.','고진공은 금속 박막의 오염을 줄이는 데 중요합니다.'],
+['진공 펌프',['Cryopump','Vacuum_Line'],'금색 크라이오펌프와 연결된 진공 배관을 확인합니다.','크라이오펌프는 저온 표면에 기체를 포집해 매우 낮은 압력을 형성합니다.'],
+['전원 공급 장치',['DC_Power_Supply'],'오른쪽의 전원 공급 장치 캐비닛을 확인합니다.','전원 공급 장치는 타깃을 스퍼터링하는 플라즈마를 구동합니다.'],
+['냉각 시스템',['Cooling_Water_Line_'],'각 마그네트론으로 연결되는 파란색 냉각수 배관을 확인합니다.','냉각은 타깃과 자석의 온도가 허용 범위를 벗어나지 않도록 열을 제거합니다.']],
+7:[['프로브 카드',['Probe_Card','Probe_Needle_Array'],'녹색 프로브 카드와 아래쪽의 프로브 니들을 확인합니다.','프로브 니들은 각 다이 패드에 접촉해 검사 신호를 전달합니다.'],
+['웨이퍼 스테이지',['Wafer_Chuck_Stage','Wafer_On_Chuck'],'웨이퍼를 고정하고 이동시키는 척을 확인합니다.','척은 각 다이가 순서대로 프로브 니들과 접촉하도록 정밀하게 이동합니다.'],
+['전기적 접촉 계통',['Tester_Head','Tester_Interface_Ring','Test_Head_Support_'],'테스터 헤드에서 인터페이스 링을 거쳐 프로브 카드로 이어지는 신호 경로를 확인합니다.','이 경로를 통해 테스터와 각 다이 사이에 검사 신호가 전달됩니다.'],
+['온도 제어기',['Chuck_Temperature_Controller'],'로더 유닛 위쪽의 제어기 박스를 확인합니다.','척을 설정된 검사 온도로 유지합니다.']],
+8:[['본딩 헤드',['Bond_Head','Transducer_Arm'],'본딩 헤드와 전방으로 뻗은 트랜스듀서 암을 확인합니다.','암은 초음파 에너지를 캐필러리 끝단으로 전달합니다.'],
+['캐필러리',['캐필러리'],'암 끝부분의 작은 원뿔형 캐필러리를 확인합니다.','캐필러리는 와이어를 안내하고 패드에 압착합니다.'],
+['와이어 공급 장치',['Wire_Spool','Spool_Bracket'],'헤드 위쪽의 와이어 스풀과 브래킷을 확인합니다.','공급 장치는 금 또는 구리 와이어를 일정한 장력으로 공급합니다.'],
+['정렬 카메라',['Microscope_Tube','Microscope_Camera'],'오른쪽의 현미경 튜브와 카메라를 확인합니다.','비전 정렬 시스템은 각 패드 위치를 찾아 정확한 접합을 돕습니다.'],
+['히터 블록 및 테이블',['Heater_Block','XY_Table','Leadframe'],'헤드 아래의 XY 테이블, 히터 블록, 리드프레임을 확인합니다.','가열 블록은 와이어 접합을 돕고 테이블은 각 접합 위치를 이동시킵니다.']]};
+// extra maintenance parts that Phase 1 did not model
+GR.forEach(g=>{const n=g.userData.process,b=EQC,s0=g.children.length;
+ if(n===1 )C(g,'Temperature_Sensor_Pyrometer',.07,.5,.6,2.9,1.25,b,{ax:'z'} );
+ if(n===2 ){C(g,'Thermocouple_Probe_1',.03,.4,.35,1.45,1.6,steel,{ax:'z',m:.8} );C(g,'Thermocouple_Probe_2',.03,.4,.35,2.55,1.6,steel,{ax:'z',m:.8} )}
+ if(n===3 )B(g,'Alignment_Sensor_Head',.4,.3,.4,1.4,2.8,1.4,b );
+ if(n===4 )B(g,'Gas_Flow_Controller',.5,.4,.5,-3.8,1.6,-1.8,b );
+ if(n===5 )B(g,'Mass_Flow_Controller',.5,.4,.5,-4.3,2.3,-.6,b );
+ if(n===6 )[[-2.3,-.5],[2.3,-.5],[0,-2.4]].forEach(([x,z],k )=>C(g,'Cooling_Water_Line_'+(k+1 ),.05,.9,x+.5,3.0,z,PIPE_B,{s:10} ) );
+ if(n===7 )B(g,'Chuck_Temperature_Controller',.6,.4,.5,2.9,2.05,-.5,b );
+ for(let i=s0;i<g.children.length;i++ )g.children[i].userData.equipmentId=n} );
+scene.updateMatrixWorld(true );
+function CM(n,i ){const k=n+'_'+i;if(CMC[k] )return CMC[k];const a=[],pf=MT[n][i][1];GR[n-1].traverse(o=>{if(o.isMesh&&pf.some(p=>o.name.startsWith(p ) ) )a.push(o )} );return CMC[k]=a}
+function pct(n ){const p=PR[n];return p?Math.round(p.done.filter(Boolean ).length/MT[n].length*100 ):0}
+function segClear(a,b ){for(let t=0;t<=1;t+=1/24 )if(hit(a.x+(b.x-a.x )*t,a.z+(b.z-a.z )*t ) )return false;return true}
+function paint( ){const p=PR[mn];MT[mn].forEach((x,i )=>CM(mn,i ).forEach(o=>{if(!ORG.has(o ) )ORG.set(o,o.material );o.material=p.done[i]?DONEM:i===p.cur?CURM:GRAYM} ) );
+ const b=new T.Box3( );CM(mn,p.cur ).forEach(o=>b.expandByObject(o ) );OUT.box=b;OUT.visible=true;
+ const c=document.createElement('canvas' );c.width=512;c.height=112;const x=c.getContext('2d' );x.fillStyle='rgba(16,32,46,.9 )';x.fillRect(0,0,512,112 );x.strokeStyle='#ffa21a';x.lineWidth=6;x.strokeRect(3,3,506,106 );
+ x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';fitText(x,MT[mn][p.cur][0],470,52,'700' );x.fillText(MT[mn][p.cur][0],256,56 );
+ if(LBL.material.map )LBL.material.map.dispose( );LBL.material.map=new T.CanvasTexture(c );LBL.material.needsUpdate=true;
+ const ct=b.getCenter(new T.Vector3( ) );LBL.position.set(ct.x,b.max.y+.4,ct.z );LBL.scale.set(1.6,.35,1 );LBL.visible=true;return b}
+function refresh( ){const m=MT[mn],p=PR[mn],N=m.length,d=p.done.filter(Boolean ).length,pc=Math.round(d/N*100 ),c=m[p.cur];
+ $('m1' ).textContent='공정 0'+mn+' · '+EQ[mn-1].proc;$('m2' ).textContent=EQ[mn-1].name;$('m3' ).textContent='단계 '+(p.cur+1 )+' / '+N+' · '+c[0];$('m4' ).textContent=c[2];$('m5' ).textContent=c[3];$('m6' ).textContent='주요 위험요인: '+HZ[mn-1]+'.';
+ $('m7' ).innerHTML=m.map((x,i )=>'<li class="'+(p.done[i]?'dn':i===p.cur?'cu':'' )+'">'+(p.done[i]?'✓':i===p.cur?'▶':'○' )+' '+x[0]+'</li>' ).join('' );
+ $('mf' ).style.width=pc+'%';$('mp' ).textContent=pc+'% 완료 · '+d+' 완료 · '+(N-d )+' remaining';
+ $('mbp' ).disabled=p.cur===0;$('mbn' ).disabled=!(p.done[p.cur]&&p.cur<N-1 );$('mbc' ).disabled=!p.seen[p.cur]||p.done[p.cur];$('mbc' ).textContent=p.done[p.cur]?'단계 completed':'단계 완료 (C )';dashUpdate( )}
+function focusStep( ){const b=paint( ),c=b.getCenter(new T.Vector3( ) ),sz=b.getSize(new T.Vector3( ) ),d=EQ[mn-1],fx=-d.side,bb=BOXES[mn];
+ focus=c.clone( );const A={x:d.side<0?bb.max.x+2.6:bb.min.x-2.6,z:d.z},r0=Math.min(4,Math.max(1.8,Math.max(sz.x,sz.y,sz.z )*.8+1.2 ) ),here={x:P.x,z:P.z};let best=null,bs=1e9;
+ for(const a of[0,.5,-.5,1,-1,1.6,-1.6,2.4,-2.4,3.14] )for(const r of[r0,r0+.8,r0+1.6,r0+2.8] ){const q={x:c.x+fx*Math.cos(a )*r,z:c.z+fx*Math.sin(a )*r};if(hit(q.x,q.z ) )continue;
+  const s=r+Math.abs(a )*1.5+(segClear(here,q )?0:segClear(A,q )?1.5:99 );if(s<bs ){bs=s;best=q}}
+ WP=best&&bs<90?(segClear(here,best )?[best]:[A,best] ):[A];V.x=V.z=0;auto=true;settle=0;dwell=0;if(xrOn )vrSnap(c );refresh( )}
+function startMaint(n ){closePanel( );mn=n;const N=MT[n].length;if(!PR[n] )PR[n]={done:Array(N ).fill(false ),seen:Array(N ).fill(false ),cur:0};const p=PR[n],f=p.done.indexOf(false );p.cur=f<0?N-1:f;
+ maint=true;$('mt' ).style.display='block';$('pr' ).style.display='none';if(document.pointerLockElement )document.exitPointerLock( );ui( );focusStep( )}
+function exitMaint( ){if(!maint )return;ORG.forEach((m,o )=>o.material=m );ORG.clear( );OUT.visible=false;LBL.visible=false;maint=false;auto=false;WP=[];focus=null;$('mt' ).style.display='none';if(!active( ) )enter( );ui( )}
+function setStep(i ){const p=PR[mn];if(i<0||i>=MT[mn].length||i>p.done.indexOf(false )&&p.done.indexOf(false )>=0 )return;p.cur=i;focusStep( )}
+function completeStep( ){const p=PR[mn];if(!p.seen[p.cur]||p.done[p.cur] )return;p.done[p.cur]=true;if(p.cur<MT[mn].length-1 ){p.cur++;focusStep( )}else{refresh( );paint( )}}
+function mkey(k ){if(k==='KeyB' )$('mbp' ).click( );else if(k==='KeyN' )$('mbn' ).click( );else if(k==='KeyC' )$('mbc' ).click( );else if(k==='KeyX' )exitMaint( );else if(k==='KeyF' )focusStep( )}
+$('mbp' ).onclick=( )=>{if(maint )setStep(PR[mn].cur-1 )};$('mbn' ).onclick=( )=>{const p=PR[mn];if(maint&&p.done[p.cur] )setStep(p.cur+1 )};$('mbc' ).onclick=completeStep;$('mbx' ).onclick=exitMaint;$('pm' ).onclick=( )=>{if(panelOpen )startMaint(target )};
+let lastMsg='';
+function mUpdate(dt ){const p=PR[mn];CURM.emissiveIntensity=.6+.4*Math.sin(performance.now( )/180 );
+ if(auto ){const w=WP[0];if(w ){const dx=w.x-P.x,dz=w.z-P.z,d=Math.hypot(dx,dz ),sp=Math.min(4.5,d*3+.8 )*dt;if(d<=sp+.01 ){P.x=w.x;P.z=w.z;WP.shift( )}else{P.x+=dx/d*sp;P.z+=dz/d*sp}}else{settle+=dt;if(settle>1.3 )auto=false}}
+ else if(!p.seen[p.cur] ){cam.getWorldDirection(DIR );const c=focus,vx=c.x-P.x,vy=c.y-EYE,vz=c.z-P.z,l=Math.hypot(vx,vy,vz )||1,dot=(vx*DIR.x+vy*DIR.y+vz*DIR.z )/l;
+  if(dot>.96&&l<7 )dwell+=dt;else dwell=Math.max(0,dwell-dt );if(dwell>=1 ){p.seen[p.cur]=true;refresh( )}}
+ const m=p.done[p.cur]?'단계 completed':p.seen[p.cur]?'구성요소 확인 완료. 이 단계를 완료할 수 있습니다.':auto?'교육 대상 구성요소로 이동 중…':'강조 표시된 구성요소를 바라보십시오 ('+Math.round(Math.min(dwell,1 )*100 )+'% )';
+ if(m!==lastMsg ){lastMsg=m;$('mi' ).textContent=m}}
+// ---------- integration: global dashboard, navigation guidance, WebXR, optimization ----------
+var xrOn=false,dashOpen=false,VF=0,VS=0;
+const WPV=new T.Vector3( ),STAT=['시작 전','진행 중','완료'],SC=['#9aa5b1','#f2c200','#2fbf62'],CAND=[];
+const angDiff=(a,b )=>Math.atan2(Math.sin(a-b ),Math.cos(a-b ) );
+function headYaw( ){cam.getWorldDirection(DIR );return Math.atan2(-DIR.x,-DIR.z )}
+function hitsNear( ){CAND.length=0;for(let i=0;i<8;i++ )if(RAY.ray.intersectsBox(BOXES[i+1] ) )CAND.push(GR[i] );return CAND.length?RAY.intersectObjects(CAND,true ):CAND}
+function stat(n ){const p=PR[n],N=MT[n].length,d=p?p.done.filter(Boolean ).length:0;return{d,N,r:N-d,pc:Math.round(d/N*100 ),s:d===0?0:d<N?1:2}}
+// status indicator above every equipment ID stand (gray / yellow / green )
+const SMAT=[0x9aa5b1,0xf2c200,0x2fbf62].map(c=>new T.MeshBasicMaterial({color:c} ) ),SGEO=new T.SphereGeometry(.09,12,8 ),SPH=[];
+GR.forEach(g=>{const pl=g.children.find(o=>o.name==='ID_Label_Plate' ),m=new T.Mesh(SGEO,SMAT[0] );m.name='상태_Indicator_0'+g.userData.process;m.position.set(0,1.45,pl?pl.position.z:3 );g.add(m );SPH.push(m )} );
+function dashUpdate( ){let td=0,tot=0;for(let n=1;n<=8;n++ ){const s=stat(n );SPH[n-1].material=SMAT[s.s];td+=s.d;tot+=s.N}
+ if(!dashOpen )return;
+ $('gt' ).innerHTML=EQ.map(d=>{const s=stat(d.n );return '<tr><td><i class="dt" style="background:'+SC[s.s]+'"></i></td><td>0'+d.n+'</td><td>'+d.name+'</td><td>'+s.N+'</td><td>'+s.d+'</td><td>'+s.r+'</td><td>'+s.pc+'%</td><td style="color:'+SC[s.s]+'">'+STAT[s.s]+'</td><td><button data-n="'+d.n+'">위치 안내</button></td></tr>'} ).join('' );
+ $('gall' ).textContent='전체 진행률: '+Math.round(td/tot*100 )+'% ('+td+' / '+tot+' 단계 완료 )'}
+function toggleDash( ){dashOpen=!dashOpen;$('gd' ).style.display=dashOpen?'block':'none';if(dashOpen&&document.pointerLockElement )document.exitPointerLock( );dashUpdate( );ui( )}
+$('gb' ).onclick=toggleDash;$('gt' ).onclick=e=>{const n=e.target.dataset&&e.target.dataset.n;if(n )setGuide(+n )};
+// navigation guidance: beacon + HUD arrow
+let GU=0,guT=0,gDeg=999,gM=-1,gTxt='';
+const BEA=new T.Mesh(new T.CylinderGeometry(.35,.35,7.6,16,1,true ),new T.MeshBasicMaterial({color:0xffd000,transparent:true,opacity:.25,depthWrite:false,side:T.DoubleSide} ) );BEA.name='Navigation_Beacon';BEA.visible=false;scene.add(BEA );
+function setGuide(n ){if(n<0||n>8 )n=0;GU=n;BEA.visible=n>0;gDeg=999;gM=-1;gTxt='';if(n ){const d=EQ[n-1],bb=BOXES[n];BEA.position.set(d.side<0?bb.max.x+3.4:bb.min.x-3.4,3.8,d.z )}$('gu' ).style.display=n?'block':'none'}
+function guideUpdate(dt ){if(guT>0 ){guT-=dt;if(guT<=0 )$('gu' ).style.display='none'}if(!GU )return;
+ const dx=BEA.position.x-P.x,dz=BEA.position.z-P.z,d=Math.hypot(dx,dz );BEA.material.opacity=.22+.1*Math.sin(performance.now( )/300 );
+ if(d<3 ){const n=GU;setGuide(0 );$('gu' ).style.display='block';gTxt='도착: 0'+n+'. 장비를 바라보고 상호작용하십시오.';$('gu' ).textContent=gTxt;guT=4;return}
+ const rel=angDiff(Math.atan2(-dx,-dz ),xrOn?headYaw( ):yaw ),deg=Math.round(rel*57.3/5 )*5,m=Math.round(d );
+ if(deg!==gDeg||m!==gM ){gDeg=deg;gM=m;const e=EQ[GU-1];gTxt='이동: 0'+e.n+' '+e.name+' · '+m+' m · '+(Math.abs(deg )<20?'앞쪽':Math.abs(deg )>120?'뒤쪽':deg>0?'왼쪽':'오른쪽' );
+  $('gu' ).innerHTML='<span style="display:inline-block;transform:rotate('+(-deg )+'deg )">↑</span> 0'+e.n+' · '+e.name+' · '+m+' m'}}
+// ----- WebXR -----
+const rig=new T.Group( );rig.name='VR_Rig';scene.add(rig );rig.add(cam );rn.xr.enabled=true;if(rn.xr.setFoveation )rn.xr.setFoveation(1 );
+const VIG=new T.Mesh(new T.PlaneGeometry(1.6,1.6 ),new T.MeshBasicMaterial({map:tex(256,256,(x,w,h )=>{const g=x.createRadialGradient(w/2,h/2,w*.18,w/2,h/2,w*.5 );g.addColorStop(0,'rgba(0,0,0,0 )' );g.addColorStop(1,'rgba(0,0,0,1 )' );x.fillStyle=g;x.fillRect(0,0,w,h )} ),transparent:true,depthTest:false,depthWrite:false,opacity:0} ) );
+VIG.position.z=-.35;VIG.renderOrder=1000;VIG.visible=false;cam.add(VIG );
+const RET=new T.Mesh(new T.RingGeometry(.006,.01,16 ),new T.MeshBasicMaterial({color:0xffffff,depthTest:false,transparent:true,opacity:.85} ) );RET.position.z=-1.5;RET.renderOrder=999;RET.visible=false;cam.add(RET );
+const VC=document.createElement('canvas' );VC.width=1280;VC.height=800;const vx=VC.getContext('2d' ),VT=new T.CanvasTexture(VC );VT.encoding=T.sRGBEncoding;
+const VP=new T.Mesh(new T.PlaneGeometry(1.36,.85 ),new T.MeshBasicMaterial({map:VT,transparent:true,depthTest:false} ) );VP.renderOrder=998;VP.visible=false;scene.add(VP );
+let pYaw=0,follow=false,vsig='',vacc=0,vigA=0,vigB=0,turned=false;
+const PB=[new Array(6 ).fill(false ),new Array(6 ).fill(false )],CGEO=new T.BoxGeometry(.04,.04,.12 ),CMAT=new T.MeshStandardMaterial({color:0x2a3038} );
+const CTL=[0,1].map(i=>{const c=rn.xr.getController(i );c.addEventListener('connected',e=>{c.userData.src=e.data} );c.addEventListener('disconnected',( )=>{c.userData.src=null} );c.add(new T.Mesh(CGEO,CMAT ) );rig.add(c );return c} );
+function vwrap(t,x,y,w,lh ){let l='';for(const s of t.split(' ' ) ){const q=l?l+' '+s:s;if(vx.measureText(q ).width>w&&l ){vx.fillText(l,x,y );y+=lh;l=s}else l=q}vx.fillText(l,x,y );return y+lh}
+function vt(t,x,y,sz,col,wt,w ){vx.font=(wt||'500' )+' '+sz+'px system-ui,Arial';vx.fillStyle=col;return vwrap(t,x,y,w||1190,sz*1.28 )}
+function vrDraw( ){const intro=cbOn&&cbIntro>0&&!maint&&!panelOpen&&!dashOpen&&!target&&!GU,show=maint||panelOpen||dashOpen||target||GU||intro;if(!show ){VP.visible=false;return}
+ const big=maint||panelOpen||dashOpen;vx.clearRect(0,0,1280,800 );vx.fillStyle='rgba(12,22,32,.93 )';vx.fillRect(0,0,1280,big?800:intro?340:190 );vx.strokeStyle='#ffa21a';vx.lineWidth=6;vx.strokeRect(3,3,1274,big?794:intro?334:184 );vx.textBaseline='top';let y=34;
+ if(maint ){const m=MT[mn],p=PR[mn],c=m[p.cur],s=stat(mn );
+  y=vt('0'+mn+' · '+EQ[mn-1].name,40,y,54,'#fff','700' );y=vt('단계 '+(p.cur+1 )+' / '+m.length+' · '+c[0],40,y+4,44,'#ffa21a','700' );
+  y=vt(c[2],40,y+8,38,'#fff' );y=vt('중요성: '+c[3],40,y+6,32,'#b9c7d4' );y=vt(lastMsg,40,y+8,34,p.seen[p.cur]?'#2fbf62':'#f2c200','600' );
+  m.forEach((x,i )=>{y=vt((p.done[i]?'✓ ':i===p.cur?'▶ ':'○ ' )+x[0],40,y,32,p.done[i]?'#2fbf62':i===p.cur?'#ffa21a':'#9aa5b1' )} );
+  vx.fillStyle='#33414f';vx.fillRect(40,y+8,900,22 );vx.fillStyle='#2fbf62';vx.fillRect(40,y+8,9*s.pc,22 );vt(s.pc+'% · '+s.d+' 완료 · '+s.r+' 남음',960,y+2,30,'#fff' );
+  vt((cbOn?'탭: 단계 완료 · 두 번 탭: 이전 단계 · 세 번 탭: 교육 종료 · 길게 누르기: 걷기':'R trigger: 완료 · A: next · R grip: previous · L grip: exit · L trigger: refocus'),40,690,28,'#9fb6c9' );vt('교육용 시뮬레이션 · 외관 및 구성요소 식별 교육 · '+HZ[mn-1],40,742,26,'#e8a317' )}
+ else if(panelOpen ){const d=EQ[target-1],i=INFO[target],s=stat(target );
+  y=vt('공정 0'+d.n+' · '+d.proc,40,y,40,'#ffa21a','700' );y=vt(d.name,40,y+4,54,'#fff','700' );y=vt(i.fn,40,y+10,38,'#fff' );y=vt(i.ds,40,y+8,32,'#b9c7d4' );
+  i.tr.forEach(x=>{y=vt('• '+x,40,y,32,'#fff' )} );vt('유지보수 진행률: '+s.pc+'% · '+STAT[s.s],40,y+14,36,SC[s.s],'700' );
+  vt((cbOn?'탭: 유지보수 교육 시작 · 두 번 탭: 닫기 · 길게 누르기: 걷기':'오른쪽 트리거: 유지보수 교육 시작 · 오른쪽 그립: 닫기'),40,690,28,'#9fb6c9' );vt('교육용 시뮬레이션 · 외관 및 구성요소 식별 교육',40,742,26,'#e8a317' )}
+ else if(dashOpen ){vt('전체 장비 유지보수 현황',40,y,46,'#fff','700' );
+  for(let n=1;n<=8;n++ ){const s=stat(n ),yy=112+(n-1 )*58;vx.fillStyle=SC[s.s];vx.beginPath( );vx.arc(64,yy+22,14,0,7 );vx.fill( );vt('0'+n,100,yy,34,'#fff','700' );vt(EQ[n-1].short,160,yy,34,'#fff','500',560 );vt(s.d+'/'+s.N,740,yy,34,'#fff' );vt(s.pc+'%',860,yy,34,'#fff' );vt(STAT[s.s],960,yy,32,SC[s.s],'600',300 )}
+  vt((cbOn?'탭: 다음 장비 안내 · 두 번 탭: 닫기':'오른쪽 트리거 / B: 닫기 · 왼쪽 트리거: 다음 장비 안내'),40,690,28,'#9fb6c9' )}
+ else if(intro ){vt('카드보드 VR 조작',40,34,52,'#fff','700' );vt('화면 중앙의 점(시선)으로 장비를 바라보세요',40,108,36,'#ffd000','600' );vt('탭: 상호작용 · 확인   |   두 번 탭: 전체 현황 · 이전 · 닫기',40,168,32,'#fff' );vt('길게 누르기: 바라보는 방향으로 걷기   |   세 번 탭: VR 종료',40,222,32,'#fff' );vt('화면 아래 ✕ 버튼으로도 종료할 수 있습니다',40,280,28,'#9fb6c9' )}
+else{if(target )y=vt((cbOn?'탭: 상호작용':'오른쪽 트리거: 상호작용')+' · 0'+target+' '+EQ[target-1].short,34,y,40,'#ffd000','700' );if(GU||gTxt )vt(gTxt,34,y+4,34,'#fff' )}
+ VT.needsUpdate=true;if(!VP.visible )pYaw=headYaw( );VP.visible=true}
+function vrBtn(R,k ){
+ if(R&&k===0 ){if(maint )completeStep( );else if(panelOpen )startMaint(target );else if(dashOpen )toggleDash( );else toggleInteract( )}
+ else if(R&&k===4 ){if(maint )$('mbn' ).click( )}
+ else if(R&&k===5 )toggleDash( );
+ else if(R&&k===1 ){if(maint )$('mbp' ).click( );else if(panelOpen )closePanel( )}
+ else if(!R&&k===1 ){if(maint )exitMaint( );else if(panelOpen )closePanel( )}
+ else if(!R&&k===0 ){if(maint )focusStep( );else setGuide(GU%8+1 )}}
+function vrSnap(c ){const w=WP[WP.length-1];if(w ){P.x=w.x;P.z=w.z}WP.length=0;auto=false;yaw+=angDiff(Math.atan2(-(c.x-P.x ),-(c.z-P.z ) ),headYaw( ) );vigB=1}
+function vrFrame(dt ){VF=VS=0;if(cbOn&&cbWalk&&!panelOpen&&!dashOpen )VF=1;
+ for(let i=0;i<2;i++ ){const src=CTL[i].userData.src,gp=src&&src.gamepad;if(!gp )continue;const R=src.handedness==='right',pb=PB[R?1:0],ax=gp.axes,b=gp.buttons;
+  if(!R ){VS=Math.abs(ax[2] )>.3?Math.sign(ax[2] ):0;VF=Math.abs(ax[3] )>.3?-Math.sign(ax[3] ):0}
+  else if(Math.abs(ax[2] )>.7 ){if(!turned ){yaw-=Math.sign(ax[2] )*Math.PI/6;turned=true;vigB=.7}}else turned=false;
+  for(let k=0;k<6;k++ ){const dn=!!(b[k]&&b[k].pressed );if(dn&&!pb[k] )vrBtn(R,k );pb[k]=dn}}
+ vigA+=((VF||VS?.5:0 )-vigA )*Math.min(1,dt*6 );vigB=Math.max(0,vigB-dt*2.5 );const o=Math.min(.85,Math.max(vigA,vigB ) );VIG.material.opacity=o;VIG.visible=o>.01;
+ vacc+=dt;if(vacc>.2 ){vacc=0;let sg=''+maint+mn+panelOpen+target+dashOpen+GU+gTxt+lastMsg+(cbIntro>0 );for(let n=1;n<=8;n++ )if(PR[n] )sg+=PR[n].done.join('' )+PR[n].cur+PR[n].seen.join('' );if(sg!==vsig ){vsig=sg;vrDraw( )}}
+ if(VP.visible ){cam.getWorldPosition(WPV );const df=angDiff(headYaw( ),pYaw );if(Math.abs(df )>.75 )follow=true;if(follow ){pYaw+=df*Math.min(1,dt*3 );if(Math.abs(df )<.08 )follow=false}
+  VP.position.set(WPV.x-Math.sin(pYaw )*1.5,WPV.y-.28,WPV.z-Math.cos(pYaw )*1.5 );VP.rotation.y=pYaw}}
+const vrb=$('vrb' );let xrSess=null;
+if(navigator.xr&&navigator.xr.isSessionSupported )navigator.xr.isSessionSupported('immersive-vr' ).then(ok=>{if(ok )vrb.style.display='block'} ).catch(( )=>{} );
+vrb.onclick=async( )=>{if(xrSess ){xrSess.end( );return}try{xrSess=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']} );rn.xr.setReferenceSpaceType('local-floor' );await rn.xr.setSession(xrSess )}catch(e ){xrSess=null;vrb.textContent='VR 시작 실패'}};
+rn.xr.addEventListener('sessionstart',( )=>{xrOn=true;vrb.textContent='VR 종료';RET.visible=true;vsig='';if(document.pointerLockElement )document.exitPointerLock( );ui( )} );
+rn.xr.addEventListener('sessionend',( )=>{xrOn=false;xrSess=null;vrb.textContent='VR 시작';VIG.visible=RET.visible=VP.visible=false;cam.matrixAutoUpdate=true;rs( );ui( )} );
+// ===== 모바일 터치 조작 (가상 조이스틱 · 드래그 시점 · 상호작용 버튼) =====
+const UA=navigator.userAgent||'',jsEl=$('js' ),jkEl=$('jk' ),taEl=$('ta' ),tI=$('tI' ),tFb=$('tF' );
+function enableTouch( ){if(TOUCHMODE )return;TOUCHMODE=true;document.body.classList.add('touch' );$('gb' ).textContent='전체 현황';$('cbb' ).textContent='VR 모드';ui( )}
+if((window.matchMedia&&matchMedia('(pointer:coarse)' ).matches )||/Android|iPhone|iPad|iPod|Mobile/i.test(UA )||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1 ) )enableTouch( );
+else addEventListener('touchstart',enableTouch,{once:true,passive:true} );
+(function( ){let jid=null;
+ function jset(e ){const b=jsEl.getBoundingClientRect( ),m=b.width/2-10;let dx=e.clientX-(b.left+b.width/2 ),dy=e.clientY-(b.top+b.height/2 );const d=Math.hypot(dx,dy );if(d>m ){dx*=m/d;dy*=m/d}
+  jkEl.style.transform='translate('+dx+'px,'+dy+'px)';let nx=dx/m,ny=dy/m;if(Math.hypot(nx,ny )<.12 )nx=ny=0;TS=nx;TF=-ny}
+ jsEl.addEventListener('pointerdown',e=>{if(jid!==null )return;jid=e.pointerId;try{jsEl.setPointerCapture(e.pointerId )}catch(_ ){}jset(e );e.preventDefault( )} );
+ jsEl.addEventListener('pointermove',e=>{if(e.pointerId===jid )jset(e )} );
+ const up=e=>{if(e.pointerId!==jid )return;jid=null;TF=TS=0;jkEl.style.transform=''};
+ jsEl.addEventListener('pointerup',up );jsEl.addEventListener('pointercancel',up );jsEl.addEventListener('lostpointercapture',up )})( );
+tI.addEventListener('click',( )=>toggleInteract( ) );
+if(document.fullscreenEnabled||document.webkitFullscreenEnabled )tFb.onclick=( )=>{const d=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement )(document.exitFullscreen||document.webkitExitFullscreen ).call(document );else(d.requestFullscreen||d.webkitRequestFullscreen ).call(d )}catch(e ){}};
+else tFb.style.display='none';
+let tvis='';
+function touchUI( ){if(!TOUCHMODE||cbOn )return;const land=innerWidth>innerHeight,k=''+maint+panelOpen+dashOpen+!!target+land;if(k===tvis )return;tvis=k;
+ const hideJ=panelOpen||dashOpen||(maint&&!land );jsEl.style.display=hideJ?'none':'block';if(hideJ ){TF=TS=0;jkEl.style.transform=''}
+ taEl.style.display=(maint||panelOpen||dashOpen )?'none':'flex';tI.classList.toggle('on',!!target )}
+// ===== 카드보드 VR (스마트폰 분할화면 + 자이로 시선) — 시선 조준 · 탭 · 길게 누르기 걷기 =====
+let gyA=0,gyB=0,gyG=0,cbNeedCal=false,cbH0=0,wakeLk=null,cbFS=false;
+const ZEE=new T.Vector3(0,0,1 ),EUL=new T.Euler( ),Q0=new T.Quaternion( ),Q1=new T.Quaternion(-Math.sqrt(.5 ),0,0,Math.sqrt(.5 ) ),D2R=Math.PI/180,STE=new T.StereoCamera( ),SZ=new T.Vector2( );STE.eyeSep=.064;
+function onGyro(e ){if(e.alpha==null||e.beta==null||e.gamma==null )return;gyroOn=true;gyA=e.alpha;gyB=e.beta;gyG=e.gamma}
+function scrAngle( ){const a=(screen.orientation&&typeof screen.orientation.angle==='number' )?screen.orientation.angle:(typeof window.orientation==='number'?window.orientation:0 );return a*D2R}
+function cbOrient( ){
+ if(gyroOn ){EUL.set(gyB*D2R,gyA*D2R,-gyG*D2R,'YXZ' );cam.quaternion.setFromEuler(EUL );cam.quaternion.multiply(Q1 );cam.quaternion.multiply(Q0.setFromAxisAngle(ZEE,-scrAngle( ) ) );
+  if(cbNeedCal ){EUL.setFromQuaternion(cam.quaternion,'YXZ' );yaw=cbH0-EUL.y;cbNeedCal=false}}
+ else cam.rotation.set(pitch,0,0 )}
+function cbRender( ){rig.updateMatrixWorld(true );STE.update(cam );rn.getSize(SZ );const w=SZ.x,h=SZ.y;rn.setScissorTest(true );
+ rn.setViewport(0,0,w/2,h );rn.setScissor(0,0,w/2,h );rn.render(scene,STE.cameraL );
+ rn.setViewport(w/2,0,w/2,h );rn.setScissor(w/2,0,w/2,h );rn.render(scene,STE.cameraR );rn.setScissorTest(false )}
+async function cbStart( ){if(cbOn||xrOn )return;const de=document.documentElement;
+ try{if(de.requestFullscreen )de.requestFullscreen( ).catch(( )=>{} );else if(de.webkitRequestFullscreen )de.webkitRequestFullscreen( )}catch(e ){}
+ try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function' )await DeviceOrientationEvent.requestPermission( )}catch(e ){}
+ try{if(screen.orientation&&screen.orientation.lock )screen.orientation.lock('landscape' ).catch(( )=>{} )}catch(e ){}
+ try{if(navigator.wakeLock )navigator.wakeLock.request('screen' ).then(l=>{wakeLk=l}).catch(( )=>{} )}catch(e ){}
+ addEventListener('deviceorientation',onGyro,true );gyroOn=false;
+ cbH0=yaw;cbNeedCal=true;cbIntro=9;cbOn=true;xrOn=true;vsig='';cbWalk=false;
+ if(document.pointerLockElement )document.exitPointerLock( );
+ document.body.classList.add('cb' );RET.visible=true;cam.matrixAutoUpdate=true;rn.setPixelRatio(1 );rs( );ui( )}
+function cbStop( ){if(!cbOn )return;
+ EUL.setFromQuaternion(cam.quaternion,'YXZ' );if(gyroOn ){yaw+=EUL.y;pitch=Math.max(-LIM,Math.min(LIM,EUL.x ) )}
+ cbOn=false;xrOn=false;cbWalk=false;tvis='';removeEventListener('deviceorientation',onGyro,true );gyroOn=false;
+ document.body.classList.remove('cb' );VIG.visible=RET.visible=VP.visible=false;VF=VS=0;
+ rn.setScissorTest(false );rn.setPixelRatio(Math.min(devicePixelRatio,1.5 ) );rs( );
+ try{if(wakeLk ){wakeLk.release( );wakeLk=null}}catch(e ){}
+ try{if(document.fullscreenElement&&document.exitFullscreen )document.exitFullscreen( )}catch(e ){}
+ try{if(screen.orientation&&screen.orientation.unlock )screen.orientation.unlock( )}catch(e ){}
+ ui( )}
+function cbAct(n ){if(!cbOn )return;
+ if(n===1 ){if(dashOpen&&!maint&&!panelOpen )vrBtn(false,0 );else vrBtn(true,0 )}
+ else if(n===2 ){if(maint )vrBtn(true,1 );else if(panelOpen )closePanel( );else toggleDash( )}
+ else{if(maint )exitMaint( );else cbStop( )}}
+$('cbb' ).onclick=( )=>{if(cbOn )cbStop( );else cbStart( )};$('cbx' ).onclick=cbStop;
+document.addEventListener('fullscreenchange',( )=>{if(document.fullscreenElement )cbFS=true;else if(cbOn&&cbFS ){cbFS=false;cbStop( )}else cbFS=false} );
+// 화면 터치: 일반 모드=드래그 시점 회전 / 카드보드=탭·두 번 탭·세 번 탭·길게 누르기
+(function( ){let lid=null,lx=0,ly=0,mv=0,t0=0,holdT=0,taps=0,tapT=0;const K=e=>e.pointerType==='mouse'?2:5;
+ cv.addEventListener('pointerdown',e=>{if(lid!==null )return;
+  if(cbOn ){lid=e.pointerId;lx=e.clientX;ly=e.clientY;mv=0;t0=performance.now( );clearTimeout(holdT );holdT=setTimeout(( )=>{holdT=0;cbWalk=true},380 );try{cv.setPointerCapture(e.pointerId )}catch(_ ){}return}
+  if(e.pointerType==='mouse' )return;lid=e.pointerId;lx=e.clientX;ly=e.clientY;try{cv.setPointerCapture(e.pointerId )}catch(_ ){}} );
+ cv.addEventListener('pointermove',e=>{if(e.pointerId!==lid )return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;mv+=Math.abs(dx )+Math.abs(dy );
+  if(cbOn ){if(mv>16&&holdT ){clearTimeout(holdT );holdT=0}if(!gyroOn )look(dx*K(e ),dy*K(e ) );return}
+  look(dx*K(e ),dy*K(e ) )} );
+ const up=e=>{if(e.pointerId!==lid )return;lid=null;
+  if(cbOn ){clearTimeout(holdT );holdT=0;if(cbWalk ){cbWalk=false;return}
+   if(mv<16&&performance.now( )-t0<500&&e.type==='pointerup' ){taps++;clearTimeout(tapT );tapT=setTimeout(( )=>{const n=taps;taps=0;cbAct(n )},300 )}}};
+ cv.addEventListener('pointerup',up );cv.addEventListener('pointercancel',up )})( );
+// ----- performance: freeze static transforms, then first dashboard paint -----
+scene.updateMatrixWorld(true );[env,...GR].forEach(r=>r.traverse(o=>{o.updateMatrix( );o.matrixAutoUpdate=false} ) );
+czSetup( );oxSetup( );etSetup( );cvdSetup( );
+fxApply(!(typeof TOUCHMODE!=='undefined'&&TOUCHMODE ) );document.getElementById('fxb' ).onclick=()=>fxApply(!FX.on );addEventListener('keydown',e=>{if(e.code==='KeyL'&&!e.repeat)fxApply(!FX.on )} );
+dashUpdate( );
+const clock=new T.Clock( );
+rn.setAnimationLoop(function loop( ){const dt=Math.min(clock.getDelta( ),.05 );step(dt );
+ if((panelOpen||auto )&&focus&&!cbOn ){const dx=focus.x-P.x,dz=focus.z-P.z,ty=Math.atan2(-dx,-dz ),tp=Math.max(-LIM,Math.min(LIM,Math.atan2(focus.y-EYE,Math.hypot(dx,dz ) ) ) );
+  let da=ty-yaw;da=Math.atan2(Math.sin(da ),Math.cos(da ) );const k=1-Math.exp(-dt*5 );yaw+=da*k;pitch+=(tp-pitch )*k}
+ if(maint )mUpdate(dt );guideUpdate(dt );czUpdate(dt );oxUpdate(dt );etUpdate(dt );cvdUpdate(dt );dynamicUpdate(dt );sampleGraphs(dt );fxUpdate(dt );
+ if(cbOn ){rig.position.set(P.x,0,P.z );rig.rotation.y=yaw;cam.position.set(0,EYE,0 );cbOrient( );if(cbIntro>0 )cbIntro-=dt;vrFrame(dt )}else if(xrOn ){rig.position.set(P.x,0,P.z );rig.rotation.y=yaw;vrFrame(dt )}else{rig.position.set(0,0,0 );rig.rotation.y=0;cam.position.set(P.x,EYE,P.z );cam.rotation.set(pitch,yaw,0 )}
+ touchUI( );detect( );if(cbOn )cbRender( );else rn.render(scene,cam )} );
+</script></body></html>
