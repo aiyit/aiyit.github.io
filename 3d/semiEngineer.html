@@ -1041,7 +1041,7 @@ fxBuild( );
  scene.traverse(o=>{if(o.isMesh&&o.name==='LED_Light_Panel' ){const p=o.geometry.parameters;add(o,new T.BoxGeometry(p.width+.06,p.depth+.04,p.height+.06 ),SS,0,0,0,'LED_Frame')}});
 }
 // ---------- first-person controller (cursor mode default + keyboard + mouse + wheel) ----------
-const EYE=1.65,R=.4,SPEED=4.2,TURN_SPEED=1.9,SENS=.0009,LIM=Math.PI/2-.14,BX=HW-.6,BZ=HL-.6;
+const EYE=2.65,R=.4,SPEED=4.2,TURN_SPEED=1.9,SENS=.0009,LIM=Math.PI/2-.14,BX=HW-.6,BZ=HL-.6;
 const P={x:0,z:32},V={x:0,z:0},keys={};let yaw=0,pitch=0,locked=false,fallback=true,wf=0;var TF=0,TS=0,TOUCHMODE=false,cbOn=false,cbWalk=false,gyroOn=false,cbIntro=0;
 const cv=rn.domElement,ov=document.getElementById('ov' ),hint=document.getElementById('hint' ),xh=document.getElementById('xh' );
 const active=( )=>locked||fallback||maint||xrOn||dashOpen;
