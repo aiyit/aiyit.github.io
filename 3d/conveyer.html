@@ -103,6 +103,18 @@
 
   #btn-walk{ background:linear-gradient(145deg,#7dffb0,#1fa25a); color:#04200f; box-shadow:0 3px 10px rgba(31,162,90,0.3);}
   #btn-walk:hover{ filter:brightness(1.12); }
+  #btn-vr{ background:linear-gradient(145deg,#ff9ad5,#b0287f); color:#2b0519; box-shadow:0 3px 10px rgba(176,40,127,0.35);}
+  #btn-vr:hover{ filter:brightness(1.12); }
+  #btn-vr.active{ background:linear-gradient(145deg,#ffd166,#e09b00); color:#2b1600; }
+  #walk-joy{ position:fixed; left:22px; bottom:92px; width:124px; height:124px; border-radius:50%; background:rgba(255,255,255,.12); border:2px solid rgba(255,255,255,.4); z-index:30; display:none; touch-action:none; }
+  #walk-knob{ position:absolute; left:36px; top:36px; width:52px; height:52px; border-radius:50%; background:rgba(47,217,255,.65); border:2px solid #fff; pointer-events:none; }
+  #walk-exit{ position:fixed; right:12px; bottom:66px; z-index:40; min-height:42px; padding:8px 16px; border-radius:22px; border:2px solid #fff; background:rgba(0,0,0,.62); color:#fff; font:800 13px 'Malgun Gothic',sans-serif; display:none; }
+  body.walking.touch #walk-joy, body.walking.touch #walk-exit{ display:block; }
+  #pvr-exit{ position:fixed; top:8px; right:8px; z-index:60; width:44px; height:44px; border-radius:50%; border:2px solid #fff; background:rgba(0,0,0,.55); color:#fff; font-size:20px; display:none; }
+  body.phonevr #pvr-exit{ display:block; }
+  #pvr-note{ position:fixed; top:8px; left:8px; right:62px; z-index:60; padding:7px 10px; border-radius:10px; background:rgba(0,0,0,.62); color:#fff; font:700 12px 'Malgun Gothic',sans-serif; display:none; pointer-events:none; }
+  body.phonevr #pvr-note{ display:block; }
+  body.phonevr #hmi-panel, body.phonevr #factory-panel, body.phonevr #plc-dock, body.phonevr #viewport-hint, body.phonevr #stack-hud, body.phonevr #walk-hint, body.phonevr #crosshair, body.phonevr #alert-banner{ display:none !important; }
   #btn-walk.active{ background:linear-gradient(145deg,#ffd166,#e09b00); color:#2b1600; }
   #stack-hud{position:fixed;top:64px;left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:8px;background:rgba(16,26,38,.78);border:1px solid var(--panel-border);color:var(--text-main);font:700 11.5px 'Malgun Gothic',sans-serif;z-index:10;pointer-events:none;white-space:nowrap}
   #crosshair{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;z-index:12;pointer-events:none;display:none}
@@ -309,6 +321,23 @@
     #hmi-panel{top:96px;max-height:calc(62vh - 86px);}
     #alert-banner{top:140px;}
   }
+  /* VR link button in the top row */
+  #top-links #btn-vr{ cursor:pointer; background:rgba(255,154,213,0.14); border:1px solid #ff9ad5; color:#ffb3de; box-shadow:0 0 14px rgba(255,154,213,0.25); }
+  #top-links #btn-vr:hover{ background:rgba(255,154,213,0.28); }
+  #top-links #btn-vr.active{ background:rgba(255,179,0,0.28); border-color:#ffb300; color:#ffd166; }
+  body.phonevr #top-links{ display:none !important; }
+  /* phone layout */
+  @media (max-width: 700px), (max-height: 520px){
+    #top-links{ top:50px; left:8px; right:8px; gap:6px; }
+    #top-links a{ flex:1 1 0; min-width:0; min-height:30px; padding:5px 4px; font-size:10px; gap:3px; overflow:hidden; text-overflow:ellipsis; letter-spacing:-0.2px; }
+    #top-links .arrow{ font-size:11px; }
+    #top-links #btn-vr{ flex:0 0 auto; padding:5px 11px; }
+    #hmi-panel{ top:86px; max-height:calc(62vh - 76px); }
+    #stack-hud{ top:auto; bottom:60px; font-size:10.5px; padding:4px 9px; max-width:calc(100vw - 24px); overflow:hidden; text-overflow:ellipsis; }
+    #alert-banner{ top:128px; }
+  }
+  @media (max-width: 460px){ #top-links .arrow{ display:none; } }
+  @media (max-width: 380px){ #top-links a{ font-size:9px; } }
 </style>
 </head>
 <body>
@@ -318,6 +347,7 @@
 <nav id="top-links" aria-label="관련 학습 페이지 바로가기">
   <a id="conveyexp-link" href="doc/conveyexp.html" target="_self" title="PLC 시스템 기초설명">PLC 시스템 기초 설명 <span class="arrow">→</span></a>
   <a id="plcexe-link" href="plcexe.html" target="_self" title="PLC 모듈 실습 페이지로 이동">PLC 모듈 실습 <span class="arrow">→</span></a>
+  <a id="btn-vr" role="button" tabindex="0">VR 모드</a>
 </nav>
 
 <div id="hmi-panel">
@@ -473,12 +503,18 @@ PLC 출력 (Y)
     <dt>통 비우기</dt><dd>불량품 통이 가득 차면 레벨 스위치(X9)가 동작해 배출 사이클이 끝난 뒤 라인이 멈춥니다. 통을 비우고 START 하세요.</dd>
     <dt>I/O 표</dt><dd>선택한 라인의 입력·출력·내부 메모리 비트를 실시간으로 확인합니다.</dd>
     <dt>취합(수평) 컨베이어</dt><dd>3개 라인 끝의 양품 박스가 이송 플레이트를 지나 수평 컨베이어(X방향)에 실려 오른쪽 끝의 팔레트로 이동합니다. 팔레트에는 2×2씩 3단(12개)으로 적재되고, 가득 차면 출하되어 빈 팔레트로 교체됩니다. MCCB OFF 또는 E-STOP 시 함께 정지합니다.</dd>
+    <dt>VR 모드 (WebXR)</dt><dd>[VR 모드] 버튼으로 헤드셋 체험을 시작합니다 (HTTPS 필요, Quest 브라우저·PC VR의 Chrome/Edge). 왼쪽 스틱 이동, 오른쪽 스틱 30° 회전, 트리거로 START/STOP/E-STOP·MCCB·도어 조작, 오른쪽 A로 주요 위치(취합 컨베이어·팔레트·센서·제어반) 이동, 왼쪽 X 전체 가동/정지, 왼쪽 Y 비상정지. 왼손 손목 패널에 라인 상태와 팔레트 적재량이 표시됩니다.</dd>
+    <dt>폰 VR (카드보드)</dt><dd>[VR 모드] 버튼을 누르면 헤드셋이 없는 스마트폰에서는 자동으로 이 방식으로 실행됩니다. 스마트폰을 가로로 들고 카드보드형 VR 뷰어에 끼우면 좌·우 화면이 나뉘고 폰의 자이로 센서로 고개 방향을 따라갑니다(아이폰은 모션 권한 허용 필요, HTTPS). 화면 터치 = 앞으로 걷기 시작/정지, 3D 버튼(START·STOP·E-STOP·MCCB·도어)을 약 1.2초 바라보면 눌립니다. 오른쪽 위 ✕로 종료합니다. PC에서는 마우스 드래그로 시험할 수 있습니다.</dd>
     <dt>1인칭 걷기 모드</dt><dd>[1인칭 걷기 모드] 버튼 또는 F키로 켜고 끕니다. WASD/방향키 이동, Shift 달리기, 화면을 클릭하면 마우스 시선이 고정됩니다(Esc로 해제). 버튼·도어는 가까이 다가가 십자선을 맞춘 뒤 E키 또는 클릭으로 조작합니다.</dd>
   </dl>
   <dd style="color:var(--text-dim)">※ 본 화면은 PLC I/O 시뮬레이션이며 실제 PLC와 통신하지 않습니다.</dd>
 </div></div>
 
 <div id="stack-hud"></div>
+<button id="pvr-exit" title="폰 VR 종료">✕</button>
+<div id="pvr-note"></div>
+<div id="walk-joy"><div id="walk-knob"></div></div>
+<button id="walk-exit">걷기 종료</button>
 <div id="crosshair"></div>
 <div id="walk-hint"></div>
 <div id="alert-banner"></div>
@@ -1878,6 +1914,7 @@ PLC 출력 (Y)
   }
   function startDemo(){
     if(demoI >= 0) return;
+    if(xr.on || pvr.on){ showAlert('VR 모드에서는 시연을 사용할 수 없습니다', 'info', 2500); return; }
     if(walk.on) setWalk(false);
     if(STATE.guardOpen){ showAlert('도어를 먼저 닫아 주세요', 'info', 2500); return; }
     if(!STATE.mccb || STATE.estop){ showAlert('MCCB를 ON하고 E-STOP을 해제한 뒤 시연하세요', 'info', 3000); return; }
@@ -2127,7 +2164,7 @@ PLC 출력 (Y)
   let downXY = null;
   renderer.domElement.addEventListener('pointerdown', e => { downXY = [e.clientX, e.clientY]; });
   renderer.domElement.addEventListener('pointerup', e => {
-    if(!downXY || Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 5) return;
+    if(pvr.on || !downXY || Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 5) return;
     if(walk.on && document.pointerLockElement){ if(!walk.wasLocked) return; mouseV.set(0, 0); }
     else mouseV.set(e.clientX/window.innerWidth*2 - 1, -(e.clientY/window.innerHeight)*2 + 1);
     ray.setFromCamera(mouseV, camera);
@@ -2286,7 +2323,7 @@ PLC 출력 (Y)
      15. FIRST-PERSON WALK MODE  (F key or button) - WASD / arrows, Shift = run, mouse look, E / click = press buttons
   ========================================================= */
   const WALK_EYE = 1.7, WALK_R = 0.35;
-  const walk = { on:false, yaw:0, pitch:0, bob:0, keys:Object.create(null), pos:new THREE.Vector3(12, WALK_EYE, 16), saved:null, drag:false, lx:0, ly:0, wasLocked:false };
+  const walk = { on:false, pid:-1, joy:{f:0, s:0}, yaw:0, pitch:0, bob:0, keys:Object.create(null), pos:new THREE.Vector3(12, WALK_EYE, 16), saved:null, drag:false, lx:0, ly:0, wasLocked:false };
   // solid footprints [x0, x1, z0, z1] the walker cannot enter
   const OB = [[-9.3,-6.4,-7.8,1.8], [-4.9,-4.3,-6.8,-5.2], [-2.3,-1.9,-1.7,-1.3], [-3.9,-1.9,8.9,10.7],
               [XC.x0 - 1.7, XC.x1 + 0.5, XC.z - 1.35, XC.z + 1.35], [XC.px - 1.4, XC.px + 1.4, XC.z - 1.4, XC.z + 1.4]];
@@ -2301,9 +2338,10 @@ PLC 출력 (Y)
     return false;
   }
   function updateWalk(dt){
-    const k = walk.keys, f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), s = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0);
-    if(f || s){
-      const sp = (k.ShiftLeft || k.ShiftRight ? 6 : 3.2)*dt/Math.hypot(f, s), sy = Math.sin(walk.yaw), cy = Math.cos(walk.yaw);
+    const k = walk.keys; let f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), s = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0);
+    f = Math.max(-1, Math.min(1, f + walk.joy.f)); s = Math.max(-1, Math.min(1, s + walk.joy.s));
+    if(Math.hypot(f, s) > 0.12){
+      const sp = (k.ShiftLeft || k.ShiftRight ? 6 : 3.2)*dt*Math.min(1, Math.hypot(f, s))/Math.hypot(f, s), sy = Math.sin(walk.yaw), cy = Math.cos(walk.yaw);
       const dx = (-sy*f + cy*s)*sp, dz = (-cy*f - sy*s)*sp;
       if(!walkBlocked(walk.pos.x + dx, walk.pos.z)) walk.pos.x += dx;
       if(!walkBlocked(walk.pos.x, walk.pos.z + dz)) walk.pos.z += dz;
@@ -2313,12 +2351,27 @@ PLC 출력 (Y)
     camera.rotation.set(walk.pitch, walk.yaw, 0, 'YXZ');
   }
   const btnWalk = document.getElementById('btn-walk'), elWalkHint = document.getElementById('walk-hint');
+  const joy = document.getElementById('walk-joy'), knob = document.getElementById('walk-knob'), walkExit = document.getElementById('walk-exit');
+  if('ontouchstart' in window || navigator.maxTouchPoints > 0) document.body.classList.add('touch');
+  (function(){                         // on-screen joystick for phones / tablets
+    let pid = -1, cx = 0, cy = 0; const R = 46;
+    const set = e => {
+      let dx = e.clientX - cx, dy = e.clientY - cy; const l = Math.hypot(dx, dy); if(l > R){ dx *= R/l; dy *= R/l; }
+      knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; walk.joy.s = dx/R; walk.joy.f = -dy/R;
+    };
+    joy.addEventListener('pointerdown', e => { pid = e.pointerId; const r = joy.getBoundingClientRect(); cx = r.left + r.width/2; cy = r.top + r.height/2; try{ joy.setPointerCapture(pid); }catch(_){} set(e); e.preventDefault(); });
+    joy.addEventListener('pointermove', e => { if(e.pointerId === pid) set(e); });
+    const end = e => { if(e.pointerId !== pid) return; pid = -1; walk.joy.f = walk.joy.s = 0; knob.style.transform = ''; };
+    joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end);
+    walkExit.addEventListener('click', () => setWalk(false));
+  })();
   function setWalk(on){
     if(on === walk.on) return;
     if(on){
       if(demoI >= 0){ showAlert('시연이 끝난 뒤 걷기 모드를 사용하세요', 'info', 2200); return; }
+      if(xr.on || pvr.on) return;
       walk.saved = { p:camera.position.clone(), t:controls.target.clone() };
-      walk.on = true; controls.enabled = false; cam.t = 1;
+      walk.on = true; controls.enabled = false; cam.t = 1; renderer.domElement.style.touchAction = 'none';
       camera.fov = 70; camera.updateProjectionMatrix();
       walk.pos.set(12, WALK_EYE, 16); walk.yaw = 0; walk.pitch = -0.05; walk.keys = Object.create(null);
     } else {
@@ -2329,7 +2382,8 @@ PLC 출력 (Y)
     }
     document.body.classList.toggle('walking', walk.on); btnWalk.classList.toggle('active', walk.on);
     btnWalk.innerHTML = walk.on ? '<span class="btn-dot"></span>🚶 걷기 종료 (F)' : '<span class="btn-dot"></span>🚶 1인칭 걷기 모드 (F)';
-    elWalkHint.textContent = 'WASD 이동 · Shift 달리기 · 화면 클릭 = 마우스 시선 고정 (Esc 해제) · E/클릭 = 버튼 조작 · F 종료';
+    elWalkHint.textContent = document.body.classList.contains('touch') ? '왼쪽 조이스틱 = 이동 · 화면 끌기 = 시선 · 버튼 터치 = 조작' : 'WASD 이동 · Shift 달리기 · 화면 클릭 = 마우스 시선 고정 (Esc 해제) · E/클릭 = 버튼 조작 · F 종료';
+    walk.joy.f = walk.joy.s = 0; knob.style.transform = '';
   }
   btnWalk.addEventListener('click', e => { setWalk(!walk.on); e.currentTarget.blur(); });
 
@@ -2345,8 +2399,8 @@ PLC 출력 (Y)
   renderer.domElement.addEventListener('pointerdown', e => {
     walk.wasLocked = !!document.pointerLockElement;
     if(!walk.on) return;
-    walk.drag = true; walk.lx = e.clientX; walk.ly = e.clientY;
-    if(!document.pointerLockElement && renderer.domElement.requestPointerLock){
+    walk.drag = true; walk.pid = e.pointerId; walk.lx = e.clientX; walk.ly = e.clientY;
+    if(e.pointerType === 'mouse' && !document.pointerLockElement && renderer.domElement.requestPointerLock){
       try{ const p = renderer.domElement.requestPointerLock(); if(p && p.catch) p.catch(() => {}); }catch(_){}
     }
   });
@@ -2354,7 +2408,7 @@ PLC 출력 (Y)
   window.addEventListener('pointermove', e => {
     if(!walk.on) return;
     if(document.pointerLockElement){ walk.yaw -= e.movementX*0.0022; walk.pitch -= e.movementY*0.0022; }
-    else if(walk.drag){ walk.yaw -= (e.clientX - walk.lx)*0.0035; walk.pitch -= (e.clientY - walk.ly)*0.0035; walk.lx = e.clientX; walk.ly = e.clientY; }
+    else if(walk.drag && e.pointerId === walk.pid){ walk.yaw -= (e.clientX - walk.lx)*0.0035; walk.pitch -= (e.clientY - walk.ly)*0.0035; walk.lx = e.clientX; walk.ly = e.clientY; }
     walk.pitch = Math.max(-1.4, Math.min(1.4, walk.pitch));
   });
   window.addEventListener('keydown', e => {
@@ -2370,10 +2424,259 @@ PLC 출력 (Y)
   window.addEventListener('keyup', e => { walk.keys[e.code] = false; });
   window.addEventListener('blur', () => { walk.keys = Object.create(null); });
 
+  /* =========================================================
+     16. VR MODE (WebXR, immersive-vr)  - button "VR 모드"
+     Camera rides on a rig (dolly) so thumbsticks can move the user through the factory.
+       left stick = move (head direction) · right stick = snap turn 30° · trigger = press 3D buttons / open door
+       right A = jump to next viewpoint · left X = ALL START / ALL STOP · left Y = E-STOP · wrist panel = live status
+  ========================================================= */
+  const rig = new THREE.Group(); scene.add(rig); rig.add(camera);
+  renderer.xr.enabled = true;
+  if(renderer.xr.setReferenceSpaceType) renderer.xr.setReferenceSpaceType('local-floor');
+  const xr = { on:false, saved:null, spot:0, snapDone:false, edge:{}, hudT:9 };
+  const VR_SPOTS = [[12, 15.2, 0], [28.6, 16.6, 0], [5.3, -0.6, Math.PI/2], [-3.4, -3, Math.PI/2]];   // cross belt · pallet · line-1 sensor · control cabinet
+  const btnVR = document.getElementById('btn-vr');
+  const vray = new THREE.Raycaster(), vMat = new THREE.Matrix4(), vDir = new THREE.Vector3(), vPos = new THREE.Vector3();
+
+  // wrist status panel (canvas texture) shown on the left controller
+  const hudC = document.createElement('canvas'); hudC.width = 512; hudC.height = 288;
+  const hudG = hudC.getContext('2d'), hudTex = new THREE.CanvasTexture(hudC);
+  const hudMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.18), new THREE.MeshBasicMaterial({map:hudTex, transparent:true}));
+  hudMesh.rotation.x = -1.0; hudMesh.position.set(0, 0.07, 0.06);
+  function drawVRHud(){
+    const g = hudG; g.clearRect(0, 0, 512, 288);
+    g.fillStyle = 'rgba(10,16,24,0.88)'; g.fillRect(0, 0, 512, 288);
+    g.strokeStyle = '#2fd9ff'; g.lineWidth = 3; g.strokeRect(2, 2, 508, 284);
+    g.font = "bold 26px 'Malgun Gothic',sans-serif"; g.fillStyle = '#7fe3ff'; g.fillText('PLC 디지털 트윈 · VR', 16, 36);
+    g.font = "22px 'Malgun Gothic',sans-serif";
+    g.fillStyle = STATE.mccb ? '#00e676' : '#ff3b3b'; g.fillText('MCCB ' + (STATE.mccb ? 'ON' : 'OFF'), 16, 70);
+    g.fillStyle = STATE.estop ? '#ff3b3b' : '#9fb3c2'; g.fillText('E-STOP ' + (STATE.estop ? '작동' : '해제'), 150, 70);
+    g.fillStyle = STATE.guardOpen ? '#ffb300' : '#9fb3c2'; g.fillText('도어 ' + (STATE.guardOpen ? '열림' : '닫힘'), 330, 70);
+    factory.lines.forEach((L, i) => {
+      const s = factory.lineState(L); g.fillStyle = s.alarm ? '#ff3b3b' : (s.run ? '#00e676' : '#ffb300');
+      g.fillText('LINE ' + (i + 1) + '  ' + (s.alarm ? 'ALARM' : (s.run ? 'RUN' : 'STOP')) + '   양품 ' + s.pass + '  불량 ' + s.def, 16, 108 + i*32);
+    });
+    g.fillStyle = '#ffffff'; g.fillText('팔레트 ' + XC.count + '/' + XC.cap + ' · 출하 ' + XC.shipped + ' · 누적 ' + XC.total, 16, 218);
+    g.font = "17px 'Malgun Gothic',sans-serif"; g.fillStyle = '#7f93a3';
+    if(typeof pvr !== 'undefined' && pvr.on){ g.fillText('화면 터치 = 걷기 시작/정지', 16, 250); g.fillText('버튼을 1초간 바라보면 눌림 (시선 조작)', 16, 273); }
+    else { g.fillText('좌스틱 이동 · 우스틱 회전 · 트리거 조작', 16, 250); g.fillText('A 위치이동 · X 전체 가동/정지 · Y 비상정지', 16, 273); }
+    hudTex.needsUpdate = true;
+  }
+
+  function vrUse(c){
+    vMat.identity().extractRotation(c.matrixWorld);
+    vray.ray.origin.setFromMatrixPosition(c.matrixWorld); vray.ray.direction.set(0, 0, -1).applyMatrix4(vMat);
+    const h = vray.intersectObjects(clickables, false)[0];
+    if(h && h.distance <= 6) doAct(h.object);
+  }
+  const vrCtrls = [0, 1].map(i => {
+    const c = renderer.xr.getController(i);
+    const laser = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0), new THREE.Vector3(0,0,-1)]), new THREE.LineBasicMaterial({color:0x2fd9ff}));
+    laser.scale.z = 1.5; c.add(laser); c.userData.laser = laser;
+    c.addEventListener('connected', e => { c.userData.hand = e.data && e.data.handedness; if(c.userData.hand === 'left') c.add(hudMesh); else if(!hudMesh.parent) c.add(hudMesh); });
+    c.addEventListener('selectstart', () => vrUse(c));
+    rig.add(c); return c;
+  });
+
+  function vrMove(dx, dz){
+    if(!walkBlocked(rig.position.x + dx, rig.position.z)) rig.position.x += dx;
+    if(!walkBlocked(rig.position.x, rig.position.z + dz)) rig.position.z += dz;
+  }
+  function vrTurn(a){
+    const hc = renderer.xr.getCamera(camera); hc.getWorldPosition(vPos); const bx = vPos.x, bz = vPos.z;
+    rig.rotation.y += a; rig.updateMatrixWorld(true); hc.getWorldPosition(vPos);
+    rig.position.x += bx - vPos.x; rig.position.z += bz - vPos.z;
+  }
+  function vrGoto(i){ const s = VR_SPOTS[i % VR_SPOTS.length]; rig.position.set(s[0], 0, s[1]); rig.rotation.y = s[2]; }
+  function pressed(key, v){ const was = xr.edge[key]; xr.edge[key] = v; return v && !was; }
+  function updateVR(dt){
+    const session = renderer.xr.getSession(); if(!session) return;
+    session.inputSources.forEach(src => {
+      const gp = src.gamepad; if(!gp) return;
+      const ax = gp.axes, sx = ax[2] || ax[0] || 0, sy = ax[3] || ax[1] || 0, b = gp.buttons;
+      if(src.handedness === 'left'){
+        if(Math.abs(sx) > 0.15 || Math.abs(sy) > 0.15){
+          renderer.xr.getCamera(camera).getWorldDirection(vDir); const l = Math.hypot(vDir.x, vDir.z) || 1, fx = vDir.x/l, fz = vDir.z/l;
+          vrMove((fx*-sy + -fz*sx)*2.2*dt, (fz*-sy + fx*sx)*2.2*dt);
+        }
+        if(b[4] && pressed('lx', b[4].pressed)) document.getElementById(factory.lines.some((L, i) => lineBits(L).run) ? 'btn-allstop' : 'btn-allstart').click();
+        if(b[5] && pressed('ly', b[5].pressed)) toggleEstop();
+      } else if(src.handedness === 'right'){
+        if(Math.abs(sx) > 0.7){ if(!xr.snapDone){ vrTurn(sx > 0 ? -Math.PI/6 : Math.PI/6); xr.snapDone = true; } } else xr.snapDone = false;
+        if(b[4] && pressed('ra', b[4].pressed)) vrGoto(++xr.spot);
+      }
+    });
+    vrCtrls.forEach(c => {            // laser turns amber and shortens when it points at a pressable button
+      vMat.identity().extractRotation(c.matrixWorld);
+      vray.ray.origin.setFromMatrixPosition(c.matrixWorld); vray.ray.direction.set(0, 0, -1).applyMatrix4(vMat);
+      const h = vray.intersectObjects(clickables, false)[0], near = h && h.distance <= 6;
+      c.userData.laser.scale.z = near ? h.distance : 1.5; c.userData.laser.material.color.setHex(near ? 0xffb300 : 0x2fd9ff);
+    });
+    xr.hudT += dt; if(xr.hudT > 0.4){ xr.hudT = 0; drawVRHud(); }
+  }
+  renderer.xr.addEventListener('sessionstart', () => {
+    if(walk.on) setWalk(false);
+    xr.on = true; xr.saved = { p:camera.position.clone(), t:controls.target.clone() }; controls.enabled = false; cam.t = 1;
+    xr.spot = 0; vrGoto(0); xr.hudT = 9;
+    btnVR.classList.add('active');
+  });
+  renderer.xr.addEventListener('sessionend', () => {
+    xr.on = false; rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);
+    controls.enabled = true; camera.position.copy(xr.saved.p); controls.target.copy(xr.saved.t);
+    camera.fov = 45; camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight); controls.update();
+    btnVR.classList.remove('active');
+  });
+  btnVR.addEventListener('click', async e => {
+    e.currentTarget.blur();
+    if(xr.on){ const s = renderer.xr.getSession(); if(s) s.end(); return; }
+    if(demoI >= 0){ showAlert('시연이 끝난 뒤 VR 모드를 사용하세요', 'info', 2500); return; }
+    if(pvr.on){ setPhoneVR(false); return; }
+    if(!navigator.xr){ showAlert('WebXR 헤드셋 없음 → 폰 VR(카드보드)로 실행합니다', 'info', 2500); setPhoneVR(true); return; }
+    try{
+      if(!(await navigator.xr.isSessionSupported('immersive-vr'))){ showAlert('VR 헤드셋 없음 → 폰 VR(카드보드)로 실행합니다', 'info', 2500); setPhoneVR(true); return; }
+      const s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures:['local-floor', 'bounded-floor'] });
+      await renderer.xr.setSession(s);
+    }catch(err){ showAlert('WebXR 시작 실패 → 폰 VR(카드보드)로 실행합니다', 'info', 2500); setPhoneVR(true); }
+  });
+
+  /* =========================================================
+     17. PHONE VR (Cardboard style) - no headset API needed
+     Split-screen stereo render + phone gyro head tracking, for a phone in a cardboard/plastic viewer.
+       look around = move the phone/head · tap the screen = start/stop walking forward
+       gaze at a 3D button (START/STOP/E-STOP/MCCB/door) for ~1.2 s = press it · ✕ (top-right) = exit
+     On a PC (no gyro) mouse-drag looks around, so it can be tested without a phone.
+  ========================================================= */
+  const pvr = { on:false, saved:null, gyro:false, calib:false, a:0, b:0, g:0, yawOff:0, yaw:0, pitch:0, walking:false, drag:false, lx:0, ly:0,
+                gaze:null, dwell:0, cool:0, pos:new THREE.Vector3(12, WALK_EYE, 16), startYaw:0, pr:1, hudT:9, fs:false,
+                src:'', sensor:null, sq:new THREE.Quaternion(), lastRel:0, t0:0, moved:0 };
+  const PVR_DWELL = 1.2, PVR_SPEED = 1.7;
+  const stereo = new THREE.StereoCamera(); stereo.aspect = 0.5;
+  const pvSize = new THREE.Vector2(), pvQ = new THREE.Quaternion(), pvQ1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5)), pvQ0 = new THREE.Quaternion();
+  const pvE = new THREE.Euler(), pvZ = new THREE.Vector3(0, 0, 1), pvY = new THREE.Vector3(0, 1, 0), pvD = new THREE.Vector3(), pvO = new THREE.Vector3();
+  const btnPvrExit = document.getElementById('pvr-exit'), pvrNote = document.getElementById('pvr-note');
+  const pvRx = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI/2);
+
+  // gaze reticle (a dot + a ring that grows while dwelling), drawn on top of everything in front of the camera
+  const retMat = new THREE.MeshBasicMaterial({color:0xffffff, depthTest:false, transparent:true, opacity:0.95});
+  const retDot = new THREE.Mesh(new THREE.CircleGeometry(0.012, 20), retMat);
+  const retRing = new THREE.Mesh(new THREE.RingGeometry(0.04, 0.05, 36), new THREE.MeshBasicMaterial({color:0xffb300, depthTest:false, transparent:true, opacity:0.95}));
+  [retDot, retRing].forEach(m => { m.position.set(0, 0, -1.5); m.renderOrder = 999; });
+  retDot.visible = retRing.visible = false; camera.add(retDot); camera.add(retRing);
+
+  function pvrOrient(e){ if(e.alpha === null || e.alpha === undefined || e.beta === null) return; pvr.gyro = true; pvr.src = 'orientation'; pvr.lastRel = performance.now(); pvr.a = e.alpha; pvr.b = e.beta; pvr.g = e.gamma; }
+  function pvrOrientAbs(e){ if(performance.now() - pvr.lastRel < 800 || e.alpha === null || e.alpha === undefined || e.beta === null) return; pvr.gyro = true; pvr.src = 'orientation'; pvr.a = e.alpha; pvr.b = e.beta; pvr.g = e.gamma; }
+  function pvrSensorStart(){          // Generic Sensor API (Chrome/Android) as a second route when deviceorientation never fires
+    try{
+      if(!('AbsoluteOrientationSensor' in window)) return;
+      const sn = new AbsoluteOrientationSensor({ frequency:60, referenceFrame:'screen' });
+      sn.addEventListener('reading', () => { if(pvr.src === 'orientation') return; const q = sn.quaternion; if(!q) return; pvr.sq.set(q[0], q[1], q[2], q[3]); pvr.gyro = true; pvr.src = 'sensor'; });
+      sn.addEventListener('error', () => {}); sn.start(); pvr.sensor = sn;
+    }catch(_){}
+  }
+  function pvrDeviceQuat(q){
+    const d = Math.PI/180, orient = ((screen.orientation && screen.orientation.angle) || window.orientation || 0)*d;
+    pvE.set(pvr.b*d, pvr.a*d, -pvr.g*d, 'YXZ'); q.setFromEuler(pvE); q.multiply(pvQ1); q.multiply(pvQ0.setFromAxisAngle(pvZ, -orient));
+  }
+  function updatePhoneVR(dt){
+    if(pvr.gyro){
+      if(pvr.src === 'sensor') pvQ.copy(pvRx).multiply(pvr.sq); else pvrDeviceQuat(pvQ);
+      if(!pvr.calib){ pvE.setFromQuaternion(pvQ, 'YXZ'); pvr.yawOff = pvr.startYaw - pvE.y; pvr.calib = true; }
+      camera.quaternion.setFromAxisAngle(pvY, pvr.yawOff).multiply(pvQ);
+    } else camera.rotation.set(pvr.pitch, pvr.yaw, 0, 'YXZ');
+    camera.getWorldDirection(pvD);
+    if(pvr.walking){                                   // walk forward along the horizontal gaze direction
+      const l = Math.hypot(pvD.x, pvD.z) || 1, dx = pvD.x/l*PVR_SPEED*dt, dz = pvD.z/l*PVR_SPEED*dt;
+      if(!walkBlocked(pvr.pos.x + dx, pvr.pos.z)) pvr.pos.x += dx;
+      if(!walkBlocked(pvr.pos.x, pvr.pos.z + dz)) pvr.pos.z += dz;
+    }
+    camera.position.copy(pvr.pos);
+    // gaze dwell on 3D buttons
+    camera.updateMatrixWorld(); vray.ray.origin.copy(pvr.pos); vray.ray.direction.copy(pvD);
+    const h = vray.intersectObjects(clickables, false)[0], tgt = (h && h.distance <= 5) ? h.object : null;
+    pvr.cool = Math.max(0, pvr.cool - dt);
+    if(tgt && tgt === pvr.gaze && pvr.cool <= 0){
+      pvr.dwell += dt;
+      if(pvr.dwell >= PVR_DWELL){ doAct(tgt); pvr.dwell = 0; pvr.cool = 1.5; }
+    } else if(tgt !== pvr.gaze){ pvr.dwell = 0; }
+    pvr.gaze = tgt;
+    const p = tgt ? Math.min(1, pvr.dwell/PVR_DWELL) : 0;
+    retDot.visible = true; retRing.visible = !!tgt; retRing.scale.setScalar(1.6 - 0.9*p);
+    retMat.color.setHex(tgt ? 0xffb300 : 0xffffff);
+    pvr.hudT += dt; if(pvr.hudT > 0.4){ pvr.hudT = 0; drawVRHud(); }
+    const el = (performance.now() - pvr.t0)/1000;                      // on-screen status (HTML is hidden otherwise)
+    let msg = '';
+    if(pvr.gyro) msg = el < 8 ? '자이로 연결됨(' + pvr.src + ') α' + Math.round(pvr.a) + ' β' + Math.round(pvr.b) + ' γ' + Math.round(pvr.g) + ' · 화면 터치 = 걷기 · 끌기 = 방향 보정' : '';
+    else if(!window.isSecureContext) msg = '⚠ 보안 연결(HTTPS)이 아니라 센서를 쓸 수 없음 → 손가락을 끌어 시선 이동 · 터치 = 걷기';
+    else if(el > 1.5) msg = '⚠ 센서 신호 없음(앱 내 미리보기/권한 차단) → 손가락을 끌어 시선 이동 · 터치 = 걷기 · Chrome에서 HTTPS 주소로 열면 자이로 사용';
+    else msg = '센서 확인 중…';
+    if(msg !== pvr.msg){ pvr.msg = msg; pvrNote.textContent = msg; pvrNote.style.display = msg ? '' : 'none'; }
+  }
+  function renderStereo(){
+    renderer.getSize(pvSize); camera.updateMatrixWorld(); stereo.update(camera);
+    const w = pvSize.x/2, h = pvSize.y;
+    renderer.setScissorTest(true);
+    renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.render(scene, stereo.cameraL);
+    renderer.setViewport(w, 0, w, h); renderer.setScissor(w, 0, w, h); renderer.render(scene, stereo.cameraR);
+    renderer.setScissorTest(false);
+  }
+  const hudHome = { p:hudMesh.position.clone(), r:hudMesh.rotation.clone(), s:hudMesh.scale.clone() };
+  async function setPhoneVR(on){
+    if(on === pvr.on) return;
+    if(on){
+      if(demoI >= 0){ showAlert('시연이 끝난 뒤 폰 VR을 사용하세요', 'info', 2500); return; }
+      if(xr.on) return;
+      // iOS asks for motion permission; it must be requested straight from the tap
+      try{
+        if(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') await DeviceOrientationEvent.requestPermission();
+      }catch(_){}
+      if(walk.on) setWalk(false);
+      pvr.on = true; pvr.saved = { p:camera.position.clone(), t:controls.target.clone() }; controls.enabled = false; cam.t = 1;
+      pvr.gyro = false; pvr.calib = false; pvr.walking = false; pvr.dwell = 0; pvr.gaze = null; pvr.cool = 0; pvr.hudT = 9;
+      pvr.startYaw = 0; pvr.yaw = 0; pvr.pitch = 0; pvr.pos.set(12, WALK_EYE, 16);
+      window.addEventListener('deviceorientation', pvrOrient); window.addEventListener('deviceorientationabsolute', pvrOrientAbs);
+      pvr.src = ''; pvr.lastRel = 0; pvr.t0 = performance.now(); pvr.msg = null; pvrSensorStart();
+      renderer.domElement.style.touchAction = 'none';
+      camera.fov = 70; camera.updateProjectionMatrix();
+      pvr.pr = renderer.getPixelRatio(); renderer.setPixelRatio(1); renderer.setSize(window.innerWidth, window.innerHeight);
+      camera.add(hudMesh); hudMesh.rotation.set(-0.15, 0, 0); hudMesh.position.set(0, -0.62, -1.6); hudMesh.scale.setScalar(2.2);
+      hudMesh.material.depthTest = false; hudMesh.renderOrder = 998;
+      document.body.classList.add('phonevr');
+      try{ const r = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if(r && r.catch) r.catch(() => {}); pvr.fs = true; }catch(_){}
+      try{ if(screen.orientation && screen.orientation.lock){ const r = screen.orientation.lock('landscape'); if(r && r.catch) r.catch(() => {}); } }catch(_){}
+    } else {
+      pvr.on = false; window.removeEventListener('deviceorientation', pvrOrient); window.removeEventListener('deviceorientationabsolute', pvrOrientAbs);
+      try{ if(pvr.sensor){ pvr.sensor.stop(); pvr.sensor = null; } }catch(_){}
+      retDot.visible = retRing.visible = false;
+      hudMesh.material.depthTest = true; hudMesh.renderOrder = 0; hudMesh.position.copy(hudHome.p); hudMesh.rotation.copy(hudHome.r); hudMesh.scale.copy(hudHome.s);
+      camera.remove(hudMesh);
+      document.body.classList.remove('phonevr');
+      try{ if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); }catch(_){}
+      try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(_){}
+      controls.enabled = true; camera.position.copy(pvr.saved.p); controls.target.copy(pvr.saved.t);
+      camera.fov = 45; camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix();
+      renderer.setPixelRatio(pvr.pr); renderer.setSize(window.innerWidth, window.innerHeight); renderer.setViewport(0, 0, window.innerWidth, window.innerHeight);
+      controls.update();
+    }
+    btnVR.classList.toggle('active', pvr.on);
+  }
+  btnPvrExit.addEventListener('click', () => setPhoneVR(false));
+  // tap = start/stop walking; PC fallback: drag = look around
+  renderer.domElement.addEventListener('pointerdown', e => { if(!pvr.on) return; pvr.drag = true; pvr.lx = e.clientX; pvr.ly = e.clientY; pvr.moved = 0; });
+  window.addEventListener('pointermove', e => {
+    if(!pvr.on || !pvr.drag) return;
+    pvr.moved += Math.abs(e.clientX - pvr.lx) + Math.abs(e.clientY - pvr.ly);
+    if(!pvr.gyro){ pvr.yaw -= (e.clientX - pvr.lx)*0.004; pvr.pitch = Math.max(-1.4, Math.min(1.4, pvr.pitch - (e.clientY - pvr.ly)*0.004)); }
+    else pvr.yawOff -= (e.clientX - pvr.lx)*0.004;
+    pvr.lx = e.clientX; pvr.ly = e.clientY;
+  });
+  window.addEventListener('pointerup', () => { if(pvr.on && pvr.drag && pvr.moved < 12) pvr.walking = !pvr.walking; pvr.drag = false; });
+  window.addEventListener('pointercancel', () => { pvr.drag = false; });
+  document.addEventListener('fullscreenchange', () => { if(pvr.on) renderer.setSize(window.innerWidth, window.innerHeight); });
+
   const clock = new THREE.Clock();
 
   function animate(){
-    requestAnimationFrame(animate);
     const delta = Math.min(clock.getDelta(), 0.05), t = performance.now();
 
     factory.mccb = STATE.mccb; factory.estop = STATE.estop; factory.guardOpen = STATE.guardOpen;
@@ -2384,7 +2687,7 @@ PLC 출력 (Y)
     doorAng += ((STATE.guardOpen ? -1.75 : 0) - doorAng) * Math.min(1, delta*6);   // door swing
     guardDoor.rotation.y = doorAng;
     updateDemo(delta);
-    if(!walk.on) updateCam(delta);
+    if(!walk.on && !xr.on && !pvr.on) updateCam(delta);
     zoneGlow.material.color.set(STATE.guardOpen ? 0xff2b2b : 0xffcc00);
     zoneGlow.material.opacity = STATE.guardOpen ? 0.42 + 0.22*Math.sin(t*0.008) : 0.14;
 
@@ -2394,14 +2697,14 @@ PLC 출력 (Y)
     updateHMI();
     dashT += delta;
     if(dashT > 0.25){ dashT = 0; updateDashboard(); if(!ioModal.classList.contains('hidden')) refreshIOTable(); }
-    if(walk.on) updateWalk(delta); else controls.update();
-    renderer.render(scene, camera);
+    if(xr.on) updateVR(delta); else if(pvr.on) updatePhoneVR(delta); else if(walk.on) updateWalk(delta); else controls.update();
+    if(pvr.on) renderStereo(); else renderer.render(scene, camera);
   }
 
   setSel(0, true);
   refreshMaintButtons();
   placeCap();
-  animate();
+  renderer.setAnimationLoop(animate);
 
 })();
 </script>
