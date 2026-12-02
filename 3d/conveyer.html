@@ -100,6 +100,17 @@
   #btn-manual:hover{ filter:brightness(1.12); }
   #btn-circuit{ background:linear-gradient(145deg,#b79bff,#6a4fd6); color:#140a2b; box-shadow:0 3px 10px rgba(106,79,214,0.35);}
   #btn-circuit:hover{ filter:brightness(1.12); }
+
+  #btn-walk{ background:linear-gradient(145deg,#7dffb0,#1fa25a); color:#04200f; box-shadow:0 3px 10px rgba(31,162,90,0.3);}
+  #btn-walk:hover{ filter:brightness(1.12); }
+  #btn-walk.active{ background:linear-gradient(145deg,#ffd166,#e09b00); color:#2b1600; }
+  #stack-hud{position:fixed;top:64px;left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:8px;background:rgba(16,26,38,.78);border:1px solid var(--panel-border);color:var(--text-main);font:700 11.5px 'Malgun Gothic',sans-serif;z-index:10;pointer-events:none;white-space:nowrap}
+  #crosshair{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;z-index:12;pointer-events:none;display:none}
+  #crosshair::before,#crosshair::after{content:'';position:absolute;background:rgba(255,255,255,.85)}
+  #crosshair::before{left:6px;top:0;width:2px;height:14px} #crosshair::after{top:6px;left:0;height:2px;width:14px}
+  #walk-hint{position:fixed;top:104px;left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:8px;background:rgba(10,16,24,.8);border:1px solid var(--accent-cyan);color:#fff;font:600 12px 'Malgun Gothic',sans-serif;z-index:12;pointer-events:none;display:none;white-space:nowrap;max-width:96vw;overflow:hidden;text-overflow:ellipsis}
+  body.walking #crosshair, body.walking #walk-hint{display:block}
+  body.walking #viewport-hint{display:none}
   #btn-circuit.active{ background:linear-gradient(145deg,#8a7bff,#4a2fb3); color:#fff; box-shadow:0 0 12px rgba(138,123,255,0.7);}
 
   #speed-row{
@@ -326,6 +337,7 @@
     <button id="btn-demo" class="plc-btn"><span class="btn-dot"></span>작업자 점검 시연</button>
     <button id="btn-manual" class="plc-btn"><span class="btn-dot"></span>설비 설명서</button>
     <button id="btn-circuit" class="plc-btn"><span class="btn-dot"></span>⚡ 회로도 보기</button>
+    <button id="btn-walk" class="plc-btn"><span class="btn-dot"></span>🚶 1인칭 걷기 모드 (F)</button>
   </div>
 
   <div class="mini-row" id="fac-row">
@@ -460,13 +472,18 @@ PLC 출력 (Y)
     <dt>모터 과부하</dt><dd>열동계전기 트립을 모의합니다. X8이 OFF 되어 라인이 정지하고 알람이 기록됩니다. 해제 후 START로 복귀합니다.</dd>
     <dt>통 비우기</dt><dd>불량품 통이 가득 차면 레벨 스위치(X9)가 동작해 배출 사이클이 끝난 뒤 라인이 멈춥니다. 통을 비우고 START 하세요.</dd>
     <dt>I/O 표</dt><dd>선택한 라인의 입력·출력·내부 메모리 비트를 실시간으로 확인합니다.</dd>
+    <dt>취합(수평) 컨베이어</dt><dd>3개 라인 끝의 양품 박스가 이송 플레이트를 지나 수평 컨베이어(X방향)에 실려 오른쪽 끝의 팔레트로 이동합니다. 팔레트에는 2×2씩 3단(12개)으로 적재되고, 가득 차면 출하되어 빈 팔레트로 교체됩니다. MCCB OFF 또는 E-STOP 시 함께 정지합니다.</dd>
+    <dt>1인칭 걷기 모드</dt><dd>[1인칭 걷기 모드] 버튼 또는 F키로 켜고 끕니다. WASD/방향키 이동, Shift 달리기, 화면을 클릭하면 마우스 시선이 고정됩니다(Esc로 해제). 버튼·도어는 가까이 다가가 십자선을 맞춘 뒤 E키 또는 클릭으로 조작합니다.</dd>
   </dl>
   <dd style="color:var(--text-dim)">※ 본 화면은 PLC I/O 시뮬레이션이며 실제 PLC와 통신하지 않습니다.</dd>
 </div></div>
 
+<div id="stack-hud"></div>
+<div id="crosshair"></div>
+<div id="walk-hint"></div>
 <div id="alert-banner"></div>
 <div id="demo-caption"></div>
-<div id="viewport-hint">마우스 드래그: 회전 · 휠: 확대/축소 · 안전가드 도어 클릭: 열기/닫기</div>
+<div id="viewport-hint">마우스 드래그: 회전 · 휠: 확대/축소 · 안전가드 도어 클릭: 열기/닫기 · F: 1인칭 걷기</div>
 
 <script>
 (function(){
@@ -728,7 +745,7 @@ PLC 출력 (Y)
             if(Math.abs(b.z - G.PUSHER_Z) < 0.85 && p.cylExt > 1.3) b.x = Math.max(b.x, p.cylExt - 1.3);
             if(b.x >= 1.95){ b.state = 'slide'; b.slideT = 0; b.slot = p.binReserved++; b.z0 = b.z; }
           }
-          if(b.z > G.zEnd + 0.8){ b.state = 'gone'; }
+          if(b.z > G.zEnd + 0.8){ b.state = 'gone'; if(p.onExit) p.onExit(b); }
         } else if(b.state === 'slide'){
           b.slideT += dt;
           const t = b.slideT, layer = Math.floor(b.slot/2), slotZ = G.PUSHER_Z + ((b.slot % 2 === 0) ? -0.52 : 0.52);
@@ -1861,6 +1878,7 @@ PLC 출력 (Y)
   }
   function startDemo(){
     if(demoI >= 0) return;
+    if(walk.on) setWalk(false);
     if(STATE.guardOpen){ showAlert('도어를 먼저 닫아 주세요', 'info', 2500); return; }
     if(!STATE.mccb || STATE.estop){ showAlert('MCCB를 ON하고 E-STOP을 해제한 뒤 시연하세요', 'info', 3000); return; }
     if(sel !== 0) setSel(0, true);
@@ -2110,10 +2128,11 @@ PLC 출력 (Y)
   renderer.domElement.addEventListener('pointerdown', e => { downXY = [e.clientX, e.clientY]; });
   renderer.domElement.addEventListener('pointerup', e => {
     if(!downXY || Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 5) return;
-    mouseV.set(e.clientX/window.innerWidth*2 - 1, -(e.clientY/window.innerHeight)*2 + 1);
+    if(walk.on && document.pointerLockElement){ if(!walk.wasLocked) return; mouseV.set(0, 0); }
+    else mouseV.set(e.clientX/window.innerWidth*2 - 1, -(e.clientY/window.innerHeight)*2 + 1);
     ray.setFromCamera(mouseV, camera);
     const hit = ray.intersectObjects(clickables, false)[0];
-    if(!hit) return;
+    if(!hit || (walk.on && hit.distance > 4.5)) return;
     const parts = String(hit.object.userData.action || '').split(':'), a = parts[0], li = parts.length > 1 ? parseInt(parts[1], 10) : 0;
     if(a === 'start') startLine(li); else if(a === 'stop') stopLine(li); else if(a === 'estop') toggleEstop(); else if(a === 'guard') toggleGuard();
     else if(a === 'mccb') toggleMccb();
@@ -2157,6 +2176,200 @@ PLC 출력 (Y)
   /* =========================================================
      13. MAIN LOOP:  plants -> PLC scan -> plants (fixed 20 ms step inside factory.step), then mirror to 3D
   ========================================================= */
+  /* =========================================================
+     14. CROSS (COLLECTOR) CONVEYOR + PALLET STACKER
+     The three sorting belts hand their OK boxes over a transfer plate onto one horizontal belt (along X).
+     That belt carries them to the +X end where each box is placed on a pallet (2 x 2 per layer, 3 layers).
+     A full pallet is shipped out (fades away) and the next one starts empty.
+  ========================================================= */
+  const XC = { z:12.6, x0:-3.2, x1:26.4, w:2.2, v:2.4, holdZ:11.05, px:28.6, off:0, now:0, freeT:0, fullT:-1, shipT:-1, next:0, count:0, shipped:0, total:0 };
+  const XLEN = XC.x1 - XC.x0, XY = CONVEYOR.beltTopY, XG = new THREE.Group(); scene.add(XG);
+  const xBars = [], xBoxes = [], SLOTS = [];
+  for(let L = 0; L < 3; L++) for(let k = 0; k < 4; k++)
+    SLOTS.push({ x: XC.px + (k % 2 ? 0.55 : -0.55), z: XC.z + (k < 2 ? -0.55 : 0.55), y: 0.15 + BOX_H/2 + L*BOX_H + 0.01, r: ((L + k) % 2 ? 0.03 : -0.03) });
+  XC.cap = SLOTS.length;
+
+  (function buildCross(){
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(XLEN, 0.12, XC.w), MAT_BELT);
+    belt.position.set((XC.x0 + XC.x1)/2, XY - 0.06, XC.z); belt.receiveShadow = true; belt.castShadow = true; XG.add(belt);
+    const bg = new THREE.BoxGeometry(0.09, 0.045, XC.w - 0.08);
+    for(let i = 0; i < Math.floor(XLEN/BAR_SPACING); i++){
+      const b = new THREE.Mesh(bg, MAT_BAR); b.position.set(XC.x0, XY + 0.045, XC.z); b.receiveShadow = true; XG.add(b); xBars.push(b);
+    }
+    // side rails: far side continuous, near side open in front of every line's exit
+    const rail = (xa, xb, z) => {
+      if(xb - xa < 0.05) return;
+      const r = new THREE.Mesh(new THREE.BoxGeometry(xb - xa, 0.32, 0.18), MAT_ALU);
+      r.position.set((xa + xb)/2, XY + 0.16, z); r.castShadow = true; r.receiveShadow = true; XG.add(r);
+    };
+    rail(XC.x0, XC.x1, XC.z + XC.w/2 + 0.1);
+    let prev = XC.x0;
+    factory.lines.forEach(L => { rail(prev, L.cfg.ox - 1.0, XC.z - XC.w/2 - 0.1); prev = L.cfg.ox + 1.0; });
+    rail(prev, XC.x1, XC.z - XC.w/2 - 0.1);
+    [XC.x0, XC.x1].forEach(x => {
+      const r = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, XC.w + 0.3, 20), MAT_ALU_DARK);
+      r.rotation.x = Math.PI/2; r.position.set(x, XY, XC.z); r.castShadow = true; XG.add(r);
+    });
+    for(let x = XC.x0 + 0.5; x <= XC.x1; x += 4)
+      [-1, 1].forEach(s => cbox(0.22, XY - 0.1, 0.22, MAT_ALU, x, (XY - 0.1)/2, XC.z + s*(XC.w/2 - 0.1), XG));
+    const mot = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1.0, 20), new THREE.MeshStandardMaterial({color:0x1f5fbf, metalness:0.5, roughness:0.4}));
+    mot.rotation.z = Math.PI/2; mot.position.set(XC.x0 - 0.9, XY, XC.z); mot.castShadow = true; XG.add(mot);
+    cbox(0.9, 0.7, 0.7, MAT_ALU_DARK, XC.x0 - 0.9, 0.35, XC.z, XG);
+    // transfer plate + guides from each line's belt end to the cross belt
+    factory.lines.forEach(L => {
+      const ox = L.cfg.ox, pl = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.06, 1.9), MAT_ALU_DARK);
+      pl.position.set(ox, XY - 0.04, 10.9); pl.receiveShadow = true; XG.add(pl);
+      [-1.5, 1.5].forEach(s => { cbox(0.06, 0.3, 1.9, MAT_ALU, ox + s, XY + 0.12, 10.9, XG); cbox(0.1, XY - 0.1, 0.1, MAT_ALU, ox + s*0.93, (XY - 0.1)/2, 11.5, XG); });
+    });
+    // pallet + stacking frame
+    const pal = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.15, 2.5), new THREE.MeshStandardMaterial({color:0x9a7b4f, roughness:0.9}));
+    pal.position.set(XC.px, 0.075, XC.z); pal.castShadow = true; pal.receiveShadow = true; XG.add(pal);
+    [[-1.3,-1.3],[1.3,-1.3],[-1.3,1.3],[1.3,1.3]].forEach(c => cbox(0.08, 3.4, 0.08, MAT_YEL, XC.px + c[0], 1.7, XC.z + c[1], XG));
+    tagSprite('CROSS CONVEYOR · 취합 컨베이어', 2.6, 11.6, 2.4, XC.z);
+    tagSprite('PALLET · 적재', 1.2, XC.px, 3.9, XC.z);
+  })();
+
+  function xcAdd(i, b){ xBoxes.push({ ph:'in', line:i, x:factory.lines[i].cfg.ox + b.x, y:b.y, z:b.z, r:b.rotY, mesh:null, t:0, slot:-1 }); }
+  factory.lines.forEach((L, i) => { L.plant.onExit = b => xcAdd(i, b); });
+
+  function updateCross(dt){
+    const run = STATE.mccb && !STATE.estop, sdt = run ? dt : 0;
+    XC.now += dt; XC.off += XC.v*sdt;
+    for(let i = 0; i < xBars.length; i++) xBars[i].position.x = XC.x0 + (((i + 1)*BAR_SPACING + XC.off) % XLEN);
+
+    // full pallet -> ship it out
+    if(XC.count >= XC.cap && XC.shipT < 0 && XC.now - XC.fullT > 0.8) XC.shipT = 0;
+    if(XC.shipT >= 0){
+      XC.shipT += dt;
+      const s = Math.max(0.001, 1 - XC.shipT/0.4);
+      xBoxes.forEach(b => { if(b.ph === 'stack' && b.mesh) b.mesh.scale.set(s, s, s); });
+      if(XC.shipT >= 0.4){
+        for(let i = xBoxes.length - 1; i >= 0; i--) if(xBoxes[i].ph === 'stack'){ scene.remove(xBoxes[i].mesh); disposeBox(xBoxes[i].mesh); xBoxes.splice(i, 1); }
+        XC.count = 0; XC.next = 0; XC.shipped++; XC.shipT = -1;
+        showAlert('팔레트 적재 완료 — 출하 ' + XC.shipped + '팔레트', 'info', 2200);
+      }
+    }
+
+    // boxes riding the cross belt (front-most first, keep 1.1 m spacing, hand over at the end when the pallet is ready)
+    const on = xBoxes.filter(b => b.ph === 'on').sort((a, b) => b.x - a.x);
+    let canX = XC.shipT < 0 && XC.next < XC.cap && XC.now >= XC.freeT, limit = XC.x1;
+    const merging = xBoxes.filter(o => o.ph === 'in' && o.z > XC.holdZ).map(o => factory.lines[o.line].cfg.ox);
+    on.forEach(b => {
+      merging.forEach(mx => { if(b.x < mx) limit = Math.min(limit, mx - 1.1); });   // yield to a box merging in ahead
+      b.x = Math.max(b.x, Math.min(b.x + XC.v*sdt, limit));
+      if(canX && b.x >= XC.x1 - 0.001){ b.ph = 'xfer'; b.t = 0; b.slot = XC.next++; XC.freeT = XC.now + 0.6; canX = false; limit = XC.x1 - 1.1; }
+      else limit = b.x - 1.1;
+    });
+
+    xBoxes.forEach(b => {
+      if(b.ph === 'in'){                       // sliding over the transfer plate; waits if the cross belt is busy at that spot
+        const ox = factory.lines[b.line].cfg.ox; let nz = b.z + XC.v*sdt;
+        if(b.z <= XC.holdZ + 0.001 && nz > XC.holdZ && on.some(o => Math.abs(o.x - ox) < 1.3)) nz = XC.holdZ;
+        xBoxes.forEach(o => { if(o !== b && o.ph === 'in' && o.line === b.line && o.z > b.z) nz = Math.min(nz, o.z - 1.1); });
+        b.z = Math.max(b.z, nz);
+        if(b.z >= XC.z){ b.z = XC.z; b.ph = 'on'; }
+      } else if(b.ph === 'xfer'){              // placed onto its pallet slot
+        b.t = Math.min(1, b.t + sdt/0.6);
+        const k = b.t*b.t*(3 - 2*b.t), S = SLOTS[b.slot];
+        b.x = XC.x1 + (S.x - XC.x1)*k; b.z = XC.z + (S.z - XC.z)*k;
+        b.y = boxRestY + (S.y - boxRestY)*k + Math.sin(Math.PI*k)*0.25; b.r = S.r*k;
+        if(b.t >= 1){ b.ph = 'stack'; b.x = S.x; b.y = S.y; b.z = S.z; XC.total++; if(++XC.count >= XC.cap) XC.fullT = XC.now; }
+      }
+      if(!b.mesh){ b.mesh = createBox(null); scene.add(b.mesh); }
+      b.mesh.position.set(b.x, b.y, b.z); b.mesh.rotation.set(0, b.r, 0);
+    });
+  }
+  const elStack = document.getElementById('stack-hud');
+  function updateStackHud(){ setText(elStack, '▣ 취합 컨베이어 → 팔레트 ' + XC.count + '/' + XC.cap + ' · 출하 ' + XC.shipped + ' · 누적 ' + XC.total); }
+
+  /* =========================================================
+     15. FIRST-PERSON WALK MODE  (F key or button) - WASD / arrows, Shift = run, mouse look, E / click = press buttons
+  ========================================================= */
+  const WALK_EYE = 1.7, WALK_R = 0.35;
+  const walk = { on:false, yaw:0, pitch:0, bob:0, keys:Object.create(null), pos:new THREE.Vector3(12, WALK_EYE, 16), saved:null, drag:false, lx:0, ly:0, wasLocked:false };
+  // solid footprints [x0, x1, z0, z1] the walker cannot enter
+  const OB = [[-9.3,-6.4,-7.8,1.8], [-4.9,-4.3,-6.8,-5.2], [-2.3,-1.9,-1.7,-1.3], [-3.9,-1.9,8.9,10.7],
+              [XC.x0 - 1.7, XC.x1 + 0.5, XC.z - 1.35, XC.z + 1.35], [XC.px - 1.4, XC.px + 1.4, XC.z - 1.4, XC.z + 1.4]];
+  factory.lines.forEach((L, i) => {
+    const o = L.cfg.ox;
+    OB.push([o-1.9, o+1.9, -10.0, 11.3], [o-4.1, o-2.5, -0.8, -0.4], [o+1.6, o+4.75, -1.8, 0.6], [o-4.1, o-3.5, 0.3, 0.9], [o-3.1, o-2.5, -9.1, -8.5]);
+    if(i > 0) OB.push([o-5.7, o-5.1, -6.2, -4.6]);
+  });
+  function walkBlocked(x, z){
+    if(x < -14 || x > 38 || z < -16 || z > 22) return true;
+    for(let i = 0; i < OB.length; i++){ const q = OB[i]; if(x > q[0] - WALK_R && x < q[1] + WALK_R && z > q[2] - WALK_R && z < q[3] + WALK_R) return true; }
+    return false;
+  }
+  function updateWalk(dt){
+    const k = walk.keys, f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), s = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0);
+    if(f || s){
+      const sp = (k.ShiftLeft || k.ShiftRight ? 6 : 3.2)*dt/Math.hypot(f, s), sy = Math.sin(walk.yaw), cy = Math.cos(walk.yaw);
+      const dx = (-sy*f + cy*s)*sp, dz = (-cy*f - sy*s)*sp;
+      if(!walkBlocked(walk.pos.x + dx, walk.pos.z)) walk.pos.x += dx;
+      if(!walkBlocked(walk.pos.x, walk.pos.z + dz)) walk.pos.z += dz;
+      walk.bob += dt*(k.ShiftLeft || k.ShiftRight ? 12 : 8);
+    }
+    camera.position.set(walk.pos.x, WALK_EYE + Math.sin(walk.bob)*0.02, walk.pos.z);
+    camera.rotation.set(walk.pitch, walk.yaw, 0, 'YXZ');
+  }
+  const btnWalk = document.getElementById('btn-walk'), elWalkHint = document.getElementById('walk-hint');
+  function setWalk(on){
+    if(on === walk.on) return;
+    if(on){
+      if(demoI >= 0){ showAlert('시연이 끝난 뒤 걷기 모드를 사용하세요', 'info', 2200); return; }
+      walk.saved = { p:camera.position.clone(), t:controls.target.clone() };
+      walk.on = true; controls.enabled = false; cam.t = 1;
+      camera.fov = 70; camera.updateProjectionMatrix();
+      walk.pos.set(12, WALK_EYE, 16); walk.yaw = 0; walk.pitch = -0.05; walk.keys = Object.create(null);
+    } else {
+      walk.on = false; walk.drag = false; controls.enabled = true;
+      if(document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
+      camera.fov = 45; camera.updateProjectionMatrix();
+      camera.position.copy(walk.saved.p); controls.target.copy(walk.saved.t); controls.update();
+    }
+    document.body.classList.toggle('walking', walk.on); btnWalk.classList.toggle('active', walk.on);
+    btnWalk.innerHTML = walk.on ? '<span class="btn-dot"></span>🚶 걷기 종료 (F)' : '<span class="btn-dot"></span>🚶 1인칭 걷기 모드 (F)';
+    elWalkHint.textContent = 'WASD 이동 · Shift 달리기 · 화면 클릭 = 마우스 시선 고정 (Esc 해제) · E/클릭 = 버튼 조작 · F 종료';
+  }
+  btnWalk.addEventListener('click', e => { setWalk(!walk.on); e.currentTarget.blur(); });
+
+  function doAct(o){
+    const parts = String(o.userData.action || '').split(':'), a = parts[0], li = parts.length > 1 ? parseInt(parts[1], 10) : 0;
+    if(a === 'start') startLine(li); else if(a === 'stop') stopLine(li); else if(a === 'estop') toggleEstop(); else if(a === 'guard') toggleGuard(); else if(a === 'mccb') toggleMccb();
+  }
+  function walkUse(){
+    mouseV.set(0, 0); ray.setFromCamera(mouseV, camera);
+    const h = ray.intersectObjects(clickables, false)[0];
+    if(h && h.distance <= 4.5) doAct(h.object);
+  }
+  renderer.domElement.addEventListener('pointerdown', e => {
+    walk.wasLocked = !!document.pointerLockElement;
+    if(!walk.on) return;
+    walk.drag = true; walk.lx = e.clientX; walk.ly = e.clientY;
+    if(!document.pointerLockElement && renderer.domElement.requestPointerLock){
+      try{ const p = renderer.domElement.requestPointerLock(); if(p && p.catch) p.catch(() => {}); }catch(_){}
+    }
+  });
+  window.addEventListener('pointerup', () => { walk.drag = false; });
+  window.addEventListener('pointermove', e => {
+    if(!walk.on) return;
+    if(document.pointerLockElement){ walk.yaw -= e.movementX*0.0022; walk.pitch -= e.movementY*0.0022; }
+    else if(walk.drag){ walk.yaw -= (e.clientX - walk.lx)*0.0035; walk.pitch -= (e.clientY - walk.ly)*0.0035; walk.lx = e.clientX; walk.ly = e.clientY; }
+    walk.pitch = Math.max(-1.4, Math.min(1.4, walk.pitch));
+  });
+  window.addEventListener('keydown', e => {
+    const tg = e.target && e.target.tagName;
+    if(tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if(e.code === 'KeyF'){ setWalk(!walk.on); return; }
+    if(!walk.on) return;
+    if(e.code === 'Escape'){ if(!document.pointerLockElement) setWalk(false); return; }
+    if(e.code === 'KeyE') walkUse();
+    walk.keys[e.code] = true;
+    if(e.code.indexOf('Arrow') === 0 || e.code === 'Space') e.preventDefault();
+  });
+  window.addEventListener('keyup', e => { walk.keys[e.code] = false; });
+  window.addEventListener('blur', () => { walk.keys = Object.create(null); });
+
   const clock = new THREE.Clock();
 
   function animate(){
@@ -2166,11 +2379,12 @@ PLC 출력 (Y)
     factory.mccb = STATE.mccb; factory.estop = STATE.estop; factory.guardOpen = STATE.guardOpen;
     factory.step(delta);
     for(let i = 0; i < factory.lines.length; i++) syncView(factory.lines[i], delta, t);
+    updateCross(delta); updateStackHud();
 
     doorAng += ((STATE.guardOpen ? -1.75 : 0) - doorAng) * Math.min(1, delta*6);   // door swing
     guardDoor.rotation.y = doorAng;
     updateDemo(delta);
-    updateCam(delta);
+    if(!walk.on) updateCam(delta);
     zoneGlow.material.color.set(STATE.guardOpen ? 0xff2b2b : 0xffcc00);
     zoneGlow.material.opacity = STATE.guardOpen ? 0.42 + 0.22*Math.sin(t*0.008) : 0.14;
 
@@ -2180,7 +2394,7 @@ PLC 출력 (Y)
     updateHMI();
     dashT += delta;
     if(dashT > 0.25){ dashT = 0; updateDashboard(); if(!ioModal.classList.contains('hidden')) refreshIOTable(); }
-    controls.update();
+    if(walk.on) updateWalk(delta); else controls.update();
     renderer.render(scene, camera);
   }
 
