@@ -91,7 +91,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-
 .touch #gd{top:calc(env(safe-area-inset-top,0px ) + 12px );width:calc(100% - 170px );max-height:calc(100% - 130px )}
 .touch .kh{display:none}
 @media (orientation:portrait){
- .touch #mt{top:auto;bottom:0;left:0;right:0;width:auto;max-height:46%;border-radius:14px 14px 0 0;padding:12px 14px calc(env(safe-area-inset-bottom,0px ) + 12px )}
+ .touch #mt{top:auto;bottom:0;left:0;right:0;width:auto;max-height:72%;border-radius:14px 14px 0 0;padding:12px 14px calc(env(safe-area-inset-bottom,0px ) + 12px )}
  .touch #pn{top:auto;bottom:0;left:0;right:0;transform:none;width:auto;max-height:50%;border-radius:14px 14px 0 0}
 }
 @media (orientation:landscape){
@@ -758,11 +758,11 @@ function etBuild(g){
  ET.fill=new T.Mesh(fillGeo,new T.MeshStandardMaterial({color:0x00e5ff,emissive:0x00e5ff,emissiveIntensity:.8}));
  ET.fill.name='ET_Progress_Fill';ET.fill.position.set(-2.90,1.55,.79);ET.fill.scale.x=.01;g.add(ET.fill);ET.anim.push(ET.fill);
  /* 제어반 화면 */
- const dc=document.createElement('canvas');dc.width=300;dc.height=220;ET.dc=dc;ET.dx=dc.getContext('2d');
+ const dc=document.createElement('canvas');dc.width=600;dc.height=440;ET.dc=dc;ET.dx=dc.getContext('2d');
  ET.dt=new T.CanvasTexture(dc);ET.dt.encoding=T.sRGBEncoding;
  const disp=new T.Mesh(new T.PlaneGeometry(.95,.70),new T.MeshBasicMaterial({map:ET.dt,toneMapped:false}));
- disp.name='ET_Status_Display';disp.position.set(-3.0,2.45,.79);g.add(disp);ET.anim.push(disp);
- ET.g=g;
+ disp.name='ET_Status_Display';disp.position.set(-3.0,2.45,.82);g.add(disp);ET.anim.push(disp);
+ etFxBuild(g);ET.g=g;
 }
 function etSetup(){const g=ET.g;if(!g)return;
  ET.anim.forEach(o=>{o.matrixAutoUpdate=true});
@@ -783,14 +783,108 @@ function etUpdate(dt){if(!ET.st||!simRunning)return;etT+=dt;const recipe=recipes
  const visualPower=power*(recipe.rf/650),actualFlow=flow*recipe.gas,actualPressure=pressure*(recipe.pressure/.76);etS.st=st;etS.power=recipe.rf*power;etS.flow=actualFlow;etS.depth=depth;etS.pressure=actualPressure;etS.bias=bias;
  ET.plasmaMat.opacity=active?.32+visualPower*.38:.08;ET.ring.scale.setScalar(.82+visualPower*.28+.03*Math.sin(etT*9));ET.sheath.scale.y=.55+visualPower*.85;ET.ring.rotation.z+=dt*.8;if(ET.coilMat)ET.coilMat.emissiveIntensity=.08+visualPower*(1.05+.25*Math.sin(etT*8));if(ET.rfCoils)ET.rfCoils.forEach((c,i)=>{c.material.emissiveIntensity=.05+visualPower*(.35+.25*Math.sin(etT*7+i*.8));c.scale.setScalar(1+.008*Math.sin(etT*4+i))});if(ET.glow){ET.glow.intensity=active?(.12+visualPower*.42)*(0.84+.16*Math.sin(etT*11)):0;ET.glow.color.setHSL(.72+.13*Math.sin(etT*1.7),1,.48)}if(ET.columnMat)ET.columnMat.opacity=active?.62+visualPower*.22:.30;if(ET.plasmaInnerMat)ET.plasmaInnerMat.opacity=active?.68+visualPower*.18:.38;if(ET.plasmaHeartMat)ET.plasmaHeartMat.opacity=active?.62+visualPower*.20:.32;if(ET.plasmaFilaments)ET.plasmaFilaments.forEach((m,i)=>{m.rotation.z+=dt*(i%2?1:-1)*(1.2+i*.24);m.scale.setScalar(.72+.3*Math.sin(etT*5+i));m.material.opacity=active?.58+.34*visualPower*(.55+.45*Math.sin(etT*8+i*1.4)):.28});if(ET.plasmaParticles)ET.plasmaParticles.forEach(m=>{const u=m.userData;m.visible=active;if(active){const f=(u.phase+etT*u.speed*.32)%1,a=u.angle+etT*.5,r=u.r*(.82+.18*Math.sin(etT*9+u.angle));m.position.set(Math.cos(a)*r,1.55+f*.78,.2+Math.sin(a)*r);m.material.opacity=(.35+.55*visualPower)*(.55+.45*Math.sin(etT*13+u.angle))}});if(ET.stageGlow)ET.stageGlow.material.opacity=.12+visualPower*.38;ET.st.rotation.y+=dt*(.20+visualPower*.70);ET.st.position.x=Math.sin(etT*.5)*.015*visualPower;ET.st.position.z=.2+Math.cos(etT*.4)*.012*visualPower;
  const th=.018*(1-depth)+.0012;ET.sac.scale.y=th/.018;ET.sac.position.y=.080+th/2;ET.sac.material.opacity=.96-depth*.42;ET.patternMat.opacity=Math.min(1,depth*1.25);ET.patternMat.emissiveIntensity=.05+depth*1.05;
- ET.ions.forEach(m=>{const on=active&&flow>.1;m.visible=on;if(!on)return;const f=((etT*.9+m.userData.ph)%1),y=2.08-f*.60,spread=.10+f*.20;m.position.set(Math.cos(m.userData.a)*m.userData.r*spread,y,.2+Math.sin(m.userData.a)*m.userData.r*spread);m.material.opacity=(.36+.58*visualPower)*(1-f*.42);m.scale.y=.7+visualPower*.7});ET.fill.scale.x=Math.max(.01,depth*.70);if(ET.lamps[3])ET.lamps[3].emissiveIntensity=active?1:.12;if(ET.lamps[2])ET.lamps[2].emissiveIntensity=((t<3)||(t>=25))&&Math.floor(etT*2)%2?1:.12;etD-=dt;if(etD<=0){etD=.25;etDraw()}}
-function etDraw(){const x=ET.dx;if(!x)return;const w=300,h=220;
- x.fillStyle='#0a1a2e';x.fillRect(0,0,w,h);x.fillStyle='#1e5fa8';x.fillRect(0,0,w,30);
- x.fillStyle='#fff';x.font='700 17px system-ui,Arial';x.textBaseline='middle';x.fillText('ICP Dry Etch · 패턴 식각',8,16);
- const rows=[['상태',etS.st,'#ffd54a'],['RF 파워',Math.round(etS.power)+' W','#fff'],['바이어스 상대 지표',Math.round(etS.bias*100)+' %','#8fd0ff'],['가스 유량',Math.round(etS.flow)+' sccm','#8fd0ff'],['챔버 압력',etS.pressure.toFixed(2)+' Torr','#fff'],['식각 깊이',Math.round(etS.depth*480)+' nm','#7ef7c0'],['식각 진행',Math.round(etS.depth*100)+' %','#fff']];
- rows.forEach((r,i)=>{const y=50+i*24;x.fillStyle='#9fb6c9';x.font='500 13px system-ui,Arial';x.fillText(r[0],10,y);x.fillStyle=r[2];x.font='700 14px system-ui,Arial';x.fillText(r[1],118,y)});
- x.fillStyle='#8fa3b5';x.font='500 11px system-ui,Arial';x.fillText('교육용 시뮬레이션 표시값',10,206);
+ ET.ions.forEach(m=>{const on=active&&flow>.1;m.visible=on;if(!on)return;const f=((etT*.9+m.userData.ph)%1),y=2.08-f*.60,spread=.10+f*.20;m.position.set(Math.cos(m.userData.a)*m.userData.r*spread,y,.2+Math.sin(m.userData.a)*m.userData.r*spread);m.material.opacity=(.36+.58*visualPower)*(1-f*.42);m.scale.y=.7+visualPower*.7});ET.fill.scale.x=Math.max(.01,depth*.70);if(ET.lamps[3])ET.lamps[3].emissiveIntensity=active?1:.12;if(ET.lamps[2])ET.lamps[2].emissiveIntensity=((t<3)||(t>=25))&&Math.floor(etT*2)%2?1:.12;etFxUpdate(dt,active,visualPower,flow,depth,t);etD-=dt;if(etD<=0){etD=.2;etDraw()}}
+function etDraw(){const x=ET.dx;if(!x)return;x.setTransform(2,0,0,2,0,0);const w=300,h=220;
+ x.fillStyle='#0a1a2e';x.fillRect(0,0,w,h);x.fillStyle='#1e5fa8';x.fillRect(0,0,w,26);
+ x.fillStyle='#fff';x.font='700 14px system-ui,Arial';x.textBaseline='middle';x.textAlign='left';x.fillText('ICP Dry Etch · 패턴 식각',8,14);
+ const t=etT%ET_TOT,STP=[['챔버 진공 · 리크 체크',0,3],['식각 가스 주입',3,7],['RF 플라즈마 점화',7,9],['패턴 식각 진행',9,25],['플라즈마 소등 · 퍼지',25,28],['압력 회복 · 언로딩',28,32]];
+ const cur=Math.max(0,STP.findIndex(s=>t>=s[1]&&t<s[2]));
+ x.fillStyle=simRunning?'#7ef7c0':'#ffd54a';x.font='700 10px system-ui,Arial';x.textAlign='right';x.fillText(simRunning?'● RUN':'❚❚ PAUSE',292,14);x.textAlign='left';
+ /* 공정 단계 목록 */
+ STP.forEach((s,i)=>{const y=40+i*19,done=i<cur,on=i===cur;
+  x.fillStyle=done?'#27c07a':on?'#ffd54a':'#33485c';x.beginPath();x.arc(14,y,6,0,7);x.fill();
+  x.fillStyle=done?'#06281a':on?'#3a2a00':'#8fa3b5';x.font='700 9px system-ui,Arial';x.textAlign='center';x.fillText(done?'✓':String(i+1),14,y+.5);x.textAlign='left';
+  x.fillStyle=on?'#fff':done?'#9fe3c4':'#7f93a6';x.font=(on?'700 ':'500 ')+'11px system-ui,Arial';x.fillText(s[0],26,y);
+  if(on){const k=(t-s[1])/(s[2]-s[1]);x.fillStyle='#1d3348';x.fillRect(26,y+8,118,3);x.fillStyle='#ffd54a';x.fillRect(26,y+8,118*k,3)}
+ });
+ /* 공정 파라미터 */
+ const rows=[['RF 파워',Math.round(etS.power)+' W','#fff'],['가스 유량',Math.round(etS.flow)+' sccm','#8fd0ff'],['챔버 압력',etS.pressure.toFixed(2)+' Torr','#fff'],['바이어스',Math.round(etS.bias*100)+' %','#8fd0ff'],['식각 깊이',Math.round(etS.depth*480)+' nm','#7ef7c0']];
+ rows.forEach((r,i)=>{const y=40+i*16;x.fillStyle='#9fb6c9';x.font='500 10px system-ui,Arial';x.textAlign='left';x.fillText(r[0],158,y);x.fillStyle=r[2];x.font='700 11px system-ui,Arial';x.textAlign='right';x.fillText(r[1],292,y)});x.textAlign='left';
+ /* 식각 단면 미니 도식 */
+ const bx=158,by=122,bw=134;x.fillStyle='#0d2238';x.fillRect(bx,by,bw,36);
+ x.fillStyle='#5b6b7a';x.fillRect(bx,by+28,bw,8);x.fillStyle='#3f7fb0';x.fillRect(bx,by+20,bw,8);
+ for(let k=0;k<6;k++){const mx=bx+4+k*22;x.fillStyle='#d9a441';x.fillRect(mx,by+14,14,6);x.fillStyle='#0d2238';x.fillRect(mx+14,by+20,8,8*etS.depth);
+  if(etS.power>50){x.strokeStyle='rgba(120,230,255,.8)';x.lineWidth=1;x.beginPath();x.moveTo(mx+18,by+3);x.lineTo(mx+18,by+16+10*etS.depth);x.stroke()}}
+ x.fillStyle='#8fa3b5';x.font='500 8px system-ui,Arial';x.fillText('식각 단면 (PR 마스크 · 박막 · 기판)',bx,by+46);
+ /* 전체 공정 타임라인 */
+ const tx=8,tw=284,ty=176;
+ STP.forEach((s,i)=>{const x0=tx+s[1]/ET_TOT*tw,x1=tx+s[2]/ET_TOT*tw;x.fillStyle=i<cur?'#27c07a':i===cur?'#ffd54a':'#23384c';x.fillRect(x0+.5,ty,x1-x0-1,9);
+  if(i===cur){x.fillStyle='#fff7c2';x.fillRect(x0+.5,ty,(x1-x0-1)*((t-s[1])/(s[2]-s[1])),9)}});
+ const px=tx+t/ET_TOT*tw;x.fillStyle='#fff';x.beginPath();x.moveTo(px,ty-3);x.lineTo(px-4,ty-9);x.lineTo(px+4,ty-9);x.fill();
+ x.fillStyle='#d7e6f3';x.font='700 10px system-ui,Arial';x.fillText('STEP '+(cur+1)+' / 6 · '+t.toFixed(0)+' / '+ET_TOT+' s',tx,ty+19);
+ x.fillStyle='#8fa3b5';x.font='500 9px system-ui,Arial';x.fillText('교육용 시뮬레이션 표시값',tx,ty+33);
  ET.dt.needsUpdate=true}
+
+/* ===== 4공정 플라즈마 연출: 챔버 전체를 채우는 네온 플라즈마 (시각화용, 실제 공정 수치와 무관) ===== */
+const ETF={ready:false,pw:0,flash:0,prev:false,arcT:0};
+function etFxBuild(g){
+ const grp=new T.Group();grp.name='ET_Fantasy_Plasma';grp.position.set(0,2.12,.2);g.add(grp);ETF.grp=grp;
+ const vs='varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=-mv.xyz;gl_Position=projectionMatrix*mv;}';
+ const fs='uniform float uTime;uniform float uPow;uniform float uSeed;uniform vec3 uA;uniform vec3 uB;varying vec2 vUv;varying vec3 vN;varying vec3 vV;'+
+ 'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}'+
+ 'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}'+
+ 'void main(){float y=vUv.y;'+
+ 'float flow=n(vec2(vUv.x*16.+uTime*.55+uSeed,y*5.-uTime*1.7))*.6+n(vec2(vUv.x*34.-uTime*.8,y*12.-uTime*3.1+uSeed))*.4;'+
+ 'float band=smoothstep(.38,.92,flow);'+
+ 'float edge=pow(1.-abs(dot(normalize(vN),normalize(vV))),1.5);'+
+ 'vec3 col=mix(uA,uB,clamp(flow+.35*sin(y*7.+uTime*2.+uSeed),0.,1.));'+
+ 'float env=smoothstep(0.,.22,y)*smoothstep(1.,.7,y);'+
+ 'float a=(band*.8+edge*.55+.08)*uPow*(.3+.7*env);'+
+ 'gl_FragColor=vec4(col*(1.1+band*1.4),a);}';
+ ETF.shells=[];
+ const mkShell=(rt,rb,hh,y,a,b,seed,k)=>{const m=new T.Mesh(new T.CylinderGeometry(rt,rb,hh,72,20,true),new T.ShaderMaterial({uniforms:{uTime:{value:0},uPow:{value:0},uSeed:{value:seed},uA:{value:new T.Color(a)},uB:{value:new T.Color(b)}},vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));
+  m.position.y=y;m.renderOrder=9;m.name='ET_Fx_Plasma_Shell_'+(ETF.shells.length+1);m.userData.k=k;grp.add(m);ETF.shells.push(m)};
+ mkShell(1.18,1.05,1.40,.10,0x6a2cff,0x00d9ff,0,.85);
+ mkShell(.86,.72,1.25,.05,0xff2bb8,0x7a3cff,3.7,1.0);
+ mkShell(.46,.30,1.10,0,0xc8ffff,0xff3ec8,8.3,1.3);
+ const dotT=tex(64,64,(c,w,hh)=>{const gr=c.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(0,0,w,hh)});
+ /* 중심 코어 글로우 */
+ ETF.core=new T.Sprite(new T.SpriteMaterial({map:dotT,color:0xb98cff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));ETF.core.name='ET_Fx_Core_Glow';ETF.core.position.set(0,-.05,0);ETF.core.renderOrder=10;grp.add(ETF.core);
+ /* 웨이퍼 표면 글로우 + 퍼져나가는 파동 */
+ ETF.disc=new T.Mesh(new T.CircleGeometry(.95,48),new T.MeshBasicMaterial({color:0x9a4dff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));ETF.disc.rotation.x=-Math.PI/2;ETF.disc.position.y=-.6;ETF.disc.renderOrder=9;ETF.disc.name='ET_Fx_Wafer_Glow';grp.add(ETF.disc);
+ ETF.ripples=[0,1,2].map(i=>{const m=new T.Mesh(new T.RingGeometry(.96,1,64),new T.MeshBasicMaterial({color:i%2?0xff52c8:0x4de6ff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.y=-.59;m.renderOrder=10;m.name='ET_Fx_Ripple_'+(i+1);grp.add(m);return m});
+ /* 위로 올라가는 플라즈마 링 */
+ ETF.rise=[0,1,2,3].map(i=>{const m=new T.Mesh(new T.TorusGeometry(1,.012,8,72),new T.MeshBasicMaterial({color:[0x4de6ff,0xff52c8,0x9a6bff,0x4de6ff][i],transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));m.rotation.x=Math.PI/2;m.renderOrder=10;m.name='ET_Fx_Rising_Ring_'+(i+1);grp.add(m);return m});
+ /* 번개 아크 */
+ ETF.arcs=[];const N=14;
+ for(let i=0;i<9;i++){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(N*3),3));
+  const ln=new T.Line(geo,new T.LineBasicMaterial({color:[0xd9f7ff,0xe2c6ff,0xffc6ec][i%3],transparent:true,opacity:.95,blending:T.AdditiveBlending,depthWrite:false}));ln.frustumCulled=false;ln.renderOrder=11;ln.name='ET_Fx_Arc_'+(i+1);grp.add(ln);ETF.arcs.push({line:ln,geo,n:N,t:Math.random()*.15,vis:true})}
+ /* 스파크 입자 군집 */
+ const PN=520,pos=new Float32Array(PN*3),col=new Float32Array(PN*3),pal=[[.3,.9,1],[.65,.35,1],[1,.3,.78],[.9,.95,1]];
+ ETF.pd=[];for(let i=0;i<PN;i++){const c=pal[i%4];col[i*3]=c[0];col[i*3+1]=c[1];col[i*3+2]=c[2];ETF.pd.push({a:Math.random()*6.283,r:Math.sqrt(Math.random())*1.05,s:.08+Math.random()*.2,p:Math.random(),sp:(Math.random()<.5?-1:1)*(.4+Math.random()*1.2)})}
+ const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pos,3));pg.setAttribute('color',new T.BufferAttribute(col,3));
+ ETF.pts=new T.Points(pg,new T.PointsMaterial({size:.075,map:dotT,vertexColors:true,transparent:true,opacity:.95,blending:T.AdditiveBlending,depthWrite:false,sizeAttenuation:true}));ETF.pts.frustumCulled=false;ETF.pts.renderOrder=11;ETF.pts.name='ET_Fx_Sparks';grp.add(ETF.pts);
+ ETF.ready=true}
+function etArc(a){const p=a.geo.attributes.position.array,N=a.n,ang=Math.random()*6.283,ra=.06+Math.random()*.2,rb=.95+Math.random()*.2,y0=-.5+Math.random()*1.2,y1=-.5+Math.random()*1.3;
+ const sx=Math.cos(ang+.6)*ra,sz=Math.sin(ang+.6)*ra,ex=Math.cos(ang)*rb,ez=Math.sin(ang)*rb;
+ for(let i=0;i<N;i++){const f=i/(N-1),j=(i===0||i===N-1)?0:1,amp=.13*Math.sin(Math.PI*f)+.03;
+  p[i*3]=sx+(ex-sx)*f+(Math.random()-.5)*amp*j;p[i*3+1]=y0+(y1-y0)*f+(Math.random()-.5)*amp*j;p[i*3+2]=sz+(ez-sz)*f+(Math.random()-.5)*amp*j}
+ a.geo.attributes.position.needsUpdate=true}
+function etFxUpdate(dt,active,vp,flow,depth,t){if(!ETF.ready)return;
+ const v=Math.min(1.4,vp);
+ if(active&&!ETF.prev)ETF.flash=1;ETF.prev=active;ETF.flash=Math.max(0,ETF.flash-dt*1.3);
+ const target=Math.max(active?(.35+.65*v):0,flow*.08);ETF.pw+=(target-ETF.pw)*Math.min(1,dt*3.2);
+ const pw=ETF.pw,fl=ETF.flash,on=pw>.03;
+ ETF.grp.visible=on;
+ /* 기존 소형 플라즈마 구조는 숨기고, 이온 빔과 링은 챔버 크기에 맞춰 확대 */
+ if(ET.column)ET.column.visible=false;if(ET.plasmaInner)ET.plasmaInner.visible=false;if(ET.plasmaHeart)ET.plasmaHeart.visible=false;
+ if(ET.plasmaFilaments)ET.plasmaFilaments.forEach(m=>m.visible=false);if(ET.plasmaParticles)ET.plasmaParticles.forEach(m=>m.visible=false);
+ ET.ring.scale.setScalar(2.35+v*.3+.05*Math.sin(etT*9));ET.ring.position.y=1.62;ET.sheath.scale.x=ET.sheath.scale.z=2.7;
+ ET.ions.forEach(m=>{const o=active&&flow>.1;m.visible=o;if(!o)return;const f=((etT*.9+m.userData.ph)%1),rr=m.userData.r*2.6*(.5+f*.5);
+  m.position.set(Math.cos(m.userData.a)*rr,2.85-f*1.28,.2+Math.sin(m.userData.a)*rr);m.scale.set(1.6,2.4+v*1.5,1.6);m.material.opacity=(.4+.6*v)*(1-f*.3)});
+ if(!on)return;
+ ETF.shells.forEach((s,i)=>{const u=s.material.uniforms;u.uTime.value=etT;u.uPow.value=(pw+fl*.8)*s.userData.k;s.rotation.y+=dt*(i%2?-.35:.25)});
+ ETF.core.material.opacity=Math.min(1,(pw*.75+fl*.6)*(.85+.15*Math.sin(etT*12)));const cs=1.6+pw*1.3+fl*1.2+.12*Math.sin(etT*7);ETF.core.scale.set(cs,cs,1);ETF.core.material.color.setHSL(.74+.12*Math.sin(etT*1.3),1,.68);
+ ETF.disc.material.opacity=pw*(.30+.14*Math.sin(etT*6));
+ ETF.ripples.forEach((m,i)=>{const f=((etT*.5+i/3)%1);m.scale.setScalar(.15+f*1.0);m.material.opacity=pw*.7*(1-f)});
+ ETF.rise.forEach((m,i)=>{const f=((etT*.22+i/4)%1);m.position.y=-.6+f*1.4;m.scale.setScalar(1.0-.16*f);m.material.opacity=pw*.8*Math.sin(Math.PI*f)});
+ ETF.arcT+=dt;const arcOn=active&&v>.45;
+ ETF.arcs.forEach(a=>{a.t-=dt;if(a.t<=0){a.t=.04+Math.random()*.14;etArc(a);a.vis=Math.random()<.78}a.line.visible=arcOn&&a.vis;a.line.material.opacity=.55+.45*Math.random()});
+ const P=ETF.pts.geometry.attributes.position.array;
+ for(let i=0;i<ETF.pd.length;i++){const d=ETF.pd[i],f=(d.p+etT*d.s)%1,y=-.6+f*1.38,ang=d.a+etT*d.sp/(d.r+.35),rr=d.r*(1-.14*f)*(.92+.08*Math.sin(etT*5+i));
+  P[i*3]=Math.cos(ang)*rr;P[i*3+1]=y;P[i*3+2]=Math.sin(ang)*rr}
+ ETF.pts.geometry.attributes.position.needsUpdate=true;ETF.pts.material.size=.055+.035*v;ETF.pts.material.opacity=Math.min(1,pw*1.1);
+ if(ET.glow){ET.glow.position.set(0,2.12,.2);ET.glow.distance=6;ET.glow.intensity=active?(.9+v*1.8+fl*3)*(.88+.12*Math.sin(etT*11)):flow*.25}}
 
 function cvd(g ){
  const WHT=0xf2f5f8,DRK=0x2a3038,NAV=0x1e2a38,SS=0x929da5,SIG_R=0xd93829,SIG_Y=0xf2b705,SIG_G=0x27ae60,BLU=0x1b6ca8;
@@ -920,9 +1014,7 @@ function dynamicBuild(){
  for(let i=-2;i<=2;i++){const pattern=new T.Mesh(new T.BoxGeometry(.42,.006,.008),new T.MeshBasicMaterial({color:0x45c9ff}));pattern.name='LITHO_Reticle_Pattern_'+i;pattern.position.set(i*.09,.016,0);reticle.add(pattern)}
  const g6=group(6);DYN.pvd=[];
  [[-2.3,-.5],[2.3,-.5],[0,-2.4]].forEach(([x,z],k)=>{const wm=new T.MeshStandardMaterial({color:0x526879,metalness:.48,roughness:.3});const wafer=add(g6,new T.CylinderGeometry(.43,.43,.018,48),wm,x,.68,z,'PVD_Wafer_'+(k+1));const fm=new T.MeshStandardMaterial({color:0xb6c6d5,metalness:.65,roughness:.25,transparent:true,opacity:.05,depthWrite:false,emissive:0x25415a,emissiveIntensity:.08});const film=add(g6,new T.CylinderGeometry(.43,.43,.006,48),fm,x,.694,z,'PVD_Thin_Film_'+(k+1));film.renderOrder=3;const plume=[];for(let j=0;j<10;j++){const m=add(g6,new T.SphereGeometry(.032,10,8),new T.MeshBasicMaterial({color:0xffc46b,transparent:true,opacity:.8,blending:T.AdditiveBlending,depthWrite:false}),x,.9,z,'PVD_Sputter_Atom_'+(k+1)+'_'+j);plume.push(m)}DYN.pvd.push({x,z,wafer,film,target:g6.getObjectByName('Target_Plate_'+(k+1)),mag:g6.getObjectByName('Magnetron_Motor_'+(k+1)),plume,k})});
- const g7=group(7),chuckGroup=new T.Group();chuckGroup.name='Probe_Chuck_Assembly';g7.add(chuckGroup);const chuck=g7.getObjectByName('Wafer_Chuck_Stage'),wafer7=g7.getObjectByName('Wafer_On_Chuck');chuck.parent.remove(chuck);wafer7.parent.remove(wafer7);chuckGroup.add(chuck);chuckGroup.add(wafer7);wafer7.material=wafer7.material.clone();
- const dies=[];for(let row=0;row<3;row++)for(let col=0;col<3;col++){const dm=new T.Mesh(new T.BoxGeometry(.075,.003,.075),new T.MeshStandardMaterial({color:0x8395a1,metalness:.3,roughness:.45,emissive:0x071018}));dm.name='Probe_Die_'+(row*3+col+1);dm.position.set((col-1)*.105,2.344,.3+(row-1)*.105);chuckGroup.add(dm);dies.push(dm)}
- const oldNeedle=g7.getObjectByName('Probe_Needle_Array');if(oldNeedle)oldNeedle.visible=false;const probeAssembly=new T.Group();probeAssembly.name='Probe_Contact_Assembly';g7.add(probeAssembly);['Probe_Card_Ring','Probe_Card'].forEach(n=>{const o=g7.getObjectByName(n);if(o){o.parent.remove(o);probeAssembly.add(o)}});const pins=[];for(let row=0;row<3;row++)for(let col=0;col<3;col++){const pin=add(probeAssembly,new T.CylinderGeometry(.006,.003,.22,6),new T.MeshStandardMaterial({color:0xd6b25a,metalness:.85,roughness:.22}), (col-1)*.025,2.65,.3+(row-1)*.025,'Probe_Pin_'+(row*3+col+1));pins.push(pin)}DYN.prober={chuck:chuckGroup,needle:probeAssembly,wafer:wafer7,head:g7.getObjectByName('Tester_Head'),dies,pins,t:0,scan:0};
+ DYN.prober=PBX;
  const g8=group(8),head=g8.getObjectByName('Bond_Head'),cap=g8.getObjectByName('캐필러리'),tableMesh=g8.getObjectByName('XY_Table'),heater=g8.getObjectByName('Heater_Block'),lead=g8.getObjectByName('Leadframe'),spool=g8.getObjectByName('Wire_Spool');head.remove(cap);head.add(cap);cap.position.set(0,-.68,.45);
  const workpiece=new T.Group();workpiece.name='Bond_XY_Workpiece';workpiece.position.copy(tableMesh.position);g8.add(workpiece);for(const o of [tableMesh,heater,lead]){const pos=o.position.clone();o.parent.remove(o);workpiece.add(o);o.position.copy(pos).sub(workpiece.position)}
  const bondSites=[];for(const x of [-.1,.1]){const ball=new T.Mesh(new T.SphereGeometry(.018,12,8),new T.MeshStandardMaterial({color:0xd6af57,metalness:.85,roughness:.2,emissive:0x241500}));ball.position.set(x,.165,.05);ball.name='Wire_Bond_Site';workpiece.add(ball);bondSites.push(ball)}
@@ -931,7 +1023,7 @@ function dynamicBuild(){
 function dynamicUpdate(dt){if(!simRunning)return;const r=n=>recipes[n];
  if(DYN.litho){const q=r(3),t=(DYN.time[3]=(DYN.time[3]||0)+dt*q.scan),phase=(t%8)/8,sweep=phase<.5?phase*2:2-phase*2,row=Math.floor(t/8)%3;DYN.litho.position.x=(sweep-.5)*.24;DYN.litho.position.z=.15+(row-1)*.08;const focus=Math.max(0,Math.min(1,(q.focus+1)/2));DYN.litho.userData.beam.material.opacity=.25+.68*(q.dose/100)*(.35+.65*focus);DYN.litho.userData.beam.scale.x=.8+.5*focus;DYN.litho.userData.beam.material.color.setRGB(.25+.5*focus,.55+.35*focus,1);const stripe=DYN.litho.userData.scanStripe;stripe.position.z=-.35+.70*sweep;stripe.material.opacity=.65+.3*(.5+.5*Math.sin(t*7))}
  const pvdT=DYN.pvd.length?(DYN.time[6]=(DYN.time[6]||0)+dt):0;DYN.pvd.forEach((c,i)=>{const q=r(6),phase=(pvdT%12)/12,deposit=Math.max(0,Math.min(1,(phase-.12)/.68));c.wafer.rotation.y+=dt*q.rotation*.16;c.film.rotation.y=c.wafer.rotation.y;c.film.material.opacity=.05+.58*deposit;c.film.material.emissiveIntensity=.05+.2*deposit;c.mag.rotation.y+=dt*(.5+q.power/700);if(c.target&&c.target.material.emissive)c.target.material.emissiveIntensity=.08+q.power/1200*(.6+.3*Math.sin(pvdT*8+i));const sputtering=phase>=.12&&phase<.92;c.plume.forEach((m,j)=>{const f=(pvdT*.65+j/10+i*.13)%1,ang=j*2.4+pvdT*.4,rad=.06+f*.14;m.position.set(c.x+Math.cos(ang)*rad,2.45-f*1.75,c.z+Math.sin(ang)*rad);m.visible=sputtering&&f<.995;m.material.opacity=(.18+.62*q.power/1200)*(1-f*.5)*(.75+q.pressure)})});
- if(DYN.prober){const q=r(7),d=DYN.prober,t=(DYN.time[7]=(DYN.time[7]||0)+dt),run=t*q.test/24,phase=run%1,scan=phase*9,die=Math.min(8,Math.floor(scan)),slot=scan-die,row=Math.floor(die/3),col=die%3,touch=slot<.6?Math.sin(Math.PI*slot/.6):0;d.chuck.position.x=Math.sin(t*q.test*.25)*.12;d.chuck.position.z=Math.cos(t*q.test*.25)*.08;d.needle.position.x=d.chuck.position.x+(col-1)*.105;d.needle.position.z=d.chuck.position.z+(row-1)*.105;d.needle.position.y=-.22*touch;d.head.position.y=4.2-.12*touch;const heat=Math.max(0,Math.min(1,(q.temperature-20)/130));d.wafer.material.emissive.setRGB(.22*heat,.06*heat,.01*heat);d.wafer.material.emissiveIntensity=.8;d.dies.forEach((m,i)=>{m.material.emissive.setHex(i===die&&touch>.3?0x174020:0x071018);m.material.color.setHex(i===die?0x82d49a:0x8395a1)});d.scan=phase}
+ if(DYN.prober){const q=r(7);DYN.time[7]=(DYN.time[7]||0)+dt;DYN.prober.update(dt,q)}
  if(DYN.bonder){const q=r(8),d=DYN.bonder,t=(DYN.time[8]=(DYN.time[8]||0)+dt),phase=(t*q.bond)%1,contact=phase<.18||(phase>=.50&&phase<.68),site=phase<.32?0:1,tx=site===0?-.1:.1,previousTx=-tx,press=contact?.08:0;d.table.position.x=Math.sin(t*q.bond*.45)*.12;d.table.position.z=.25+Math.cos(t*q.bond*.45)*.06;d.head.position.x=d.table.position.x+tx;d.head.position.y=2.1-press;d.cap.position.y=d.capBaseY+press;d.cap.position.x=d.capBaseX+(contact?.008*(q.ultrasonic/100)*Math.sin(t*90):0);d.spool.rotation.z+=dt*q.bond*.8;d.heater.material.emissiveIntensity=.10+.5*Math.max(0,Math.min(1,(q.heater-80)/160));d.cap.material.emissive.setHex(contact?0x9b6b19:0x17120a);d.cap.material.emissiveIntensity=contact?.3+.55*q.ultrasonic/100:.08;d.bondSites.forEach((b,i)=>{b.material.emissiveIntensity=contact&&i===site?1.1:.12});d.wire.material.opacity=contact?.9:.75;const a=new T.Vector3(d.head.position.x+d.cap.position.x,d.head.position.y+d.cap.position.y-.15,d.head.position.z+d.cap.position.z),b=new T.Vector3(d.table.position.x+previousTx,d.table.position.y+.165,d.table.position.z+.05),arr=d.wire.geometry.attributes.position.array,arch=contact?.045:.14,points=[];for(let i=0;i<=8;i++){const u=i/8,p=a.clone().lerp(b,u);p.y+=arch*4*u*(1-u);points.push(p);arr[i*3]=p.x;arr[i*3+1]=p.y;arr[i*3+2]=p.z}for(let i=0;i<8;i++){const seg=d.wireSegments[i],delta=points[i+1].clone().sub(points[i]),length=delta.length();seg.position.copy(points[i]).add(points[i+1]).multiplyScalar(.5);seg.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());seg.scale.set(1,length,1)}d.wire.geometry.attributes.position.needsUpdate=true;d.wire.geometry.computeBoundingSphere()}
 }
 function collectProcessValue(n){if(n===1)return Math.max(0,Math.min(100,(czS.L-CZ_SEED)/CZ_PMAX*100));if(n===2)return OX.el?oxS.nm:0;if(n===3)return ((DYN.time[3]||0)%12)/12*100;if(n===4)return etS.depth*100;if(n===5)return CVDS.thick*100;if(n===6)return ((DYN.time[6]||0)%12)/12*100;if(n===7)return (DYN.prober?.scan||0)*100;if(n===8)return ((DYN.time[8]||0)*recipes[8].bond%1)*100;return 0}
@@ -948,18 +1040,235 @@ function pvd(g ){
  C(g,'Cryopump',.45,1.4,-4.0,.7,-.8,0xd0a840,{m:.7,r:.3} );B(g,'DC_Power_Supply',1.0,1.6,.8,4.1,.8,-1.2,EQC );
  pipe(g,'Vacuum_Line',.1,1.8,-3.1,1.0,-.8,PIPE_Y,'x' );tower(g,2.6,2.3,1.0 );
  return [9.6,6.2,0,-.5]}
+/* ===== 7공정 웨이퍼 프로버: 3D 모델 · 라벨 · 측정/선별 애니메이션 (deepseek 7공정 모델로 교체) ===== */
+const PBX={scan:0,update:function(){}};
 function prober(g ){
- B(g,'Granite_Base',3.8,.9,3.0,0,.45,0,0x5a626b,{m:.1,r:.3} );B(g,'Prober_Frame',3.4,1.3,2.6,0,1.55,0,white );
- C(g,'Wafer_Chuck_Stage',.55,.12,0,2.26,.3,steel,{m:.8} );C(g,'Wafer_On_Chuck',.45,.02,0,2.33,.3,0x6d7890,{m:.9,r:.15} );
- Tr(g,'Probe_Card_Ring',.62,.05,0,2.75,.3,0x2e8b57,{m:.3} );C(g,'Probe_Card',.6,.05,0,2.8,.3,0x2e8b57,{m:.2} );
- C(g,'Probe_Needle_Array',.08,.2,0,2.65,.3,0xd0a840,{rt:.01,m:.9,s:10} );
- [-1.5,1.5].forEach((x,i )=>B(g,'Test_Head_Support_'+(i+1 ),.3,1.8,.3,x,3.0,.3,gray ) );
- B(g,'Tester_Head',2.8,1.2,1.7,0,4.2,.3,EQC );B(g,'Tester_Interface_Ring',1.2,.1,1.2,0,3.55,.3,dark );
- B(g,'Loader_Unit',1.5,1.8,2.2,2.9,.9,.2,white );B(g,'Wafer_Cassette',.5,.6,.5,2.9,2.1,.9,0xf0a830 );
- C(g,'Alignment_Microscope',.12,.7,-1.0,3.0,.9,dark,{m:.6} );
- B(g,'Monitor',.8,.55,.06,-2.7,1.8,.6,0x0a1a2e,{e:0x1e5fa8} );B(g,'Monitor_Arm',.1,1.2,.1,-2.7,1.1,.6,gray );
- tower(g,-1.4,1.0,-1.1 );
- return [7.4,3.6,.6]}
+ const S=.85,P=new T.Group( );P.name='Prober_Model_Root';P.scale.setScalar(S );g.add(P );
+ const PM=(c,m=.35,r=.42 )=>new T.MeshStandardMaterial({color:c,metalness:m,roughness:r} );
+ const silver=PM(0xb9c5d0,.72,.28 ),white=PM(0xe1e8ee,.35,.3 ),dark=PM(0x202e3b,.65,.35 ),black=PM(0x080f18,.35,.2 ),gold=PM(0xd7a63b,.75,.22 ),blue=PM(0x1677a8,.5,.25 );
+ const mk=(geo,m,p,par,n )=>{const o=new T.Mesh(geo,m );o.position.set(p[0],p[1],p[2] );o.castShadow=true;o.receiveShadow=true;o.name=n;par.add(o );return o};
+ const bx=(w,h,d,m,p,par,n )=>mk(new T.BoxGeometry(w,h,d ),m,p,par,n );
+ const cy=(rt,rb,h,m,p,par,n,seg=48 )=>mk(new T.CylinderGeometry(rt,rb,h,seg ),m,p,par,n );
+ const rd=(a,b,r,m,par,n )=>{const A=new T.Vector3(a[0],a[1],a[2] ),B2=new T.Vector3(b[0],b[1],b[2] ),v=B2.clone( ).sub(A );
+  const o=mk(new T.CylinderGeometry(r,r,v.length( ),16 ),m,A.clone( ).add(B2 ).multiplyScalar(.5 ).toArray( ),par,n );
+  o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0 ),v.normalize( ) );return o};
+ // 본체 프레임 및 캐비닛
+ bx(7.8,.35,5.3,dark,[0,.18,0],P,'Base_Plate_Frame' );
+ for(const x of [-2.25,0,2.25] ){
+  bx(2.05,1.75,2.35,white,[x,1.15,0],P,'Body_Panel' );
+  bx(1.8,.08,2.1,silver,[x,2.07,0],P,'Body_Top_Plate' );
+  for(const z of [-.8,.8] )bx(.08,.7,.04,dark,[x-.75,1.2,z],P,'Body_Handle' );
+ }
+ // 상부 브리지 및 현미경 헤드
+ bx(5.6,.3,.65,silver,[0,2.35,-.72],P,'Test_Head_Support_1' );
+ bx(.62,2.45,.62,white,[0,3.55,-.85],P,'Alignment_Microscope_Head' );
+ cy(.48,.55,.45,dark,[0,4.75,-.85],P,'Alignment_Microscope_Mount' );cy(.34,.38,.45,silver,[0,5.12,-.85],P,'Alignment_Microscope_Top' );
+ for(const x of [-.23,.23] ){cy(.13,.16,.55,black,[x,4.35,-.85],P,'Alignment_Microscope_Tube' );cy(.16,.16,.12,blue,[x,4.06,-.85],P,'Alignment_Microscope_Lens' )}
+ // 정밀 XY 스테이지 및 웨이퍼 척
+ const stageMotion=new T.Group( );stageMotion.name='Prober_Stage_Motion';P.add(stageMotion );
+ cy(1.62,1.72,.32,dark,[0,2.55,.25],stageMotion,'Wafer_Chuck_Stage_1' );
+ cy(1.48,1.52,.12,silver,[0,2.78,.25],stageMotion,'Wafer_Chuck_Stage_2' );
+ cy(1.34,1.34,.08,PM(0x172433,.72,.2 ),[0,2.88,.25],stageMotion,'Wafer_Chuck_Stage_3' );
+ cy(1.25,1.25,.045,PM(0x4d5c68,.75,.22 ),[0,2.945,.25],stageMotion,'Wafer_Chuck_Stage_4' );
+ // 동적 웨이퍼 텍스처 및 다이(칩) 상태
+ const wCanvas=document.createElement('canvas' );wCanvas.width=1024;wCanvas.height=1024;
+ const wc=wCanvas.getContext('2d' );
+ const waferTex=new T.CanvasTexture(wCanvas );waferTex.encoding=T.sRGBEncoding;
+ const dies=[],DS=62;
+ for(let y=180;y<=844;y+=DS ){
+  for(let x=180;x<=844;x+=DS ){
+   const cx=x+DS/2,cy2=y+DS/2,dx=cx-512,dy=cy2-512;
+   if(dx*dx+dy*dy>415*415 )continue;
+   const dist=Math.hypot(dx,dy );
+   const isDefect=(Math.sin(x*.13 )*Math.cos(y*.17 )>.32 )||((x+y )%186===0 );
+   dies.push({x,y,w:DS-5,h:DS-5,cx,cy:cy2,dist,status:'untested',isDefect,gx:Math.round((cx-512 )/DS ),gy:Math.round((cy2-512 )/DS )} );
+  }
+ }
+ dies.sort((a,b )=>a.dist-b.dist );
+ function drawWafer(activeIdx=-1 ){
+  wc.clearRect(0,0,1024,1024 );
+  wc.save( );wc.beginPath( );wc.arc(512,512,492,0,Math.PI*2 );wc.clip( );
+  const gr=wc.createRadialGradient(420,360,30,512,512,520 );
+  gr.addColorStop(0,'#c5e8ed' );gr.addColorStop(.22,'#7bb8c5' );gr.addColorStop(.55,'#3d8197' );gr.addColorStop(.82,'#28536f' );gr.addColorStop(1,'#142b43' );
+  wc.fillStyle=gr;wc.fillRect(0,0,1024,1024 );
+  for(let k=0;k<20;k++ ){
+   wc.beginPath( );wc.arc(512,512,100+k*19,0,Math.PI*2 );
+   wc.strokeStyle='rgba(120,210,235,'+(.035+(k%3 )*.01 )+')';wc.lineWidth=4;wc.stroke( );
+  }
+  dies.forEach((d,idx )=>{
+   wc.fillStyle='rgba(18,49,70,.24)';
+   if(d.status==='pass' )wc.fillStyle='rgba(38, 215, 123, 0.68)';
+   else if(d.status==='fail' )wc.fillStyle='rgba(240, 68, 68, 0.78)';
+   wc.fillRect(d.x,d.y,d.w,d.h );
+   if(idx===activeIdx ){
+    wc.fillStyle='rgba(255, 225, 70, 0.55)';wc.fillRect(d.x,d.y,d.w,d.h );
+    wc.strokeStyle='#fff380';wc.lineWidth=4;wc.strokeRect(d.x-1,d.y-1,d.w+2,d.h+2 );
+   }else{
+    wc.strokeStyle='rgba(220,247,250,.55)';wc.lineWidth=1.5;wc.strokeRect(d.x,d.y,d.w,d.h );
+   }
+   wc.strokeStyle='rgba(210,239,244,.32)';wc.lineWidth=1;
+   wc.beginPath( );wc.moveTo(d.x+8,d.y+14 );wc.lineTo(d.x+24,d.y+14 );wc.lineTo(d.x+24,d.y+30 );wc.lineTo(d.x+46,d.y+30 );wc.stroke( );
+   wc.fillStyle='rgba(235,200,115,.85)';
+   for(let q=0;q<4;q++ ){wc.fillRect(d.x+6+q*12,d.y+4,6,3 );wc.fillRect(d.x+6+q*12,d.y+d.h-7,6,3 )}
+   if(d.status==='fail' ){
+    wc.strokeStyle='#ffffff';wc.lineWidth=3.5;
+    wc.beginPath( );wc.moveTo(d.x+10,d.y+10 );wc.lineTo(d.x+d.w-10,d.y+d.h-10 );
+    wc.moveTo(d.x+d.w-10,d.y+10 );wc.lineTo(d.x+10,d.y+d.h-10 );wc.stroke( );
+    wc.fillStyle='#111';wc.beginPath( );wc.arc(d.cx,d.cy,7,0,Math.PI*2 );wc.fill( );
+   }
+  } );
+  wc.restore( );
+  waferTex.needsUpdate=true;
+ }
+ drawWafer( );
+ const waferMat=new T.MeshStandardMaterial({map:waferTex,color:0xffffff,metalness:.52,roughness:.26} );
+ cy(1.205,1.205,.065,waferMat,[0,3.005,.25],stageMotion,'Wafer_On_Chuck',48 );
+ const rim=mk(new T.TorusGeometry(1.19,.018,12,128 ),silver,[0,3.04,.25],stageMotion,'Wafer_On_Chuck_Rim' );rim.rotation.x=Math.PI/2;
+ bx(.10,.012,.035,dark,[0,3.043,-.94],stageMotion,'Wafer_On_Chuck_Notch' );
+ // 하부 리니어 레일
+ for(const z of [-.72,1.22] ){bx(2.5,.12,.16,silver,[0,2.28,z],P,'Linear_Rail' );for(const x of [-.85,.85] )cy(.08,.08,.18,dark,[x,2.2,z],P,'Linear_Rail_Block' )}
+ bx(2.0,.14,.55,blue,[0,2.12,.25],P,'Linear_Rail_Base' );bx(1.7,.12,.42,silver,[0,1.98,.25],P,'Linear_Rail_Carriage' );
+ // 프로브 카드 및 미세 탐침
+ const probeMotion=new T.Group( );probeMotion.name='Probe_Contact_Assembly';P.add(probeMotion );
+ cy(.62,.62,.13,dark,[0,3.58,.25],probeMotion,'Probe_Card' );
+ cy(.52,.52,.045,white,[0,3.67,.25],probeMotion,'Probe_Card_Ring' );
+ for(let a=0;a<16;a++ ){
+  const ang=a*Math.PI/8,x=Math.cos(ang )*.48,z=.25+Math.sin(ang )*.48;
+  rd([x,3.64,z],[x*.78,3.42,.25+(z-.25 )*.78],.012,gold,probeMotion,'Probe_Needle_Array_Ring' );
+ }
+ for(const side of [-1,1] ){
+  const x=side*1.82;
+  bx(.72,.42,.66,silver,[x,3.62,.25],probeMotion,'Probe_Needle_Array_Block' );
+  rd([x,3.62,.25],[side*1.18,3.55,.25],.085,dark,probeMotion,'Probe_Needle_Array_Arm' );
+  rd([side*1.18,3.55,.25],[side*.68,3.38,.25],.045,gold,probeMotion,'Probe_Needle_Array_Arm_Tip' );
+  for(let j=-2;j<=2;j++ ){
+   const z=.25+j*.075;
+   rd([side*.82,3.39,z],[side*.40,3.075,z],.009,gold,probeMotion,'Probe_Needle_Array_Needle' );
+   cy(.018,.018,.012,PM(0xffd56a,.8,.18 ),[side*.40,3.071,z],probeMotion,'Probe_Needle_Array_Tip',12 );
+  }
+ }
+ // 전기 신호 펄스 링 + 접촉 글로우
+ const pulseMat=new T.MeshBasicMaterial({color:0x54f0ff,side:T.DoubleSide,transparent:true,opacity:0,depthWrite:false} );
+ const pulseRing=new T.Mesh(new T.RingGeometry(.05,.09,32 ),pulseMat );pulseRing.name='Probe_Pulse_Ring';
+ pulseRing.rotation.x=-Math.PI/2;pulseRing.position.set(0,3.06,.25 );P.add(pulseRing );
+ const glowMat=new T.MeshBasicMaterial({color:0x48e8ff,side:T.DoubleSide,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false} );
+ const glow=new T.Mesh(new T.CircleGeometry(.3,32 ),glowMat );glow.name='Probe_Contact_Glow';
+ glow.rotation.x=-Math.PI/2;glow.position.set(0,3.07,.25 );P.add(glow );
+ // 측정 제어 패널 + 실시간 Wafer Map 모니터
+ bx(1.55,2.9,1.05,white,[3.65,1.81,1.55],P,'Tester_Head' );
+ bx(1.35,.9,.09,black,[3.65,2.66,2.12],P,'Tester_Head_Bezel' );
+ bx(1.25,.78,.025,blue,[3.65,2.66,2.18],P,'Tester_Head_Panel' );
+ const sCanvas=document.createElement('canvas' );sCanvas.width=512;sCanvas.height=300;
+ const sx=sCanvas.getContext('2d' );
+ const sTex=new T.CanvasTexture(sCanvas );sTex.encoding=T.sRGBEncoding;
+ bx(1.22,.72,.018,new T.MeshBasicMaterial({map:sTex} ),[3.65,2.66,2.205],P,'Tester_Head_Screen' );
+ function monitor(volt,curr,res,resColor,pc,fc ){
+  sx.fillStyle='#061b31';sx.fillRect(0,0,512,300 );
+  sx.fillStyle='#70e4ff';sx.font='bold 22px sans-serif';sx.fillText('WAFER EDS TEST SYSTEM',18,32 );
+  sx.strokeStyle='#48d7ff';sx.lineWidth=2;sx.strokeRect(20,48,210,210 );
+  sx.save( );sx.beginPath( );sx.arc(125,153,96,0,Math.PI*2 );sx.strokeStyle='#2f698a';sx.stroke( );sx.clip( );
+  dies.forEach(d=>{
+   const mx=125+(d.cx-512 )*.19,my=153+(d.cy-512 )*.19;
+   sx.fillStyle=d.status==='pass'?'#26d77b':d.status==='fail'?'#f04444':'#1c4463';
+   sx.fillRect(mx-5,my-5,9,9 );
+  } );
+  sx.restore( );
+  sx.fillStyle='#d7f4ff';sx.font='bold 18px sans-serif';
+  sx.fillText('V_DD : '+volt,250,86 );sx.fillText('I_DD : '+curr,250,122 );
+  sx.fillStyle=resColor;sx.font='bold 22px sans-serif';sx.fillText('BIN  : '+res,250,166 );
+  sx.font='bold 16px sans-serif';
+  sx.fillStyle='#38ef7d';sx.fillText('PASS : '+pc,250,212 );
+  sx.fillStyle='#ff5e62';sx.fillText('FAIL : '+fc,250,242 );
+  sTex.needsUpdate=true;
+ }
+ monitor('0.85 V','1.23 mA','READY','#70e4ff',0,0 );
+ // 키보드 트레이 및 상태 표시등
+ bx(1.55,.12,.72,dark,[3.65,.75,2.05],P,'Keyboard_Tray' );bx(1.15,.06,.4,black,[3.65,.85,2.05],P,'Keyboard_Deck' );
+ for(let i=0;i<4;i++ )cy(.09,.09,.08,PM([0x1acb8a,0x237fc4,0xe1b43e,0xd74b4b][i],.25,.25 ),[3.1+i*.32,1.05,2.15],P,'Control_Button_'+(i+1 ) );
+ const towerMats=[
+  new T.MeshStandardMaterial({color:0x26d77b,emissive:0x26d77b,emissiveIntensity:.25,roughness:.2} ),
+  new T.MeshStandardMaterial({color:0xf2c94c,emissive:0xf2c94c,emissiveIntensity:.15,roughness:.2} ),
+  new T.MeshStandardMaterial({color:0xf04444,emissive:0xf04444,emissiveIntensity:.15,roughness:.2} )];
+ for(let i=0;i<3;i++ )cy(.13,.13,.2,towerMats[i],[3.65,3.46+i*.21,1.55],P,'Status_Tower_Lamp_'+(i+1 ) );
+ rd([3.65,3.06,1.55],[3.65,3.36,1.55],.045,dark,P,'Status_Tower_Pole' );
+ for(const x of [-3.4,3.4] )for(const z of [-1.8,1.8] )cy(.13,.13,.22,black,[x,.02,z],P,'Leveling_Foot' );
+ // 구성 요소 라벨 (3D 스프라이트)
+ const PBL=[['현미경 헤드',[0,5.5,-.85]],['프로브 카드 및 니들',[-2.6,4.2,.25]],['웨이퍼',[1.9,3.7,1.3]],['웨이퍼 척',[-2.3,2.7,1.9]],['측정 제어 패널',[3.65,3.75,2.15]],['상태 표시등',[3.65,4.6,1.55]]];
+ const LW=new T.Vector3( ),CW=new T.Vector3( );
+ const lg=new T.Group( );lg.name='Prober_Part_Labels';g.add(lg );
+ PBL.forEach(([txt,p],i )=>{
+  const c=document.createElement('canvas' ),m0=c.getContext('2d' );
+  m0.font='700 64px "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif';
+  const W=Math.ceil(m0.measureText(txt ).width )+150,H=112;c.width=W;c.height=H;
+  const x=c.getContext('2d' ),r=22;
+  x.fillStyle='rgba(5,24,42,.92)';x.strokeStyle='#63dfff';x.lineWidth=6;
+  x.beginPath( );x.moveTo(r,4 );x.arcTo(W-4,4,W-4,H-4,r );x.arcTo(W-4,H-4,4,H-4,r );x.arcTo(4,H-4,4,4,r );x.arcTo(4,4,W-4,4,r );x.closePath( );x.fill( );x.stroke( );
+  x.fillStyle='#54d9ff';x.beginPath( );x.arc(52,H/2,34,0,Math.PI*2 );x.fill( );
+  x.fillStyle='#041829';x.font='800 46px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1 ),52,H/2+2 );
+  x.fillStyle='#f0fbff';x.font='700 64px "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif';x.textAlign='left';x.fillText(txt,100,H/2+3 );
+  const tx=new T.CanvasTexture(c );tx.encoding=T.sRGBEncoding;tx.anisotropy=4;
+  const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:true,toneMapped:false} ) );
+  const hh=.2;sp.scale.set(hh*W/H,hh,1 );sp.position.set(p[0]*S,p[1]*S,p[2]*S );sp.name='Prober_Label_'+(i+1 );sp.renderOrder=5;lg.add(sp );
+ } );
+ // 측정·선별 애니메이션 (STEP1 다이 정렬 → STEP2 탐침 접촉·측정 → STEP3 PASS/FAIL 판정)
+ let u=0,passC=0,failC=0,lastJ=-1,drawKey='',gi=0;
+ const CYC=1.85;
+ function resetTest(){
+  dies.forEach(d=>d.status='untested' );passC=0;failC=0;lastJ=-1;drawKey='n';
+  drawWafer(-1 );monitor('0.85 V','0.00 mA','READY','#70e4ff',0,0 );
+ }
+ resetTest( );
+ PBX.update=function(dt,q ){
+  {const mt=(typeof maint!=='undefined'&&maint );lg.getWorldPosition(LW );cam.getWorldPosition(CW );const op=mt?0:Math.max(0,Math.min(1,(18-LW.distanceTo(CW ) )/6 ) );lg.visible=op>0;lg.children.forEach(sp=>{sp.material.opacity=op})}
+  u+=dt*Math.max(1,q.test )/(6*CYC );
+  if(Math.floor(u )>=dies.length ){u=0;resetTest( )}
+  const idx=Math.floor(u )%dies.length,localT=(u%1 )*CYC,die=dies[idx];
+  const tx=-((die.cx-512 )/512 )*.95,tz=-((die.cy-512 )/512 )*.95;
+  const cf=Math.max(.4,Math.min(1.4,q.contact/55 ));
+  const heat=Math.max(0,Math.min(1,(q.temperature-20 )/130 ));
+  waferMat.emissive.setRGB(.22*heat,.06*heat,.01*heat );waferMat.emissiveIntensity=.8;
+  if(localT<.55 ){
+   const t=localT/.55,ease=t*t*(3-2*t );
+   stageMotion.position.x=T.MathUtils.lerp(stageMotion.position.x,tx,ease*.35 );
+   stageMotion.position.z=T.MathUtils.lerp(stageMotion.position.z,tz,ease*.35 );
+   probeMotion.position.y=T.MathUtils.lerp(probeMotion.position.y,.28,.25 );
+   gi=0;pulseMat.opacity=0;
+   if(drawKey!=='a'+idx ){drawKey='a'+idx;drawWafer(idx )}
+   towerMats[0].emissiveIntensity=.2;towerMats[1].emissiveIntensity=.95;towerMats[2].emissiveIntensity=.1;
+  }else if(localT<1.35 ){
+   stageMotion.position.x=tx;stageMotion.position.z=tz;
+   const dp=Math.min(1,(localT-.55 )/.18 );
+   probeMotion.position.y=.28-.255*dp;
+   if(dp>=.9 ){
+    const ph=(localT-.73 )/.62;
+    glowMat.color.setHex(0x48e8ff );gi=10*(.7+.3*Math.sin(u*CYC*28 ));
+    pulseRing.scale.setScalar(1+ph*3.2 );pulseMat.color.setHex(0x54f0ff );
+    pulseMat.opacity=Math.max(0,.85*(1-ph )*Math.min(1,cf ));
+   }
+   if(drawKey!=='a'+idx ){drawKey='a'+idx;drawWafer(idx )}
+   towerMats[0].emissiveIntensity=.95;towerMats[1].emissiveIntensity=.2;towerMats[2].emissiveIntensity=.1;
+  }else{
+   const up=Math.min(1,(localT-1.35 )/.35 );
+   probeMotion.position.y=.025+.255*up;pulseMat.opacity=0;
+   if(lastJ!==idx ){
+    lastJ=idx;
+    if(die.isDefect ){
+     die.status='fail';failC++;glowMat.color.setHex(0xff3b3b );gi=14;
+     monitor('0.85 V','9.84 mA (Over)','FAIL (불량)','#ff5e62',passC,failC );
+    }else{
+     die.status='pass';passC++;glowMat.color.setHex(0x26d77b );gi=12;
+     monitor('0.85 V','1.21 mA (OK)','PASS (양품)','#38ef7d',passC,failC );
+    }
+    drawKey='n';drawWafer(-1 );
+   }
+   gi=T.MathUtils.lerp(gi,0,.12 );
+   if(die.isDefect ){towerMats[0].emissiveIntensity=.1;towerMats[1].emissiveIntensity=.1;towerMats[2].emissiveIntensity=1.1}
+   else{towerMats[0].emissiveIntensity=1;towerMats[1].emissiveIntensity=.1;towerMats[2].emissiveIntensity=.1}
+  }
+  glowMat.opacity=Math.max(0,Math.min(.85,gi/14*.85*cf ));glow.scale.setScalar(.6+gi/14*.9 );
+  PBX.scan=(idx+localT/CYC )/dies.length;
+ };
+ return [6.8,4.5,0,0]}
 function bonder(g ){
  const CR=0xdadad3,GR2=0xb8bcc0,BLU=0x2a4fb0,YEL=0xf2c200,DKK=0x1b1f24;
  B(g,'Base_Cabinet',4.0,.82,2.0,0,.53,0,CR,{m:.1,r:.55} );
@@ -1171,7 +1480,7 @@ fxBuild( );
  scene.traverse(o=>{if(o.isMesh&&o.name==='LED_Light_Panel' ){const p=o.geometry.parameters;add(o,new T.BoxGeometry(p.width+.06,p.depth+.04,p.height+.06 ),SS,0,0,0,'LED_Frame')}});
 }
 // ---------- first-person controller (cursor mode default + keyboard + mouse + wheel) ----------
-const EYE=2.9,R=.4,SPEED=4.2,TURN_SPEED=1.9,SENS=.0009,LIM=Math.PI/2-.14,BX=HW-.6,BZ=HL-.6;
+const EYE=3.5,R=.4,SPEED=4.2,TURN_SPEED=1.9,SENS=.0009,LIM=Math.PI/2-.14,BX=HW-.6,BZ=HL-.6;
 const P={x:0,z:32},V={x:0,z:0},keys={};let yaw=0,pitch=0,locked=false,fallback=true,wf=0;var TF=0,TS=0,TOUCHMODE=false,cbOn=false,cbWalk=false,gyroOn=false,cbIntro=0;
 const cv=rn.domElement,ov=document.getElementById('ov' ),hint=document.getElementById('hint' ),xh=document.getElementById('xh' );
 const active=( )=>locked||fallback||maint||xrOn||dashOpen;
@@ -1322,7 +1631,7 @@ GR.forEach(g=>{const n=g.userData.process,b=EQC,s0=g.children.length;
  if(n===4 )B(g,'Gas_Flow_Controller',.5,.4,.5,-3.8,1.6,-1.8,b );
  if(n===5 )B(g,'Mass_Flow_Controller',.5,.4,.5,-4.3,2.3,-.6,b );
  if(n===6 )[[-2.3,-.5],[2.3,-.5],[0,-2.4]].forEach(([x,z],k )=>C(g,'Cooling_Water_Line_'+(k+1 ),.05,.9,x+.5,3.0,z,PIPE_B,{s:10} ) );
- if(n===7 )B(g,'Chuck_Temperature_Controller',.6,.4,.5,2.9,2.05,-.5,b );
+ if(n===7 )B(g,'Chuck_Temperature_Controller',.6,.4,.5,2.1,2.0,.3,b );
  for(let i=s0;i<g.children.length;i++ )g.children[i].userData.equipmentId=n} );
 scene.updateMatrixWorld(true );
 function CM(n,i ){const k=n+'_'+i;if(CMC[k] )return CMC[k];const a=[],pf=MT[n][i][1];GR[n-1].traverse(o=>{if(o.isMesh&&pf.some(p=>o.name.startsWith(p ) ) )a.push(o )} );return CMC[k]=a}
