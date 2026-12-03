@@ -122,7 +122,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const T=THREE,W=44,L=76,H=8,HW=W/2,HL=L/2;
-const scene=new T.Scene( );scene.background=new T.Color(0xdfe6ee );scene.fog=new T.Fog(0xe4eaf0,45,140 );
+const scene=new T.Scene( );scene.background=new T.Color(0xa6b0bb );scene.fog=new T.Fog(0xaab4bf,45,140 );
 const cam=new T.PerspectiveCamera(68,1,.1,300 );cam.rotation.order='YXZ';
 const rn=new T.WebGLRenderer({canvas:document.getElementById('c' ),antialias:true} );
 rn.setPixelRatio(Math.min(devicePixelRatio,1.5 ) );rn.outputEncoding=T.sRGBEncoding;
@@ -1196,7 +1196,7 @@ function dynamicUpdate(dt){if(!simRunning)return;const r=n=>recipes[n];
    const op=mt?0:Math.max(0,Math.min(1,(16-g8.userData.bdLW.distanceTo(g8.userData.bdCW))/5));
    bdL.visible=op>0;bdL.children.forEach(sp=>{sp.material.opacity=op});
   }
-  const q=r(8),d=DYN.bonder,t=(DYN.time[8]=(DYN.time[8]||0)+dt),phase=(t*q.bond)%1,contact=phase<.18||(phase>=.50&&phase<.68),site=phase<.32?0:1,tx=site===0?-.1:.1,previousTx=-tx,press=contact?.08:0;d.table.position.x=Math.sin(t*q.bond*.45)*.12;d.table.position.z=.25+Math.cos(t*q.bond*.45)*.06;d.head.position.x=d.table.position.x+tx;d.head.position.y=2.1-press;d.cap.position.y=d.capBaseY+press;d.cap.position.x=d.capBaseX+(contact?.008*(q.ultrasonic/100)*Math.sin(t*90):0);d.spool.rotation.z+=dt*q.bond*.8;d.heater.material.emissiveIntensity=.10+.5*Math.max(0,Math.min(1,(q.heater-80)/160));d.cap.material.emissive.setHex(contact?0x9b6b19:0x17120a);d.cap.material.emissiveIntensity=contact?.3+.55*q.ultrasonic/100:.08;d.bondSites.forEach((b,i)=>{b.material.emissiveIntensity=contact&&i===site?1.1:.12});d.wire.material.opacity=contact?.9:.75;const a=new T.Vector3(d.head.position.x+d.cap.position.x,d.head.position.y+d.cap.position.y-.15,d.head.position.z+d.cap.position.z),b=new T.Vector3(d.table.position.x+previousTx,d.table.position.y+.165,d.table.position.z+.05),arr=d.wire.geometry.attributes.position.array,arch=contact?.045:.14,points=[];for(let i=0;i<=8;i++){const u=i/8,p=a.clone().lerp(b,u);p.y+=arch*4*u*(1-u);points.push(p);arr[i*3]=p.x;arr[i*3+1]=p.y;arr[i*3+2]=p.z}for(let i=0;i<8;i++){const seg=d.wireSegments[i],delta=points[i+1].clone().sub(points[i]),length=delta.length();seg.position.copy(points[i]).add(points[i+1]).multiplyScalar(.5);seg.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());seg.scale.set(1,length,1)}d.wire.geometry.attributes.position.needsUpdate=true;d.wire.geometry.computeBoundingSphere()}
+  const q=r(8),d=DYN.bonder,t=(DYN.time[8]=(DYN.time[8]||0)+dt),phase=(t*q.bond)%1,contact=phase<.18||(phase>=.50&&phase<.68),site=phase<.32?0:1,tx=site===0?-.1:.1,previousTx=-tx,press=contact?.08:0;d.table.position.x=Math.sin(t*q.bond*.45)*.12;d.table.position.z=.25+Math.cos(t*q.bond*.45)*.06;d.head.position.x=d.table.position.x+tx;d.head.position.y=2.1-press;d.cap.position.y=d.capBaseY+press;d.cap.position.x=d.capBaseX+(contact?.008*(q.ultrasonic/100)*Math.sin(t*90):0);d.spool.rotation.z+=dt*q.bond*.8;d.heater.material.emissiveIntensity=.10+.5*Math.max(0,Math.min(1,(q.heater-80)/160));d.cap.material.emissive.setHex(contact?0x9b6b19:0x17120a);d.cap.material.emissiveIntensity=contact?.3+.55*q.ultrasonic/100:.08;d.bondSites.forEach((b,i)=>{b.material.emissiveIntensity=contact&&i===site?1.1:.12});d.wire.material.opacity=contact?.9:.75;const a=new T.Vector3(d.head.position.x+d.cap.position.x,d.head.position.y+d.cap.position.y-.15,d.head.position.z+d.cap.position.z),b=new T.Vector3(d.table.position.x+previousTx,d.table.position.y+.165,d.table.position.z+.05),arr=d.wire.geometry.attributes.position.array,arch=contact?.045:.14,points=[];for(let i=0;i<=8;i++){const u=i/8,p=a.clone().lerp(b,u);p.y+=arch*4*u*(1-u);points.push(p);arr[i*3]=p.x;arr[i*3+1]=p.y;arr[i*3+2]=p.z}for(let i=0;i<8;i++){const seg=d.wireSegments[i],delta=points[i+1].clone().sub(points[i]),length=delta.length();seg.position.copy(points[i]).add(points[i+1]).multiplyScalar(.5);seg.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());seg.scale.set(1,length,1)}d.wire.geometry.attributes.position.needsUpdate=true;d.wire.geometry.computeBoundingSphere();bdDisplayUpdate(g8,dt,t,phase,q)}
 }
 function collectProcessValue(n){if(n===1)return Math.max(0,Math.min(100,(czS.L-CZ_SEED)/CZ_PMAX*100));if(n===2)return OX.el?oxS.nm:0;if(n===3)return ((DYN.time[3]||0)%12)/12*100;if(n===4)return etS.depth*100;if(n===5)return CVDS.thick*100;if(n===6)return ((DYN.time[6]||0)%12)/12*100;if(n===7)return (DYN.prober?.scan||0)*100;if(n===8)return ((DYN.time[8]||0)*recipes[8].bond%1)*100;return 0}
 function graphDraw(){const c=$('recipeGraph'),x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);x.fillStyle='#0b1420';x.fillRect(0,0,w,h);x.strokeStyle='rgba(150,180,210,.22)';x.lineWidth=1;for(let i=1;i<5;i++){x.beginPath();x.moveTo(32,i*h/5);x.lineTo(w-8,i*h/5);x.stroke()}x.fillStyle='#b7c8d7';x.font='16px system-ui';x.fillText('최근 시뮬레이션 공정 응답 · 교육용 가상 데이터',12,22);const a=histories[ctlProcess]||[];if(a.length<2){x.fillText('데이터 수집 중…',w/2-50,h/2);return}const vals=a.map(v=>v.v),lo=Math.min(...vals),hi=Math.max(...vals),range=Math.max(1,hi-lo);x.strokeStyle='#52d7ee';x.lineWidth=3;x.beginPath();a.forEach((v,i)=>{const px=32+i*(w-44)/(a.length-1),py=h-22-(v.v-lo)/range*(h-62);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();x.fillStyle='#fff';x.fillText('실시간 공정 응답값 · 현재 '+vals.at(-1).toFixed(1),12,h-8)}
@@ -1470,7 +1470,10 @@ function bonder(g ){
  C(g,'Wire_Spool',.2,.12,-.35,2.62,-.1,0xd0a840,{ax:'z',m:.9} );B(g,'Spool_Bracket',.06,.4,.2,-.35,2.45,-.1,GR2,{m:.8} );
  // 모니터 + 암
  B(g,'Monitor_Arm',.1,.55,.1,.1,2.7,-.55,GR2,{m:.8} );
- B(g,'Monitor',1.0,.7,.07,.1,3.15,-.55,DKK,{m:.2} );B(g,'Monitor_Screen',.9,.58,.02,.1,3.15,-.5,0xe9eef2,{e:0x8fa3b5,m:0,r:.3} );
+ B(g,'Monitor',1.5,1.05,.07,.1,3.15,-.55,DKK,{m:.2} );B(g,'Monitor_Screen',1.35,.87,.02,.1,3.15,-.5,0xe9eef2,{e:0x8fa3b5,m:0,r:.3} );
+  {const bc=document.createElement('canvas');bc.width=512;bc.height=330;BDD.dx=bc.getContext('2d');BDD.tex=new T.CanvasTexture(bc);BDD.tex.encoding=T.sRGBEncoding;BDD.timer=0;
+   const bdp=new T.Mesh(new T.PlaneGeometry(1.33,.857),new T.MeshBasicMaterial({map:BDD.tex,toneMapped:false}));bdp.name='BOND_Status_Display';bdp.position.set(.1,3.15,-.485);g.add(bdp);
+   if(typeof recipes!=='undefined'&&recipes[8])bdDraw(0,0,recipes[8]);}
  // 우측 인클로저 + 조작 패널
  B(g,'Right_Enclosure',1.35,1.55,1.2,1.45,1.8,-.2,0xe4e4e0,{m:.1,r:.5} );
  B(g,'Window_Frame',1.05,1.2,.04,1.45,1.95,.41,GR2,{m:.8,r:.3} );B(g,'Window_Pane',.95,1.1,.03,1.45,1.95,.44,0x7d8a90,{m:.1,r:.2} );
@@ -1506,10 +1509,43 @@ function bonder(g ){
   const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:true,toneMapped:false}));
   const hh=.18;sp.scale.set(hh*W/H,hh,1);sp.position.set(p[0],p[1],p[2]);sp.name='Bonder_Label_'+(i+1);sp.renderOrder=5;bdLabels.add(sp);
  });
- g.userData.bdLabels=bdLabels;
+ g.userData.bdLabels=bdLabels;BDD.labels=bdLabels;
  g.userData.bdLW=new T.Vector3();
  g.userData.bdCW=new T.Vector3();
  return [4.4,2.4]}
+/* ===== 8공정 와이어 본더: 제어 모니터 패널에 패키징(와이어 본딩) 제조과정 표시 ===== */
+const BDD={dx:null,tex:null,timer:0,labels:null};
+function bdDraw(t,phase,q){const x=BDD.dx;if(!x)return;x.setTransform(2,0,0,2,0,0);const w=256,h=165;
+ x.fillStyle='#0a1a2e';x.fillRect(0,0,w,h);x.fillStyle='#1e5fa8';x.fillRect(0,0,w,24);
+ x.fillStyle='#fff';x.font='700 12px system-ui,Arial';x.textBaseline='middle';x.textAlign='left';x.fillText('와이어 본더 · 패키징 공정',8,13);
+ x.fillStyle=simRunning?'#7ef7c0':'#ffd54a';x.font='700 9px system-ui,Arial';x.textAlign='right';x.fillText(simRunning?'● RUN':'❚❚ PAUSE',248,13);x.textAlign='left';
+ const B=[0,.18,.32,.5,.68,.82,1],S=['① 1차 본딩 (볼 본딩)','② 와이어 루프 형성','③ 2차 본드 위치 이동','④ 2차 본딩 (스티치)','⑤ 와이어 컷 · 헤드 상승','⑥ 다음 패드 비전 정렬'];
+ let cur=0;for(let i=0;i<6;i++)if(phase>=B[i]&&phase<B[i+1])cur=i;
+ const k=(phase-B[cur])/(B[cur+1]-B[cur]);
+ S.forEach((s,i)=>{const y=38+i*17,done=i<cur,on=i===cur;
+  x.fillStyle=done?'#27c07a':on?'#ffd54a':'#33485c';x.beginPath();x.arc(12,y,5,0,7);x.fill();
+  x.fillStyle=done?'#06281a':on?'#3a2a00':'#8fa3b5';x.font='700 7px system-ui,Arial';x.textAlign='center';x.fillText(done?'✓':String(i+1),12,y+.5);x.textAlign='left';
+  x.fillStyle=on?'#fff':done?'#9fe3c4':'#7f93a6';x.font=(on?'700 ':'500 ')+'9px system-ui,Arial';x.fillText(s.slice(2),22,y);
+  if(on){x.fillStyle='#1d3348';x.fillRect(22,y+7,96,3);x.fillStyle='#ffd54a';x.fillRect(22,y+7,96*k,3)}});
+ /* 와이어 본딩 도식: 다이 패드 → 리드 */
+ const p1=[160,92],p2=[238,92],cp=[199,42];x.fillStyle='#0d2238';x.fillRect(126,30,124,70);
+ x.fillStyle='#4b5a69';x.fillRect(138,88,34,10);x.fillStyle='#8a97a4';x.fillRect(226,88,26,10);x.fillStyle='#d9a441';x.fillRect(158,86,6,3);x.fillRect(234,86,8,3);
+ x.fillStyle='#8fa3b5';x.font='500 7px system-ui,Arial';x.fillText('다이',146,106);x.fillText('리드',230,106);
+ const u=phase<.18?0:Math.min(1,(phase-.18)/.32),bez=(s)=>[(1-s)*(1-s)*p1[0]+2*(1-s)*s*cp[0]+s*s*p2[0],(1-s)*(1-s)*p1[1]+2*(1-s)*s*cp[1]+s*s*p2[1]];
+ let tip=p1;if(phase<.82){x.strokeStyle='#ffdf83';x.lineWidth=1.6;x.beginPath();x.moveTo(p1[0],p1[1]);for(let s=0;s<=u+1e-6;s+=.04){const b=bez(Math.min(s,u));x.lineTo(b[0],b[1])}x.stroke();tip=bez(u)}
+ else{x.strokeStyle='#ffdf83';x.lineWidth=1.6;x.beginPath();x.moveTo(p1[0],p1[1]);for(let s=0;s<=1.0001;s+=.04){const b=bez(Math.min(s,1));x.lineTo(b[0],b[1])}x.stroke();tip=p2}
+ if(phase<.18||(phase>=.5&&phase<.68)){x.fillStyle='#ffe9a6';x.beginPath();x.arc(tip[0],tip[1],3,0,7);x.fill()}
+ x.fillStyle='#ffd54a';x.beginPath();x.arc(tip[0],tip[1]-6,2.2,0,7);x.fill();
+ x.fillStyle='#d7e6f3';x.font='700 8px system-ui,Arial';x.fillText('와이어 본딩 진행',130,40);
+ /* 파라미터 */
+ const rows=[['본딩 속도',(q.bond||0).toFixed(1)+' ×'],['히터 온도',Math.round(q.heater||0)+' °C'],['초음파',Math.round(q.ultrasonic||0)+' %'],['완료 와이어',Math.floor(t*(q.bond||0))+' 개']];
+ rows.forEach((r,i)=>{const y=114+i*10;x.fillStyle='#9fb6c9';x.font='500 8px system-ui,Arial';x.textAlign='left';x.fillText(r[0],130,y);x.fillStyle='#fff';x.font='700 8px system-ui,Arial';x.textAlign='right';x.fillText(r[1],248,y)});x.textAlign='left';
+ /* 하단 타임라인 */
+ const tx=8,tw=240,ty=146;for(let i=0;i<6;i++){const x0=tx+B[i]*tw,x1=tx+B[i+1]*tw;x.fillStyle=i<cur?'#27c07a':i===cur?'#ffd54a':'#23384c';x.fillRect(x0+.5,ty,x1-x0-1,6);if(i===cur){x.fillStyle='#fff7c2';x.fillRect(x0+.5,ty,(x1-x0-1)*k,6)}}
+ const px=tx+phase*tw;x.fillStyle='#fff';x.beginPath();x.moveTo(px,ty-1);x.lineTo(px-3,ty-6);x.lineTo(px+3,ty-6);x.fill();
+ x.fillStyle='#d7e6f3';x.font='700 8px system-ui,Arial';x.fillText('STEP '+(cur+1)+' / 6 · 본딩 사이클 '+Math.floor(t*(q.bond||0)+1),tx,ty+14);
+ BDD.tex.needsUpdate=true}
+function bdDisplayUpdate(g8,dt,t,phase,q){if(g8&&BDD.labels&&!g8.userData.bdLabels)Object.assign(g8.userData,{bdLabels:BDD.labels,bdLW:new T.Vector3(),bdCW:new T.Vector3()});if(!BDD.dx)return;BDD.timer-=dt;if(BDD.timer>0)return;BDD.timer=.12;bdDraw(t,phase,q)}
 const EQ=[
  {n:1,proc:'웨이퍼 제조',name:'초크랄스키 단결정 성장로',short:'단결정 성장로',eq:'Czochralski_Furnace',fn:czochralski,side:-1,z:-27},
  {n:2,proc:'산화',name:'수직 산화로',short:'수직 산화로',eq:'Vertical_Oxidation_Furnace',fn:oxidation,side:-1,z:-9},
@@ -1594,7 +1630,7 @@ function fxBuild(){
   const beam=new T.Mesh(bg,bm);beam.position.set(gx-d.side*.25,4.65,gz);beam.name='FX_Beam_0'+d.n;scene.add(beam);
   FX.list.push({n:d.n,gx,gz,sp,pm,bm,pool,beam})})}
 function fxApply(on){FX.on=on;
- FXHL.intensity=on?.52:1.02;FXAL.intensity=on?.16:.36;FXDL.intensity=on?.40:.72;FXFILL.intensity=on?.10:.26;FXHL.color.set(on?0xfff0cf:0xffffff);FXHL.groundColor.set(on?0x76674e:0xb8c2cc);FXAL.color.set(on?0xfff3d8:0xffffff);FXDL.color.set(on?0xffe8b0:0xffffff);FXFILL.color.set(on?0xffd77a:0xd9e8ff);scene.background.set(on?0xdfe6ee:0xe9eef3);scene.fog.color.set(on?0xe4eaf0:0xe9eef3);
+ FXHL.intensity=on?.30:.60;FXAL.intensity=on?.09:.21;FXDL.intensity=on?.24:.43;FXFILL.intensity=on?.06:.15;FXHL.color.set(on?0xfff0cf:0xffffff);FXHL.groundColor.set(on?0x76674e:0xb8c2cc);FXAL.color.set(on?0xfff3d8:0xffffff);FXDL.color.set(on?0xffe8b0:0xffffff);FXFILL.color.set(on?0xffd77a:0xd9e8ff);scene.background.set(on?0xa6b0bb:0xb2bbc5);scene.fog.color.set(on?0xaab4bf:0xb2bbc5);
  FX.list.forEach(f=>{f.sp.visible=f.beam.visible=on;f.pool.visible=false});
  const b=document.getElementById('fxb');if(b){b.textContent='조명 연출 '+(on?'ON':'OFF')+' (L)';b.classList.toggle('on',on)}}
 function fxUpdate(dt){if(!FX.on)return;FX.t+=dt;const t=FX.t;
@@ -1796,13 +1832,13 @@ const MT={
 ['가스 공급 계통',['Gas_Cabinet','Gas_Line','Exhaust_Duct'],'가스 캐비닛에서 이어지는 가스 배관과 상부 배기 덕트를 확인합니다.','산소 또는 수증기가 공급되며, 배기 계통은 반응 부산물을 배출합니다.']],
 3:[['광학 시스템',['Illuminator_Module','Projection_Lens_Column','Lens_Flange','Reticle_Stage'],'조명 모듈에서 렌즈 컬럼을 거쳐 레티클 스테이지로 이어지는 광 경로를 확인합니다.','투영 렌즈는 레티클 패턴을 축소해 웨이퍼에 전사합니다.'],
 ['웨이퍼 스테이지',['Wafer_Chuck','Wafer_Stage_Base','Stage_Enclosure_Glass'],'투명 커버를 통해 웨이퍼 척과 스테이지를 확인합니다.','스테이지는 나노미터 수준의 정밀도로 이동하여 노광 위치를 맞춥니다.'],
-['광원',['Light_Source_Cabinet','Laser_Beam_Tube'],'광원 캐비닛과 조명 모듈로 연결되는 빔 튜브를 식별합니다.','광원은 심자외선(DUV)을 생성하며, 밀폐된 빔 경로가 광을 내부에 유지합니다.'],
+['광원',['Light_Source_Cabinet','Laser_Beam_Tube','Top_Utility_Box','LX_Source_Ring','LX_Source_Exit','Illuminator_Module_Nozzle'],'광원 캐비닛과 조명 모듈로 연결되는 빔 튜브를 식별합니다.','광원은 심자외선(DUV)을 생성하며, 밀폐된 빔 경로가 광을 내부에 유지합니다.'],
 ['정렬 센서',['Alignment_Sensor_Head'],'스테이지 커버 위쪽의 소형 센서 헤드를 확인합니다.','웨이퍼 얼라인먼트 마크를 읽어 이전 층과의 정렬을 맞춥니다.']],
-4:[['챔버',['Process_Chamber_','Chamber_Lid_'],'트랜스퍼 모듈 주변의 공정 챔버 세 개와 각 리드를 확인합니다.','각 챔버는 플라즈마가 웨이퍼를 식각하는 밀폐형 진공 용기입니다.'],
-['Electrode (ICP coil )',['ICP_Coil_'],'챔버 상부를 둘러싼 세 겹의 구리색 ICP 코일을 확인합니다.','코일에 흐르는 RF 전류가 챔버 안에 유도 전기장을 만들어 공정 가스를 플라즈마로 변환합니다.'],
+4:[['챔버',['Process_Chamber','Chamber_Upper_Lid','Chamber_Top_Cylinder','ET_Chamber_Flange_'],'공정 챔버와 챔버 상부 리드를 확인합니다.','각 챔버는 플라즈마가 웨이퍼를 식각하는 밀폐형 진공 용기입니다.'],
+['Electrode (ICP coil )',['ICP_Coil','ET_ICP_Induction_Coil_Turn_','ET_ICP_Coil_Support_'],'챔버 상부를 둘러싼 세 겹의 구리색 ICP 코일을 확인합니다.','코일에 흐르는 RF 전류가 챔버 안에 유도 전기장을 만들어 공정 가스를 플라즈마로 변환합니다.'],
 ['진공 펌프',['Dry_Vacuum_Pump','Foreline_Pipe'],'드라이 펌프와 펌프로 연결되는 포어라인 배관을 확인합니다.','식각은 저압 환경에서 진행되며, 펌프는 공정 가스와 부산물을 배출합니다.'],
-['RF 전원 시스템',['RF_Generator','RF_Match_Box_'],'RF 발생기 캐비닛과 챔버 리드의 매칭 박스를 식별합니다.','매칭 네트워크는 부하 임피던스를 조정해 반사 전력을 줄이고 플라즈마에 RF 전력을 전달합니다.'],
-['가스 유량 제어기',['Gas_Flow_Controller','Gas_Line_'],'RF 캐비닛의 파란색 제어기와 가스 배관을 확인합니다.','정밀한 가스 유량 제어는 식각 속도와 형상에 영향을 줍니다.']],
+['RF 전원 시스템',['RF_Generator','RF_Match_Box','Right_Utility_Cabinet','ET_RF_Coil_Feed_'],'RF 발생기 캐비닛과 챔버 리드의 매칭 박스를 식별합니다.','매칭 네트워크는 부하 임피던스를 조정해 반사 전력을 줄이고 플라즈마에 RF 전력을 전달합니다.'],
+['가스 유량 제어기',['Gas_Flow_Controller','Gas_Line_','Side_Gas_Line'],'RF 캐비닛의 파란색 제어기와 가스 배관을 확인합니다.','정밀한 가스 유량 제어는 식각 속도와 형상에 영향을 줍니다.']],
 5:[['챔버',['Reaction_Chamber_','Chamber_Lid_','Showerhead_Plate_'],'반응 챔버 세 개와 리드 및 샤워헤드 플레이트를 확인합니다.','샤워헤드는 전구체 가스를 웨이퍼 전체에 균일하게 분배합니다.'],
 ['히터',['Heater_Ring_'],'각 챔버 아래쪽의 주황색 히터 링을 확인합니다.','웨이퍼 온도는 박막 성장 속도와 품질에 영향을 줍니다.'],
 ['가스 배관',['Gas_Inlet_Manifold_','Gas_Panel'],'가스 인렛 매니폴드를 따라 왼쪽 가스 패널까지 연결 상태를 확인합니다.','가스 배관은 전구체를 챔버로 공급하므로 누설 없는 연결이 중요합니다.'],
@@ -1847,10 +1883,11 @@ function refresh( ){const m=MT[mn],p=PR[mn],N=m.length,d=p.done.filter(Boolean )
  $('m7' ).innerHTML=m.map((x,i )=>'<li class="'+(p.done[i]?'dn':i===p.cur?'cu':'' )+'">'+(p.done[i]?'✓':i===p.cur?'▶':'○' )+' '+x[0]+'</li>' ).join('' );
  $('mf' ).style.width=pc+'%';$('mp' ).textContent=pc+'% 완료 · '+d+' 완료 · '+(N-d )+' remaining';
  $('mbp' ).disabled=p.cur===0;$('mbn' ).disabled=!(p.done[p.cur]&&p.cur<N-1 );$('mbc' ).disabled=!p.seen[p.cur]||p.done[p.cur];$('mbc' ).textContent=p.done[p.cur]?'단계 completed':'단계 완료 (C )';dashUpdate( )}
+function freeNear(p){if(!hit(p.x,p.z ) )return p;for(let d=.3;d<8;d+=.3 )for(const[dx,dz] of[[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]]){const q={x:p.x+dx*d,z:p.z+dz*d};if(!hit(q.x,q.z ) )return q}return p}
 function focusStep( ){const b=paint( ),c=b.getCenter(new T.Vector3( ) ),sz=b.getSize(new T.Vector3( ) ),d=EQ[mn-1],fx=-d.side,bb=BOXES[mn];
- focus=c.clone( );const A={x:d.side<0?bb.max.x+2.6:bb.min.x-2.6,z:d.z},r0=Math.min(4,Math.max(1.8,Math.max(sz.x,sz.y,sz.z )*.8+1.2 ) ),here={x:P.x,z:P.z};let best=null,bs=1e9;
+ focus=c.clone( );if(hit(P.x,P.z ) ){const f0=freeNear({x:P.x,z:P.z} );P.x=f0.x;P.z=f0.z}const A=freeNear({x:d.side<0?bb.max.x+2.6:bb.min.x-2.6,z:d.z} ),r0=Math.min(4,Math.max(1.8,Math.max(sz.x,sz.y,sz.z )*.8+1.2 ) ),here={x:P.x,z:P.z};let best=null,bs=1e9;
  for(const a of[0,.5,-.5,1,-1,1.6,-1.6,2.4,-2.4,3.14] )for(const r of[r0,r0+.8,r0+1.6,r0+2.8] ){const q={x:c.x+fx*Math.cos(a )*r,z:c.z+fx*Math.sin(a )*r};if(hit(q.x,q.z ) )continue;
-  const s=r+Math.abs(a )*1.5+(segClear(here,q )?0:segClear(A,q )?1.5:99 );if(s<bs ){bs=s;best=q}}
+  const s=r+Math.abs(a )*1.5+(segClear(here,q )?0:segClear(A,q )?1.5:40 );if(s<bs ){bs=s;best=q}}
  WP=best&&bs<90?(segClear(here,best )?[best]:[A,best] ):[A];V.x=V.z=0;auto=true;settle=0;dwell=0;if(xrOn )vrSnap(c );refresh( )}
 function startMaint(n ){closePanel( );mn=n;const N=MT[n].length;if(!PR[n] )PR[n]={done:Array(N ).fill(false ),seen:Array(N ).fill(false ),cur:0};const p=PR[n],f=p.done.indexOf(false );p.cur=f<0?N-1:f;
  maint=true;$('mt' ).style.display='block';$('pr' ).style.display='none';if(document.pointerLockElement )document.exitPointerLock( );ui( );focusStep( )}
