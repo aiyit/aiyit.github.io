@@ -1,1 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Genesis G80 | 3D Showroom</title>
+<style>
+:root{color-scheme:dark;--gold:#c9b48a;--panel:rgba(10,13,18,.82)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0e14;color:#f2f2ef;font-family:Arial,"Noto Sans KR",sans-serif}
+#scene{position:fixed;inset:0}
+.top{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:24px;right:24px;display:flex;justify-content:space-between;font-size:12px;letter-spacing:.25em;color:#d5c5a5;pointer-events:none;z-index:2}
+.top span:last-child{color:#a9adb4}
+.panel{position:fixed;z-index:2;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(330px,calc(100vw - 32px));max-height:68vh;overflow:auto;padding:16px 18px;border:1px solid rgba(205,190,160,.22);border-radius:3px;background:var(--panel);backdrop-filter:blur(14px)}
+h1{margin:0;font-weight:400;font-size:26px;letter-spacing:.08em}
+.sub{color:#b8b8b5;font-size:10px;letter-spacing:.16em;margin:4px 0 8px}
+.lb{font-size:10px;letter-spacing:.18em;color:var(--gold);margin:12px 0 6px}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.sw{display:flex;gap:9px}
+.swatch{width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.55);cursor:pointer;box-shadow:0 0 0 2px transparent;padding:0}
+.swatch.active{box-shadow:0 0 0 2px #d9c9a8}
+.b{background:rgba(255,255,255,.06);border:1px solid rgba(205,190,160,.28);color:#e8e2d4;padding:8px 2px;font-size:11px;border-radius:2px;cursor:pointer;font-family:inherit}
+.b.on{background:var(--gold);color:#14100a;border-color:var(--gold)}
+.hint{margin-top:12px;font-size:10.5px;color:#9ea3aa;line-height:1.7}
+@media(max-width:600px){.top span:last-child{display:none}}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div class="top"><span>GENESIS</span><span>ELEGANCE IN MOTION · G80</span></div>
+<section class="panel">
+  <h1>G80</h1><div class="sub">THE GENESIS LUXURY SEDAN</div>
+  <div class="lb">BODY COLOR</div>
+  <div class="sw">
+    <button class="swatch active" data-color="#c9cbd0" style="background:#c9cbd0" aria-label="우유니 화이트"></button>
+    <button class="swatch" data-color="#10161f" style="background:#10161f" aria-label="비크 블랙"></button>
+    <button class="swatch" data-color="#6a6f76" style="background:#6a6f76" aria-label="마칼루 그레이"></button>
+    <button class="swatch" data-color="#5a1620" style="background:#5a1620" aria-label="마우나 레드"></button>
+    <button class="swatch" data-color="#1c3346" style="background:#1c3346" aria-label="태즈먼 블루"></button>
+  </div>
+  <div class="lb">DOORS · 문 열기 (1–4 / D)</div>
+  <div class="row">
+    <button class="b" data-door="0">운전석</button><button class="b" data-door="1">조수석</button>
+    <button class="b" data-door="2">뒤 좌</button><button class="b" data-door="3">뒤 우</button>
+  </div>
+  <div class="row" style="grid-template-columns:1fr;margin-top:5px"><button class="b" id="all">전체 열기 / 닫기</button></div>
+  <div class="lb">HEADLIGHT · 헤드라이트 (H)</div>
+  <div class="row"><button class="b on" data-beam="0">OFF</button><button class="b" data-beam="1">DRL</button><button class="b" data-beam="2">하향등</button><button class="b" data-beam="3">상향등</button></div>
+  <div class="lb">SIGNAL · 방향지시등 / 브레이크</div>
+  <div class="row"><button class="b" data-sig="L">좌(Q)</button><button class="b" data-sig="H">비상(W)</button><button class="b" data-sig="R">우(E)</button><button class="b" data-sig="B">브레이크(B)</button></div>
+  <div class="row" style="grid-template-columns:1fr;margin-top:5px"><button class="b" id="spin">자동 회전</button></div>
+  <div class="hint">드래그 회전 · 휠 줌 · 차 문을 직접 클릭해도 열립니다 · 더블클릭 시점 초기화</div>
+</section>
 
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script>
+(function(){
+const V2=(a,b)=>new THREE.Vector2(a,b);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x0a0e14);
+scene.fog=new THREE.Fog(0x0a0e14,14,34);
+const camera=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,.1,100);
+camera.position.set(-6.4,2.3,6.6);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.0;
+document.getElementById('scene').appendChild(renderer.domElement);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.target.set(0,.75,0); controls.enableDamping=true; controls.dampingFactor=.06;
+controls.minDistance=4; controls.maxDistance=16; controls.maxPolarAngle=Math.PI*.495; controls.autoRotateSpeed=1.2; controls.update();
+const cam0=camera.position.clone();
+
+// ---- Studio reflections (procedural HDR environment) ----
+const envS=new THREE.Scene();
+envS.add(new THREE.Mesh(new THREE.BoxGeometry(40,20,40),new THREE.MeshBasicMaterial({color:0x151c28,side:THREE.BackSide})));
+[[0,9,0,16,.2,6,7],[-12,4,0,.2,5,16,3.5],[12,4,0,.2,5,16,3.5],[0,4,-12,16,5,.2,2.5],[0,3,12,16,3,.2,2.2]].forEach(p=>{
+  const m=new THREE.Mesh(new THREE.BoxGeometry(p[3],p[4],p[5]),new THREE.MeshBasicMaterial({color:new THREE.Color(p[6],p[6],p[6]*1.05)}));
+  m.position.set(p[0],p[1],p[2]); envS.add(m);
+});
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(envS,.02).texture;
+
+scene.add(new THREE.HemisphereLight(0xcbd9ed,0x20232a,.5));
+const key=new THREE.DirectionalLight(0xfff0d9,1.5); key.position.set(-5,9,7); key.castShadow=true;
+key.shadow.mapSize.set(2048,2048); Object.assign(key.shadow.camera,{left:-7,right:7,top:7,bottom:-7}); key.shadow.bias=-.0004; scene.add(key);
+const rim=new THREE.DirectionalLight(0x8daed8,1.2); rim.position.set(4,5,-7); scene.add(rim);
+
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x0c1016,roughness:.6,metalness:.35}));
+floor.rotation.x=-Math.PI/2; floor.position.y=-.04; floor.receiveShadow=true; scene.add(floor);
+const plat=new THREE.Mesh(new THREE.CylinderGeometry(5,5,.18,96),new THREE.MeshStandardMaterial({color:0x141a21,metalness:.6,roughness:.35}));
+plat.position.y=.05; plat.receiveShadow=true; scene.add(plat);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(4.75,.012,8,160),new THREE.MeshBasicMaterial({color:0x9b8866}));
+ring.rotation.x=Math.PI/2; ring.position.y=.145; scene.add(ring);
+
+// ---- Materials ----
+const car=new THREE.Group(); car.position.y=.14; scene.add(car);
+const paint=new THREE.MeshPhysicalMaterial({color:0xc9cbd0,metalness:.75,roughness:.28,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.1});
+const dark=new THREE.MeshStandardMaterial({color:0x07090c,metalness:.4,roughness:.35});
+const glass=new THREE.MeshPhysicalMaterial({color:0x0a1119,metalness:.2,roughness:.04,clearcoat:1,envMapIntensity:1.5,side:THREE.DoubleSide,transparent:true,opacity:.5,depthWrite:false});
+const chrome=new THREE.MeshStandardMaterial({color:0xc4c8ce,metalness:1,roughness:.12});
+const tireM=new THREE.MeshStandardMaterial({color:0x0a0a0c,roughness:.9});
+const rimM=new THREE.MeshStandardMaterial({color:0xaab0b8,metalness:1,roughness:.2,side:THREE.DoubleSide});
+const leather=new THREE.MeshStandardMaterial({color:0x2b211b,roughness:.7,side:THREE.DoubleSide});
+const seatM=new THREE.MeshStandardMaterial({color:0x5b4636,roughness:.6});
+const lamp=new THREE.MeshStandardMaterial({color:0x9aa0a8,emissive:0xdfe9ff,emissiveIntensity:0,roughness:.2,metalness:.3});
+const tail=new THREE.MeshStandardMaterial({color:0x5a0a12,emissive:0xff1020,emissiveIntensity:.15,roughness:.25});
+const ampL=new THREE.MeshStandardMaterial({color:0x6b4300,emissive:0xffa000,emissiveIntensity:0});
+const ampR=ampL.clone();
+
+function mesh(g,m,p,pos,rot){const o=new THREE.Mesh(g,m);if(pos)o.position.set(pos[0],pos[1],pos[2]);if(rot)o.rotation.set(rot[0],rot[1],rot[2]);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+function smooth(g){g.deleteAttribute('uv');g.deleteAttribute('normal');g=THREE.BufferGeometryUtils.mergeVertices(g,1e-4);g.computeVertexNormals();return g}
+
+// ---- Lower body: side-profile extrusion with real wheel arches ----
+const sp=a=>new THREE.SplineCurve(a.map(p=>V2(p[0],p[1]))).getPoints(60);
+const t1=sp([[-2.5,.5],[-2.5,.72],[-2.44,.88],[-2.1,.95],[-1.3,1.0],[-.95,1.02]]),t2=sp([[1.07,1.03],[1.75,1.03],[2.3,1.02],[2.48,.97],[2.5,.8],[2.5,.5]]);
+const bs=new THREE.Shape(); bs.moveTo(t1[0].x,t1[0].y); t1.slice(1).forEach(p=>bs.lineTo(p.x,p.y));
+bs.lineTo(-.95,.5); bs.lineTo(1.07,.5); t2.forEach(p=>bs.lineTo(p.x,p.y)); // cabin floor trough (hollow interior)
+bs.lineTo(2.35,.3); bs.lineTo(1.93,.3); bs.absarc(1.5,.36,.43,0,Math.PI,false); bs.lineTo(1.07,.3);
+bs.lineTo(-1.07,.3); bs.absarc(-1.5,.36,.43,0,Math.PI,false); bs.lineTo(-1.93,.3); bs.lineTo(-2.35,.3); bs.closePath();
+const bodyG=new THREE.ExtrudeGeometry(bs,{depth:1.66,bevelEnabled:true,bevelThickness:.12,bevelSize:.07,bevelSegments:6,curveSegments:24});
+bodyG.translate(0,0,-.83);
+mesh(smooth(bodyG),paint,car);
+
+// ---- Cabin (fastback greenhouse with tumblehome) ----
+// thin roof shell: open at the front so the windshield is a real opening
+const cs=new THREE.Shape(); cs.moveTo(-.15,1.36);
+cs.quadraticCurveTo(.35,1.5,.95,1.4); cs.quadraticCurveTo(1.2,1.36,1.3,1.27); cs.lineTo(1.27,1.2);
+cs.quadraticCurveTo(1.18,1.29,.95,1.33); cs.quadraticCurveTo(.35,1.41,-.15,1.29); cs.closePath();
+const cabG=new THREE.ExtrudeGeometry(cs,{depth:1.3,bevelEnabled:true,bevelThickness:.18,bevelSize:.08,bevelSegments:6,curveSegments:24});
+cabG.translate(0,0,-.65);
+mesh(smooth(cabG),paint,car);
+mesh(B(.95,.02,1.3),glass,car,[-.561,1.193,0],[0,0,.443]);
+for(const zs of [1,-1]){
+  mesh(B(.95,.05,.18),paint,car,[-.561,1.19,zs*.74],[0,0,.443]);   // A-pillar
+  mesh(B(.012,.012,.5),dark,car,[-.66,1.15,zs*.28],[0,0,.443]);    // wiper
+  mesh(B(.95,.012,.025),chrome,car,[-.561,1.2,zs*.66],[0,0,.443]); // glass edge trim
+}
+mesh(B(.05,.03,1.3),dark,car,[-.12,1.38,0]);                       // roof header seal
+mesh(B(.04,.05,.28),dark,car,[-.2,1.3,0]);                         // rear-view mirror
+mesh(B(.03,.02,1.3),chrome,car,[-.97,1.1,0],[0,0,.443]);          // cowl trim   // windshield
+mesh(B(.52,.02,1.3),glass,car,[1.538,1.156,0],[0,0,-.54]);
+mesh(B(.75,.012,1.3),dark,car,[1.4,1.105,0]);              // parcel shelf (seen through rear glass)
+mesh(B(.14,.05,.04),dark,car,[1.05,1.47,0],[0,0,-.25]);    // shark-fin antenna   // rear glass
+mesh(B(.04,.012,1.3),chrome,car,[-.1,1.37,0]);
+
+// ---- Front fascia: crest grille with G-Matrix lattice ----
+const cv=document.createElement('canvas'); cv.width=cv.height=128; const cx=cv.getContext('2d');
+cx.fillStyle='#08090b'; cx.fillRect(0,0,128,128); cx.strokeStyle='#c8ccd2'; cx.lineWidth=9;
+cx.beginPath(); cx.moveTo(64,4); cx.lineTo(124,64); cx.lineTo(64,124); cx.lineTo(4,64); cx.closePath(); cx.stroke();
+const lat=new THREE.CanvasTexture(cv); lat.wrapS=lat.wrapT=THREE.RepeatWrapping; lat.encoding=THREE.sRGBEncoding; lat.anisotropy=8; lat.repeat.set(11,11);
+const crest=pts=>new THREE.Shape(pts.map(p=>V2(p[0],p[1])));
+const gp=[[-.42,0],[.42,0],[.64,.3],[.56,.35],[-.56,.35],[-.64,.3]];
+const gr=new THREE.Mesh(new THREE.ShapeGeometry(crest(gp)),new THREE.MeshStandardMaterial({map:lat,metalness:.8,roughness:.3}));
+gr.position.set(-2.584,.47,0); gr.rotation.y=-Math.PI/2; car.add(gr);
+const gf=new THREE.Mesh(new THREE.ShapeGeometry(crest(gp.map(p=>[p[0]*1.08,p[1]*1.1-.015]))),chrome);
+gf.position.set(-2.582,.47,0); gf.rotation.y=-Math.PI/2; car.add(gf);
+mesh(B(.16,.1,1.3),dark,car,[-2.5,.4,0]);
+mesh(B(.12,.025,.9),chrome,car,[-2.46,.33,0]);
+
+// ---- Headlamps: slim twin-line (quad lamp) ----
+const lampCone=[];
+for(const zs of [1,-1]){
+  const g=new THREE.Group(); g.position.set(-2.545,.84,zs*.74); g.rotation.y=zs*.28; car.add(g);
+  mesh(B(.05,.11,.6),glass,g);
+  mesh(B(.02,.018,.56),lamp,g,[-.03,.025,0]);
+  mesh(B(.02,.018,.56),lamp,g,[-.03,-.025,0]);
+  mesh(B(.02,.02,.14),zs>0?ampL:ampR,g,[-.03,-.058,.22*zs]);
+  // rear lamps (two-line)
+  const r=new THREE.Group(); r.position.set(2.582,.9,zs*.72); r.rotation.y=-zs*.28; car.add(r);
+  mesh(B(.05,.1,.5),dark,r);
+  mesh(B(.02,.018,.48),tail,r,[.03,.02,0]);
+  mesh(B(.02,.018,.48),tail,r,[.03,-.02,0]);
+  mesh(B(.02,.02,.14),zs>0?ampL:ampR,r,[.03,-.058,.15*zs]);
+  mesh(new THREE.CylinderGeometry(.05,.05,.26,20),chrome,car,[2.52,.36,zs*.55],[0,0,Math.PI/2]);
+  mesh(B(2.05,.1,.05),dark,car,[0,.36,zs*.955]);   // rocker
+}
+mesh(B(.04,.045,1.3),tail,car,[2.575,.95,0]);        // light bar
+mesh(B(.1,.14,1.2),dark,car,[2.53,.5,0]);
+
+// ---- Exterior details: shut lines, character lines, emblem, plate, lettering, fog lamps ----
+const seam=(w,h,d,x,y,z,r)=>mesh(B(w,h,d),dark,car,[x,y,z],r);
+seam(.012,.02,1.6,-.88,1.09,0); seam(.012,.02,1.6,1.2,1.11,0);
+for(const zs of [1,-1]){
+  seam(1.45,.02,.012,-1.6,1.047,zs*.8,[0,0,.055]); seam(1.1,.02,.012,1.75,1.1,zs*.8);
+  seam(1.25,.012,.014,-1.68,.88,zs*.955); seam(1.25,.012,.014,1.72,.9,zs*.955);
+  mesh(B(.12,.07,.2),dark,car,[-2.45,.4,zs*.8]);
+  mesh(new THREE.CylinderGeometry(.04,.04,.12,16),lamp,car,[-2.46,.4,zs*.8],[0,0,Math.PI/2]);
+}
+const em=new THREE.Group(); em.position.set(-2.12,1.03,0); em.rotation.z=.055; car.add(em);
+mesh(new THREE.TorusGeometry(.032,.008,8,24),chrome,em,[0,0,0],[Math.PI/2,0,0]);
+for(const zs of [1,-1])for(let i=0;i<3;i++)mesh(B(.02-.003*i,.007,.2-.04*i),chrome,em,[-.012*i,0,zs*(.14+.01*i)]);
+const txt=(s,pw,ph,font,bg,fg)=>{const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*ph/pw);const x=c.getContext('2d');if(bg){x.fillStyle=bg;x.fillRect(0,0,c.width,c.height)}x.fillStyle=fg;x.font=font;x.textAlign='center';x.textBaseline='middle';if('letterSpacing' in x)x.letterSpacing='8px';x.fillText(s,256,c.height/2);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return new THREE.Mesh(new THREE.PlaneGeometry(pw,ph),new THREE.MeshBasicMaterial({map:t,transparent:!bg}))};
+const plate=txt('12가 3456',.52,.11,'bold 72px "Noto Sans KR",Arial','#f2f2ee','#111'); plate.rotation.y=Math.PI/2; plate.position.set(2.585,.64,0); car.add(plate);
+mesh(B(.014,.13,.56),chrome,car,[2.575,.64,0]);
+const gl=txt('GENESIS',.5,.05,'bold 36px Arial',null,'#c4c8ce'); gl.rotation.y=Math.PI/2; gl.position.set(2.583,.83,0); car.add(gl);
+
+// ---- Headlight beams ----
+const spots=[],cones=[];
+for(const zs of [1,-1]){
+  const s=new THREE.SpotLight(0xfff1d6,0,22,.5,.7,1.2); s.position.set(-2.5,.95,zs*.74);
+  s.target.position.set(-10,.1,zs*.9); scene.add(s,s.target); spots.push(s);
+  const cg=new THREE.ConeGeometry(1.5,8,32,1,true); cg.translate(0,-4,0); cg.rotateZ(-Math.PI/2);
+  const c=new THREE.Mesh(cg,new THREE.MeshBasicMaterial({color:0xfff0cf,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  c.position.set(-2.6,.95,zs*.74); c.rotation.z=-.03; c.rotation.y=zs*.04; scene.add(c); cones.push(c);
+}
+const tailGlow=new THREE.PointLight(0xff1020,0,5); tailGlow.position.set(3.2,.6,0); scene.add(tailGlow);
+
+// ---- Full interior: floor, dashboard, screens, steering wheel, seats ----
+const FG=[[-.8,1],[-.5,1.14],[-.2,1.26],[.1,1.35],[.1,1]];
+const RG=[[.14,1],[.14,1.35],[.6,1.38],[.95,1.33],[1.15,1.2],[1.05,1]];
+mesh(B(1.9,.01,1.7),new THREE.MeshStandardMaterial({color:0x14110f,roughness:.95}),car,[.06,.575,0]);
+mesh(B(.26,.24,1.7),leather,car,[-.75,.95,0]);
+const scr=(c,i)=>new THREE.MeshStandardMaterial({color:0x050a10,emissive:c,emissiveIntensity:i});
+mesh(B(.02,.15,.34),scr(0x2a6fb0,1.3),car,[-.61,1.0,0]);
+mesh(B(.02,.1,.26),scr(0xdfe9ff,.6),car,[-.61,1.02,.4]);
+mesh(new THREE.TorusGeometry(.17,.022,10,32),dark,car,[-.5,1.0,.4],[0,Math.PI/2,0]);
+mesh(B(.04,.07,.1),chrome,car,[-.5,1.0,.4]);
+mesh(B(.9,.16,.24),leather,car,[-.35,.68,0]);
+const seat=(x,z,w,bx)=>{mesh(B(.55,.14,w),seatM,car,[x,.68,z]);mesh(B(.12,.62,w),seatM,car,[bx,.98,z],[0,0,-.15]);mesh(B(.1,.17,w*.55),seatM,car,[bx+.05,1.38,z]);};
+seat(-.28,.4,.5,.0); seat(-.28,-.4,.5,.0);
+mesh(B(.55,.14,1.4),seatM,car,[.65,.68,0]); mesh(B(.12,.55,1.4),seatM,car,[.93,.95,0],[0,0,-.12]);
+[.4,-.4].forEach(z=>mesh(B(.1,.17,.3),seatM,car,[.98,1.3,z]));
+for(const zs of [1,-1]){
+  mesh(new THREE.ShapeGeometry(crest([[1.03,1.0],[1.14,1.19],[1.3,1.27],[1.75,1.0]])),glass,car,[0,0,zs*.835]); // quarter glass
+  mesh(B(.1,.92,.12),paint,car,[.12,.96,zs*.875]); // B-pillar (floor to roof)
+  mesh(B(.55,.07,.12),paint,car,[1.525,1.14,zs*.77],[0,0,-.54]); // C-pillar
+}
+const dome=new THREE.PointLight(0xffe2b8,0,3.5); dome.position.set(.1,1.25,0); car.add(dome);
+
+// ---- Doors (hinged, animated) ----
+const doors=[];
+function makeDoor(zs,x0,w,gp,front,max){
+  const g=new THREE.Group(); g.position.set(x0,0,zs*.97); car.add(g);
+  mesh(B(w,.64,.08),paint,g,[w/2,.72,0]);
+  mesh(B(w,.02,.03),chrome,g,[w/2,1.045,0]);
+  mesh(B(w,.012,.014),dark,g,[w/2,.88,zs*.043]); mesh(B(w-.1,.022,.02),chrome,g,[w/2,.45,zs*.043]); // character line, sill trim
+  [0,w].forEach(x=>mesh(B(.01,.64,.084),dark,g,[x,.72,0])); // door shut lines
+  mesh(new THREE.PlaneGeometry(w-.04,.5),leather,g,[w/2,.72,-zs*.045]); // door card
+  mesh(B(w*.6,.05,.08),leather,g,[w*.5,.97,-zs*.09]); // armrest
+  const gg=new THREE.Group(); gg.position.set(0,1,-zs*.04); gg.rotation.x=-zs*.2; g.add(gg); // window moves with the door
+  const pl=gp.map(p=>[p[0]-x0,p[1]-1]);
+  mesh(new THREE.ShapeGeometry(crest(pl)),glass,gg);
+  pl.forEach((p,i)=>{const q=pl[(i+1)%pl.length],dx=q[0]-p[0],dy=q[1]-p[1];mesh(B(Math.hypot(dx,dy)+.04,.045,.05),chrome,gg,[(p[0]+q[0])/2,(p[1]+q[1])/2,0],[0,0,Math.atan2(dy,dx)])}); // window frame
+  mesh(B(.2,.03,.03),chrome,g,[w*.62,.93,zs*.05]);
+  if(front){mesh(B(.05,.05,.13),dark,g,[.16,1.03,zs*.08]);const m=mesh(new THREE.SphereGeometry(.09,20,14),paint,g,[.16,1.03,zs*.14]);m.scale.set(1.6,.75,.9)}
+  g.userData={zs,max,a:0,t:0}; g.traverse(o=>{if(o.isMesh)o.userData.door=g}); doors.push(g);
+}
+makeDoor(1,-1,1.1,FG,true,1.05);   // 0 driver
+makeDoor(-1,-1,1.1,FG,true,1.05);  // 1 passenger
+makeDoor(1,.14,.91,RG,false,.95);  // 2 rear L
+makeDoor(-1,.14,.91,RG,false,.95); // 3 rear R
+
+// ---- Wheels ----
+const tp=[[.24,-.1],[.3,-.118],[.345,-.1],[.362,-.06],[.362,.06],[.345,.1],[.3,.118],[.24,.1]].map(p=>V2(p[0],p[1]));
+const tireG=new THREE.LatheGeometry(tp,48);
+function makeWheel(x,zs){
+  const w=new THREE.Group(); w.position.set(x,.36,zs*.82); car.add(w);
+  mesh(tireG,tireM,w,null,[Math.PI/2,0,0]);
+  mesh(new THREE.CylinderGeometry(.245,.245,.2,40,1,true),rimM,w,null,[Math.PI/2,0,0]);
+  mesh(new THREE.TorusGeometry(.245,.012,8,48),chrome,w,[0,0,zs*.1]);
+  mesh(new THREE.CylinderGeometry(.205,.205,.02,40),new THREE.MeshStandardMaterial({color:0x6a6e74,metalness:.9,roughness:.4}),w,[0,0,zs*.05],[Math.PI/2,0,0]);
+  mesh(B(.11,.15,.05),new THREE.MeshStandardMaterial({color:0x7a1414,roughness:.4}),w,[.02,.13,zs*.07]);
+  for(let i=0;i<10;i++)for(const d of [-.07,.07]){const a=i*Math.PI/5+d;mesh(B(.23,.04,.028),rimM,w,[Math.cos(a)*.135,Math.sin(a)*.135,zs*.095],[0,0,a])}
+  mesh(new THREE.CylinderGeometry(.05,.05,.04,24),chrome,w,[0,0,zs*.105],[Math.PI/2,0,0]);
+  mesh(new THREE.CylinderGeometry(.41,.41,1.5,40),dark,car,[x,.36,0],[Math.PI/2,0,0]); // wheel well
+}
+[[-1.5,1],[-1.5,-1],[1.5,1],[1.5,-1]].forEach(p=>makeWheel(p[0],p[1]));
+
+// ---- UI state ----
+let beam=0,sig='',brake=false;
+const $$=s=>[...document.querySelectorAll(s)];
+$$('.swatch').forEach(b=>b.onclick=()=>{$$('.swatch').forEach(x=>x.classList.remove('active'));b.classList.add('active');paint.color.set(b.dataset.color)});
+const toggleDoor=i=>{doors[i].userData.t=doors[i].userData.t?0:1;ui()};
+const allDoors=()=>{const v=doors.every(d=>d.userData.t)?0:1;doors.forEach(d=>d.userData.t=v);ui()};
+const setSig=s=>{sig=sig===s?'':s;ui()};
+const cycleBeam=n=>{beam=n===undefined?(beam+1)%4:n;ui()};
+function ui(){
+  $$('[data-door]').forEach(b=>b.classList.toggle('on',!!doors[+b.dataset.door].userData.t));
+  $$('[data-beam]').forEach(b=>b.classList.toggle('on',+b.dataset.beam===beam));
+  $$('[data-sig]').forEach(b=>{const k=b.dataset.sig;b.classList.toggle('on',k==='B'?brake:sig===k)});
+}
+$$('[data-door]').forEach(b=>b.onclick=()=>toggleDoor(+b.dataset.door));
+$$('[data-beam]').forEach(b=>b.onclick=()=>cycleBeam(+b.dataset.beam));
+$$('[data-sig]').forEach(b=>b.onclick=()=>{const k=b.dataset.sig;if(k==='B'){brake=!brake;ui()}else setSig(k)});
+document.getElementById('all').onclick=allDoors;
+document.getElementById('spin').onclick=e=>{controls.autoRotate=!controls.autoRotate;e.target.classList.toggle('on',controls.autoRotate)};
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+  if('1234'.includes(k)&&k)toggleDoor(+k-1);
+  else if(k==='d')allDoors(); else if(k==='h')cycleBeam(); else if(k==='q')setSig('L'); else if(k==='e')setSig('R'); else if(k==='w')setSig('H'); else if(k==='b'){brake=!brake;ui()}});
+
+// click a door to open it
+const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null;
+const pick=e=>{const r=renderer.domElement.getBoundingClientRect();mp.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mp,camera);
+  const h=ray.intersectObjects(doors,true);return h.length&&h[0].object.userData.door};
+renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+renderer.domElement.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5){const d=pick(e);if(d){d.userData.t=d.userData.t?0:1;ui()}}});
+renderer.domElement.addEventListener('pointermove',e=>{renderer.domElement.style.cursor=pick(e)?'pointer':'grab'});
+renderer.domElement.addEventListener('dblclick',()=>{camera.position.copy(cam0);controls.target.set(0,.75,0);controls.update()});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+
+// ---- Loop ----
+const clock=new THREE.Clock();
+function frame(){
+  requestAnimationFrame(frame);
+  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+  doors.forEach(d=>{const u=d.userData;u.a+=(u.t*u.max-u.a)*Math.min(1,dt*5);d.rotation.y=-u.zs*u.a});
+  lamp.emissiveIntensity=[0,1.4,3,4.5][beam];
+  spots.forEach(s=>{s.intensity=[0,0,2.2,3.6][beam];s.angle=beam===3?.34:.52});
+  cones.forEach(c=>{c.material.opacity=[0,0,.045,.08][beam];c.scale.set(beam===3?1.4:1,beam===3?.7:1,beam===3?.7:1)});
+  tail.emissiveIntensity=brake?5:beam?1.6:.15; tailGlow.intensity=brake?1.6:beam?.5:0;
+  dome.intensity=doors.some(d=>d.userData.a>.05)?1.1:0;
+  const on=(t*2.8)%1<.5;
+  ampL.emissiveIntensity=(sig==='L'||sig==='H')&&on?4:0;
+  ampR.emissiveIntensity=(sig==='R'||sig==='H')&&on?4:0;
+  controls.update(); renderer.render(scene,camera);
+}
+ui(); frame();
+})();
+</script>
+</body>
+</html>
