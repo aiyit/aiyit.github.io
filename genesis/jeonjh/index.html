@@ -1,1 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G80 도어 뷰어</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 쇼룸처럼 조용하고 정제된 톤
+   IDEA: 전시장 턴테이블 위의 차 한 대
+   PICTURE: 화면을 채우는 3D 차량, 문을 직접 클릭
+   COLOUR and TYPE: 무광 그래파이트 바탕, 실버, 구리빛 액센트 / Noto Sans KR
+   LAYOUT: 캔버스 전체 + 하단 컨트롤 바, 600px 이하에서 2열 버튼 */
+:root{color-scheme:light dark;--bg:light-dark(#e9e9ec,#141518);--ink:light-dark(#18191c,#eceef2);--mute:light-dark(#5c5f66,#9a9ea8);--panel:light-dark(rgba(255,255,255,.82),rgba(28,30,34,.82));--line:light-dark(#d2d3d8,#2c2f35);--acc:#b8743c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.stage{position:fixed;inset:0}
+.stage canvas{display:block;width:100%;height:100%;cursor:grab}
+.top{position:fixed;left:max(4vw,16px);top:max(3vh,14px);right:max(4vw,16px);pointer-events:none}
+.top h1{margin:0;font-size:clamp(24px,4vw,36px);line-height:1.05;font-weight:800;letter-spacing:-.01em}
+.top p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px;pointer-events:none}
+.bar{position:fixed;left:50%;bottom:max(3vh,14px);transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(10px);width:min(760px,calc(100% - 24px))}
+.bar button{font:600 15px "Noto Sans KR",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px;flex:1 1 auto}
+.bar button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bar button .dot{width:9px;height:9px;border-radius:50%;background:var(--mute);transition:background .2s}
+.bar button[aria-pressed=true] .dot{background:var(--acc)}
+.bar button.all{background:var(--ink);color:var(--bg);border-color:var(--ink);justify-content:center}
+@media(max-width:600px){.bar button{flex:1 1 calc(50% - 8px);font-size:14px}.bar button.all{flex-basis:100%}}
+</style>
+<div class="stage" id="stage"></div>
+<div class="top">
+  <h1>Genesis G80 · 도어</h1>
+  <p>문을 클릭하거나 아래 버튼으로 열고 닫으세요. 드래그로 회전, 휠로 확대.</p>
+</div>
+<div class="load" id="load">모델 불러오는 중…</div>
+<div class="bar" id="bar">
+  <button data-d="Door_FL" aria-pressed="false"><span class="dot"></span>운전석</button>
+  <button data-d="Door_FR" aria-pressed="false"><span class="dot"></span>조수석</button>
+  <button data-d="Door_RL" aria-pressed="false"><span class="dot"></span>뒷좌석 왼쪽</button>
+  <button data-d="Door_RR" aria-pressed="false"><span class="dot"></span>뒷좌석 오른쪽</button>
+  <button class="all" id="all">모두 열기</button>
+</div>
 
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+{
+const stage=document.getElementById('stage'), loadEl=document.getElementById('load');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+const cam=new THREE.PerspectiveCamera(35,1,0.05,50);
+cam.position.set(-2.1,0.95,1.95);
+const ctl=new OrbitControls(cam,renderer.domElement);
+ctl.target.set(0,-0.02,0); ctl.enableDamping=true; ctl.minDistance=1.2; ctl.maxDistance=7; ctl.maxPolarAngle=Math.PI*0.49;
+const sun=new THREE.DirectionalLight(0xffffff,1.6); sun.position.set(-2,4,2); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-2,right:2,top:2,bottom:-2}); scene.add(sun);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(3,64),new THREE.ShadowMaterial({opacity:.28}));
+ground.rotation.x=-Math.PI/2; ground.position.y=-0.29; ground.receiveShadow=true; scene.add(ground);
+
+// open angles (deg) about the hinge's vertical axis; left side swings to -Z, right to +Z
+const ANG={Door_FL:-65,Door_RL:-70,Door_FR:65,Door_RR:70};
+const doors={}; // name -> {obj, t, target}
+const btns=[...document.querySelectorAll('[data-d]')], allBtn=document.getElementById('all');
+function setDoor(n,open){const d=doors[n]; if(!d) return; d.target=open?1:0;
+  const b=btns.find(x=>x.dataset.d===n); b.setAttribute('aria-pressed',String(open)); syncAll();}
+function syncAll(){const anyClosed=Object.values(doors).some(d=>d.target===0); allBtn.textContent=anyClosed?'모두 열기':'모두 닫기';}
+btns.forEach(b=>b.addEventListener('click',()=>{const d=doors[b.dataset.d]; if(d) setDoor(b.dataset.d,d.target===0);}));
+allBtn.addEventListener('click',()=>{const open=Object.values(doors).some(d=>d.target===0); Object.keys(doors).forEach(n=>setDoor(n,open));});
+
+// fetch the glTF JSON ourselves, decode its embedded buffer and rebuild a GLB in memory
+// (the sandbox blocks fetches of data: URLs, which GLTFLoader would otherwise use)
+async function loadModel(url,onProg){
+  const res=await fetch(url); if(!res.ok) throw new Error('HTTP '+res.status);
+  const total=+res.headers.get('Content-Length')||0, reader=res.body.getReader(), parts=[]; let got=0;
+  for(;;){const {done,value}=await reader.read(); if(done) break; parts.push(value); got+=value.length; onProg(got,total);}
+  const json=JSON.parse(await new Blob(parts).text());
+  const b64=json.buffers[0].uri.split(',')[1]; delete json.buffers[0].uri;
+  const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+  let js=new TextEncoder().encode(JSON.stringify(json));
+  const jpad=(4-js.length%4)%4, bpad=(4-bin.length%4)%4;
+  const jl=js.length+jpad, bl=bin.length+bpad, out=new Uint8Array(12+8+jl+8+bl), dv=new DataView(out.buffer);
+  dv.setUint32(0,0x46546C67,true); dv.setUint32(4,2,true); dv.setUint32(8,out.length,true);
+  dv.setUint32(12,jl,true); dv.setUint32(16,0x4E4F534A,true); out.set(js,20); out.fill(0x20,20+js.length,20+jl);
+  const o=20+jl; dv.setUint32(o,bl,true); dv.setUint32(o+4,0x004E4942,true); out.set(bin,o+8);
+  const L=new GLTFLoader();
+  // load textures through <img> (img-src blob:) rather than fetch(), which the sandbox may refuse
+  L.register(parser=>{parser.textureLoader=new THREE.TextureLoader(parser.options.manager); return {name:'img_textures'};});
+  return new Promise((ok,bad)=>L.parse(out.buffer,'',ok,bad));
+}
+loadModel('car.json',(l,t)=>{loadEl.textContent=t?`모델 불러오는 중… ${Math.round(l/t*100)}%`:`모델 불러오는 중… ${(l/1048576).toFixed(1)} MB`;})
+.then(g=>{
+  const root=g.scene; scene.add(root);
+  root.traverse(o=>{
+    if(o.isMesh){o.castShadow=true; o.receiveShadow=true; if(o.material) o.material.side=THREE.DoubleSide;}
+    if(ANG[o.name]!==undefined && !doors[o.name]) doors[o.name]={obj:o,base:o.quaternion.clone(),t:0,target:0};
+  });
+  loadEl.remove();
+}).catch(err=>{loadEl.textContent='모델을 불러오지 못했습니다: '+(err&&err.message||err);});
+
+// click on a door to toggle it
+const ray=new THREE.Raycaster(), ptr=new THREE.Vector2(); let down=null;
+renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
+renderer.domElement.addEventListener('pointerup',e=>{
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5) return;
+  const r=renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(ptr,cam);
+  const hit=ray.intersectObjects(scene.children,true)[0]; if(!hit) return;
+  let o=hit.object; while(o&&!doors[o.name]) o=o.parent;
+  if(o) setDoor(o.name,doors[o.name].target===0);
+});
+renderer.domElement.addEventListener('pointermove',e=>{
+  const r=renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(ptr,cam);
+  const hit=ray.intersectObjects(scene.children,true)[0]; let o=hit&&hit.object; while(o&&!doors[o.name]) o=o.parent;
+  renderer.domElement.style.cursor=o?'pointer':'grab';
+});
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const Y=new THREE.Vector3(0,1,0), q=new THREE.Quaternion();
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function resize(){const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h;
+  cam.fov=w<600?48:35; cam.updateProjectionMatrix();}
+const ro=new ResizeObserver(resize); ro.observe(stage); resize();
+let last=performance.now();
+renderer.setAnimationLoop(now=>{
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  for(const [n,d] of Object.entries(doors)){
+    if(d.t!==d.target){ d.t=reduce?d.target:(d.target>d.t?Math.min(1,d.t+dt/0.9):Math.max(0,d.t-dt/0.9)); }
+    q.setFromAxisAngle(Y,THREE.MathUtils.degToRad(ANG[n])*ease(d.t));
+    d.obj.quaternion.copy(q).multiply(d.base);
+  }
+  ctl.update(); renderer.render(scene,cam);
+});
+}
+</script>
+</body>
+</html>
