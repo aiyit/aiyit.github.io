@@ -1,1 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genesis G80 3D 프로젝트 목록</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --line: #30363d;
+    --text: #e6edf3;
+    --sub: #8b949e;
+    --accent: #c9a96e;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --line: #d0d7de;
+      --text: #1f2328;
+      --sub: #59636e;
+      --accent: #8a6a2f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  header {
+    text-align: center;
+    padding: 56px 20px 24px;
+  }
+  header h1 {
+    margin: 0 0 8px;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    letter-spacing: 0.04em;
+  }
+  header h1 span { color: var(--accent); }
+  header p { margin: 0; color: var(--sub); }
+  .tools {
+    max-width: 1000px;
+    margin: 16px auto 0;
+    padding: 0 20px;
+  }
+  .tools input {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+    outline: none;
+  }
+  .tools input:focus { border-color: var(--accent); }
+  .count { max-width: 1000px; margin: 10px auto 0; padding: 0 20px; color: var(--sub); font-size: .9rem; }
+  main {
+    max-width: 1000px;
+    margin: 16px auto 60px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  a.card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px 20px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    color: inherit;
+    text-decoration: none;
+    transition: transform .15s, border-color .15s, box-shadow .15s;
+  }
+  a.card:hover, a.card:focus-visible {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    box-shadow: 0 6px 18px rgba(0,0,0,.25);
+    outline: none;
+  }
+  .card .name { font-size: 1.4rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; }
+  .card .path { font-size: .85rem; color: var(--sub); font-family: ui-monospace, Consolas, monospace; }
+  .card .go { margin-top: 8px; font-size: .85rem; color: var(--sub); }
+  .empty { grid-column: 1 / -1; text-align: center; color: var(--sub); padding: 40px 0; display: none; }
+  footer { text-align: center; color: var(--sub); font-size: .85rem; padding: 0 0 40px; }
+</style>
+</head>
+<body>
 
+<header>
+  <h1>GENESIS <span>G80</span> 3D</h1>
+  <p>폴더(작성자)별 작품 목록 · 카드를 클릭하면 해당 페이지로 이동합니다</p>
+</header>
+
+<div class="tools">
+  <input id="q" type="search" placeholder="폴더 이름 검색 (예: kjh)" autocomplete="off">
+</div>
+<div class="count" id="count"></div>
+
+<main id="grid">
+  <a class="card" href="ceh/index.html"><span class="name">ceh</span><span class="path">genesis/ceh/</span><span class="go">열기 →</span></a>
+  <a class="card" href="jeonjh/index.html"><span class="name">jeonjh</span><span class="path">genesis/jeonjh/</span><span class="go">열기 →</span></a>
+  <a class="card" href="jhj/index.html"><span class="name">jhj</span><span class="path">genesis/jhj/</span><span class="go">열기 →</span></a>
+  <a class="card" href="jjh/index.html"><span class="name">jjh</span><span class="path">genesis/jjh/</span><span class="go">열기 →</span></a>
+  <a class="card" href="kjh/index.html"><span class="name">kjh</span><span class="path">genesis/kjh/</span><span class="go">열기 →</span></a>
+  <a class="card" href="kjs/index.html"><span class="name">kjs</span><span class="path">genesis/kjs/</span><span class="go">열기 →</span></a>
+  <a class="card" href="kmh/index.html"><span class="name">kmh</span><span class="path">genesis/kmh/</span><span class="go">열기 →</span></a>
+  <a class="card" href="lwj/index.html"><span class="name">lwj</span><span class="path">genesis/lwj/</span><span class="go">열기 →</span></a>
+  <a class="card" href="rhh/index.html"><span class="name">rhh</span><span class="path">genesis/rhh/</span><span class="go">열기 →</span></a>
+  <a class="card" href="rth/index.html"><span class="name">rth</span><span class="path">genesis/rth/</span><span class="go">열기 →</span></a>
+  <a class="card" href="sde/index.html"><span class="name">sde</span><span class="path">genesis/sde/</span><span class="go">열기 →</span></a>
+  <a class="card" href="yjh/index.html"><span class="name">yjh</span><span class="path">genesis/yjh/</span><span class="go">열기 →</span></a>
+  <div class="empty" id="empty">검색 결과가 없습니다.</div>
+</main>
+
+<footer>© Genesis G80 3D Project · AI소프트웨어과</footer>
+
+<script>
+  const q = document.getElementById('q');
+  const cards = Array.from(document.querySelectorAll('a.card'));
+  const count = document.getElementById('count');
+  const empty = document.getElementById('empty');
+
+  function update() {
+    const key = q.value.trim().toLowerCase();
+    let shown = 0;
+    cards.forEach(c => {
+      const hit = c.querySelector('.name').textContent.toLowerCase().includes(key);
+      c.style.display = hit ? '' : 'none';
+      if (hit) shown++;
+    });
+    count.textContent = '총 ' + shown + '개 폴더';
+    empty.style.display = shown ? 'none' : 'block';
+  }
+
+  q.addEventListener('input', update);
+  update();
+</script>
+</body>
+</html>
