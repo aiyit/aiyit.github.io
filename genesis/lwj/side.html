@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genesis G80 · Interactive Side View</title>
+<style>
+  :root {
+    --paint: #e8e9eb;
+    --bg-top: #f1f2f4;
+    --bg-bottom: #d3d6da;
+    --ink: #1b1d21;
+    --muted: #6a6f76;
+    --accent: #a3743f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    color: var(--ink);
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-top) 55%, var(--bg-bottom) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  header {
+    width: min(1500px, 94vw);
+    padding: 28px 4px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand { letter-spacing: .42em; font-size: 13px; color: var(--muted); }
+  h1 { margin: 6px 0 0; font-size: clamp(26px, 3.4vw, 44px); font-weight: 300; letter-spacing: .06em; }
+  h1 b { font-weight: 600; }
+  .hint { font-size: 13px; color: var(--muted); text-align: right; line-height: 1.6; }
+  kbd {
+    font: inherit; font-size: 12px; padding: 1px 6px; border-radius: 4px;
+    border: 1px solid #c3c7cc; background: #fff; color: var(--ink);
+  }
+
+  /* 무대: 모든 레이어가 같은 좌표계(viewBox 0 170 1920 690)를 공유 */
+  .stage {
+    position: relative;
+    width: min(1500px, 96vw);
+    aspect-ratio: 1920 / 690;
+    margin-top: 2vh;
+    perspective: 2400px;
+    perspective-origin: 52% 45%;
+  }
+  .layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .part {
+    transition: transform 1s cubic-bezier(.32, .72, .2, 1), filter .25s;
+    will-change: transform;
+  }
+  .part .hit { pointer-events: visiblePainted; cursor: pointer; }
+  .part:hover { filter: drop-shadow(0 0 5px rgba(163, 116, 63, .85)); }
+
+  /* 조작 패널 */
+  .panel {
+    width: min(1500px, 94vw);
+    margin: 3vh 0 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .label { font-size: 12px; letter-spacing: .2em; color: var(--muted); margin-right: 6px; }
+  .btn {
+    font: inherit; font-size: 15px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid #b9bdc3;
+    background: rgba(255,255,255,.7);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background .2s, color .2s, border-color .2s;
+  }
+  .btn:hover { border-color: var(--ink); }
+  .btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .btn.all { border-color: var(--accent); color: var(--accent); }
+  .btn.all[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .btn:focus-visible, .swatch:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .swatch {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #b9bdc3;
+    cursor: pointer;
+    padding: 0;
+  }
+  .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+  .status { font-size: 13px; color: var(--muted); min-height: 1.4em; width: min(1500px, 94vw); text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="brand">GENESIS</div>
+    <h1><b>G80</b> 2024 Facelift</h1>
+  </div>
+  <div class="hint">
+    문 · 보닛 · 트렁크를 클릭하면 열리고 닫힙니다<br>
+    <kbd>1</kbd> 앞문 <kbd>2</kbd> 뒷문 <kbd>3</kbd> 보닛 <kbd>4</kbd> 트렁크 <kbd>0</kbd> 전체<br>
+    <a href="index.html" style="color: var(--accent)">3D로 보기</a>
+  </div>
+</header>
+
+<!-- 공용 그라디언트·패턴 (모든 레이어가 참조) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="paint" gradientUnits="userSpaceOnUse" x1="0" y1="200" x2="0" y2="745">
+      <stop offset="0"    style="stop-color: color-mix(in srgb, var(--paint) 55%, #fff)"/>
+      <stop offset="0.30" style="stop-color: color-mix(in srgb, var(--paint) 88%, #fff)"/>
+      <stop offset="0.43" style="stop-color: color-mix(in srgb, var(--paint) 58%, #fff)"/>
+      <stop offset="0.50" style="stop-color: var(--paint)"/>
+      <stop offset="0.80" style="stop-color: color-mix(in srgb, var(--paint) 88%, #000)"/>
+      <stop offset="1"    style="stop-color: color-mix(in srgb, var(--paint) 58%, #000)"/>
+    </linearGradient>
+    <linearGradient id="sheen" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1920" y2="0">
+      <stop offset="0"   stop-color="#000" stop-opacity=".10"/>
+      <stop offset=".25" stop-color="#fff" stop-opacity=".10"/>
+      <stop offset=".45" stop-color="#000" stop-opacity=".04"/>
+      <stop offset=".62" stop-color="#fff" stop-opacity=".12"/>
+      <stop offset=".85" stop-color="#000" stop-opacity=".05"/>
+      <stop offset="1"   stop-color="#000" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="glass" gradientUnits="userSpaceOnUse" x1="0" y1="240" x2="0" y2="412">
+      <stop offset="0" stop-color="#454b52"/>
+      <stop offset=".55" stop-color="#1d2024"/>
+      <stop offset="1" stop-color="#0c0d0f"/>
+    </linearGradient>
+    <linearGradient id="roof" gradientUnits="userSpaceOnUse" x1="0" y1="205" x2="0" y2="360">
+      <stop offset="0" stop-color="#55595f"/>
+      <stop offset=".25" stop-color="#202226"/>
+      <stop offset="1" stop-color="#0e0f11"/>
+    </linearGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6f7f9"/>
+      <stop offset=".5" stop-color="#9aa0a6"/>
+      <stop offset="1" stop-color="#e3e6e9"/>
+    </linearGradient>
+    <linearGradient id="redlamp" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2353a"/>
+      <stop offset="1" stop-color="#7c0e12"/>
+    </linearGradient>
+    <linearGradient id="leather" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9b3134"/>
+      <stop offset="1" stop-color="#561517"/>
+    </linearGradient>
+    <pattern id="quilt" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M0 0H18M0 0V18" stroke="rgba(0,0,0,.28)" stroke-width="1.2" fill="none"/>
+    </pattern>
+    <linearGradient id="cabin" gradientUnits="userSpaceOnUse" x1="0" y1="250" x2="0" y2="700">
+      <stop offset="0" stop-color="#3a3436"/>
+      <stop offset="1" stop-color="#0f0e10"/>
+    </linearGradient>
+    <linearGradient id="bay" gradientUnits="userSpaceOnUse" x1="0" y1="360" x2="0" y2="525">
+      <stop offset="0" stop-color="#3a3d42"/>
+      <stop offset="1" stop-color="#0d0e10"/>
+    </linearGradient>
+    <radialGradient id="disc">
+      <stop offset="0" stop-color="#9ba1a7"/>
+      <stop offset=".7" stop-color="#c9cdd1"/>
+      <stop offset="1" stop-color="#6f757b"/>
+    </radialGradient>
+    <linearGradient id="rimLip" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f1f3f5"/>
+      <stop offset="1" stop-color="#7f858b"/>
+    </linearGradient>
+    <linearGradient id="spokeGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c3c8cd"/>
+      <stop offset="1" stop-color="#eef0f2"/>
+    </linearGradient>
+    <pattern id="lattice" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <rect width="9" height="9" fill="#d7dbdf"/>
+      <rect x="1.5" y="1.5" width="6" height="6" fill="#7d838a"/>
+    </pattern>
+    <pattern id="mesh" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="14" height="14" fill="#0e0f11"/>
+      <path d="M0 0H14M0 0V14" stroke="#3b3e43" stroke-width="2"/>
+    </pattern>
+    <radialGradient id="groundShadow">
+      <stop offset="0" stop-color="#000" stop-opacity=".38"/>
+      <stop offset=".6" stop-color="#000" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="contact">
+      <stop offset="0" stop-color="#000" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 휠 (중심 0,0 / 타이어 반지름 141) -->
+    <g id="spoke">
+      <path d="M-11,-25 L-33,-101 Q-3,-109 27,-103 L12,-25 Z" fill="url(#spokeGrad)"/>
+      <path d="M0,-27 L-3,-106 Q13,-107 27,-103 L12,-25 Z" fill="url(#lattice)"/>
+      <path d="M-11,-25 L-33,-101" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/>
+    </g>
+    <g id="wheel">
+      <circle r="141" fill="#141516"/>
+      <circle r="133" fill="none" stroke="#25272a" stroke-width="7"/>
+      <circle r="109" fill="#2a2c2f"/>
+      <circle r="84" fill="url(#disc)"/>
+      <circle r="84" fill="none" stroke="#5c6167" stroke-width="2"/>
+      <path d="M42,-68 A80,80 0 0 1 79,-14 L60,-10 A61,61 0 0 0 31,-52 Z" fill="#17181a"/>
+      <use href="#spoke"/>
+      <use href="#spoke" transform="rotate(72)"/>
+      <use href="#spoke" transform="rotate(144)"/>
+      <use href="#spoke" transform="rotate(216)"/>
+      <use href="#spoke" transform="rotate(288)"/>
+      <circle r="106" fill="none" stroke="url(#rimLip)" stroke-width="7"/>
+      <circle r="101" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="1.2"/>
+      <circle r="27" fill="#a7adb2"/>
+      <g fill="#e3e6e9" stroke="#6b7177" stroke-width="1">
+        <circle cx="0" cy="-17" r="4.5"/>
+        <circle cx="16.2" cy="-5.3" r="4.5"/>
+        <circle cx="10" cy="13.8" r="4.5"/>
+        <circle cx="-10" cy="13.8" r="4.5"/>
+        <circle cx="-16.2" cy="-5.3" r="4.5"/>
+      </g>
+      <circle r="9" fill="#111"/>
+    </g>
+  </defs>
+</svg>
+
+<main class="stage" id="stage" aria-label="Genesis G80 측면">
+
+  <!-- ===================== 차체 레이어 ===================== -->
+  <svg class="layer" id="body" viewBox="0 170 1920 690" aria-hidden="true">
+    <!-- 바닥 그림자 -->
+    <ellipse cx="962" cy="814" rx="980" ry="36" fill="url(#groundShadow)"/>
+    <ellipse cx="422" cy="812" rx="175" ry="13" fill="url(#contact)"/>
+    <ellipse cx="1603" cy="812" rx="175" ry="13" fill="url(#contact)"/>
+
+    <!-- 차체 실루엣 -->
+    <path id="silhouette" fill="url(#paint)" d="
+      M268,738 L180,722 L90,700 L45,675 L30,650 L24,620 L20,590 L22,565 L30,540 L38,520 L46,500
+      L50,470 L54,445 L56,420 L60,398 L66,386 L75,381 L100,374 L140,364 L180,355 L222,346
+      L250,333 L280,320 L310,309 L340,297 L370,286 L400,276 L430,266 L460,256 L490,246 L520,238
+      L550,231 L580,227 L620,221 L660,217 L700,213 L750,210 L800,209 L850,208 L900,208 L950,212
+      L1000,220 L1050,231 L1100,244 L1150,265 L1200,289 L1250,314 L1300,341 L1330,359 L1360,363
+      L1388,369 L1450,370 L1500,372 L1550,378 L1600,386 L1650,395 L1700,407 L1750,422 L1800,439
+      L1830,450 L1850,465 L1870,482 L1882,505 L1890,540 L1896,580 L1900,620 L1900,660 L1896,700
+      L1860,725 L1800,738 L1760,738 A170,170 0 1 0 1446,738 L576,738 A168,168 0 1 0 268,738 Z"/>
+    <use href="#silhouette" fill="url(#sheen)"/>
+
+    <!-- 지붕·뒷유리·앞유리 (검정 파노라마 루프) -->
+    <path fill="url(#roof)" d="
+      M222,346 L250,333 L280,320 L310,309 L340,297 L370,286 L400,276 L430,266 L460,256 L490,246
+      L520,238 L550,231 L580,227 L620,221 L660,217 L700,213 L750,210 L800,209 L850,208 L900,208
+      L950,212 L1000,220 L1050,231 L1100,244 L1150,265 L1200,289 L1250,314 L1300,341 L1330,359
+      L1360,363 L1388,369 L1338,398 L1250,329 C1180,279 1050,249 850,246 L560,266 L540,258
+      C450,284 350,318 228,352 Z"/>
+    <!-- 샤크핀 안테나 -->
+    <path d="M503,244 C508,226 520,213 548,212 L556,236 Z" fill="#17181a"/>
+
+    <!-- 쿼터 글라스 -->
+    <path d="M362,356 C420,318 490,288 548,276 L492,388 C450,382 400,370 362,356 Z" fill="url(#glass)"/>
+    <path d="M356,357 C420,312 490,282 556,268" fill="none" stroke="#dfe3e6" stroke-width="5" stroke-linecap="round"/>
+    <path d="M362,358 C400,372 450,384 492,390" fill="none" stroke="#c9ced2" stroke-width="3"/>
+
+    <!-- 숄더 라인 -->
+    <path d="M110,452 C400,428 900,426 1385,450" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="3"/>
+    <path d="M110,457 C400,433 900,431 1385,455" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="1.5"/>
+
+    <!-- 하단 캐릭터 라인·사이드 실 가니시 -->
+    <path d="M596,662 L1450,690" stroke="rgba(0,0,0,.28)" stroke-width="1.5"/>
+    <path d="M596,665 L1450,693" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/>
+    <path d="M586,698 L1446,716 L1446,729 L586,711 Z" fill="url(#chrome)" opacity=".85"/>
+    <path d="M580,712 L1446,730 L1446,738 L576,738 Z" fill="rgba(0,0,0,.22)"/>
+
+    <!-- 휠 아치 -->
+    <path d="M268,738 A168,168 0 1 1 576,738 Z" fill="#0b0b0c"/>
+    <path d="M1446,738 A170,170 0 1 1 1760,738 Z" fill="#0b0b0c"/>
+
+    <!-- 펜더 가니시 (두 줄) -->
+    <g fill="url(#chrome)" stroke="#4d5257" stroke-width=".8">
+      <path d="M1374,511 L1522,512 L1536,518 L1522,526 L1374,528 C1367,524 1367,515 1374,511 Z"/>
+      <path d="M1374,545 L1488,546 L1503,553 L1488,561 L1374,563 C1367,559 1367,549 1374,545 Z"/>
+    </g>
+    <path d="M1380,519 L1515,519 M1380,554 L1482,554" stroke="#2a2d31" stroke-width="2"/>
+
+    <!-- 두 줄 헤드램프 -->
+    <path d="M1742,527 C1790,520 1845,516 1880,520 L1886,538 C1850,546 1790,550 1748,548 C1740,542 1738,532 1742,527 Z" fill="#141416"/>
+    <path d="M1746,529 L1784,526 L1784,541 L1749,544 Z" fill="#e2701f"/>
+    <path d="M1752,546 C1800,543 1850,538 1884,533" fill="none" stroke="#f4f8ff" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M1784,572 C1820,568 1860,566 1888,568 L1888,586 C1860,592 1820,596 1790,596 C1783,590 1781,578 1784,572 Z" fill="#141416"/>
+    <path d="M1786,575 L1806,574 L1806,590 L1790,592 Z" fill="#e2701f"/>
+    <path d="M1794,574 C1830,571 1862,569 1886,570" fill="none" stroke="#f4f8ff" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- 앞 범퍼 흡기구 -->
+    <path d="M1838,615 C1862,603 1890,606 1899,622 L1900,688 C1880,698 1852,688 1840,668 Z" fill="url(#mesh)"/>
+
+    <!-- 두 줄 테일램프 -->
+    <path d="M60,462 L176,467 L162,483 L63,481 C58,476 57,468 60,462 Z" fill="url(#redlamp)"/>
+    <path d="M67,474 L163,476" stroke="#f1d6d6" stroke-width="2" opacity=".85"/>
+    <path d="M58,492 L146,494 L134,511 L64,512 C57,505 56,498 58,492 Z" fill="url(#redlamp)"/>
+    <path d="M64,500 L139,501" stroke="#f1d6d6" stroke-width="2" opacity=".85"/>
+    <!-- 뒤 범퍼 리플렉터·하단 디퓨저 -->
+    <path d="M82,616 L246,638 L244,646 L82,626 Z" fill="#5d0d11"/>
+    <path d="M24,625 C35,668 110,703 268,725 L268,738 L180,722 L90,700 L45,675 L30,650 Z" fill="#151517"/>
+
+    <!-- ===== 부품 뒤에 숨은 공간 (닫혀 있으면 부품이 덮음) ===== -->
+    <!-- 뒷문 안쪽 -->
+    <clipPath id="clipRD"><path d="M556,268 L852,248 C864,310 878,380 890,450 C898,500 903,590 904,690 L640,677 L594,675 A172,172 0 0 0 470,507 C462,470 466,430 486,392 C505,350 530,302 556,268 Z"/></clipPath>
+    <g clip-path="url(#clipRD)">
+      <rect x="440" y="240" width="480" height="460" fill="url(#cabin)"/>
+      <rect x="548" y="296" width="60" height="38" rx="13" fill="url(#leather)" transform="rotate(-10 578 315)"/>
+      <path d="M560,334 C588,320 638,322 652,342 L690,588 C664,604 632,608 612,604 C594,510 574,420 560,334 Z" fill="url(#leather)"/>
+      <path d="M560,334 C588,320 638,322 652,342 L690,588 C664,604 632,608 612,604 C594,510 574,420 560,334 Z" fill="url(#quilt)"/>
+      <path d="M610,580 C690,564 800,564 860,580 L864,618 C780,630 690,632 612,622 Z" fill="url(#leather)"/>
+      <path d="M610,580 C690,564 800,564 860,580 L864,618 C780,630 690,632 612,622 Z" fill="url(#quilt)"/>
+      <path d="M600,664 L904,672 L904,690 L640,677 Z" fill="#8c9196"/>
+    </g>
+    <!-- 앞문 안쪽 -->
+    <clipPath id="clipFD"><path d="M852,248 C1050,250 1180,280 1250,329 L1336,398 C1350,425 1358,470 1358,540 C1358,600 1352,650 1346,694 L904,690 C903,590 898,500 890,450 C878,380 864,310 852,248 Z"/></clipPath>
+    <g clip-path="url(#clipFD)">
+      <rect x="840" y="240" width="530" height="460" fill="url(#cabin)"/>
+      <path d="M1228,402 C1270,392 1320,396 1356,410 L1360,530 C1310,505 1262,474 1236,452 Z" fill="#19191b"/>
+      <path d="M1230,404 C1270,394 1320,398 1356,412" fill="none" stroke="#45484d" stroke-width="3"/>
+      <path d="M1214,446 L1268,474" stroke="#0b0b0c" stroke-width="12" stroke-linecap="round"/>
+      <ellipse cx="1214" cy="446" rx="13" ry="58" transform="rotate(-22 1214 446)" fill="none" stroke="#0b0b0c" stroke-width="9"/>
+      <rect x="944" y="268" width="64" height="42" rx="14" fill="url(#leather)" transform="rotate(-10 976 289)"/>
+      <path d="M956,318 C985,305 1032,306 1044,326 L1072,578 C1050,596 1020,602 1000,600 C984,500 968,400 956,318 Z" fill="url(#leather)"/>
+      <path d="M956,318 C985,305 1032,306 1044,326 L1072,578 C1050,596 1020,602 1000,600 C984,500 968,400 956,318 Z" fill="url(#quilt)"/>
+      <path d="M998,574 C1060,558 1150,558 1188,574 L1192,612 C1120,624 1040,626 1000,616 Z" fill="url(#leather)"/>
+      <path d="M998,574 C1060,558 1150,558 1188,574 L1192,612 C1120,624 1040,626 1000,616 Z" fill="url(#quilt)"/>
+      <path d="M904,672 L1346,682 L1346,694 L904,690 Z" fill="#8c9196"/>
+    </g>
+    <!-- B필러 -->
+    <path d="M838,250 C852,330 872,420 882,520 L886,690 L922,690 L918,520 C908,420 890,330 868,250 Z" fill="#1c1c1e"/>
+
+    <!-- 엔진룸 (보닛 아래) -->
+    <clipPath id="clipHood"><path d="M1388,369 L1450,370 L1500,372 L1550,378 L1600,386 L1650,395 L1700,407 L1750,422 L1800,439 L1830,450 L1850,465 L1870,482 L1882,505 L1868,520 C1820,503 1760,488 1700,478 C1600,463 1500,457 1398,455 C1394,425 1391,395 1388,369 Z"/></clipPath>
+    <g clip-path="url(#clipHood)">
+      <rect x="1380" y="360" width="520" height="170" fill="url(#bay)"/>
+      <path d="M1440,470 C1450,428 1540,412 1640,418 C1690,422 1722,440 1732,470 Z" fill="#2e3034"/>
+      <path d="M1452,446 C1480,426 1560,418 1640,422 C1685,425 1712,438 1722,452" fill="none" stroke="#5a5e64" stroke-width="3"/>
+      <rect x="1392" y="372" width="44" height="90" fill="#141517"/>
+      <path d="M1780,440 L1860,470 L1866,520 L1790,500 Z" fill="#1a1b1d"/>
+      <circle cx="1810" cy="470" r="12" fill="#c9a227"/>
+    </g>
+
+    <!-- 트렁크 공간 -->
+    <clipPath id="clipTrunk"><path d="M222,346 L180,355 L140,364 L100,374 L75,381 L66,386 L60,398 L56,420 L54,445 L55,456 C75,448 100,432 125,418 C160,398 195,382 228,372 Z"/></clipPath>
+    <g clip-path="url(#clipTrunk)">
+      <rect x="40" y="330" width="200" height="140" fill="#161618"/>
+      <path d="M70,440 C110,416 165,392 226,374" fill="none" stroke="#34363a" stroke-width="4"/>
+    </g>
+
+    <!-- 휠 -->
+    <use href="#wheel" transform="translate(422 672)"/>
+    <use href="#wheel" transform="translate(1603 672)"/>
+  </svg>
+
+  <!-- ===================== 뒷문 ===================== -->
+  <svg class="layer part" id="rd" data-name="뒷문" data-kind="door" data-angle="66" data-hinge="890,470" viewBox="0 170 1920 690">
+    <g class="hit">
+      <g clip-path="url(#clipRD)">
+        <path d="M556,268 L852,248 C864,310 878,380 890,450 C898,500 903,590 904,690 L640,677 L594,675 A172,172 0 0 0 470,507 C462,470 466,430 486,392 C505,350 530,302 556,268 Z" fill="url(#paint)"/>
+        <rect x="440" y="240" width="480" height="460" fill="url(#sheen)"/>
+        <path d="M110,452 C400,428 900,426 1385,450" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="3"/>
+        <path d="M110,457 C400,433 900,431 1385,455" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="1.5"/>
+        <path d="M596,662 L1450,690" stroke="rgba(0,0,0,.28)" stroke-width="1.5"/>
+        <path d="M596,665 L1450,693" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/>
+      </g>
+      <path d="M563,281 L846,262 C852,310 860,360 870,404 L492,397 C510,352 535,312 563,281 Z" fill="url(#glass)" fill-opacity=".86"/>
+      <path d="M556,270 L852,250" stroke="#dfe3e6" stroke-width="5" stroke-linecap="round"/>
+      <path d="M490,398 L872,406" stroke="#c9ced2" stroke-width="3.5"/>
+      <ellipse cx="557" cy="484" rx="50" ry="13" fill="rgba(0,0,0,.10)"/>
+      <path d="M510,474 C522,468 594,468 606,474 L606,484 C594,490 522,490 510,484 Z" fill="url(#chrome)" stroke="#8a9096" stroke-width=".8"/>
+      <path d="M556,268 L852,248 C864,310 878,380 890,450 C898,500 903,590 904,690 L640,677 L594,675 A172,172 0 0 0 470,507 C462,470 466,430 486,392 C505,350 530,302 556,268 Z" fill="none" stroke="rgba(0,0,0,.6)" stroke-width="1.6"/>
+    </g>
+  </svg>
+
+  <!-- ===================== 앞문 ===================== -->
+  <svg class="layer part" id="fd" data-name="앞문" data-kind="door" data-angle="66" data-hinge="1352,470" viewBox="0 170 1920 690">
+    <g class="hit">
+      <g clip-path="url(#clipFD)">
+        <path d="M852,248 C1050,250 1180,280 1250,329 L1336,398 C1350,425 1358,470 1358,540 C1358,600 1352,650 1346,694 L904,690 C903,590 898,500 890,450 C878,380 864,310 852,248 Z" fill="url(#paint)"/>
+        <rect x="840" y="240" width="530" height="460" fill="url(#sheen)"/>
+        <path d="M110,452 C400,428 900,426 1385,450" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="3"/>
+        <path d="M110,457 C400,433 900,431 1385,455" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="1.5"/>
+        <path d="M596,662 L1450,690" stroke="rgba(0,0,0,.28)" stroke-width="1.5"/>
+        <path d="M596,665 L1450,693" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/>
+      </g>
+      <path d="M880,266 C1000,260 1130,270 1215,316 L1300,398 L1296,408 L888,410 C886,360 883,310 880,266 Z" fill="url(#glass)" fill-opacity=".86"/>
+      <path d="M1262,338 L1330,396 L1262,400 Z" fill="#111214"/>
+      <path d="M852,250 C1050,252 1180,282 1250,331 L1334,398" fill="none" stroke="#dfe3e6" stroke-width="5" stroke-linecap="round"/>
+      <path d="M888,410 L1300,410" stroke="#c9ced2" stroke-width="3.5"/>
+      <ellipse cx="974" cy="488" rx="50" ry="13" fill="rgba(0,0,0,.10)"/>
+      <path d="M926,478 C938,472 1010,472 1022,478 L1022,488 C1010,494 938,494 926,488 Z" fill="url(#chrome)" stroke="#8a9096" stroke-width=".8"/>
+      <!-- 사이드 미러 -->
+      <path d="M1196,430 L1246,426 L1264,440 C1256,452 1220,454 1200,446 Z" fill="#111214"/>
+      <path d="M1160,392 C1160,368 1190,360 1225,362 C1245,364 1252,378 1252,395 L1250,418 C1246,432 1230,438 1200,436 C1178,434 1162,422 1160,392 Z" fill="url(#paint)" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/>
+      <path d="M1170,384 C1180,370 1215,366 1240,372" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="3"/>
+      <path d="M852,248 C1050,250 1180,280 1250,329 L1336,398 C1350,425 1358,470 1358,540 C1358,600 1352,650 1346,694 L904,690 C903,590 898,500 890,450 C878,380 864,310 852,248 Z" fill="none" stroke="rgba(0,0,0,.6)" stroke-width="1.6"/>
+    </g>
+  </svg>
+
+  <!-- ===================== 보닛 ===================== -->
+  <svg class="layer part" id="hood" data-name="보닛" data-kind="lid" data-angle="-34" data-hinge="1392,380" viewBox="0 170 1920 690">
+    <g class="hit">
+      <path d="M1388,369 L1450,370 L1500,372 L1550,378 L1600,386 L1650,395 L1700,407 L1750,422 L1800,439 L1830,450 L1850,465 L1870,482 L1882,505 L1868,520 C1820,503 1760,488 1700,478 C1600,463 1500,457 1398,455 C1394,425 1391,395 1388,369 Z" fill="url(#paint)"/>
+      <path d="M1388,369 L1450,370 L1500,372 L1550,378 L1600,386 L1650,395 L1700,407 L1750,422 L1800,439 L1830,450 L1850,465 L1870,482 L1882,505 L1868,520 C1820,503 1760,488 1700,478 C1600,463 1500,457 1398,455 C1394,425 1391,395 1388,369 Z" fill="url(#sheen)"/>
+      <path d="M1400,392 C1550,398 1700,426 1856,488" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3"/>
+      <path d="M1868,520 C1820,503 1760,488 1700,478 C1600,463 1500,457 1398,455" fill="none" stroke="rgba(0,0,0,.6)" stroke-width="1.6"/>
+    </g>
+  </svg>
+
+  <!-- ===================== 트렁크 ===================== -->
+  <svg class="layer part" id="trunk" data-name="트렁크" data-kind="lid" data-angle="56" data-hinge="226,358" viewBox="0 170 1920 690">
+    <g class="hit">
+      <path d="M222,346 L180,355 L140,364 L100,374 L75,381 L66,386 L60,398 L56,420 L54,445 L55,456 C75,448 100,432 125,418 C160,398 195,382 228,372 Z" fill="url(#paint)"/>
+      <path d="M78,384 C130,370 180,358 220,350" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3"/>
+      <path d="M55,456 C75,448 100,432 125,418 C160,398 195,382 228,372" fill="none" stroke="rgba(0,0,0,.6)" stroke-width="1.6"/>
+    </g>
+  </svg>
+</main>
+
+<p class="status" id="status" aria-live="polite"></p>
+
+<section class="panel">
+  <div class="group" role="group" aria-label="열기 닫기">
+    <span class="label">OPEN</span>
+    <button class="btn" data-target="fd" aria-pressed="false">앞문</button>
+    <button class="btn" data-target="rd" aria-pressed="false">뒷문</button>
+    <button class="btn" data-target="hood" aria-pressed="false">보닛</button>
+    <button class="btn" data-target="trunk" aria-pressed="false">트렁크</button>
+    <button class="btn all" data-target="all" aria-pressed="false">전체</button>
+  </div>
+  <div class="group" role="group" aria-label="차체 색상">
+    <span class="label">COLOR</span>
+    <button class="swatch" style="background:#e8e9eb" data-color="#e8e9eb" aria-label="화이트" aria-pressed="true"></button>
+    <button class="swatch" style="background:#1a1b1e" data-color="#1a1b1e" aria-label="블랙" aria-pressed="false"></button>
+    <button class="swatch" style="background:#6c7075" data-color="#6c7075" aria-label="그레이" aria-pressed="false"></button>
+    <button class="swatch" style="background:#b9bdc1" data-color="#b9bdc1" aria-label="실버" aria-pressed="false"></button>
+    <button class="swatch" style="background:#7a161b" data-color="#7a161b" aria-label="레드" aria-pressed="false"></button>
+    <button class="swatch" style="background:#1f3354" data-color="#1f3354" aria-label="블루" aria-pressed="false"></button>
+    <button class="swatch" style="background:#34413a" data-color="#34413a" aria-label="그린" aria-pressed="false"></button>
+  </div>
+</section>
+
+<script>
+  // viewBox: x 0~1920, y 170~860 (높이 690)
+  const VB = { x: 0, y: 170, w: 1920, h: 690 };
+  const parts = [...document.querySelectorAll('.part')];
+  const byId = Object.fromEntries(parts.map(p => [p.id, p]));
+  const status = document.getElementById('status');
+
+  // 힌지 좌표를 transform-origin 백분율로 변환
+  for (const p of parts) {
+    const [hx, hy] = p.dataset.hinge.split(',').map(Number);
+    p.style.transformOrigin = `${(hx - VB.x) / VB.w * 100}% ${(hy - VB.y) / VB.h * 100}%`;
+    p.querySelector('.hit').addEventListener('click', () => toggle(p.id));
+  }
+
+  function isOpen(id) { return byId[id].classList.contains('open'); }
+
+  function setPart(id, open) {
+    const p = byId[id];
+    const a = Number(p.dataset.angle);
+    p.classList.toggle('open', open);
+    p.style.transform = open
+      ? (p.dataset.kind === 'door' ? `rotateY(${a}deg)` : `rotate(${a}deg)`)
+      : (p.dataset.kind === 'door' ? 'rotateY(0deg)' : 'rotate(0deg)');
+    document.querySelector(`.btn[data-target="${id}"]`).setAttribute('aria-pressed', open);
+  }
+
+  function refreshAll() {
+    const all = parts.every(p => p.classList.contains('open'));
+    document.querySelector('.btn[data-target="all"]').setAttribute('aria-pressed', all);
+    const opened = parts.filter(p => p.classList.contains('open')).map(p => p.dataset.name);
+    status.textContent = opened.length ? `열림: ${opened.join(', ')}` : '모두 닫힘';
+  }
+
+  function toggle(id) {
+    if (id === 'all') {
+      const openAll = !parts.every(p => p.classList.contains('open'));
+      // 문이 먼저, 보닛·트렁크가 조금 뒤에 움직이도록 시차
+      ['fd', 'rd', 'hood', 'trunk'].forEach((k, i) => setTimeout(() => { setPart(k, openAll); refreshAll(); }, i * 120));
+      return;
+    }
+    setPart(id, !isOpen(id));
+    refreshAll();
+  }
+
+  document.querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => toggle(b.dataset.target)));
+
+  document.addEventListener('keydown', e => {
+    const map = { '1': 'fd', '2': 'rd', '3': 'hood', '4': 'trunk', '0': 'all' };
+    if (map[e.key]) toggle(map[e.key]);
+  });
+
+  // 차체 색상
+  const swatches = [...document.querySelectorAll('.swatch')];
+  swatches.forEach(s => s.addEventListener('click', () => {
+    document.documentElement.style.setProperty('--paint', s.dataset.color);
+    swatches.forEach(o => o.setAttribute('aria-pressed', o === s));
+  }));
+
+  // ?open=fd,rd,hood,trunk 또는 ?open=all 로 시작 상태 지정 (발표·캡처용)
+  const q = new URLSearchParams(location.search).get('open');
+  if (q) {
+    const ids = q === 'all' ? Object.keys(byId) : q.split(',').filter(k => byId[k]);
+    parts.forEach(p => p.style.transition = 'none');
+    ids.forEach(k => setPart(k, true));
+    requestAnimationFrame(() => requestAnimationFrame(() => parts.forEach(p => p.style.transition = '')));
+  }
+  refreshAll();
+</script>
+</body>
+</html>
