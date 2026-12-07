@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Genesis G80 2026 | Interactive 3D Web Showroom</title>
+    <script type="module" crossorigin src="/assets/index-vET7m9pv.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-C6pDCCYx.css">
+  </head>
+  <body>
+    <div id="app" class="showroom-app">
+      <!-- 3D Viewport -->
+      <main id="viewport-container" class="viewport-container" aria-label="Genesis G80 2026 3D 뷰어"></main>
+
+      <!-- Loading Overlay -->
+      <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-box">
+          <div class="loading-spinner" aria-hidden="true"></div>
+          <p class="loading-title">GENESIS G80 2026</p>
+          <p class="loading-sub">3D 쇼룸을 준비하고 있습니다...</p>
+        </div>
+      </div>
+
+      <!-- Top Luxury Header -->
+      <header class="topbar">
+        <div class="brand-block">
+          <svg class="genesis-wing-svg" viewBox="0 0 120 34" aria-hidden="true">
+            <path d="M4 9 L46 9 L54 15 L14 15 Z" fill="currentColor" opacity="0.9" />
+            <path d="M116 9 L74 9 L66 15 L106 15 Z" fill="currentColor" opacity="0.9" />
+            <path d="M48 7 L72 7 L68 23 L60 28 L52 23 Z" fill="none" stroke="currentColor" stroke-width="2" />
+          </svg>
+          <div class="brand-titles">
+            <div class="brand-row">
+              <span id="brand-name" class="brand-name">GENESIS</span>
+              <span class="brand-divider">|</span>
+              <h1 id="model-name" class="model-name">G80 2026</h1>
+              <span id="model-status-badge" class="status-badge">CHECKING</span>
+            </div>
+            <p id="vehicle-spec-line" class="spec-line">2.5 Turbo Standard (Base)</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="btn-open-mapping" type="button" class="btn-ghost">모델 연결 정보</button>
+          <button id="btn-fullscreen" type="button" class="btn-ghost">전체 화면</button>
+          <button id="btn-toggle-panel" type="button" class="btn-ghost btn-mobile-panel">패널 닫기</button>
+        </div>
+      </header>
+
+      <!-- Temporary Placeholder Notice (Hidden automatically when public/models/G80_2026.glb loads) -->
+      <aside id="placeholder-banner" class="placeholder-banner" hidden>
+        <span class="placeholder-dot" aria-hidden="true"></span>
+        <div>
+          <strong>임시 테스트 모델 (TEST PLACEHOLDER)</strong>
+          <span>
+            실제 G80 최종 모델이 아닌 기능 검증용 테스트 형상입니다. 추후
+            <code>public/models/G80_2026.glb</code> 추가 시 자동 전환됩니다.
+          </span>
+        </div>
+      </aside>
+
+      <!-- Interior View Guidance Notice -->
+      <div id="interior-notice" class="interior-notice" role="status" hidden>
+        <span id="interior-notice-text"></span>
+      </div>
+
+      <!-- Right / Mobile Bottom Vehicle Control Panel -->
+      <aside id="control-panel" class="control-panel" aria-label="차량 조작 패널">
+        <section class="panel-section">
+          <div class="panel-header">
+            <h2>도어 제어</h2>
+            <span id="door-control-mode" class="panel-meta">준비 중</span>
+          </div>
+          <div class="door-grid">
+            <button type="button" class="door-btn" data-door-key="FL">
+              <span class="door-btn-label">운전석 앞문</span>
+              <span class="door-btn-state">닫힘</span>
+            </button>
+            <button type="button" class="door-btn" data-door-key="FR">
+              <span class="door-btn-label">조수석 앞문</span>
+              <span class="door-btn-state">닫힘</span>
+            </button>
+            <button type="button" class="door-btn" data-door-key="RL">
+              <span class="door-btn-label">좌측 뒷문</span>
+              <span class="door-btn-state">닫힘</span>
+            </button>
+            <button type="button" class="door-btn" data-door-key="RR">
+              <span class="door-btn-label">우측 뒷문</span>
+              <span class="door-btn-state">닫힘</span>
+            </button>
+          </div>
+          <div class="door-bulk-actions">
+            <button id="btn-doors-open-all" type="button" class="btn-outline">전체 문 열기</button>
+            <button id="btn-doors-close-all" type="button" class="btn-outline">전체 문 닫기</button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="panel-header">
+            <h2>실내 보기</h2>
+            <button id="btn-exit-interior" type="button" class="btn-link">외부 보기 복귀</button>
+          </div>
+          <div class="interior-grid">
+            <button type="button" class="chip-btn" data-interior-preset="interior">실내 보기</button>
+            <button type="button" class="chip-btn" data-interior-preset="driverSeat">운전석 카메라</button>
+            <button type="button" class="chip-btn" data-interior-preset="passengerSeat">조수석 카메라</button>
+            <button type="button" class="chip-btn" data-interior-preset="rearSeat">뒷좌석 카메라</button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Bottom Camera Bar -->
+      <nav class="camera-dock" aria-label="카메라 시점 선택">
+        <button type="button" class="cam-btn" data-camera-preset="front34">전면 3/4</button>
+        <button type="button" class="cam-btn" data-camera-preset="front">전면</button>
+        <button type="button" class="cam-btn" data-camera-preset="rear">후면</button>
+        <button type="button" class="cam-btn" data-camera-preset="left">좌측</button>
+        <button type="button" class="cam-btn" data-camera-preset="right">우측</button>
+        <button type="button" class="cam-btn" data-camera-preset="interior">실내</button>
+        <span class="dock-sep" aria-hidden="true"></span>
+        <button id="btn-camera-reset" type="button" class="cam-btn cam-btn-reset">초기화</button>
+      </nav>
+
+      <!-- Model Object Mapping Status Modal -->
+      <div id="mapping-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mapping-title" hidden>
+        <div class="modal-card">
+          <div class="modal-head">
+            <div>
+              <h3 id="mapping-title">GLB 모델 연결 및 오브젝트 매핑 상태</h3>
+              <p class="modal-sub">
+                대상 경로: <code>public/models/G80_2026.glb</code> · 매핑 설정: <code>src/config.js</code>
+              </p>
+            </div>
+            <button id="btn-close-mapping" type="button" class="btn-ghost">닫기</button>
+          </div>
+          <div class="modal-body">
+            <table class="mapping-table">
+              <thead>
+                <tr>
+                  <th>표준 오브젝트 키</th>
+                  <th>연결 상태</th>
+                </tr>
+              </thead>
+              <tbody id="mapping-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>

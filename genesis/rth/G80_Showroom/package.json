@@ -1,1 +1,18 @@
-
+{
+  "name": "g80-web-showroom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Genesis G80 2026 Interactive 3D Web Showroom",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
