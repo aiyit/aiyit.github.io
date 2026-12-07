@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대형 세단 3D 뷰어</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 조용한 쇼룸, 차가 주인공
+   IDEA: 신차 발표장의 턴테이블 무대
+   PICTURE: 화면 대부분을 차지하는 실시간 3D 세단
+   COLOUR and TYPE: 흑연색 무대 + 은빛 잉크, 아이스 블루 한 점 / Archivo + Noto Sans KR
+   LAYOUT: 무대(캔버스) → 조작 바 → 제원 띠 */
+:root{color-scheme:light dark;--bg:light-dark(#e6e8eb,#0f1114);--ink:light-dark(#14171b,#eef1f4);--mute:light-dark(#5b626b,#9aa3ad);--line:light-dark(#c9ced4,#262a30);--card:light-dark(#f4f5f7,#171a1e);--acc:light-dark(#1f6fb8,#8ccaf7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR","Archivo",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,"Noto Sans KR",sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;padding:20px max(5vw,16px) 8px}
+.top h1{font-size:clamp(28px,4.4vw,44px);font-weight:800;letter-spacing:-.01em}
+.top p{margin:0;color:var(--mute);font-size:14px}
+.stage{position:relative;height:clamp(380px,64vh,720px);margin:0 max(5vw,16px);border-radius:18px;overflow:hidden;background:#16181b}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#9aa3ad;font-size:14px}
+.hint{position:absolute;left:14px;bottom:12px;font-size:13px;color:#9aa3ad;pointer-events:none}
+</style>
+<header class="top">
+  <h1>Genesis G80</h1>
+  <p>가상의 대형 럭셔리 세단, 오리지널 디자인 · 실시간 렌더링</p>
+</header>
+<div class="stage" id="stage"><div class="load" id="load">3D 모델을 만드는 중…</div><div class="hint">드래그로 회전 · 휠/핀치로 확대 · 문과 트렁크를 클릭하면 열림</div></div>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:14px 28px;padding:18px max(5vw,16px);align-items:center}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.grp b{font-size:13px;color:var(--mute);font-weight:600;margin-right:4px}
+.sw{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);padding:4px;background:none}
+.sw span{display:block;width:100%;height:100%;border-radius:50%}
+.sw[aria-pressed=true]{border-color:var(--acc)}
+.tg{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.tg[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.paintname{font-size:14px;color:var(--mute);min-width:7em}
+</style>
+<section class="bar" aria-label="조작">
+  <div class="grp"><b>색상</b><span id="swatches" class="grp"></span><span class="paintname" id="pname"></span></div>
+  <div class="grp"><b>보기</b><span id="views" class="grp"></span></div>
+  <div class="grp" id="opens"><b>열기</b>
+    <button class="tg" data-o="front" aria-pressed="false">앞문</button>
+    <button class="tg" data-o="rear" aria-pressed="false">뒷문</button>
+    <button class="tg" data-o="trunk" aria-pressed="false">트렁크</button>
+    <button class="tg" data-o="close">모두 닫기</button>
+  </div>
+  <div class="grp"><b>기능</b>
+    <button class="tg" id="tLamp" aria-pressed="true">헤드램프</button>
+    <button class="tg" id="tSpin" aria-pressed="false">바퀴 회전</button>
+    <button class="tg" id="tRot" aria-pressed="true">자동 회전</button>
+  </div>
+</section>
+
+<style>
+.specs{padding:8px max(5vw,16px) 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:linear-gradient(var(--line),var(--line)) content-box}
+.spec{background:var(--bg);padding:14px 16px 12px 0}
+.spec dt{font-size:13px;color:var(--mute)}
+.spec dd{margin:2px 0 0;font:600 22px/1.2 Archivo,sans-serif;white-space:nowrap}
+.spec dd small{font-size:13px;color:var(--mute);font-weight:400}
+.foot{padding:0 max(5vw,16px) 36px;color:var(--mute);font-size:13px;max-width:70ch}
+</style>
+<dl class="specs" id="specs"></dl>
+<p class="foot">이 모델은 실존 차량을 본뜬 것이 아닌 가상의 디자인이며, 실제 브랜드·로고와 관계없습니다. 치수는 대형 세단 급의 일반적인 비율에 맞췄습니다. 문 4개와 트렁크는 차체에서 잘라낸 실제 패널이라 힌지를 축으로 열립니다. 오브젝트와 재질은 Body_Main, Door_FL, Trunk_Lid, MAT_Paint처럼 이름이 붙어 있어 Blender에서 그대로 수정할 수 있습니다.</p>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.8/build/index.module.js","three-bvh-csg":"https://cdn.jsdelivr.net/npm/three-bvh-csg@0.0.16/build/index.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import * as CSG from 'three-bvh-csg';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+// 오리지널 대형 럭셔리 세단 절차적 모델 v2 (단위: m, Y-up, 앞쪽 = +X, 오른쪽 = +Z)
+// 문·트렁크는 차체에서 CSG로 잘라낸 실제 패널이며 힌지 기준으로 열림
+function buildCar(THREE, CSG) {
+  const { Brush, Evaluator, SUBTRACTION, INTERSECTION } = CSG;
+  const ev = new Evaluator(); ev.useGroups = true;
+  const car = new THREE.Group(); car.name = 'Sedan_Root';
+  const M = {
+    paint: new THREE.MeshPhysicalMaterial({ name: 'MAT_Paint', color: 0xe9e8e4, metalness: 0.58, roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.04 }),
+    roof: new THREE.MeshPhysicalMaterial({ name: 'MAT_Roof', color: 0x0c0d0f, metalness: 0.4, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03 }),
+    glass: new THREE.MeshPhysicalMaterial({ name: 'MAT_Glass', color: 0x1a232d, metalness: 0, roughness: 0.02, clearcoat: 1, transparent: true, opacity: 0.55, depthWrite: false }),
+    chrome: new THREE.MeshStandardMaterial({ name: 'MAT_Chrome', color: 0xe6e9ec, metalness: 1, roughness: 0.08 }),
+    trim: new THREE.MeshStandardMaterial({ name: 'MAT_Trim', color: 0x101113, metalness: 0.3, roughness: 0.5 }),
+    gloss: new THREE.MeshPhysicalMaterial({ name: 'MAT_GlossBlack', color: 0x050506, metalness: 0.2, roughness: 0.1, clearcoat: 1 }),
+    inner: new THREE.MeshStandardMaterial({ name: 'MAT_Interior', color: 0x26282b, roughness: 0.75 }),
+    leather: new THREE.MeshStandardMaterial({ name: 'MAT_Leather', color: 0x7b5238, roughness: 0.55 }),
+    carpet: new THREE.MeshStandardMaterial({ name: 'MAT_Carpet', color: 0x1b1c1e, roughness: 1 }),
+    screen: new THREE.MeshStandardMaterial({ name: 'MAT_Screen', color: 0x05070a, emissive: 0x2a4a6a, emissiveIntensity: 0.9, roughness: 0.15 }),
+    tire: new THREE.MeshStandardMaterial({ name: 'MAT_Tire', color: 0x161616, roughness: 0.9 }),
+    rim: new THREE.MeshStandardMaterial({ name: 'MAT_Rim', color: 0xc3c8ce, metalness: 0.95, roughness: 0.18 }),
+    rotor: new THREE.MeshStandardMaterial({ name: 'MAT_Rotor', color: 0x5c5f63, metalness: 0.85, roughness: 0.4 }),
+    head: new THREE.MeshStandardMaterial({ name: 'MAT_HeadLamp', color: 0xffffff, emissive: 0xeaf4ff, emissiveIntensity: 3 }),
+    lens: new THREE.MeshPhysicalMaterial({ name: 'MAT_Lens', color: 0xd8dde3, metalness: 1, roughness: 0.05 }),
+    tail: new THREE.MeshStandardMaterial({ name: 'MAT_TailLamp', color: 0x4a0007, emissive: 0xff1a2e, emissiveIntensity: 2.2 }),
+    caliper: new THREE.MeshStandardMaterial({ name: 'MAT_Caliper', color: 0x8e1d22, metalness: 0.3, roughness: 0.4 })
+  };
+  const add = (parent, name, geo, mat, x = 0, y = 0, z = 0) => {
+    const m = new THREE.Mesh(geo, mat); m.name = name; m.position.set(x, y, z);
+    m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+  };
+  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  const brush = (geo, mat) => { geo.clearGroups(); const b = new Brush(geo, mat); b.updateMatrixWorld(); return b; };
+  const zone = (x0, x1, y0, y1, z0, z1, mat) => {
+    const b = new Brush(box(x1 - x0, y1 - y0, z1 - z0), mat);
+    b.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); b.updateMatrixWorld(); return b;
+  };
+  const toMesh = (parent, name, b) => {
+    const m = add(parent, name, b.geometry, b.material);
+    m.geometry.computeVertexNormals(); return m;
+  };
+
+  // ── 차체 실루엣 ──
+  const FA = 1.55, RA = -1.46, AR = 0.47, AY = 0.35;
+  const s = new THREE.Shape();
+  s.moveTo(2.30, 0.24);
+  s.quadraticCurveTo(2.46, 0.26, 2.48, 0.40);
+  s.lineTo(2.46, 0.62);
+  s.quadraticCurveTo(2.44, 0.72, 2.30, 0.76);
+  s.quadraticCurveTo(1.60, 0.86, 0.95, 0.90);
+  s.lineTo(-1.55, 0.93);
+  s.quadraticCurveTo(-2.15, 0.94, -2.38, 0.88);
+  s.quadraticCurveTo(-2.48, 0.84, -2.47, 0.62);
+  s.lineTo(-2.42, 0.30);
+  s.quadraticCurveTo(-2.40, 0.24, -2.25, 0.24);
+  s.lineTo(RA - AR, 0.24); s.lineTo(RA - AR, AY);
+  s.absarc(RA, AY, AR, Math.PI, 0, true);
+  s.lineTo(RA + AR, 0.24); s.lineTo(FA - AR, 0.24); s.lineTo(FA - AR, AY);
+  s.absarc(FA, AY, AR, Math.PI, 0, true);
+  s.lineTo(FA + AR, 0.24); s.closePath();
+  const D = 1.66;
+  const bodyGeo = new THREE.ExtrudeGeometry(s, { depth: D, bevelEnabled: true, bevelThickness: 0.13, bevelSize: 0.07, bevelSegments: 8, curveSegments: 40 });
+  bodyGeo.translate(0, 0, -D / 2);
+  const bodyB = brush(bodyGeo, M.paint);
+
+  // ── 문·트렁크 구역 ──
+  const DY0 = 0.335, DY1 = 1.06, ZI = 0.80, HZ = 0.96;
+  const doorsDef = [
+    ['Door_FL', -0.166, 1.0, -1], ['Door_FR', -0.166, 1.0, 1],
+    ['Door_RL', -0.98, -0.174, -1], ['Door_RR', -0.98, -0.174, 1]
+  ];
+  const TX0 = -2.66, TX1 = -1.80, TY0 = 0.82, TZ = 0.86;
+
+  let body = ev.evaluate(bodyB, zone(-0.985, 1.005, 0.33, 1.2, -1.2, 1.2, M.inner), SUBTRACTION);
+  body = ev.evaluate(body, zone(TX0, TX1 + 0.005, TY0 - 0.005, 1.3, -TZ - 0.005, TZ + 0.005, M.inner), SUBTRACTION);
+  body = ev.evaluate(body, zone(-2.40, -1.86, 0.50, 1.3, -0.78, 0.78, M.inner), SUBTRACTION);
+  toMesh(car, 'Body_Main', body);
+  add(car, 'Body_Underfloor', box(4.5, 0.04, 1.7), M.trim, 0, 0.21, 0);
+
+  // ── 캐빈 유리와 루프 ──
+  const cabinPath = (p) => {
+    p.moveTo(0.98, 0.86);
+    p.quadraticCurveTo(0.55, 1.12, 0.18, 1.36);
+    p.quadraticCurveTo(-0.30, 1.46, -0.75, 1.42);
+    p.quadraticCurveTo(-1.35, 1.25, -1.72, 0.92);
+    return p;
+  };
+  const g = cabinPath(new THREE.Shape()); g.lineTo(0.98, 0.86);
+  const GD = 1.24;
+  const cabGeo = () => { const c = new THREE.ExtrudeGeometry(g, { depth: GD, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.05, bevelSegments: 8, curveSegments: 40 }); c.translate(0, 0, -GD / 2); return c; };
+  const roofZone = () => zone(-1.1, 0.25, 1.345, 1.7, -1, 1, M.roof);
+  toMesh(car, 'Roof', ev.evaluate(brush(cabGeo(), M.roof), roofZone(), INTERSECTION));
+  let glass = ev.evaluate(brush(cabGeo(), M.glass), roofZone(), SUBTRACTION);
+  const doorGlass = {};
+  for (const [name, x0, x1, sd] of doorsDef) {
+    const zg = zone(x0, Math.min(x1, 0.8), 0.86, 1.345, sd > 0 ? 0.6 : -1.2, sd > 0 ? 1.2 : -0.6, M.glass);
+    doorGlass[name] = ev.evaluate(glass, zg, INTERSECTION);
+    glass = ev.evaluate(glass, zg, SUBTRACTION);
+  }
+  toMesh(car, 'Cabin_Glass', glass);
+  const dlo = cabinPath(new THREE.Path()).getPoints(24);
+  for (const sd of [1, -1]) {
+    const tag = sd > 0 ? 'R' : 'L';
+    const c = new THREE.CatmullRomCurve3(dlo.map(p => new THREE.Vector3(p.x, p.y, sd * 0.742)));
+    add(car, 'Trim_Window_' + tag, new THREE.TubeGeometry(c, 80, 0.01, 8, false), M.chrome);
+    add(car, 'Pillar_B_' + tag, box(0.07, 0.44, 0.012), M.gloss, -0.17, 1.12, sd * 0.744);
+  }
+
+  // ── 문 (힌지 = 앞 모서리, 세로축) ──
+  const parts = { doors: [], trunk: null };
+  for (const [name, x0, x1, sd] of doorsDef) {
+    const piv = new THREE.Group(); piv.name = name; piv.position.set(x1, 0, sd * HZ); car.add(piv);
+    const inner = new THREE.Group(); inner.position.set(-x1, 0, -sd * HZ); piv.add(inner);
+    const zb = zone(x0, x1, DY0, DY1, sd > 0 ? ZI : -1.2, sd > 0 ? 1.2 : -ZI, M.inner);
+    toMesh(inner, name + '_Panel', ev.evaluate(bodyB, zb, INTERSECTION));
+    toMesh(inner, name + '_Glass', doorGlass[name]).castShadow = false;
+    const hx = x0 < 0 && x1 < 0 ? -0.55 : 0.55;
+    add(inner, name + '_Handle', box(0.17, 0.026, 0.016), M.chrome, hx, 0.80, sd * 0.964);
+    add(inner, name + '_Armrest', box(x1 - x0 - 0.2, 0.06, 0.06), M.leather, (x0 + x1) / 2, 0.66, sd * (ZI - 0.03));
+    if (x1 > 0) {
+      add(inner, name + '_MirrorStem', box(0.1, 0.04, 0.12), M.gloss, 0.9, 0.97, sd * 0.95);
+      const mh = add(inner, name + '_MirrorHead', box(0.17, 0.11, 0.22), M.paint, 0.88, 1.02, sd * 1.02);
+      mh.rotation.y = -sd * 0.1;
+    }
+    piv.userData = { openable: true, axis: 'y', open: sd * 1.05, t: 0, target: 0 };
+    parts.doors.push(piv);
+  }
+
+  // ── 트렁크 (힌지 = 앞 모서리, 가로축) ──
+  const tp = new THREE.Group(); tp.name = 'Trunk_Lid'; tp.position.set(TX1, 0.96, 0); car.add(tp);
+  const ti = new THREE.Group(); ti.position.set(-TX1, -0.96, 0); tp.add(ti);
+  toMesh(ti, 'Trunk_Panel', ev.evaluate(bodyB, zone(TX0, TX1, TY0, 1.3, -TZ, TZ, M.inner), INTERSECTION));
+  add(ti, 'Trunk_Spoiler', box(0.04, 0.012, 1.2), M.gloss, -2.43, 0.995, 0);
+  tp.userData = { openable: true, axis: 'z', open: -1.15, t: 0, target: 0 };
+  parts.trunk = tp;
+  add(car, 'Trunk_Floor', box(0.54, 0.02, 1.5), M.carpet, -2.13, 0.51, 0);
+
+  // ── 실내 ──
+  add(car, 'Int_Carpet', box(1.98, 0.03, 1.6), M.carpet, 0.01, 0.345, 0);
+  add(car, 'Int_Dash', box(0.32, 0.24, 1.58), M.inner, 0.85, 0.74, 0);
+  add(car, 'Int_DashTop', box(0.36, 0.04, 1.58), M.leather, 0.83, 0.87, 0);
+  add(car, 'Int_Screen', box(0.02, 0.16, 0.9), M.screen, 0.72, 0.95, -0.12).rotation.z = 0.2;
+  add(car, 'Int_Console', box(0.95, 0.24, 0.22), M.inner, 0.2, 0.48, 0);
+  add(car, 'Int_ConsoleTop', box(0.9, 0.02, 0.2), M.gloss, 0.2, 0.61, 0);
+  const sw = new THREE.Group(); sw.name = 'Int_SteeringWheel'; sw.position.set(0.58, 0.84, -0.4); sw.rotation.z = -0.35; car.add(sw);
+  add(sw, 'Int_Wheel_Rim', new THREE.TorusGeometry(0.18, 0.022, 12, 48), M.leather).rotation.y = Math.PI / 2;
+  add(sw, 'Int_Wheel_Hub', new THREE.CylinderGeometry(0.06, 0.07, 0.06, 24), M.inner).rotation.z = Math.PI / 2;
+  add(sw, 'Int_Wheel_Spoke', box(0.02, 0.025, 0.34), M.inner);
+  const seat = (name, x, z, w, headH) => {
+    const grp = new THREE.Group(); grp.name = name; grp.position.set(x, 0, z); car.add(grp);
+    add(grp, name + '_Cushion', box(0.52, 0.13, w), M.leather, 0, 0.47, 0);
+    const back = add(grp, name + '_Back', box(0.13, 0.6, w), M.leather, -0.27, 0.8, 0); back.rotation.z = 0.18;
+    if (headH) for (const hz of (w > 1 ? [-0.48, 0, 0.48] : [0])) add(grp, name + '_Head', box(0.09, 0.15, 0.26), M.leather, -0.36, headH, hz);
+  };
+  seat('Int_Seat_FL', 0.2, -0.38, 0.5, 1.2);
+  seat('Int_Seat_FR', 0.2, 0.38, 0.5, 1.2);
+  seat('Int_Seat_Rear', -0.62, 0, 1.5, 1.17);
+
+  // ── 전면: 참고 이미지의 넓은 크레스트형 그릴과 두 줄 헤드램프 ──
+  // 중앙 그릴은 상단이 넓고 아래쪽으로 모이는 방패형 실루엣으로 구성한다.
+  const grilleShape = new THREE.Shape();
+  grilleShape.moveTo(-0.53, 0.64);
+  grilleShape.lineTo(0.53, 0.64);
+  grilleShape.lineTo(0.43, 0.39);
+  grilleShape.quadraticCurveTo(0, 0.27, -0.43, 0.39);
+  grilleShape.closePath();
+  const grilleMesh = add(car, 'Grille_Crest_Base',
+    new THREE.ShapeGeometry(grilleShape, 24), M.gloss, 2.548, 0, 0);
+  grilleMesh.rotation.y = Math.PI / 2;
+
+  // 다이아몬드 패턴: 중앙 그릴의 시각적 특징을 살리는 교차 크롬 라인
+  const grilleLines = [];
+  const zMin = -0.50, zMax = 0.50, yMin = 0.37, yMax = 0.62;
+  const step = 0.095;
+  for (let z = zMin - 0.25; z <= zMax + 0.25; z += step) {
+    grilleLines.push(
+      new THREE.Vector3(z, yMin, 0.006), new THREE.Vector3(Math.min(z + 0.30, zMax), yMax, 0.006),
+      new THREE.Vector3(z, yMax, 0.006), new THREE.Vector3(Math.min(z + 0.30, zMax), yMin, 0.006)
+    );
+  }
+  const grilleLineGeo = new THREE.BufferGeometry().setFromPoints(grilleLines);
+  const grilleLattice = new THREE.LineSegments(grilleLineGeo,
+    new THREE.LineBasicMaterial({ color: 0xbfc5ca }));
+  grilleLattice.name = 'Grille_Diamond_Lattice';
+  grilleLattice.position.set(2.56, 0, 0);
+  grilleLattice.rotation.y = Math.PI / 2;
+  car.add(grilleLattice);
+
+  // 그릴 외곽의 얇은 금속 테두리
+  const framePts = [
+    new THREE.Vector3(-0.54, 0.65, 0.012),
+    new THREE.Vector3(0.54, 0.65, 0.012),
+    new THREE.Vector3(0.44, 0.39, 0.012),
+    new THREE.Vector3(0, 0.28, 0.012),
+    new THREE.Vector3(-0.44, 0.39, 0.012),
+    new THREE.Vector3(-0.54, 0.65, 0.012)
+  ];
+  const grilleFrame = new THREE.Line(new THREE.BufferGeometry().setFromPoints(framePts),
+    new THREE.LineBasicMaterial({ color: 0xd7dadd }));
+  grilleFrame.name = 'Grille_Chrome_Frame';
+  grilleFrame.position.x = 2.565;
+  grilleFrame.rotation.y = Math.PI / 2;
+  car.add(grilleFrame);
+
+  // 범퍼 하단의 넓은 검은 흡기구와 좌우 세로형 에어커튼
+  add(car, 'Intake_Lower', box(0.045, 0.105, 1.34), M.gloss, 2.505, 0.315, 0);
+  for (const sd of [1, -1]) {
+    const vent = add(car, 'Bumper_AirCurtain_' + (sd > 0 ? 'R' : 'L'),
+      box(0.055, 0.18, 0.075), M.gloss, 2.46, 0.36, sd * 0.77);
+    vent.rotation.x = sd * 0.12;
+  }
+
+  // 얇고 긴 쿼드 램프: 위·아래 두 줄의 LED
+  for (const sd of [1, -1]) {
+    const tag = sd > 0 ? 'R' : 'L';
+    const housing = add(car, 'HeadLamp_Housing_' + tag,
+      box(0.045, 0.105, 0.48), M.gloss, 2.485, 0.675, sd * 0.78);
+    housing.rotation.y = sd * 0.18;
+    const upper = add(car, 'HeadLamp_Upper_' + tag,
+      box(0.052, 0.022, 0.46), M.head, 2.515, 0.704, sd * 0.78);
+    upper.rotation.y = sd * 0.18;
+    const lower = add(car, 'HeadLamp_Lower_' + tag,
+      box(0.052, 0.018, 0.43), M.head, 2.515, 0.651, sd * 0.78);
+    lower.rotation.y = sd * 0.18;
+  }
+
+  // 후드 위의 은은한 양쪽 캐릭터 라인
+  for (const sd of [1, -1]) {
+    const hoodLine = new THREE.Mesh(
+      new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(2.30, 0.775, sd * 0.18),
+        new THREE.Vector3(1.78, 0.865, sd * 0.34),
+        new THREE.Vector3(1.15, 0.895, sd * 0.48)
+      ]),
+      new THREE.LineBasicMaterial({ color: 0xc9c9c6, transparent: true, opacity: 0.72 })
+    );
+    hoodLine.name = 'Hood_Character_Line_' + (sd > 0 ? 'R' : 'L');
+    car.add(hoodLine);
+  }
+
+  // 앞 펜더의 작은 수평 장식 슬롯
+  for (const sd of [1, -1]) {
+    for (let i = 0; i < 3; i++) {
+      add(car, 'Front_Fender_Vent_' + (sd > 0 ? 'R_' : 'L_') + i,
+        box(0.018, 0.018, 0.18), i === 0 ? M.chrome : M.gloss,
+        1.20 - i * 0.01, 0.66 - i * 0.055, sd * 0.91);
+    }
+  }
+
+  // ── 후면 ──
+  for (const sd of [1, -1]) {
+    const tag = sd > 0 ? 'R' : 'L';
+    const tl = add(car, 'TailLamp_' + tag, box(0.03, 0.045, 0.48), M.tail, -2.525, 0.77, sd * 0.6); tl.rotation.y = -sd * 0.22;
+    add(car, 'Reflector_' + tag, box(0.02, 0.025, 0.2), M.tail, -2.49, 0.36, sd * 0.68);
+    add(car, 'Exhaust_' + tag, box(0.03, 0.06, 0.22), M.chrome, -2.48, 0.28, sd * 0.52);
+  }
+  add(car, 'Trim_Trunk', box(0.02, 0.016, 0.7), M.chrome, -2.53, 0.70, 0);
+  for (const sd of [1, -1]) add(car, 'Trim_Sill_' + (sd > 0 ? 'R' : 'L'), box(2.0, 0.026, 0.018), M.chrome, 0.04, 0.305, sd * 0.962);
+
+  // ── 바퀴 ──
+  const tireProfile = [[0.26, -0.11], [0.31, -0.122], [0.343, -0.112], [0.352, -0.06], [0.352, 0.06], [0.343, 0.112], [0.31, 0.122], [0.26, 0.11]].map(([r, h]) => new THREE.Vector2(r, h));
+  const tireGeo = new THREE.LatheGeometry(tireProfile, 72); tireGeo.rotateX(Math.PI / 2);
+  const cyl = (r, h, seg = 48) => { const c = new THREE.CylinderGeometry(r, r, h, seg); c.rotateX(Math.PI / 2); return c; };
+  const spokeGeo = new THREE.CylinderGeometry(0.011, 0.017, 0.2, 10); spokeGeo.rotateZ(Math.PI / 2); spokeGeo.translate(0.15, 0, 0);
+  const wheels = [];
+  for (const [name, x, sd] of [['Wheel_FL', FA, -1], ['Wheel_FR', FA, 1], ['Wheel_RL', RA, -1], ['Wheel_RR', RA, 1]]) {
+    const w = new THREE.Group(); w.name = name; w.position.set(x, AY, sd * 0.82); car.add(w);
+    const spin = new THREE.Group(); spin.name = name + '_Spin'; w.add(spin); wheels.push(spin);
+    add(spin, name + '_Tire', tireGeo, M.tire);
+    for (const gz of [-0.06, 0, 0.06]) add(spin, name + '_Tread', new THREE.TorusGeometry(0.353, 0.004, 6, 72), M.trim, 0, 0, gz);
+    add(spin, name + '_Barrel', cyl(0.262, 0.2), M.trim);
+    add(spin, name + '_Rotor', cyl(0.19, 0.02), M.rotor, 0, 0, sd * 0.03);
+    add(spin, name + '_Lip', new THREE.TorusGeometry(0.262, 0.012, 10, 72), M.rim, 0, 0, sd * 0.1).castShadow = false;
+    for (let k = 0; k < 14; k++) {
+      const sp = add(spin, `${name}_Spoke_${k}`, spokeGeo, M.rim, 0, 0, sd * 0.098);
+      sp.rotation.z = k * Math.PI / 7 + (k % 2 ? 0.045 : -0.045);
+    }
+    add(spin, name + '_Hub', cyl(0.06, 0.04, 32), M.gloss, 0, 0, sd * 0.1);
+    for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5; add(spin, name + '_Lug_' + k, cyl(0.009, 0.02, 12), M.chrome, Math.cos(a) * 0.04, Math.sin(a) * 0.04, sd * 0.118); }
+    add(w, name + '_Caliper', box(0.09, 0.15, 0.05), M.caliper, -0.12 * Math.sign(x), 0.13, sd * 0.06);
+  }
+  return { car, M, wheels, parts };
+}
+
+{
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+// 쇼룸 조명: 천장 스트립 + 측면 소프트박스를 환경맵으로 굽기
+{
+  const env = new THREE.Scene();
+  env.add(new THREE.Mesh(new THREE.BoxGeometry(30, 14, 30), new THREE.MeshBasicMaterial({ color: 0x1c1e22, side: THREE.BackSide })));
+  const panel = (w, d, x, y, z, rx, ry, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); env.add(m); };
+  for (const z of [-3.2, 0, 3.2]) panel(18, 1.1, 0, 6.8, z, Math.PI / 2, 0, 4.5);
+  panel(10, 3, 0, 2.5, 14.8, 0, 0, 2.2); panel(10, 3, 0, 2.5, -14.8, 0, 0, 1.6);
+  panel(8, 3, 14.8, 2.5, 0, 0, Math.PI / 2, 2.6); panel(8, 3, -14.8, 2.5, 0, 0, Math.PI / 2, 1.4);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshBasicMaterial({ color: 0x0e0f11 })); fl.rotation.x = -Math.PI / 2; fl.position.y = -0.01; env.add(fl);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(env, 0.02).texture;
+}
+const BG = 0x16181b;
+scene.background = new THREE.Color(BG); scene.fog = new THREE.Fog(BG, 11, 24);
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.6, 0); controls.enableDamping = true;
+controls.minDistance = 4; controls.maxDistance = 14; controls.maxPolarAngle = Math.PI * 0.49;
+controls.autoRotate = true; controls.autoRotateSpeed = 0.6;
+
+const { car, M, wheels, parts } = buildCar(THREE, CSG);
+scene.add(car);
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(4, 8, 5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 });
+scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x444444, 0.35));
+const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.MeshStandardMaterial({ color: 0x1b1d20, roughness: 0.32, metalness: 0.2 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+{ // 바닥 접지 그림자
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  const gr = x.createRadialGradient(128, 128, 10, 128, 128, 128); gr.addColorStop(0, 'rgba(0,0,0,.85)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
+  const ao = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 2.9), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  ao.rotation.x = -Math.PI / 2; ao.position.y = 0.003; scene.add(ao);
+}
+const ring = new THREE.Mesh(new THREE.RingGeometry(3.4, 3.43, 128), new THREE.MeshBasicMaterial({ color: 0x8ccaf7, transparent: true, opacity: 0.25 }));
+ring.rotation.x = -Math.PI / 2; ring.position.y = 0.002; scene.add(ring);
+
+const paints = [
+  ['플래티넘 실버', 0x9aa1a9], ['미드나잇 블루', 0x1f2b3b], ['오닉스 블랙', 0x0d0e10],
+  ['펄 화이트', 0xe9e7e2], ['딥 버건디', 0x4a1420], ['포레스트 그레이', 0x3a4440]
+];
+const sw = document.getElementById('swatches'), pname = document.getElementById('pname');
+sw.innerHTML = paints.map(([n, c], i) => `<button class="sw" data-i="${i}" aria-label="${n}" aria-pressed="${i === 0}"><span style="background:#${c.toString(16).padStart(6, '0')}"></span></button>`).join('');
+pname.textContent = paints[0][0];
+sw.addEventListener('click', e => {
+  const b = e.target.closest('.sw'); if (!b) return;
+  const [n, c] = paints[+b.dataset.i];
+  M.paint.color.setHex(c); pname.textContent = n;
+  sw.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+
+const views = { '앞': [6.4, 1.8, -4.6], '옆': [0.2, 1.3, -8.2], '뒤': [-6.2, 2.2, -4.4], '위': [0.1, 9, 0.6] };
+const vEl = document.getElementById('views');
+vEl.innerHTML = Object.keys(views).map(k => `<button class="tg" data-v="${k}" aria-pressed="false">${k}</button>`).join('');
+let fly = null;
+vEl.addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'); if (!b) return;
+  fly = { from: camera.position.clone(), to: new THREE.Vector3(...views[b.dataset.v]), t: 0 };
+  setRot(false);
+});
+
+const tog = (id, fn) => { const b = document.getElementById(id); b.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); fn(on); }); return b; };
+tog('tLamp', on => { M.head.emissiveIntensity = on ? 3 : 0; });
+// 문·트렁크 열고 닫기
+const openBtns = document.getElementById('opens');
+const groups = { front: parts.doors.filter(d => d.name.startsWith('Door_F')), rear: parts.doors.filter(d => d.name.startsWith('Door_R')), trunk: [parts.trunk] };
+const syncBtns = () => openBtns.querySelectorAll('[data-o]:not([data-o=close])').forEach(b => b.setAttribute('aria-pressed', groups[b.dataset.o].every(p => p.userData.target === 1)));
+openBtns.addEventListener('click', e => {
+  const b = e.target.closest('[data-o]'); if (!b) return;
+  if (b.dataset.o === 'close') { [...parts.doors, parts.trunk].forEach(p => p.userData.target = 0); }
+  else { const g = groups[b.dataset.o]; const open = !g.every(p => p.userData.target === 1); g.forEach(p => p.userData.target = open ? 1 : 0); }
+  syncBtns();
+});
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
+renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  for (const hit of ray.intersectObject(car, true)) {
+    let o = hit.object; while (o && !o.userData.openable) o = o.parent;
+    if (o) { o.userData.target = o.userData.target ? 0 : 1; syncBtns(); break; }
+    if (hit.object.material !== M.glass) break;
+  }
+});
+renderer.domElement.addEventListener('pointermove', e => {
+  if (e.buttons) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const h = ray.intersectObject(car, true).find(x => x.object.material !== M.glass);
+  let o = h?.object; while (o && !o.userData.openable) o = o.parent;
+  renderer.domElement.style.cursor = o ? 'pointer' : 'grab';
+});
+let spinning = false; tog('tSpin', on => { spinning = on; });
+const rotBtn = tog('tRot', on => { controls.autoRotate = on; });
+const setRot = on => { controls.autoRotate = on; rotBtn.setAttribute('aria-pressed', on); };
+
+const specs = [['전장', '5,030', 'mm'], ['전폭', '1,920', 'mm'], ['전고', '1,470', 'mm'], ['휠베이스', '3,010', 'mm'], ['타이어', '245/45 R19', ''], ['메시', '', ''], ['개폐 부품', '5', '개(문 4, 트렁크)']];
+let tris = 0; car.traverse(o => { if (o.isMesh) { const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } });
+specs[5][1] = Math.round(tris).toLocaleString('ko-KR'); specs[5][2] = '삼각형';
+document.getElementById('specs').innerHTML = specs.map(([k, v, u]) => `<div class="spec"><dt>${k}</dt><dd>${v} <small>${u}</small></dd></div>`).join('');
+
+camera.position.set(...views['앞']);
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.35, 0.3, 2.4); composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const resize = () => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+const ro = new ResizeObserver(resize); ro.observe(stage); resize();
+document.getElementById('load').remove();
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (spinning) wheels.forEach(w => { w.rotation.z -= dt * 9; });
+  if (fly) { fly.t = Math.min(1, fly.t + dt * 1.4); const k = 1 - (1 - fly.t) ** 3; camera.position.lerpVectors(fly.from, fly.to, k); if (fly.t === 1) fly = null; }
+  for (const p of [...parts.doors, parts.trunk]) {
+    const u = p.userData; if (u.t === u.target) continue;
+    u.t = u.target > u.t ? Math.min(u.target, u.t + dt * 1.3) : Math.max(u.target, u.t - dt * 1.3);
+    const k = u.t < .5 ? 2 * u.t * u.t : 1 - (-2 * u.t + 2) ** 2 / 2;
+    p.rotation[u.axis] = u.open * k;
+  }
+  controls.update(); composer.render();
+});
+}
+</script>
+</body>
+</html>
