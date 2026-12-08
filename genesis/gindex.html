@@ -3,210 +3,292 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Genesis G80 3D 프로젝트 목록</title>
+<meta name="theme-color" content="#07152f">
+<title>3D 프로젝트 & Python 게임 | 여주대학교 AI소프트웨어과</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500&family=Noto+Sans+KR:wght@200;300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #050a1c;
-    --card: #0a1330;
-    --line: #19265c;
-    --text: #e8edff;
-    --sub: #8c9acb;
-    --accent: #4f7bff;
-    --accent-soft: rgba(79,123,255,.13);
-    --latin: "Montserrat", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
-    --kr: "Noto Sans KR", "Pretendard", "Malgun Gothic", system-ui, sans-serif;
-  }
-  @media (prefers-color-scheme: light) {
-    :root {
-      --bg: #eaeefb;
-      --card: #f6f8ff;
-      --line: #c9d3f2;
-      --text: #0c1433;
-      --sub: #55608a;
-      --accent: #2748c9;
-      --accent-soft: rgba(39,72,201,.08);
-    }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: var(--kr);
-    font-weight: 300;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-  }
-
-  /* ── Hero: Two Lines motif ── */
-  header {
-    position: relative;
-    overflow: hidden;
-    text-align: center;
-    padding: 80px 20px 52px;
-    border-bottom: 1px solid var(--line);
-    background:
-      radial-gradient(ellipse 60% 90% at 50% 0%, var(--accent-soft), transparent 70%),
-      var(--bg);
-  }
-  .lines {
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-    width: min(1100px, 130%);
-    height: 140px;
-    transform: translateX(-50%);
-    pointer-events: none;
-  }
-  .lines path {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1.2;
-    stroke-linecap: round;
-    stroke-dasharray: 1600;
-    stroke-dashoffset: 1600;
-    animation: draw 2.2s cubic-bezier(.6,.1,.2,1) .2s forwards;
-  }
-  .lines path + path { animation-delay: .45s; opacity: .7; }
-  @keyframes draw { to { stroke-dashoffset: 0; } }
-
-  .brand {
-    margin: 0;
-    font-family: var(--latin);
-    font-weight: 300;
-    font-size: clamp(.85rem, 1.8vw, 1rem);
-    letter-spacing: .7em;
-    padding-left: .7em;
-    color: var(--accent);
-  }
-  header h1 {
-    position: relative;
-    margin: 12px 0 16px;
-    font-family: var(--latin);
-    font-weight: 200;
-    font-size: clamp(2.4rem, 7vw, 4.4rem);
-    letter-spacing: .16em;
-    padding-left: .16em;
-    line-height: 1.05;
-  }
-  header p.sub {
-    position: relative;
-    margin: 0 auto;
-    max-width: 38em;
-    color: var(--sub);
-    font-size: .92rem;
-    letter-spacing: .02em;
-    padding-bottom: 34px;
-  }
-
-  /* ── Cards (compact) ── */
-  main {
-    max-width: 960px;
-    margin: 44px auto 80px;
-    padding: 0 24px;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 1px;
-    background: var(--line);
-    border: 1px solid var(--line);
-  }
-  a.card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 20px 18px 26px;
-    background: var(--card);
-    color: inherit;
-    text-decoration: none;
-    transition: background .3s;
-  }
-  a.card::before,
-  a.card::after {
-    content: "";
-    position: absolute;
-    left: 18px;
-    height: 1px;
-    width: 0;
-    background: var(--accent);
-    transition: width .45s cubic-bezier(.6,.1,.2,1);
-  }
-  a.card::before { bottom: 14px; }
-  a.card::after  { bottom: 10px; transition-delay: .06s; }
-  a.card:hover,
-  a.card:focus-visible { background: var(--accent-soft); outline: none; }
-  a.card:hover::before, a.card:hover::after,
-  a.card:focus-visible::before, a.card:focus-visible::after { width: calc(100% - 36px); }
-  a.card:focus-visible { box-shadow: inset 0 0 0 1px var(--accent); }
-
-  .card .name {
-    font-family: var(--latin);
-    font-size: 1.2rem;
-    font-weight: 300;
-    letter-spacing: .1em;
-    color: var(--text);
-  }
-  .card .path {
-    font-family: var(--latin);
-    font-size: .72rem;
-    font-weight: 300;
-    letter-spacing: .06em;
-    color: var(--sub);
-  }
-  footer {
-    text-align: center;
-    color: var(--sub);
-    font-family: var(--latin);
-    font-size: .74rem;
-    font-weight: 300;
-    letter-spacing: .12em;
-    padding: 0 20px 48px;
-  }
-
-  @media (max-width: 520px) {
-    header { padding-top: 60px; }
-    .brand { letter-spacing: .5em; padding-left: .5em; }
-    main { grid-template-columns: repeat(2, 1fr); padding: 0 16px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .lines path { animation: none; stroke-dashoffset: 0; }
-    a.card, a.card::before, a.card::after { transition: none; }
-  }
+:root {
+  --bg: #07152f;
+  --surface: #0c2042;
+  --surface-2: #102951;
+  --line: rgba(145,180,230,.18);
+  --text: #f3f7ff;
+  --muted: #a9bad5;
+  --blue: #65a5ff;
+  --cyan: #55d5e8;
+  --shadow: 0 16px 42px rgba(0,0,0,.22);
+  --font: "Inter","Noto Sans KR",sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; min-height: 100vh; color: var(--text);
+  font-family: var(--font); line-height: 1.65;
+  background:
+    radial-gradient(ellipse at 50% -15%, rgba(50,119,220,.26), transparent 55%),
+    linear-gradient(180deg,#07152f 0%,#091a36 52%,#07152f 100%);
+}
+a { color: inherit; }
+.site-header {
+  padding: 22px max(22px,calc((100% - 1180px)/2));
+  border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  background: rgba(5,17,39,.62); backdrop-filter: blur(12px);
+}
+.logo { font-weight: 700; letter-spacing: .04em; }
+.logo span { color: var(--cyan); }
+.nav { display:flex; gap:22px; flex-wrap:wrap; }
+.nav a { color:var(--muted); text-decoration:none; font-size:.9rem; }
+.nav a:hover { color:var(--text); }
+.hero {
+  position:relative; overflow:hidden; text-align:center;
+  padding:76px 20px 66px; border-bottom:1px solid var(--line);
+}
+.hero:before,.hero:after {
+  content:""; position:absolute; width:440px; height:440px; border-radius:50%;
+  border:1px solid rgba(101,165,255,.12); left:50%; top:50%;
+  transform:translate(-50%,-42%); pointer-events:none;
+}
+.hero:after { width:590px;height:590px;border-color:rgba(85,213,232,.08); }
+.eyebrow {
+  position:relative; color:var(--cyan); font-size:.78rem; font-weight:600;
+  letter-spacing:.22em; text-transform:uppercase;
+}
+h1 { position:relative; margin:12px 0 12px; font-size:clamp(2.2rem,6vw,4.3rem); line-height:1.15; letter-spacing:-.045em; }
+.hero p { position:relative; max-width:680px; margin:0 auto; color:var(--muted); }
+main { width:min(1120px,calc(100% - 40px)); margin:0 auto; padding:46px 0 70px; }
+.section { margin:0 0 54px; scroll-margin-top:24px; }
+.section-head { display:flex; align-items:end; justify-content:space-between; gap:16px; margin-bottom:20px; }
+.section-kicker { color:var(--cyan); font-size:.72rem; font-weight:700; letter-spacing:.18em; }
+h2 { margin:4px 0 0; font-size:clamp(1.45rem,3vw,2rem); letter-spacing:-.025em; }
+.section-desc { margin:5px 0 0; color:var(--muted); font-size:.92rem; }
+.count { color:var(--muted); font-size:.82rem; white-space:nowrap; }
+.grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(205px,1fr)); gap:14px;
+}
+.card {
+  min-height:126px; position:relative; display:flex; flex-direction:column;
+  justify-content:space-between; gap:12px; padding:20px;
+  border:1px solid var(--line); border-radius:15px;
+  background:linear-gradient(145deg,rgba(18,45,83,.96),rgba(10,30,61,.96));
+  text-decoration:none; box-shadow:0 5px 18px rgba(0,0,0,.10);
+  transition:transform .22s ease,border-color .22s ease,background .22s ease,box-shadow .22s ease;
+  overflow:hidden;
+}
+.card:before {
+  content:""; position:absolute; inset:0 auto 0 0; width:3px;
+  background:linear-gradient(180deg,var(--blue),var(--cyan)); opacity:.75;
+}
+.card:hover,.card:focus-visible {
+  transform:translateY(-4px); border-color:rgba(101,165,255,.72);
+  background:linear-gradient(145deg,#163967,#0d2a51);
+  box-shadow:var(--shadow); outline:none;
+}
+.card-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.card-icon {
+  display:grid; place-items:center; width:34px;height:34px;border-radius:10px;
+  color:var(--cyan); background:rgba(85,213,232,.10); font-size:1rem;
+}
+.arrow { color:var(--blue); font-size:1.15rem; }
+.name { font-size:1.08rem; font-weight:600; letter-spacing:.01em; overflow-wrap:anywhere; }
+.path { color:var(--muted); font-size:.76rem; overflow-wrap:anywhere; }
+.empty {
+  padding:24px; border:1px dashed var(--line); border-radius:14px;
+  color:var(--muted); background:rgba(12,32,66,.5); font-size:.9rem;
+}
+.status { color:var(--muted); font-size:.82rem; margin-top:12px; min-height:1.4em; }
+footer { padding:25px 20px 38px; text-align:center; color:#8398b9; border-top:1px solid var(--line); font-size:.78rem; }
+@media(max-width:620px) {
+  .site-header { align-items:flex-start; flex-direction:column; }
+  .nav { gap:15px; }
+  .hero { padding:60px 20px 52px; }
+  main { width:calc(100% - 30px); padding-top:34px; }
+  .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .card { min-height:118px; padding:15px 13px; }
+  .name { font-size:.96rem; }
+  .path { font-size:.68rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*:before,*:after { scroll-behavior:auto!important; transition:none!important; }
+}
 </style>
 </head>
 <body>
-
-<header>
-  <p class="brand">GENESIS</p>
-  <h1>G80 3D</h1>
-  <p class="sub">작성자 폴더별 작품 목록입니다. 카드를 선택하면 해당 페이지로 이동합니다.</p>
-  <svg class="lines" viewBox="0 0 1100 140" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 110 C 260 110, 360 64, 550 64 S 840 110, 1100 110"/>
-    <path d="M0 124 C 260 124, 360 78, 550 78 S 840 124, 1100 124"/>
-  </svg>
+<header class="site-header">
+  <div class="logo">YIT <span>·</span> AI SOFTWARE</div>
+  <nav class="nav" aria-label="주요 메뉴">
+    <a href="#g80">Genesis G80</a>
+    <a href="#pygame">Python 게임</a>
+  </nav>
 </header>
 
-<main id="grid">
-  <a class="card" href="ceh/index.html"><span class="name">ceh</span><span class="path">genesis/ceh/</span></a>
-  <a class="card" href="jeonjh/index.html"><span class="name">jeonjh</span><span class="path">genesis/jeonjh/</span></a>
-  <a class="card" href="jhj/index.html"><span class="name">jhj</span><span class="path">genesis/jhj/</span></a>
-  <a class="card" href="jjh/index.html"><span class="name">jjh</span><span class="path">genesis/jjh/</span></a>
-  <a class="card" href="kjh/index.html"><span class="name">kjh</span><span class="path">genesis/kjh/</span></a>
-  <a class="card" href="kjs/index.html"><span class="name">kjs</span><span class="path">genesis/kjs/</span></a>
-  <a class="card" href="kmh/index.html"><span class="name">kmh</span><span class="path">genesis/kmh/</span></a>
-  <a class="card" href="lwj/index.html"><span class="name">ljw</span><span class="path">genesis/ljw/</span></a>
-  <a class="card" href="rhh/index.html"><span class="name">rhh</span><span class="path">genesis/rhh/</span></a>
-  <a class="card" href="rth/index.html"><span class="name">rth</span><span class="path">genesis/rth/</span></a>
-  <a class="card" href="sde/index.html"><span class="name">sde</span><span class="path">genesis/sde/</span></a>
-  <a class="card" href="yjh/index.html"><span class="name">yjh</span><span class="path">genesis/yjh/</span></a>
+<section class="hero">
+  <div class="eyebrow">YEOJU INSTITUTE OF TECHNOLOGY</div>
+  <h1>3D PROJECT<br>&amp; PYTHON GAME</h1>
+  <p>학생 프로젝트와 인터랙티브 콘텐츠를 브라우저에서 체험하세요.</p>
+</section>
+
+<main>
+  <section class="section" id="g80">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">GENESIS PROJECT</div>
+        <h2>Genesis G80 3D</h2>
+        <p class="section-desc">작성자 폴더별 3D 프로젝트 목록. 카드를 선택하면 해당 페이지로 이동한다.</p>
+      </div>
+      <div class="count">12 PROJECTS</div>
+    </div>
+    <div class="grid" id="g80-grid">
+      <a class="card" href="ceh/index.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">ceh</span><span class="path">genesis/ceh/</span></a>
+      <a class="card" href="jeonjh/index.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">jeonjh</span><span class="path">genesis/jeonjh/</span></a>
+      <a class="card" href="jhj/index.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">jhj</span><span class="path">genesis/jhj/</span></a>
+      <a class="card" href="jjh/index.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">jjh</span><span class="path">genesis/jjh/</span></a>
+      <a class="card" href="kjh/index.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">kjh</span><span class="path">genesis/kjh/</span></a>
+      <a class="card" href="kjs/index.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">kjs</span><span class="path">genesis/kjs/</span></a>
+      <a class="card" href="kmh/index.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">kmh</span><span class="path">genesis/kmh/</span></a>
+      <a class="card" href="lwj/index.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">ljw</span><span class="path">genesis/ljw/</span></a>
+      <a class="card" href="rhh/index.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">rhh</span><span class="path">genesis/rhh/</span></a>
+      <a class="card" href="rth/index.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">rth</span><span class="path">genesis/rth/</span></a>
+      <a class="card" href="sde/index.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">sde</span><span class="path">genesis/sde/</span></a>
+      <a class="card" href="yjh/index.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">yjh</span><span class="path">genesis/yjh/</span></a>
+    </div>
+  </section>
+
+  <section class="section" id="pygame">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">INTERACTIVE LEARNING</div>
+        <h2>Python Game</h2>
+        <p class="section-desc">Genesis 폴더의 각 디렉토리에서 pygame*.html 파일을 찾아 실행한다.</p>
+      </div>
+      <div class="count" id="game-count">검색 중…</div>
+    </div>
+    <div class="grid" id="game-grid" aria-live="polite">
+      <div class="empty">게임 HTML 파일을 검색하고 있다…</div>
+    </div>
+    <p class="status" id="scan-status">하위 디렉토리의 웹 서버 디렉토리 목록을 확인하고 있다.</p>
+  </section>
 </main>
 
-<footer>© Genesis G80 3D Project · AI소프트웨어과</footer>
+<footer>© YIT AI Software · Genesis 3D &amp; Python Game Projects</footer>
 
+<script>
+/*
+ * 각 작성자 폴더(genesis/ceh, genesis/yjh 등) 아래의 모든 하위 폴더를
+ * 재귀적으로 탐색해 pygame*.html 파일을 카드 링크로 등록한다.
+ *
+ * 디렉토리 목록(index of)이 서버에서 비활성화되어 있으면 브라우저만으로
+ * 하위 파일명을 알아낼 수 없으므로, 서버의 디렉토리 목록 허용 또는
+ * 별도 manifest.json이 필요하다.
+ */
+const authorDirs = ['ceh','jeonjh','jhj','jjh','kjh','kjs','kmh','lwj','rhh','rth','sde','yjh'];
+const gameGrid = document.getElementById('game-grid');
+const gameCount = document.getElementById('game-count');
+const scanStatus = document.getElementById('scan-status');
+
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, ch => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[ch]);
+}
+
+function normalizePath(path) {
+  const parts = [];
+  for (const part of path.split('/')) {
+    if (!part || part === '.') continue;
+    if (part === '..') parts.pop();
+    else parts.push(part);
+  }
+  return parts.join('/');
+}
+
+async function fetchDirectory(relativeDir) {
+  const url = './' + relativeDir.split('/').map(encodeURIComponent).join('/') + '/';
+  const response = await fetch(url, {cache:'no-store'});
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const source = await response.text();
+  const doc = new DOMParser().parseFromString(source, 'text/html');
+  return [...doc.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).filter(Boolean);
+}
+
+async function scanRecursively(rootDir) {
+  const found = [];
+  const visited = new Set();
+
+  async function visit(relativeDir) {
+    const normalizedDir = normalizePath(relativeDir);
+    if (visited.has(normalizedDir)) return;
+    visited.add(normalizedDir);
+
+    let links;
+    try {
+      links = await fetchDirectory(normalizedDir);
+    } catch (_) {
+      return;
+    }
+
+    for (const href of links) {
+      if (/^(?:[a-z]+:|\/\/|#|\?)/i.test(href)) continue;
+
+      let decoded;
+      try { decoded = decodeURIComponent(href); }
+      catch (_) { decoded = href; }
+
+      // 디렉토리 목록의 상위 이동 링크 및 현재 디렉토리 링크는 제외한다.
+      if (decoded === '../' || decoded === './' || decoded.startsWith('/')) continue;
+
+      const isDirectory = decoded.endsWith('/');
+      const leaf = decoded.replace(/\/$/, '').split('/').pop();
+      if (!leaf) continue;
+
+      const childPath = normalizePath(normalizedDir + '/' + decoded);
+      // 작성자 폴더 밖으로 나가는 경로는 탐색하지 않는다.
+      if (childPath !== rootDir && !childPath.startsWith(rootDir + '/')) continue;
+
+      if (isDirectory) {
+        await visit(childPath);
+      } else if (/^pygame.*\.html$/i.test(leaf)) {
+        found.push({
+          dir: normalizedDir,
+          file: leaf,
+          href: './' + childPath.split('/').map(encodeURIComponent).join('/')
+        });
+      }
+    }
+  }
+
+  await visit(rootDir);
+  return found;
+}
+
+async function loadGames() {
+  gameGrid.innerHTML = '<div class="empty">작성자 폴더와 하위 폴더를 검색하고 있다…</div>';
+  const results = await Promise.all(authorDirs.map(scanRecursively));
+  const games = results.flat().sort((a,b) =>
+    a.dir.localeCompare(b.dir,'ko') || a.file.localeCompare(b.file,'ko'));
+
+  gameGrid.innerHTML = '';
+  if (games.length) {
+    for (const game of games) {
+      const a = document.createElement('a');
+      a.className = 'card';
+      a.href = game.href;
+      a.innerHTML = `<div class="card-top"><span class="card-icon">▶</span><span class="arrow">↗</span></div>
+        <span class="name">${escapeHtml(game.file.replace(/\.html$/i,''))}</span>
+        <span class="path">${escapeHtml(game.dir + '/' + game.file)}</span>`;
+      gameGrid.appendChild(a);
+    }
+    gameCount.textContent = `${games.length} GAMES`;
+    scanStatus.textContent = `${authorDirs.length}개 작성자 폴더와 모든 하위 폴더에서 ${games.length}개 게임 페이지를 찾았다.`;
+  } else {
+    gameGrid.innerHTML = '<div class="empty">pygame*.html 파일을 찾지 못했다. 웹 서버에서 디렉토리 목록이 비활성화되어 있다면 하위 폴더를 자동으로 검색할 수 없다. 이 경우 파일 목록(manifest.json)을 사용하도록 구성해야 한다.</div>';
+    gameCount.textContent = '0 GAMES';
+    scanStatus.textContent = '검색 대상 작성자 폴더: ' + authorDirs.join(', ');
+  }
+}
+loadGames();
+</script>
 </body>
 </html>
