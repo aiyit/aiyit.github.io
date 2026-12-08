@@ -7,7 +7,7 @@
 <div><button id="now">현재 시각</button><button id="play">▶ 시간 흐름</button><button id="stop">⏸ 정지</button></div>
 <p>시간 흐름 속도 <input id="speed" type="range" min="1" max="2000" value="120"><span id="speedLabel">120배</span></p>
 <p>별자리 <select id="target"></select> <button id="goto">찾아보기</button></p>
-<p><label><input type="checkbox" id="lines" checked>별자리 선</label><label><input type="checkbox" id="names" checked>이름</label><label><input type="checkbox" id="mw" checked>은하수</label><label><input type="checkbox" id="pl" checked>행성</label></p>
+<p><label><input type="checkbox" id="lines" checked>별자리 선</label><label><input type="checkbox" id="names" checked>이름</label><label><input type="checkbox" id="mw" checked>은하수</label><label><input type="checkbox" id="pl" checked>행성</label><label><input type="checkbox" id="met" checked>유성우</label></p>
 <button id="scope">🔭 망원경 관측 [E]</button><button id="lookScope">망원경 쪽 보기</button><button id="reset">전체 하늘</button>
 <p id="info"></p>
 <p>마우스 드래그: 시선 회전(망원경 관측 중엔 망원경 이동) · 휠: 확대/축소(망원경: 시야각)<br>더블클릭: 시점 초기화 · VR: 컨트롤러 조준 후 트리거</p>
@@ -51,9 +51,9 @@ if(alt<0.0){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vCol=vec3(0.);vA=0.;vS
 float air=1.0/(alt+0.06);float ext=exp(-0.09*(air-1.0));float vis,b,a,sz;
 if(uDeep>0.5){vis=clamp(uLimit-aMag+0.6,0.,1.);b=clamp((6.8-aMag)/8.3,0.,1.);a=(0.38+0.9*sqrt(b))*pow(10.,-0.14*max(aMag-6.8,0.))*vis;sz=(2.4+9.0*pow(b,1.15))*(0.8+0.2*vis);}
 else{vis=clamp((uLimit+0.9-aMag)/1.1,0.,1.);b=clamp((7.0-aMag)/8.4,0.,1.);a=(0.30+0.95*pow(b,0.45))*pow(10.,-0.36*max(aMag-(uLimit-0.8),0.))*vis;sz=(2.3+8.5*pow(b,1.5))*(0.75+0.25*vis);}
-float k=(0.10+0.55*clamp(0.35-alt,0.,0.35))*(1.0+0.7*(1.0-clamp(b*4.,0.,1.)));
+float k=(0.17+0.6*clamp(0.35-alt,0.,0.35))*(1.0+0.8*(1.0-clamp(b*4.,0.,1.)));
 float tw=max(1.0+k*(0.65*sin(uTime*(2.5+aSeed*6.0)+aSeed*50.0)+0.35*sin(uTime*(6.0+aSeed*9.0)+aSeed*97.0)),0.35);
-vA=a*ext*tw;vCol=aColor;sz*=(1.0+0.3*log2(uZoom));vS=sz;gl_PointSize=uPx*sz;gl_Position=projectionMatrix*viewMatrix*wp;}`;
+vA=a*ext*tw;vCol=max(aColor+vec3(0.12,0.0,-0.12)*k*sin(uTime*(7.0+aSeed*11.0)+aSeed*300.0),0.0);sz*=(1.0+0.3*log2(uZoom));vS=sz;gl_PointSize=uPx*sz;gl_Position=projectionMatrix*viewMatrix*wp;}`;
 const starFS=`varying vec3 vCol;varying float vA,vS;void main(){vec2 c=gl_PointCoord-.5;float d=length(c)*2.;if(d>1.)discard;float k=mix(2.2,8.0,clamp((vS-3.)/9.,0.,1.));float i=(exp(-d*d*k)+.2*exp(-d*d*1.4)*clamp((vS-4.)/8.,0.,1.))*(1.-smoothstep(.7,1.,d))*vA;gl_FragColor=vec4(vCol*i,1.);}`;
 const mkStarMat=(deep=false)=>new T.ShaderMaterial({uniforms:{uTime:{value:0},uLimit:{value:7},uPx:{value:PX},uZoom:{value:1},uDeep:{value:deep?1:0}},vertexShader:starVS,fragmentShader:starFS,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
 const starMat=mkStarMat();let starPts=null;
@@ -86,7 +86,7 @@ plane=Math.exp(-(((bd-.6)/3.4)**2)),dustL=Math.exp(-(((ld-35)/55)**2))+.35*Math.
 rift=Math.exp(-(((bd-1.2+4*Math.sin(ld*.06))/1.8)**2))*Math.exp(-(((ld-30)/45)**2)),
 coal=Math.exp(-(((ld+57)/4)**2+(bd/3.5)**2)),
 dark=Math.min(.9,.85*(ridge*1.5+.25)*plane*dustL*(.6+.8*n)+.5*rift*(.5+.7*n)+.8*coal);
-lum=(.26*L*core*(.5+1.0*n)*(.7+.6*fine)+.30*bulge*(.6+.6*fine))*(1-dark)+.015*Math.exp(-((bd/25)**2))*n+(hs(i,j,3)-.5)*.01;
+lum=(.34*L*core*(.5+1.0*n)*(.7+.6*fine)+.38*bulge*(.6+.6*fine))*(1-dark)+.015*Math.exp(-((bd/25)**2))*n+(hs(i,j,3)-.5)*.01;
 w=Math.exp(-((ld/34)**2)*(1+(bd/12)**2))}
 lum=Math.max(lum,0);im.data[k]=Math.min(255,lum*255*(.8+.28*w));im.data[k+1]=Math.min(255,lum*255*(.88+.1*w));im.data[k+2]=Math.min(255,lum*255*(1-.3*w));im.data[k+3]=255}}
 x.putImageData(im,0,0);mwD=im.data;const tex=new T.CanvasTexture(cv);tex.generateMipmaps=false;tex.minFilter=tex.magFilter=T.LinearFilter;tex.wrapS=T.RepeatWrapping;mwMat.uniforms.uTex.value=tex;
@@ -95,8 +95,8 @@ var mwPts=new T.Mesh(new T.SphereGeometry(498,64,32),mwMat);mwPts.frustumCulled=
 {const rng=mulberry(20261126),R=500,rv=()=>{const z=2*rng()-1,ph=2*Math.PI*rng(),s=Math.sqrt(1-z*z);return new T.Vector3(s*Math.cos(ph),s*Math.sin(ph),z)},
 gal=v=>[Math.atan2(GAL[1][0]*v.x+GAL[1][1]*v.y+GAL[1][2]*v.z,GAL[0][0]*v.x+GAL[0][1]*v.y+GAL[0][2]*v.z)/D2R,Math.asin(clamp(GAL[2][0]*v.x+GAL[2][1]*v.y+GAL[2][2]*v.z,-1,1))/D2R],
 mk=(P,M,C,S)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('aMag',new T.Float32BufferAttribute(M,1));g.setAttribute('aColor',new T.Float32BufferAttribute(C,3));g.setAttribute('aSeed',new T.Float32BufferAttribute(S,1));const p=new T.Points(g,starMat);p.frustumCulled=false;sky.add(p)};
-{const P=[],M=[],C=[],S=[];let n=0,guard=0;while(n<26000&&guard++<400000){const v=rv(),[l,b]=gal(v),pr=.22+.78*Math.exp(-b*b/512)*(.75+.45*Math.exp(-((l/50)**2)));if(rng()*1.2>pr)continue;const m=5.9+Math.log10(1+rng()*(Math.pow(10,.4*1.9)-1))/.4,c=bvRGB(.05+1.25*Math.pow(rng(),.85));P.push(v.x*R,v.y*R,v.z*R);M.push(m);C.push(c[0],c[1],c[2]);S.push(rng());n++}mk(P,M,C,S)}
-{const P=[],M=[],C=[],S=[];let n=0,guard=0;while(n<42000&&guard++<1500000){const v=rv(),[l,b]=gal(v);if(Math.abs(b)>35)continue;const ix=Math.min(mwW-1,Math.floor((l/360+.5)*mwW)),iy=Math.min(mwH-1,Math.floor((.5-b/180)*mwH)),lum=mwD[(iy*mwW+ix)*4]/255;if(rng()>Math.min(1,Math.pow(lum*3.2,1.1)))continue;const c=bvRGB(.45+.9*rng());P.push(v.x*R,v.y*R,v.z*R);M.push(6.9+.9*rng());C.push(c[0],c[1],c[2]);S.push(rng());n++}mk(P,M,C,S)}}
+{const P=[],M=[],C=[],S=[];let n=0,guard=0;while(n<70000&&guard++<900000){const v=rv(),[l,b]=gal(v),pr=.22+.78*Math.exp(-b*b/512)*(.75+.45*Math.exp(-((l/50)**2)));if(rng()*1.2>pr)continue;const m=5.6+Math.log10(1+rng()*(Math.pow(10,.4*2.4)-1))/.4,c=bvRGB(.05+1.25*Math.pow(rng(),.85));P.push(v.x*R,v.y*R,v.z*R);M.push(m);C.push(c[0],c[1],c[2]);S.push(rng());n++}mk(P,M,C,S)}
+{const P=[],M=[],C=[],S=[];let n=0,guard=0;while(n<110000&&guard++<2500000){const v=rv(),[l,b]=gal(v);if(Math.abs(b)>35)continue;const ix=Math.min(mwW-1,Math.floor((l/360+.5)*mwW)),iy=Math.min(mwH-1,Math.floor((.5-b/180)*mwH)),lum=mwD[(iy*mwW+ix)*4]/255;if(rng()>Math.min(1,Math.pow(lum*3.2,1.1)))continue;const c=bvRGB(.45+.9*rng());P.push(v.x*R,v.y*R,v.z*R);M.push(6.7+.9*rng());C.push(c[0],c[1],c[2]);S.push(rng());n++}mk(P,M,C,S)}}
 // 망원경 시야용 희미한 별(6.6~12등급): 시선 주변만 격자 단위로 결정론적 생성 → 시야를 움직여도 같은 별이 같은 자리에 보임
 const deepPts=new T.Points(new T.BufferGeometry(),mkStarMat(true));deepPts.frustumCulled=false;deepPts.visible=false;sky.add(deepPts);let deepC=null;
 function genDeep(ra0,dec0){const R=12,pos=[],mag=[],col=[],seed=[],c0=eqv(ra0,dec0,1),cr=Math.cos(R*D2R)-.03;
@@ -107,7 +107,7 @@ deepPts.geometry.dispose();const g=new T.BufferGeometry();g.setAttribute('positi
 // ───────── 하늘 돔·태양·대기 ─────────
 const hexRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 const SKY=[[-18,hexRGB('#010208'),hexRGB('#070c16')],[-12,hexRGB('#050b1f'),hexRGB('#18284a')],[-6,hexRGB('#10224a'),hexRGB('#6a6088')],[-1,hexRGB('#2a4c86'),hexRGB('#eba274')],[6,hexRGB('#3b78c8'),hexRGB('#c3d5ea')],[30,hexRGB('#2f6fc9'),hexRGB('#abcaef')]];
-const MAGLIM=[[-18,7.2],[-15,6.4],[-12,5],[-9,3.2],[-6,1.4],[-3,-.6],[0,-3],[10,-5]];
+const MAGLIM=[[-18,7.7],[-15,6.4],[-12,5],[-9,3.2],[-6,1.4],[-3,-.6],[0,-3],[10,-5]];
 function tab(t,a){if(a<=t[0][0])return t[0].slice(1);const L=t.length;if(a>=t[L-1][0])return t[L-1].slice(1);let i=1;while(t[i][0]<a)i++;const f=(a-t[i-1][0])/(t[i][0]-t[i-1][0]);return t[i].slice(1).map((v,k)=>{const u=t[i-1][k+1];return Array.isArray(v)?v.map((x,m)=>u[m]+(x-u[m])*f):u+(v-u)*f})}
 const dome=new T.Mesh(new T.SphereGeometry(1000,48,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{uZen:{value:new T.Vector3()},uHor:{value:new T.Vector3()},uSunGlow:{value:new T.Vector3()},uSunDir:{value:new T.Vector3(0,-1,0)}},vertexShader:'varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 vDir;uniform vec3 uZen,uHor,uSunGlow,uSunDir;void main(){vec3 d=normalize(vDir);float h=clamp(d.y,0.,1.);vec3 c=mix(uHor,uZen,pow(h,.5));float s=max(dot(d,normalize(uSunDir)),0.);c+=uSunGlow*(.25*pow(s,6.)+.6*pow(s,40.));if(d.y<0.)c=uHor;gl_FragColor=vec4(c,1.);}'}));dome.renderOrder=-10;scene.add(dome);
 const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#fff');g.addColorStop(.12,'#fff');g.addColorStop(.35,'rgba(255,230,170,.35)');g.addColorStop(1,'rgba(255,200,120,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new T.CanvasTexture(c)})();
@@ -250,12 +250,38 @@ function updatePlanets(){const d=simTime.getTime()/86400000-10956,s=sunPos(d),on
 PL.forEach((p,i)=>{const r=planetPos(p,d,s);p.eq=[r.ra,r.dec];p.mag=r.mag;const e=eqv(r.ra,r.dec,500);plPos[i*3]=e.x;plPos[i*3+1]=e.y;plPos[i*3+2]=e.z;plMagA[i]=r.mag;
 const up=_pv.copy(e).normalize().applyMatrix4(skyM).y,seen=r.mag<magLim-.2&&up>.03,lab=plLabels[i];lab.position.set(e.x,e.y,e.z-13);lab.visible=on&&nm&&!scope&&seen;if(seen&&up>.05)vis.push(`${p.n} ${r.mag.toFixed(1)}등`)});
 plGeo.attributes.position.needsUpdate=true;plGeo.attributes.aMag.needsUpdate=true;planetPts.visible=on;plInfo=vis.join(' · ')}
+// ───────── 유성우: 복사점에서 사방으로 퍼지는 유성이 5초마다 약 2개씩 지나감(실시간 기준), 밝은 머리 + 주황빛으로 식는 긴 꼬리 ─────────
+const MN=6,MT=44,metG=new T.Group();scene.add(metG);
+const metGeo=new T.BufferGeometry(),metPos=new Float32Array(MN*MT*3),metA=new Float32Array(MN*MT),metS=new Float32Array(MN*MT),metT=new Float32Array(MN*MT);
+for(let m=0;m<MN;m++)for(let i=0;i<MT;i++)metT[m*MT+i]=i/(MT-1);
+metGeo.setAttribute('position',new T.BufferAttribute(metPos,3));metGeo.setAttribute('aA',new T.BufferAttribute(metA,1));metGeo.setAttribute('aS',new T.BufferAttribute(metS,1));metGeo.setAttribute('aT',new T.BufferAttribute(metT,1));
+const metMat=new T.ShaderMaterial({uniforms:{uPx:{value:PX}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+vertexShader:'attribute float aA,aS,aT;uniform float uPx;varying float vA,vT;void main(){vA=aA;vT=aT;gl_PointSize=uPx*aS;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:'varying float vA,vT;void main(){vec2 c=gl_PointCoord-.5;float d=length(c)*2.;if(d>1.)discard;vec3 col=mix(vec3(1.,.97,.9),vec3(1.,.5,.2),smoothstep(0.,1.,vT));gl_FragColor=vec4(col*exp(-d*d*3.)*vA,1.);}'});
+const metPts=new T.Points(metGeo,metMat);metPts.frustumCulled=false;metPts.renderOrder=3;metG.add(metPts);
+const _ra=Math.random()*6.283,_rl=(50+Math.random()*15)*D2R,metRad=new T.Vector3(Math.cos(_rl)*Math.sin(_ra),Math.sin(_rl),-Math.cos(_rl)*Math.cos(_ra));
+const mets=Array.from({length:MN},()=>({on:false,s:new T.Vector3(),tn:new T.Vector3(),len:0,dur:1,t0:0,mag:1,big:false}));
+let metCyc=-99,metSched=[];const _mv=new T.Vector3();
+function spawnMeteor(t){const m=mets.find(q=>!q.on);if(!m)return;
+for(let tr=0;tr<30;tr++){const az=Math.random()*6.283,alt=Math.asin(Math.sin(14*D2R)+Math.random()*(Math.sin(80*D2R)-Math.sin(14*D2R))),s=new T.Vector3(Math.cos(alt)*Math.sin(az),Math.sin(alt),-Math.cos(alt)*Math.cos(az)),dt=s.dot(metRad);
+if(dt>Math.cos(10*D2R)||dt<Math.cos(75*D2R))continue;const tn=s.clone().sub(metRad.clone().multiplyScalar(dt)).normalize(),len=(10+Math.random()*20)*D2R;
+if(s.clone().multiplyScalar(Math.cos(len)).addScaledVector(tn,Math.sin(len)).y<.04)continue;
+m.on=true;m.s.copy(s);m.tn.copy(tn);m.len=len;m.dur=.4+len/D2R*.022+Math.random()*.25;m.t0=t;m.big=Math.random()<.25;m.mag=m.big?1.25:.85;return}}
+function updateMeteors(t){const on=$('#met').checked;metPts.visible=on;const dark=clamp((-sunAlt-9)/7,0,1);
+if(on&&dark>0){if(t-metCyc>=5){metCyc=t;metSched=[t+Math.random()*4.2,t+Math.random()*4.2]}metSched=metSched.filter(ts=>{if(t>=ts){spawnMeteor(t);return false}return true})}
+for(let k=0;k<MN;k++){const m=mets[k],o=k*MT,u=(t-m.t0)/m.dur;if(m.on&&u>1)m.on=false;
+if(!m.on){for(let i=0;i<MT;i++)metA[o+i]=0;continue}
+const th=m.len*u,tl=Math.min(th,(m.big?8:6)*D2R),env=Math.pow(Math.sin(Math.PI*u),.6)*m.mag*dark;
+for(let i=0;i<MT;i++){const f=i/(MT-1),a=th-tl*f;if(a<0){metA[o+i]=0;continue}
+_mv.copy(m.s).multiplyScalar(Math.cos(a)).addScaledVector(m.tn,Math.sin(a)).multiplyScalar(480);metPos[(o+i)*3]=_mv.x;metPos[(o+i)*3+1]=_mv.y;metPos[(o+i)*3+2]=_mv.z;
+metA[o+i]=Math.pow(1-f,1.8)*env;metS[o+i]=(m.big?10:6.5)*(1-.65*f)}}
+metGeo.attributes.position.needsUpdate=metGeo.attributes.aA.needsUpdate=metGeo.attributes.aS.needsUpdate=true}
 // ───────── 초기화 ─────────
 setPolar();{const d=new Date();d.setSeconds(0,0);simTime=d;season=seasonOf(d);latitude=37.5665;updateSky();if(sunAlt>-14){const k=new Date(d.getTime()+9*3600e3).toISOString().slice(0,10);simTime=new Date(`${k}T21:00:00+09:00`)}setTime(simTime)}
 updateSky();buildConstellations();aim($('#target').value);updateScope(0,true);updateInfo();
 let infoT=0,timeT=0,first=true;const _p=new T.Vector3(),_q=new T.Quaternion(),_c=new T.Vector3();
 // 천구 중심을 관측자(카메라) 위치에 붙여 시차를 없앰 → 망원경 시야 중앙에 정확히 별이 놓임
-function anchorSky(v){const e=sky.matrix.elements;e[12]=v.x;e[13]=v.y;e[14]=v.z;sky.matrixWorldNeedsUpdate=true;dome.position.copy(v);sunGlow.position.copy(sunDir).multiplyScalar(900).add(v);sunCore.position.copy(sunGlow.position)}
+function anchorSky(v){metG.position.copy(v);const e=sky.matrix.elements;e[12]=v.x;e[13]=v.y;e[14]=v.z;sky.matrixWorldNeedsUpdate=true;dome.position.copy(v);sunGlow.position.copy(sunDir).multiplyScalar(900).add(v);sunCore.position.copy(sunGlow.position)}
 renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
 if(playing){simTime=new Date(simTime.getTime()+dt*speed*1000);if(t-timeT>.25){timeT=t;$('#time').value=kstInput(simTime)}}
 updateSky();updateScope(dt,false);
@@ -268,7 +294,7 @@ if(!xr){anchorSky(scope?_p:_c.set(0,1.65,0));if(scope){camera.position.copy(_p);
 else if(scope){vrScreen.visible=false;anchorSky(_p);scopeCam.position.copy(_p);scopeCam.quaternion.copy(_q);scopeCam.fov=scopeFov;scopeCam.updateProjectionMatrix();const en=renderer.xr.enabled;renderer.xr.enabled=false;renderer.setRenderTarget(rt);renderer.render(scene,scopeCam);renderer.setRenderTarget(null);renderer.xr.enabled=en;vrScreen.visible=true}else vrScreen.visible=false;
 if(xr){camera.getWorldPosition(_c);anchorSky(_c)}
 if(t-infoT>.25||first){infoT=t;updateInfo();first=false}
-renderer.render(scene,camera)});
+updateMeteors(t);renderer.render(scene,camera)});
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
 
 </script></html>
