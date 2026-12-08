@@ -1,0 +1,2898 @@
+<html><head><meta charset="utf-8"></head><script src="https://pygame-web.github.io/cdn/0.9.3/pythons.js" data-os="vtx,fs,gui" type=module id="__main__" async defer>#<!--
+PYGBAG_FS=1
+# fmt: off
+__import__('os').chdir(__import__('tempfile').gettempdir())
+def fs_decode(fsname, o248):
+    from pathlib import Path
+    filename = Path.cwd() / fsname
+    if not filename.is_file():
+        filename.parent.mkdir(parents=True, exist_ok=True)
+        with open(fsname,"wb") as fs:
+            for input in o248.split("\n"):
+                if not input: continue
+                fs.write(bytes([ord(c) - 248 for c in input]))
+
+# fmt:on
+del fs_decode, PYGBAG_FS
+"""
+=====================================================================
+  ZOMBIE SURVIVAL : LAST DAY
+  - 2D 탑다운 좀비 서바이벌 슈터 (Python + Pygame / pygbag 웹 빌드 호환)
+  - 해상도 1280 x 720, 60 FPS
+  - 외부 이미지/사운드 파일 없이 모든 그래픽을 코드(도형)로 직접 그립니다.
+
+  클래스 구성
+    Assets      : 폰트, 텍스트 캐시, 발광(glow) 이미지 캐시
+    Storage     : 최고 기록 저장 (데스크톱 = JSON 파일, 웹 = localStorage)
+    SpatialGrid : 충돌 판정 최적화용 공간 분할 격자
+    Particle / FloatingText : 파티클과 떠오르는 텍스트 효과
+    CityMap     : 버려진 도시 배경과 장애물(건물, 자동차, 바리케이드) 생성
+    Player      : 플레이어 (이동, 조준, 사격, 재장전, 체력, 성장)
+    Zombie      : 좀비 (일반 / 빠른 / 강력한 / 보스)
+    Bullet      : 총알
+    Item        : 아이템 (회복 키트 / 탄약 상자 / 속사 강화)
+    Button      : UI 버튼
+    Game        : 게임 전체 상태 관리 (메뉴, 플레이, 일시정지, 레벨업, 게임오버)
+
+  웹(pygbag) 호환 규칙
+    * 메인 루프는 async 함수이며 매 프레임 await asyncio.sleep(0) 으로 브라우저에 제어권 반환
+    * 파일 마지막 줄은 최상위의 asyncio.run(main())
+    * 웹에서는 sys.exit()/pygame.quit() 을 호출하지 않음
+    * 기본 폰트(pygame.font.Font(None, ...))만 사용 → 웹에서도 폰트 파일 불필요
+=====================================================================
+"""
+import asyncio
+import json
+import math
+import os
+import random
+import sys
+
+import pygame
+
+# ---------------------------------------------------------------------
+# 기본 설정
+# ---------------------------------------------------------------------
+IS_WEB = sys.platform == "emscripten"      # pygbag(WebAssembly) 환경 여부
+SCREEN_W, SCREEN_H = 1280, 720
+FPS = 60
+GAME_TITLE = "ZOMBIE SURVIVAL : LAST DAY"
+
+# 성능/메모리 상한 (메모리 누수 및 프레임 저하 방지)
+MAX_PARTICLES = 650
+MAX_FLOAT_TEXTS = 50
+MAX_ALIVE_ZOMBIES = 42
+TEXT_CACHE_LIMIT = 400
+
+# 색상 팔레트 (어두운 아포칼립스 톤)
+C_BLACK = (0, 0, 0)
+C_WHITE = (240, 240, 235)
+C_ASPHALT = (36, 38, 42)
+C_SIDEWALK = (62, 63, 66)
+C_BLOOD = (150, 18, 22)
+C_BLOOD_DARK = (88, 10, 14)
+C_TOXIC = (130, 255, 90)
+C_AMBER = (255, 186, 64)
+C_RED = (230, 52, 52)
+C_CYAN = (90, 220, 255)
+C_PANEL = (14, 16, 20)
+C_MUTED = (150, 156, 165)
+
+
+# ---------------------------------------------------------------------
+# 수학 / 충돌 보조 함수
+# ---------------------------------------------------------------------
+def clamp(v, lo, hi):
+    """v 를 [lo, hi] 범위로 제한한다."""
+    return lo if v < lo else hi if v > hi else v
+
+
+def lerp(a, b, t):
+    """a 와 b 사이를 t 비율로 선형 보간한다."""
+    return a + (b - a) * t
+
+
+def lerp_color(c1, c2, t):
+    """두 색상을 t 비율로 섞는다."""
+    t = clamp(t, 0.0, 1.0)
+    return (int(c1[0] + (c2[0] - c1[0]) * t),
+            int(c1[1] + (c2[1] - c1[1]) * t),
+            int(c1[2] + (c2[2] - c1[2]) * t))
+
+
+def rotate(x, y, ang):
+    """(x, y) 벡터를 ang 라디안만큼 회전한다."""
+    c, s = math.cos(ang), math.sin(ang)
+    return x * c - y * s, x * s + y * c
+
+
+def rot_poly(points, ang, ox, oy):
+    """로컬 좌표 다각형을 회전 후 (ox, oy)로 이동한 점 목록을 반환한다."""
+    c, s = math.cos(ang), math.sin(ang)
+    return [(ox + px * c - py * s, oy + px * s + py * c) for px, py in points]
+
+
+def resolve_circle_rect(x, y, r, rect):
+    """원(x, y, r)이 사각형과 겹치면 밖으로 밀어낸 좌표와 충돌 여부를 반환한다."""
+    nx = clamp(x, rect.left, rect.right)
+    ny = clamp(y, rect.top, rect.bottom)
+    dx, dy = x - nx, y - ny
+    d2 = dx * dx + dy * dy
+    if d2 >= r * r:
+        return x, y, False
+    if d2 > 1e-6:
+        d = math.sqrt(d2)
+        push = r - d
+        return x + dx / d * push, y + dy / d * push, True
+    # 원의 중심이 사각형 내부에 있는 경우 → 가장 얕은 방향으로 밀어낸다
+    left, right = x - rect.left, rect.right - x
+    top, bottom = y - rect.top, rect.bottom - y
+    m = min(left, right, top, bottom)
+    if m == left:
+        return rect.left - r, y, True
+    if m == right:
+        return rect.right + r, y, True
+    if m == top:
+        return x, rect.top - r, True
+    return x, rect.bottom + r, True
+
+
+def fmt_time(seconds):
+    """초를 mm:ss 문자열로 변환한다."""
+    s = int(seconds)
+    return "%02d:%02d" % (s // 60, s % 60)
+
+
+# ---------------------------------------------------------------------
+# 리소스 관리 (폰트 / 텍스트 캐시 / 발광 이미지)
+# ---------------------------------------------------------------------
+class Assets:
+    """폰트와 자주 쓰는 렌더링 결과를 캐싱해 매 프레임 생성 비용을 줄인다."""
+    fonts = {}
+    text_cache = {}
+    glow_cache = {}
+
+    font_path = None        # 한글 폰트 파일 경로 (처음 사용할 때 생성)
+    FONT_SCALE = 0.70       # 기본 폰트 크기 기준을 한글 폰트에 맞추는 비율
+
+    @classmethod
+    def _load_font_file(cls):
+        """코드 안에 들어 있는 한글 폰트(base64)를 임시 파일로 풀어 경로를 반환."""
+        if cls.font_path is None:
+            cls.font_path = ""
+            try:
+                import base64
+                import tempfile
+                data = base64.b64decode(KFONT_B64)
+                path = os.path.join(tempfile.gettempdir(), "zs_korean_font.otf")
+                with open(path, "wb") as f:
+                    f.write(data)
+                cls.font_path = path
+            except Exception:
+                cls.font_path = ""          # 실패하면 기본 폰트로 대체
+        return cls.font_path
+
+    @classmethod
+    def font(cls, size):
+        f = cls.fonts.get(size)
+        if f is None:
+            path = cls._load_font_file()
+            try:
+                if path:
+                    f = pygame.font.Font(path, max(8, int(size * cls.FONT_SCALE)))
+                else:
+                    f = pygame.font.Font(None, size)
+            except Exception:
+                f = pygame.font.Font(None, size)
+            cls.fonts[size] = f
+        return f
+
+    @classmethod
+    def text(cls, text, size, color):
+        key = (text, size, color)
+        surf = cls.text_cache.get(key)
+        if surf is None:
+            # 캐시가 너무 커지면 비워서 메모리 증가를 막는다
+            if len(cls.text_cache) > TEXT_CACHE_LIMIT:
+                cls.text_cache.clear()
+            surf = cls.font(size).render(str(text), True, color)
+            cls.text_cache[key] = surf
+        return surf
+
+    @classmethod
+    def glow(cls, radius, color):
+        """가산(ADD) 블렌딩용 원형 그라데이션 이미지."""
+        key = (radius, color)
+        surf = cls.glow_cache.get(key)
+        if surf is None:
+            surf = pygame.Surface((radius * 2, radius * 2))
+            surf.fill((0, 0, 0))
+            steps = 12
+            for i in range(steps):
+                t = i / steps
+                rr = int(radius * (1 - t))
+                k = (t ** 1.6) * 0.9
+                col = (int(color[0] * k), int(color[1] * k), int(color[2] * k))
+                pygame.draw.circle(surf, col, (radius, radius), max(1, rr))
+            cls.glow_cache[key] = surf
+        return surf
+
+
+def draw_text(surf, text, size, color, pos, anchor="topleft", shadow=True, alpha=None):
+    """그림자 포함 텍스트를 anchor 기준으로 그린다. 그린 영역 Rect 반환."""
+    img = Assets.text(text, size, color)
+    rect = img.get_rect(**{anchor: (int(pos[0]), int(pos[1]))})
+    if alpha is not None:
+        img = img.copy()
+        img.set_alpha(int(clamp(alpha, 0, 255)))
+    if shadow:
+        sh = Assets.text(text, size, (0, 0, 0))
+        if alpha is not None:
+            sh = sh.copy()
+            sh.set_alpha(int(clamp(alpha, 0, 255) * 0.7))
+        surf.blit(sh, (rect.x + 2, rect.y + 2))
+    surf.blit(img, rect)
+    return rect
+
+
+def make_vignette(color, strength, power=2.2, inner=0.45):
+    """화면 가장자리를 어둡게(또는 붉게) 만드는 비네트 이미지 생성."""
+    sw, sh = 160, 90
+    small = pygame.Surface((sw, sh), pygame.SRCALPHA)
+    for y in range(sh):
+        for x in range(sw):
+            dx = (x - sw / 2) / (sw / 2)
+            dy = (y - sh / 2) / (sh / 2)
+            d = math.sqrt(dx * dx + dy * dy) / 1.414
+            t = clamp((d - inner) / (1 - inner), 0, 1) ** power
+            small.set_at((x, y), (color[0], color[1], color[2], int(255 * strength * t)))
+    return pygame.transform.smoothscale(small, (SCREEN_W, SCREEN_H))
+
+
+# ---------------------------------------------------------------------
+# 최고 기록 저장 (데스크톱: 파일 / 웹: 브라우저 localStorage)
+# ---------------------------------------------------------------------
+class Storage:
+    KEY = "zombie_survival_last_day_best"
+    FILE = "best_score.json"
+
+    @classmethod
+    def _path(cls):
+        try:
+            base = os.path.dirname(os.path.abspath(__file__))
+        except Exception:
+            base = os.getcwd()
+        return os.path.join(base, cls.FILE)
+
+    @classmethod
+    def load(cls):
+        """최고 기록 딕셔너리를 읽는다. 실패하면 기본값."""
+        default = {"score": 0, "wave": 0, "kills": 0, "time": 0}
+        try:
+            if IS_WEB:
+                import platform as webplatform  # pygbag 전용: 브라우저 window 접근
+                raw = webplatform.window.localStorage.getItem(cls.KEY)
+                if raw is None or str(raw) in ("null", "undefined", ""):
+                    return default
+                data = json.loads(str(raw))
+            else:
+                path = cls._path()
+                if not os.path.isfile(path):
+                    return default
+                with open(path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+            default.update({k: data.get(k, v) for k, v in default.items()})
+        except Exception:
+            pass
+        return default
+
+    @classmethod
+    def save(cls, record):
+        try:
+            raw = json.dumps(record)
+            if IS_WEB:
+                import platform as webplatform
+                webplatform.window.localStorage.setItem(cls.KEY, raw)
+            else:
+                with open(cls._path(), "w", encoding="utf-8") as f:
+                    f.write(raw)
+        except Exception:
+            pass   # 저장 실패는 게임 진행에 영향을 주지 않는다
+
+
+# ---------------------------------------------------------------------
+# 공간 분할 격자 (충돌 판정 최적화)
+# ---------------------------------------------------------------------
+class SpatialGrid:
+    """객체를 셀 단위로 나눠, 주변 셀만 검사해 O(n²) 충돌 검사를 피한다."""
+
+    def __init__(self, cell=64):
+        self.cell = cell
+        self.cells = {}
+
+    def clear(self):
+        self.cells.clear()
+
+    def insert(self, obj):
+        key = (int(obj.x) // self.cell, int(obj.y) // self.cell)
+        bucket = self.cells.get(key)
+        if bucket is None:
+            self.cells[key] = [obj]
+        else:
+            bucket.append(obj)
+
+    def query(self, x, y, radius):
+        """(x, y) 중심 radius 범위가 걸치는 셀의 객체들을 반환한다."""
+        c = self.cell
+        x0, x1 = int(x - radius) // c, int(x + radius) // c
+        y0, y1 = int(y - radius) // c, int(y + radius) // c
+        cells = self.cells
+        for cx in range(x0, x1 + 1):
+            for cy in range(y0, y1 + 1):
+                bucket = cells.get((cx, cy))
+                if bucket:
+                    yield from bucket
+
+
+# ---------------------------------------------------------------------
+# 이펙트: 파티클, 떠오르는 텍스트
+# ---------------------------------------------------------------------
+class Particle:
+    """피, 불꽃, 탄피, 먼지 등을 표현하는 경량 파티클."""
+    __slots__ = ("x", "y", "vx", "vy", "life", "max_life", "color", "size", "drag", "kind")
+
+    def __init__(self, x, y, vx, vy, life, color, size, drag=0.88, kind="dot"):
+        self.x, self.y, self.vx, self.vy = x, y, vx, vy
+        self.life = self.max_life = life
+        self.color, self.size, self.drag, self.kind = color, size, drag, kind
+
+    def update(self, dt):
+        """위치/수명 갱신. 살아 있으면 True."""
+        f = self.drag ** (dt * 60)
+        self.vx *= f
+        self.vy *= f
+        self.x += self.vx * dt
+        self.y += self.vy * dt
+        self.life -= dt
+        return self.life > 0
+
+    def draw(self, surf, ox, oy):
+        t = self.life / self.max_life
+        x, y = self.x + ox, self.y + oy
+        if self.kind == "spark":
+            # 속도 방향으로 늘어진 불꽃
+            pygame.draw.line(surf, self.color, (x, y), (x - self.vx * 0.025, y - self.vy * 0.025),
+                             max(1, int(self.size * t)))
+        elif self.kind == "shell":
+            pygame.draw.rect(surf, self.color, (int(x), int(y), 3, 2))
+        elif self.kind == "ring":
+            r = int(self.size * (1.0 - t) + 4)
+            pygame.draw.circle(surf, self.color, (int(x), int(y)), r, 2)
+        else:
+            r = self.size * (0.35 + 0.65 * t)
+            if r >= 0.8:
+                pygame.draw.circle(surf, self.color, (int(x), int(y)), int(r + 0.5))
+
+
+class FloatingText:
+    """데미지 수치, 아이템 획득 등 위로 떠오르며 사라지는 텍스트."""
+    __slots__ = ("x", "y", "text", "color", "size", "life", "max_life", "vy")
+
+    def __init__(self, x, y, text, color, size=26, life=0.9):
+        self.x, self.y, self.text, self.color, self.size = x, y, text, color, size
+        self.life = self.max_life = life
+        self.vy = -60
+
+    def update(self, dt):
+        self.y += self.vy * dt
+        self.vy *= 0.94 ** (dt * 60)
+        self.life -= dt
+        return self.life > 0
+
+    def draw(self, surf, ox, oy):
+        t = self.life / self.max_life
+        draw_text(surf, self.text, self.size, self.color, (self.x + ox, self.y + oy),
+                  anchor="center", alpha=255 * min(1.0, t * 2.2))
+
+
+# ---------------------------------------------------------------------
+# 도시 맵 (배경 + 장애물)
+# ---------------------------------------------------------------------
+class CityMap:
+    """버려진 도시의 교차로. 배경은 한 번만 그려 캐싱(매 프레임 1회 blit)."""
+
+    ROAD_H = pygame.Rect(0, 300, SCREEN_W, 120)    # 가로 도로
+    ROAD_V = pygame.Rect(580, 0, 120, SCREEN_H)    # 세로 도로
+
+    def __init__(self, seed=7):
+        self.rng = random.Random(seed)
+        self.obstacles = []     # 충돌용 Rect 목록
+        self.base = pygame.Surface((SCREEN_W, SCREEN_H))
+        self._build()
+        self.vignette = make_vignette((0, 0, 0), 0.82, power=1.8, inner=0.38)
+        self.base.blit(self.vignette, (0, 0))
+        self.menu_bg = self.base.copy()
+        dark = pygame.Surface((SCREEN_W, SCREEN_H), pygame.SRCALPHA)
+        dark.fill((0, 0, 0, 120))
+        self.menu_bg.blit(dark, (0, 0))
+
+    # ----- 배경 생성 -----
+    def _build(self):
+        g, rng = self.base, self.rng
+        g.fill((44, 46, 44))
+        # 블록(공터/주차장) 바닥 질감
+        for _ in range(5200):
+            x, y = rng.randrange(SCREEN_W), rng.randrange(SCREEN_H)
+            v = rng.randint(34, 58)
+            g.fill((v, v + 2, v), (x, y, rng.randint(1, 3), rng.randint(1, 3)))
+        # 말라 죽은 잔디 패치
+        for _ in range(26):
+            x, y = rng.randrange(SCREEN_W), rng.randrange(SCREEN_H)
+            for _ in range(40):
+                px, py = x + rng.randint(-40, 40), y + rng.randint(-26, 26)
+                col = (rng.randint(48, 70), rng.randint(56, 74), rng.randint(32, 42))
+                pygame.draw.circle(g, col, (px, py), rng.randint(2, 5))
+        # 인도
+        for road in (self.ROAD_H, self.ROAD_V):
+            side = road.inflate(48, 0) if road is self.ROAD_V else road.inflate(0, 48)
+            pygame.draw.rect(g, C_SIDEWALK, side)
+            step = 32
+            if road is self.ROAD_H:
+                for x in range(0, SCREEN_W, step):
+                    pygame.draw.line(g, (52, 53, 56), (x, side.top), (x, road.top))
+                    pygame.draw.line(g, (52, 53, 56), (x, road.bottom), (x, side.bottom))
+            else:
+                for y in range(0, SCREEN_H, step):
+                    pygame.draw.line(g, (52, 53, 56), (side.left, y), (road.left, y))
+                    pygame.draw.line(g, (52, 53, 56), (road.right, y), (side.right, y))
+        # 아스팔트 도로
+        for road in (self.ROAD_H, self.ROAD_V):
+            pygame.draw.rect(g, C_ASPHALT, road)
+        for _ in range(3500):
+            x = rng.randrange(SCREEN_W)
+            y = rng.randrange(SCREEN_H)
+            if self.ROAD_H.collidepoint(x, y) or self.ROAD_V.collidepoint(x, y):
+                v = rng.randint(28, 50)
+                g.fill((v, v, v + 3), (x, y, 2, 2))
+        # 차선 (교차로 내부 제외)
+        inter = self.ROAD_H.clip(self.ROAD_V)
+        cy = self.ROAD_H.centery
+        for x in range(10, SCREEN_W, 60):
+            if not (inter.left - 50 < x < inter.right + 10):
+                pygame.draw.rect(g, (150, 132, 60), (x, cy - 2, 32, 4))
+        cx = self.ROAD_V.centerx
+        for y in range(10, SCREEN_H, 60):
+            if not (inter.top - 50 < y < inter.bottom + 10):
+                pygame.draw.rect(g, (150, 132, 60), (cx - 2, y, 4, 32))
+        # 횡단보도
+        for i in range(7):
+            pygame.draw.rect(g, (120, 120, 116), (inter.left + 8 + i * 16, inter.top - 34, 9, 26))
+            pygame.draw.rect(g, (120, 120, 116), (inter.left + 8 + i * 16, inter.bottom + 8, 9, 26))
+            pygame.draw.rect(g, (120, 120, 116), (inter.left - 34, inter.top + 8 + i * 16, 26, 9))
+            pygame.draw.rect(g, (120, 120, 116), (inter.right + 8, inter.top + 8 + i * 16, 26, 9))
+        # 도로 균열
+        for _ in range(30):
+            x, y = rng.randrange(SCREEN_W), rng.randrange(SCREEN_H)
+            pts = [(x, y)]
+            for _ in range(rng.randint(3, 7)):
+                x += rng.randint(-18, 18)
+                y += rng.randint(-18, 18)
+                pts.append((x, y))
+            pygame.draw.lines(g, (24, 25, 27), False, pts, rng.randint(1, 2))
+        # 오래된 핏자국 / 타이어 자국 / 맨홀
+        for _ in range(14):
+            self.splat(g, rng.randrange(SCREEN_W), rng.randrange(SCREEN_H), rng.randint(10, 24),
+                       (rng.randint(60, 80), 14, 16), rng)
+        for _ in range(5):
+            x, y = rng.randrange(100, SCREEN_W - 200), rng.randrange(300, 420)
+            pygame.draw.arc(g, (26, 26, 28), (x, y - 40, 220, 90), 0.2, 2.6, 3)
+        for (mx, my) in ((470, 360), (640, 560), (900, 330)):
+            pygame.draw.circle(g, (30, 30, 32), (mx, my), 15)
+            pygame.draw.circle(g, (56, 56, 58), (mx, my), 15, 2)
+            for k in range(-8, 9, 5):
+                pygame.draw.line(g, (50, 50, 52), (mx - 10, my + k), (mx + 10, my + k))
+
+        # ----- 장애물 배치 (건물 / 자동차 / 바리케이드 / 드럼통 / 쓰레기통) -----
+        buildings = [pygame.Rect(0, 0, 230, 200), pygame.Rect(1050, 0, 230, 200),
+                     pygame.Rect(0, 556, 210, 164), pygame.Rect(1070, 540, 210, 180)]
+        for b in buildings:
+            self._draw_building(g, b)
+        cars = [((330, 326, 112, 54), (120, 44, 38), False),
+                ((850, 362, 112, 54), (60, 84, 110), False),
+                ((612, 112, 54, 112), (150, 136, 110), True),
+                ((612, 540, 54, 112), (54, 70, 54), True),
+                ((250, 452, 112, 54), (90, 90, 96), False)]
+        for rect, color, vertical in cars:
+            self._draw_car(g, pygame.Rect(rect), color, vertical)
+        barriers = [pygame.Rect(430, 600, 130, 28), pygame.Rect(760, 160, 28, 110),
+                    pygame.Rect(930, 470, 120, 28)]
+        for b in barriers:
+            self._draw_barrier(g, b)
+        barrels = [pygame.Rect(300, 230, 32, 32), pygame.Rect(338, 244, 32, 32),
+                   pygame.Rect(980, 250, 32, 32), pygame.Rect(820, 600, 32, 32)]
+        for b in barrels:
+            self._draw_barrel(g, b)
+        dumpster = pygame.Rect(232, 640, 82, 44)
+        self._draw_dumpster(g, dumpster)
+        self.obstacles = buildings + [pygame.Rect(r) for r, _, _ in cars] + barriers + barrels + [dumpster]
+
+    def _shadow(self, g, rect, off=(9, 11), alpha=110):
+        s = pygame.Surface((rect.w, rect.h), pygame.SRCALPHA)
+        s.fill((0, 0, 0, alpha))
+        g.blit(s, (rect.x + off[0], rect.y + off[1]))
+
+    def _draw_building(self, g, r):
+        rng = self.rng
+        self._shadow(g, r, (12, 14), 130)
+        pygame.draw.rect(g, (46, 44, 46), r)                       # 옥상
+        for _ in range(500):                                       # 타르 질감
+            x, y = rng.randint(r.left, r.right - 2), rng.randint(r.top, r.bottom - 2)
+            v = rng.randint(38, 54)
+            g.fill((v, v - 2, v), (x, y, 2, 2))
+        for y in range(r.top + 24, r.bottom - 10, 30):            # 방수 이음새
+            pygame.draw.line(g, (38, 36, 38), (r.left + 10, y), (r.right - 10, y))
+        pygame.draw.rect(g, (78, 72, 66), r, 7)                    # 난간
+        pygame.draw.rect(g, (28, 26, 28), r, 1)
+        # 에어컨 실외기
+        for _ in range(2):
+            ax = rng.randint(r.left + 20, r.right - 70)
+            ay = rng.randint(r.top + 20, r.bottom - 60)
+            pygame.draw.rect(g, (20, 20, 22), (ax + 4, ay + 5, 46, 38))
+            pygame.draw.rect(g, (98, 100, 104), (ax, ay, 46, 38))
+            pygame.draw.circle(g, (40, 42, 46), (ax + 23, ay + 19), 14)
+            for k in range(3):
+                a = k * 2.09
+                pygame.draw.line(g, (110, 112, 116), (ax + 23, ay + 19),
+                                 (ax + 23 + math.cos(a) * 12, ay + 19 + math.sin(a) * 12), 3)
+        # 깨진 채광창
+        sx, sy = rng.randint(r.left + 20, r.right - 60), rng.randint(r.top + 20, r.bottom - 50)
+        pygame.draw.rect(g, (24, 40, 48), (sx, sy, 40, 30))
+        pygame.draw.rect(g, (90, 96, 100), (sx, sy, 40, 30), 2)
+        pygame.draw.line(g, (130, 150, 160), (sx + 5, sy + 4), (sx + 22, sy + 20), 1)
+        pygame.draw.line(g, (130, 150, 160), (sx + 22, sy + 20), (sx + 35, sy + 8), 1)
+        # 잔해
+        for _ in range(10):
+            pygame.draw.circle(g, (70, 66, 60), (rng.randint(r.left + 8, r.right - 8),
+                                                 rng.randint(r.top + 8, r.bottom - 8)), rng.randint(2, 5))
+
+    def _draw_car(self, g, r, color, vertical):
+        rng = self.rng
+        w, h = (r.h, r.w) if vertical else (r.w, r.h)
+        s = pygame.Surface((w, h), pygame.SRCALPHA)
+        dark = lerp_color(color, (0, 0, 0), 0.5)
+        light = lerp_color(color, (255, 255, 255), 0.18)
+        for wx in (14, w - 30):                                    # 바퀴
+            pygame.draw.rect(s, (14, 14, 14), (wx, 0, 18, 6), border_radius=2)
+            pygame.draw.rect(s, (14, 14, 14), (wx, h - 6, 18, 6), border_radius=2)
+        pygame.draw.rect(s, dark, (0, 3, w, h - 6), border_radius=13)
+        pygame.draw.rect(s, color, (3, 6, w - 6, h - 12), border_radius=11)
+        pygame.draw.rect(s, (26, 34, 42), (int(w * 0.60), 9, int(w * 0.15), h - 18), border_radius=4)
+        pygame.draw.rect(s, (26, 34, 42), (int(w * 0.17), 10, int(w * 0.11), h - 20), border_radius=4)
+        pygame.draw.rect(s, light, (int(w * 0.30), 9, int(w * 0.29), h - 18), border_radius=5)
+        pygame.draw.line(s, (140, 160, 170), (int(w * 0.62), 12), (int(w * 0.72), h - 14), 1)
+        for _ in range(9):                                         # 녹 자국
+            pygame.draw.circle(s, (rng.randint(80, 110), rng.randint(50, 64), 34),
+                               (rng.randint(6, w - 6), rng.randint(8, h - 8)), rng.randint(2, 5))
+        pygame.draw.rect(s, (190, 180, 120), (w - 6, 9, 4, 8))     # 전조등
+        pygame.draw.rect(s, (90, 80, 60), (w - 6, h - 17, 4, 8))
+        pygame.draw.rect(s, (120, 20, 20), (2, 10, 3, 8))          # 후미등
+        pygame.draw.rect(s, (120, 20, 20), (2, h - 18, 3, 8))
+        if vertical:
+            s = pygame.transform.rotate(s, 90)
+        self._shadow(g, r, (8, 10), 120)
+        g.blit(s, r.topleft)
+        for _ in range(14):                                        # 깨진 유리 파편
+            pygame.draw.circle(g, (120, 150, 160), (r.centerx + rng.randint(-70, 70),
+                                                    r.centery + rng.randint(-50, 50)), 1)
+
+    def _draw_barrier(self, g, r):
+        self._shadow(g, r, (6, 8), 110)
+        pygame.draw.rect(g, (120, 118, 110), r, border_radius=4)
+        pygame.draw.rect(g, (86, 84, 80), r, 2, border_radius=4)
+        horiz = r.w > r.h
+        n = (r.w if horiz else r.h) // 20
+        for i in range(n):
+            col = (200, 160, 40) if i % 2 == 0 else (30, 30, 30)
+            if horiz:
+                pygame.draw.rect(g, col, (r.x + 4 + i * 20, r.centery - 4, 16, 8))
+            else:
+                pygame.draw.rect(g, col, (r.centerx - 4, r.y + 4 + i * 20, 8, 16))
+
+    def _draw_barrel(self, g, r):
+        c = r.center
+        pygame.draw.circle(g, (0, 0, 0), (c[0] + 5, c[1] + 6), r.w // 2)
+        pygame.draw.circle(g, (110, 40, 30), c, r.w // 2)
+        pygame.draw.circle(g, (80, 28, 22), c, r.w // 2, 3)
+        pygame.draw.circle(g, (80, 28, 22), c, r.w // 2 - 7, 2)
+        pygame.draw.circle(g, (90, 190, 70), c, 4)                 # 독성 폐기물 표식
+
+    def _draw_dumpster(self, g, r):
+        self._shadow(g, r, (7, 9), 120)
+        pygame.draw.rect(g, (40, 74, 50), r, border_radius=3)
+        pygame.draw.rect(g, (26, 50, 34), r, 3, border_radius=3)
+        for x in range(r.left + 10, r.right - 5, 14):
+            pygame.draw.line(g, (30, 58, 38), (x, r.top + 4), (x, r.bottom - 4), 2)
+
+    @staticmethod
+    def splat(g, x, y, size, color, rng=random):
+        """바닥에 피 웅덩이(데칼)를 그린다."""
+        pygame.draw.circle(g, color, (int(x), int(y)), int(size * 0.7))
+        for _ in range(7):
+            a = rng.uniform(0, math.tau)
+            d = rng.uniform(size * 0.3, size * 1.4)
+            pygame.draw.circle(g, color, (int(x + math.cos(a) * d), int(y + math.sin(a) * d)),
+                               max(1, int(rng.uniform(size * 0.12, size * 0.38))))
+
+    def blocked(self, x, y, margin=0):
+        """좌표가 장애물 안인지 검사."""
+        for r in self.obstacles:
+            if r.inflate(margin * 2, margin * 2).collidepoint(x, y):
+                return True
+        return False
+
+
+# ---------------------------------------------------------------------
+# 총알
+# ---------------------------------------------------------------------
+class Bullet:
+    """플레이어가 발사하는 총알. 이동과 수명만 담당하고 충돌은 Game 이 처리."""
+    __slots__ = ("x", "y", "px", "py", "vx", "vy", "damage", "pierce", "crit", "life", "alive", "hit_ids")
+    SPEED = 1150
+
+    def __init__(self, x, y, angle, damage, pierce=0, crit=False):
+        self.x, self.y = x, y
+        self.px, self.py = x, y          # 이전 위치 (궤적 표시용)
+        self.vx = math.cos(angle) * self.SPEED
+        self.vy = math.sin(angle) * self.SPEED
+        self.damage = damage
+        self.pierce = pierce             # 관통 가능 횟수
+        self.crit = crit
+        self.life = 0.9
+        self.alive = True
+        self.hit_ids = None              # 관통 시 같은 좀비 중복 타격 방지
+
+    def update(self, dt):
+        self.px, self.py = self.x, self.y
+        self.x += self.vx * dt
+        self.y += self.vy * dt
+        self.life -= dt
+        if self.life <= 0 or not (-60 < self.x < SCREEN_W + 60 and -60 < self.y < SCREEN_H + 60):
+            self.alive = False
+
+    def draw(self, surf, ox, oy):
+        col = (255, 120, 80) if self.crit else (255, 236, 160)
+        tx, ty = self.x - self.vx * 0.022, self.y - self.vy * 0.022
+        pygame.draw.line(surf, (150, 110, 50), (tx + ox, ty + oy), (self.x + ox, self.y + oy), 4)
+        pygame.draw.line(surf, col, (tx + ox, ty + oy), (self.x + ox, self.y + oy), 2)
+
+
+# ---------------------------------------------------------------------
+# 플레이어
+# ---------------------------------------------------------------------
+class Player:
+    RADIUS = 16
+
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+        self.radius = self.RADIUS
+        self.angle = 0.0                 # 조준 각도
+        self.vx = self.vy = 0.0
+        self.kx = self.ky = 0.0          # 넉백 속도
+        # ---- 능력치 ----
+        self.max_hp = 100
+        self.hp = 100
+        self.speed = 235
+        self.damage = 15
+        self.fire_delay = 0.13
+        self.mag_size = 15
+        self.ammo = 15
+        self.reserve = 120
+        self.reload_time = 1.35
+        self.pierce = 0
+        self.multishot = 0
+        self.crit = 0.05
+        self.lifesteal = 0
+        # ---- 성장 ----
+        self.level = 1
+        self.xp = 0
+        self.xp_next = self.xp_needed(1)
+        # ---- 상태 타이머 ----
+        self.fire_cd = 0.0
+        self.reloading = False
+        self.reload_t = 0.0
+        self.invuln = 0.0                # 피격 후 무적 시간
+        self.hurt_flash = 0.0
+        self.muzzle_t = 0.0
+        self.recoil = 0.0
+        self.spread_heat = 0.0
+        self.walk_phase = 0.0
+        self.rapid_t = 0.0               # 속사 아이템 지속 시간
+        self.alive = True
+
+    @staticmethod
+    def xp_needed(level):
+        return int(40 + (level - 1) * 28 + (level - 1) ** 2 * 6)
+
+    # ----- 갱신 -----
+    def update(self, dt, keys, mouse, obstacles):
+        # 이동 입력 (WASD + 방향키)
+        mx = (keys[pygame.K_d] or keys[pygame.K_RIGHT]) - (keys[pygame.K_a] or keys[pygame.K_LEFT])
+        my = (keys[pygame.K_s] or keys[pygame.K_DOWN]) - (keys[pygame.K_w] or keys[pygame.K_UP])
+        if mx and my:
+            mx *= 0.7071
+            my *= 0.7071
+        target_vx, target_vy = mx * self.speed, my * self.speed
+        k = 1 - 0.0001 ** dt                      # 부드러운 가감속
+        self.vx = lerp(self.vx, target_vx, k)
+        self.vy = lerp(self.vy, target_vy, k)
+        self.x += (self.vx + self.kx) * dt
+        self.y += (self.vy + self.ky) * dt
+        decay = 0.0005 ** dt
+        self.kx *= decay
+        self.ky *= decay
+        # 장애물 / 화면 경계 충돌
+        for r in obstacles:
+            self.x, self.y, _ = resolve_circle_rect(self.x, self.y, self.radius, r)
+        self.x = clamp(self.x, self.radius, SCREEN_W - self.radius)
+        self.y = clamp(self.y, self.radius, SCREEN_H - self.radius)
+        # 마우스 방향으로 회전 (캐릭터 방향 전환)
+        self.angle = math.atan2(mouse[1] - self.y, mouse[0] - self.x)
+        moving = abs(self.vx) + abs(self.vy) > 30
+        if moving:
+            self.walk_phase += dt * 14
+        # 타이머
+        self.fire_cd -= dt
+        self.invuln = max(0.0, self.invuln - dt)
+        self.hurt_flash = max(0.0, self.hurt_flash - dt)
+        self.muzzle_t = max(0.0, self.muzzle_t - dt)
+        self.recoil = max(0.0, self.recoil - dt * 40)
+        self.spread_heat = max(0.0, self.spread_heat - dt * 1.6)
+        self.rapid_t = max(0.0, self.rapid_t - dt)
+        # 재장전 진행
+        if self.reloading:
+            self.reload_t += dt
+            if self.reload_t >= self.reload_time:
+                need = self.mag_size - self.ammo
+                take = min(need, self.reserve)
+                self.ammo += take
+                self.reserve -= take
+                self.reloading = False
+                return "reloaded"
+        return None
+
+    def muzzle_pos(self):
+        bx, by = rotate(34 - self.recoil, 6, self.angle)
+        return self.x + bx, self.y + by
+
+    def current_fire_delay(self):
+        return self.fire_delay * (0.5 if self.rapid_t > 0 else 1.0)
+
+    def can_fire(self):
+        return self.alive and not self.reloading and self.fire_cd <= 0 and self.ammo > 0
+
+    def fire(self):
+        """총알을 생성해 반환한다. (멀티샷 시 부채꼴 발사)"""
+        self.fire_cd = self.current_fire_delay()
+        self.ammo -= 1
+        self.muzzle_t = 0.055
+        self.recoil = 6
+        mx, my = self.muzzle_pos()
+        bullets = []
+        n = 1 + self.multishot
+        spread = 0.025 + self.spread_heat * 0.06
+        self.spread_heat = min(1.0, self.spread_heat + 0.12)
+        for i in range(n):
+            off = (i - (n - 1) / 2) * 0.11
+            ang = self.angle + off + random.uniform(-spread, spread)
+            crit = random.random() < self.crit
+            dmg = self.damage * (2.2 if crit else 1.0)
+            bullets.append(Bullet(mx, my, ang, dmg, self.pierce, crit))
+        return bullets
+
+    def start_reload(self):
+        if not self.reloading and self.ammo < self.mag_size and self.reserve > 0:
+            self.reloading = True
+            self.reload_t = 0.0
+            return True
+        return False
+
+    def take_damage(self, amount, from_x, from_y):
+        """피해 적용. 무적 시간이면 무시하고 False."""
+        if self.invuln > 0 or not self.alive:
+            return False
+        self.hp -= amount
+        self.invuln = 0.55
+        self.hurt_flash = 0.25
+        a = math.atan2(self.y - from_y, self.x - from_x)
+        self.kx += math.cos(a) * 420
+        self.ky += math.sin(a) * 420
+        if self.hp <= 0:
+            self.hp = 0
+            self.alive = False
+        return True
+
+    def heal(self, amount):
+        before = self.hp
+        self.hp = min(self.max_hp, self.hp + amount)
+        return self.hp - before
+
+    def add_xp(self, amount):
+        """경험치 추가. 레벨업 횟수를 반환."""
+        self.xp += amount
+        ups = 0
+        while self.xp >= self.xp_next:
+            self.xp -= self.xp_next
+            self.level += 1
+            ups += 1
+            self.xp_next = self.xp_needed(self.level)
+        return ups
+
+    # ----- 그리기 -----
+    def draw(self, surf, ox, oy):
+        if not self.alive:
+            return
+        # 피격 무적 중 깜빡임
+        if self.invuln > 0 and int(self.invuln * 22) % 2 == 0:
+            return
+        x, y, a = self.x + ox, self.y + oy, self.angle
+        hurt = self.hurt_flash > 0
+        jacket = (200, 70, 70) if hurt else (52, 96, 150)
+        jacket_dark = (120, 30, 30) if hurt else (30, 56, 92)
+        skin = (226, 180, 140)
+        # 그림자
+        pygame.draw.ellipse(surf, (10, 10, 12), (x - 17, y - 9, 38, 30))
+        # 다리 (걷기 애니메이션)
+        step = math.sin(self.walk_phase) * 7
+        for side, ph in ((-1, step), (1, -step)):
+            lx, ly = rotate(ph, side * 8, a)
+            pygame.draw.circle(surf, (30, 30, 34), (x + lx, y + ly), 6)
+        # 배낭
+        bx, by = rotate(-12, 0, a)
+        pygame.draw.circle(surf, (70, 64, 46), (x + bx, y + by), 10)
+        # 몸통
+        pygame.draw.circle(surf, jacket_dark, (x, y), self.radius)
+        pygame.draw.circle(surf, jacket, (x, y), self.radius - 3)
+        # 총 (소총)
+        r = self.recoil
+        gun = [(6 - r, 3), (36 - r, 3), (36 - r, 9), (6 - r, 9)]
+        pygame.draw.polygon(surf, (22, 22, 24), rot_poly(gun, a, x, y))
+        mag = [(16 - r, 9), (21 - r, 9), (19 - r, 15), (15 - r, 15)]
+        pygame.draw.polygon(surf, (40, 40, 44), rot_poly(mag, a, x, y))
+        # 손
+        for hx, hy in ((10 - r, 9), (24 - r, 7)):
+            px, py = rotate(hx, hy, a)
+            pygame.draw.circle(surf, skin, (x + px, y + py), 4)
+        # 머리 (헬멧)
+        hx, hy = rotate(2, 0, a)
+        pygame.draw.circle(surf, skin, (x + hx, y + hy), 9)
+        pygame.draw.circle(surf, (56, 66, 48), (x + hx - math.cos(a) * 2, y + hy - math.sin(a) * 2), 9)
+        pygame.draw.circle(surf, (40, 48, 34), (x + hx - math.cos(a) * 2, y + hy - math.sin(a) * 2), 9, 2)
+        # 총구 화염
+        if self.muzzle_t > 0:
+            mx, my = self.muzzle_pos()
+            mx += ox
+            my += oy
+            surf.blit(Assets.glow(46, (255, 170, 60)), (mx - 46, my - 46), special_flags=pygame.BLEND_RGB_ADD)
+            flame = [(0, 0), (10, -7), (26, 0), (10, 7)]
+            pygame.draw.polygon(surf, (255, 200, 80), rot_poly(flame, a, mx, my))
+            core = [(0, 0), (6, -3), (14, 0), (6, 3)]
+            pygame.draw.polygon(surf, (255, 255, 220), rot_poly(core, a, mx, my))
+            for side in (-1, 1):
+                sx, sy = rotate(8, side * 10, a)
+                pygame.draw.line(surf, (255, 190, 70), (mx, my), (mx + sx, my + sy), 2)
+
+
+# ---------------------------------------------------------------------
+# 좀비
+# ---------------------------------------------------------------------
+ZOMBIE_TYPES = {
+    #           이름          반경  체력  속도  공격력 경험치 점수   몸 색상          옷 색상
+    "normal": dict(name="워커", radius=15, hp=30, speed=72, damage=10, xp=10, score=100,
+                   color=(98, 138, 84), cloth=(70, 62, 58)),
+    "fast": dict(name="러너", radius=12, hp=18, speed=140, damage=7, xp=13, score=150,
+                 color=(176, 168, 80), cloth=(90, 40, 40)),
+    "tank": dict(name="브루트", radius=23, hp=130, speed=47, damage=20, xp=32, score=350,
+                 color=(122, 88, 132), cloth=(52, 52, 62)),
+    "boss": dict(name="도살자", radius=42, hp=950, speed=60, damage=32, xp=260, score=5000,
+                 color=(158, 50, 44), cloth=(64, 40, 30)),
+}
+DEATH_TIME = 0.4
+
+
+class Zombie:
+    _next_id = 0
+
+    def __init__(self, kind, x, y, wave=1):
+        Zombie._next_id += 1
+        self.id = Zombie._next_id
+        cfg = ZOMBIE_TYPES[kind]
+        self.kind = kind
+        self.name = cfg["name"]
+        self.x, self.y = x, y
+        self.radius = cfg["radius"]
+        hp_scale = 1 + 0.16 * (wave - 1)
+        if kind == "boss":
+            hp_scale = 1 + 0.55 * (wave // 5 - 1) + 0.1 * (wave - 1)
+        self.max_hp = cfg["hp"] * hp_scale
+        self.hp = self.max_hp
+        self.speed = cfg["speed"] * min(1.45, 1 + 0.028 * (wave - 1)) * random.uniform(0.9, 1.1)
+        self.damage = cfg["damage"] * (1 + 0.05 * (wave - 1))
+        self.xp = cfg["xp"]
+        self.score = cfg["score"]
+        self.color = cfg["color"]
+        self.dark = lerp_color(cfg["color"], (0, 0, 0), 0.45)
+        self.cloth = cfg["cloth"]
+        self.angle = 0.0
+        self.kx = self.ky = 0.0
+        self.attack_cd = 0.0
+        self.flash = 0.0
+        self.walk_phase = random.uniform(0, 6.28)
+        self.dying = False
+        self.dying_t = 0.0
+        self.dead = False                 # 리스트에서 제거 가능
+        # 보스 전용 돌진 패턴
+        self.state = "chase"
+        self.state_t = 0.0
+        self.charge_cd = 3.5
+        self.charge_dir = (0.0, 0.0)
+        # 경로 막힘 감지(장애물 우회용)
+        self.stuck_t = 0.0
+        self.detour = 0
+
+    @property
+    def active(self):
+        return not self.dying and not self.dead
+
+    def take_hit(self, dmg, angle, knock=160):
+        """총알 피격. 사망 시 True."""
+        self.hp -= dmg
+        self.flash = 0.08
+        resist = {"tank": 0.35, "boss": 0.08}.get(self.kind, 1.0)
+        if self.state == "charge":
+            resist = 0.0
+        self.kx += math.cos(angle) * knock * resist
+        self.ky += math.sin(angle) * knock * resist
+        if self.hp <= 0 and not self.dying:
+            self.dying = True
+            self.dying_t = 0.0
+            return True
+        return False
+
+    def update(self, dt, tx, ty, grid, obstacles, game=None):
+        """목표(tx, ty)를 추적한다. 분리력으로 서로 겹치지 않게 한다."""
+        if self.dying:
+            self.dying_t += dt
+            if self.dying_t >= DEATH_TIME:
+                self.dead = True
+            return
+        self.flash = max(0.0, self.flash - dt)
+        self.attack_cd = max(0.0, self.attack_cd - dt)
+        dx, dy = tx - self.x, ty - self.y
+        dist = math.hypot(dx, dy) or 1.0
+        dirx, diry = dx / dist, dy / dist
+        speed = self.speed
+
+        # ----- 보스 돌진 패턴 -----
+        if self.kind == "boss":
+            self.state_t += dt
+            if self.state == "chase":
+                self.charge_cd -= dt
+                if self.charge_cd <= 0 and dist < 650:
+                    self.state, self.state_t = "windup", 0.0
+                    if game:
+                        game.add_shake(4)
+            elif self.state == "windup":
+                speed = 0
+                if self.state_t > 0.85:
+                    self.state, self.state_t = "charge", 0.0
+                    self.charge_dir = (dirx, diry)
+                    if game:
+                        game.add_shake(8)
+            elif self.state == "charge":
+                dirx, diry = self.charge_dir
+                speed = 470
+                if game and random.random() < 0.6:
+                    game.spawn_particle(self.x, self.y, random.uniform(-40, 40), random.uniform(-40, 40),
+                                        0.4, (80, 70, 60), 6, 0.9)
+                if self.state_t > 0.75:
+                    self.state, self.state_t = "recover", 0.0
+            elif self.state == "recover":
+                speed *= 0.3
+                if self.state_t > 0.7:
+                    self.state, self.state_t = "chase", 0.0
+                    self.charge_cd = random.uniform(3.0, 4.5)
+
+        # 장애물에 막혀 있으면 옆으로 우회
+        if self.detour:
+            dirx, diry = rotate(dirx, diry, 1.25 * self.detour)
+
+        # ----- 분리력 (주변 좀비와 겹침 방지) -----
+        sepx = sepy = 0.0
+        r = self.radius
+        for o in grid.query(self.x, self.y, r + 26):
+            if o is self or not o.active:
+                continue
+            ox, oy = self.x - o.x, self.y - o.y
+            d2 = ox * ox + oy * oy
+            min_d = r + o.radius
+            if 0.01 < d2 < min_d * min_d:
+                d = math.sqrt(d2)
+                push = (min_d - d) / min_d
+                sepx += ox / d * push
+                sepy += oy / d * push
+
+        self.walk_phase += dt * speed * 0.09
+        if speed > 0:
+            self.angle = math.atan2(diry, dirx)
+        vx = dirx * speed + sepx * 140 + self.kx
+        vy = diry * speed + sepy * 140 + self.ky
+        old_x, old_y = self.x, self.y
+        self.x += vx * dt
+        self.y += vy * dt
+        decay = 0.0008 ** dt
+        self.kx *= decay
+        self.ky *= decay
+
+        hit_wall = False
+        for rect in obstacles:
+            self.x, self.y, hit = resolve_circle_rect(self.x, self.y, r, rect)
+            hit_wall = hit_wall or hit
+        if hit_wall and self.state == "charge":
+            self.state, self.state_t = "recover", 0.0       # 보스가 벽에 부딪히면 돌진 종료
+            if game:
+                game.add_shake(10)
+        # 거의 움직이지 못했다면 막힌 것으로 보고 우회 방향을 정한다
+        moved = abs(self.x - old_x) + abs(self.y - old_y)
+        if hit_wall and moved < speed * dt * 0.35:
+            self.stuck_t += dt
+            if self.stuck_t > 0.25 and not self.detour:
+                self.detour = random.choice((-1, 1))
+        else:
+            self.stuck_t = max(0.0, self.stuck_t - dt)
+            if self.stuck_t <= 0:
+                self.detour = 0
+        self.x = clamp(self.x, -90, SCREEN_W + 90)
+        self.y = clamp(self.y, -90, SCREEN_H + 90)
+
+    def draw(self, surf, ox, oy, t):
+        x, y = self.x + ox, self.y + oy
+        r = self.radius
+        a = self.angle
+        body, dark, cloth = self.color, self.dark, self.cloth
+        if self.dying:
+            # 처치 애니메이션: 쓰러지며 작아지고 어두워짐
+            k = self.dying_t / DEATH_TIME
+            r = r * (1 - 0.45 * k)
+            body = lerp_color(body, C_BLOOD_DARK, k)
+            dark = lerp_color(dark, (20, 6, 6), k)
+            cloth = lerp_color(cloth, (20, 6, 6), k)
+            a += k * 1.4
+        elif self.flash > 0:
+            body = dark = cloth = (255, 255, 255)
+        ri = max(2, int(r))
+        # 보스 돌진 예고 표시
+        if self.kind == "boss" and self.state == "windup" and not self.dying:
+            pulse = int(r + 14 + math.sin(t * 30) * 5)
+            pygame.draw.circle(surf, (255, 40, 40), (int(x), int(y)), pulse, 3)
+            ex, ey = x + math.cos(a) * 180, y + math.sin(a) * 180
+            pygame.draw.line(surf, (200, 30, 30), (x, y), (ex, ey), 2)
+        # 그림자
+        pygame.draw.ellipse(surf, (10, 10, 12), (x - r, y - r * 0.4, r * 2.2, r * 1.6))
+        # 팔 (앞으로 뻗은 좀비 팔, 흔들림)
+        if not self.dying or self.dying_t < DEATH_TIME * 0.6:
+            sway = math.sin(self.walk_phase) * 0.22 * r
+            arm_w = max(3, int(r * 0.36))
+            for side in (-1, 1):
+                sx, sy = rotate(0, side * r * 0.72, a)
+                hx, hy = rotate(r * 1.3 + side * sway, side * r * 0.55, a)
+                pygame.draw.line(surf, dark, (x + sx, y + sy), (x + hx, y + hy), arm_w)
+                pygame.draw.circle(surf, body, (x + hx, y + hy), max(2, int(r * 0.24)))
+        # 몸통
+        pygame.draw.circle(surf, dark, (int(x), int(y)), ri)
+        pygame.draw.circle(surf, cloth, (int(x), int(y)), max(1, ri - 2))
+        cx, cy = rotate(-r * 0.15, r * 0.2, a)
+        pygame.draw.circle(surf, lerp_color(cloth, body, 0.35), (x + cx, y + cy), max(1, int(r * 0.45)))
+        # 보스 어깨 가시
+        if self.kind == "boss":
+            for side in (-1, 1):
+                for k in range(3):
+                    px, py = rotate(-r * 0.3 + k * r * 0.25, side * r * 0.95, a)
+                    pygame.draw.circle(surf, (70, 66, 60), (x + px, y + py), max(2, int(r * 0.12)))
+        if self.kind == "tank":
+            pygame.draw.circle(surf, lerp_color(dark, (0, 0, 0), 0.2), (int(x), int(y)), ri, 3)
+        # 머리
+        hx, hy = rotate(r * 0.32, 0, a)
+        pygame.draw.circle(surf, body, (x + hx, y + hy), max(2, int(r * 0.55)))
+        # 붉은 눈
+        if not self.dying:
+            for side in (-1, 1):
+                ex, ey = rotate(r * 0.68, side * r * 0.2, a)
+                pygame.draw.circle(surf, (255, 50, 30), (x + ex, y + ey), max(1, int(r * 0.11)))
+        # 작은 체력바 (보스 제외, 다친 경우만)
+        if self.kind != "boss" and not self.dying and self.hp < self.max_hp:
+            w = int(r * 2)
+            bx, by = int(x - r), int(y - r - 10)
+            pygame.draw.rect(surf, (20, 10, 10), (bx, by, w, 4))
+            pygame.draw.rect(surf, (220, 60, 50), (bx, by, int(w * max(0, self.hp) / self.max_hp), 4))
+
+
+# ---------------------------------------------------------------------
+# 아이템
+# ---------------------------------------------------------------------
+ITEM_TYPES = {
+    "medkit": dict(label="구급상자", color=(235, 70, 70)),
+    "ammo": dict(label="탄약", color=(230, 190, 70)),
+    "rapid": dict(label="속사", color=(110, 210, 255)),
+}
+
+
+class Item:
+    LIFETIME = 14.0
+
+    def __init__(self, kind, x, y):
+        self.kind = kind
+        self.x, self.y = x, y
+        self.radius = 14
+        self.life = self.LIFETIME
+        self.t = random.uniform(0, 6)
+        self.alive = True
+        self.color = ITEM_TYPES[kind]["color"]
+
+    def update(self, dt, player):
+        self.t += dt
+        self.life -= dt
+        # 플레이어 근처면 자석처럼 끌려옴
+        dx, dy = player.x - self.x, player.y - self.y
+        d = math.hypot(dx, dy)
+        if 0 < d < 110:
+            pull = 380 * (1 - d / 110) + 60
+            self.x += dx / d * pull * dt
+            self.y += dy / d * pull * dt
+        if self.life <= 0:
+            self.alive = False
+
+    def draw(self, surf, ox, oy):
+        # 사라지기 3초 전부터 깜빡임
+        if self.life < 3 and int(self.life * 8) % 2 == 0:
+            return
+        x = int(self.x + ox)
+        y = int(self.y + oy + math.sin(self.t * 4) * 3)
+        surf.blit(Assets.glow(30, self.color), (x - 30, y - 30), special_flags=pygame.BLEND_RGB_ADD)
+        pygame.draw.circle(surf, self.color, (x, y), 18 + int(math.sin(self.t * 5) * 2), 1)
+        pygame.draw.ellipse(surf, (8, 8, 10), (x - 12, y + 8, 26, 9))
+        if self.kind == "medkit":
+            pygame.draw.rect(surf, (235, 235, 230), (x - 12, y - 10, 24, 20), border_radius=3)
+            pygame.draw.rect(surf, (220, 40, 40), (x - 3, y - 7, 6, 14))
+            pygame.draw.rect(surf, (220, 40, 40), (x - 8, y - 3, 16, 6))
+        elif self.kind == "ammo":
+            pygame.draw.rect(surf, (88, 96, 52), (x - 13, y - 10, 26, 20), border_radius=2)
+            pygame.draw.rect(surf, (60, 66, 34), (x - 13, y - 10, 26, 20), 2, border_radius=2)
+            for k in range(3):
+                pygame.draw.rect(surf, (230, 190, 70), (x - 8 + k * 6, y - 6, 4, 10))
+                pygame.draw.rect(surf, (180, 120, 50), (x - 8 + k * 6, y - 8, 4, 3))
+        else:
+            pygame.draw.circle(surf, (30, 60, 90), (x, y), 12)
+            bolt = [(x + 2, y - 10), (x - 6, y + 1), (x - 1, y + 1), (x - 3, y + 10), (x + 6, y - 2), (x + 1, y - 2)]
+            pygame.draw.polygon(surf, (150, 230, 255), bolt)
+
+
+# ---------------------------------------------------------------------
+# UI 버튼
+# ---------------------------------------------------------------------
+class Button:
+    def __init__(self, label, center, size=(300, 62), accent=C_RED):
+        self.label = label
+        self.rect = pygame.Rect(0, 0, *size)
+        self.rect.center = center
+        self.accent = accent
+        self.hover = 0.0      # 0~1 호버 애니메이션
+
+    def update(self, dt, mouse):
+        target = 1.0 if self.rect.collidepoint(mouse) else 0.0
+        self.hover = lerp(self.hover, target, 1 - 0.0005 ** dt)
+
+    def clicked(self, event):
+        return event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and self.rect.collidepoint(event.pos)
+
+    def draw(self, surf):
+        h = self.hover
+        r = self.rect.inflate(int(14 * h), int(6 * h))
+        bg = lerp_color((24, 26, 30), lerp_color(self.accent, (0, 0, 0), 0.45), h)
+        pygame.draw.rect(surf, (0, 0, 0), r.move(4, 5), border_radius=10)
+        pygame.draw.rect(surf, bg, r, border_radius=10)
+        pygame.draw.rect(surf, lerp_color((90, 92, 98), self.accent, h), r, 2, border_radius=10)
+        pygame.draw.rect(surf, self.accent, (r.x + 10, r.y + 12, 5, r.h - 24), border_radius=2)
+        draw_text(surf, self.label, 38, lerp_color(C_WHITE, (255, 255, 255), h), r.center, anchor="center")
+
+
+# ---------------------------------------------------------------------
+# 레벨업 강화 목록
+# ---------------------------------------------------------------------
+UPGRADES = [
+    # 키,        제목,            설명,                      아이콘 텍스트, 색상
+    ("damage", "화력 강화", "총알 피해량 +25%", "DMG", (255, 110, 80)),
+    ("firerate", "빠른 방아쇠", "연사 속도 +15%", "ROF", (255, 190, 70)),
+    ("speed", "아드레날린", "이동 속도 +10%", "SPD", (120, 255, 140)),
+    ("maxhp", "강철 피부", "최대 체력 +20, 체력 20 회복", "HP", (255, 80, 100)),
+    ("mag", "확장 탄창", "탄창 +5발", "MAG", (230, 220, 120)),
+    ("reload", "재빠른 손", "재장전 속도 +20%", "RLD", (150, 200, 255)),
+    ("pierce", "철갑탄", "총알이 좀비 1마리 더 관통", "PRC", (200, 150, 255)),
+    ("multishot", "산탄 사격", "한 번에 총알 +1발", "x2", (255, 150, 220)),
+    ("lifesteal", "피의 계약", "처치할 때마다 체력 +1", "LS", (220, 40, 60)),
+    ("crit", "헤드헌터", "치명타 확률 +10%", "CRT", (255, 240, 120)),
+]
+
+
+# ---------------------------------------------------------------------
+# 게임 전체 관리
+# ---------------------------------------------------------------------
+class Game:
+    def __init__(self):
+        pygame.init()
+        pygame.display.set_caption(GAME_TITLE)
+        self.screen = pygame.display.set_mode((SCREEN_W, SCREEN_H))
+        self.clock = pygame.time.Clock()
+        self.running = True
+        try:
+            pygame.mouse.set_visible(False)      # 커스텀 조준점 사용
+        except Exception:
+            pass
+        self.map = CityMap()
+        self.red_vignette = make_vignette((200, 0, 0), 0.75, power=1.6, inner=0.35)
+        self.best = Storage.load()
+        self.t = 0.0                             # 전체 경과 시간 (애니메이션용)
+        self.show_fps = False
+        # 메뉴용 연출 요소
+        self.rain = [[random.uniform(0, SCREEN_W), random.uniform(0, SCREEN_H), random.uniform(500, 800)]
+                     for _ in range(110)]
+        self.menu_grid = SpatialGrid(64)
+        self.menu_zombies = []
+        for _ in range(9):
+            self._spawn_menu_zombie(initial=True)
+        self.drips = [[random.uniform(-250, 250), random.uniform(0, 30), random.uniform(8, 22)] for _ in range(14)]
+        # 버튼
+        self.btn_start = Button("게임 시작", (SCREEN_W // 2, 452), (330, 66))
+        self.btn_restart = Button("다시 시작", (SCREEN_W // 2 - 175, 600), (300, 62))
+        self.btn_menu = Button("메인 메뉴", (SCREEN_W // 2 + 175, 600), (300, 62), accent=(120, 140, 160))
+        self.btn_resume = Button("계속하기", (SCREEN_W // 2, 330), (300, 62), accent=C_TOXIC)
+        self.btn_p_restart = Button("다시 시작", (SCREEN_W // 2, 410), (300, 62))
+        self.btn_p_menu = Button("메인 메뉴", (SCREEN_W // 2, 490), (300, 62), accent=(120, 140, 160))
+        self.state = "menu"
+        self.reset()
+
+    # =================================================================
+    # 초기화
+    # =================================================================
+    def reset(self):
+        """새 게임을 위해 모든 게임 상태를 초기화한다."""
+        self.ground = self.map.base.copy()       # 피 자국이 쌓이는 바닥 (재시작 시 새로 복사)
+        self.player = Player(SCREEN_W / 2 + 40, SCREEN_H / 2 + 20)
+        self.zombies = []
+        self.bullets = []
+        self.items = []
+        self.particles = []
+        self.texts = []
+        self.grid = SpatialGrid(64)
+        self.score = 0
+        self.kills = 0
+        self.survival_time = 0.0
+        self.combo = 0
+        self.combo_t = 0.0
+        self.shake = 0.0
+        self.damage_flash = 0.0
+        self.wave = 0
+        self.wave_state = "intermission"         # intermission / active / cleared
+        self.wave_timer = 2.0
+        self.spawn_queue = []
+        self.spawn_timer = 0.0
+        self.banner = None                       # (제목, 부제, 색상, 남은시간)
+        self.boss = None
+        self.pending_levelups = 0
+        self.upgrade_choices = []
+        self.card_rects = []
+        self.levelup_flash = 0.0
+        self.no_ammo_t = 0.0
+        self.death_t = 0.0
+        self.go_t = 0.0
+        self.new_record = False
+        self.stats_saved = False
+        self.show_banner("준비하세요", "최대한 오래 살아남으세요", C_TOXIC, 2.0)
+
+    def start_game(self):
+        self.reset()
+        self.state = "playing"
+
+    # =================================================================
+    # 이펙트 생성 보조
+    # =================================================================
+    def add_shake(self, amount):
+        self.shake = min(18.0, max(self.shake, amount))
+
+    def spawn_particle(self, x, y, vx, vy, life, color, size, drag=0.88, kind="dot"):
+        if len(self.particles) < MAX_PARTICLES:
+            self.particles.append(Particle(x, y, vx, vy, life, color, size, drag, kind))
+
+    def burst(self, x, y, n, color, speed=(60, 260), life=(0.25, 0.6), size=(2, 5), kind="dot"):
+        for _ in range(n):
+            a = random.uniform(0, math.tau)
+            s = random.uniform(*speed)
+            self.spawn_particle(x, y, math.cos(a) * s, math.sin(a) * s, random.uniform(*life),
+                                color, random.uniform(*size), 0.88, kind)
+
+    def float_text(self, x, y, text, color, size=26, life=0.9):
+        if len(self.texts) >= MAX_FLOAT_TEXTS:
+            self.texts.pop(0)
+        self.texts.append(FloatingText(x, y, text, color, size, life))
+
+    def show_banner(self, title, sub, color, dur=2.4):
+        self.banner = [title, sub, color, dur, dur]
+
+    # =================================================================
+    # 웨이브 시스템
+    # =================================================================
+    def start_wave(self, n):
+        self.wave = n
+        self.wave_state = "active"
+        count = int(6 + n * 3.6)
+        queue = []
+        for _ in range(count):
+            roll = random.random()
+            fast_w = min(0.34, 0.09 * (n - 1)) if n >= 2 else 0
+            tank_w = min(0.24, 0.06 * (n - 2)) if n >= 3 else 0
+            if roll < tank_w:
+                queue.append("tank")
+            elif roll < tank_w + fast_w:
+                queue.append("fast")
+            else:
+                queue.append("normal")
+        random.shuffle(queue)
+        if n % 5 == 0:
+            queue.insert(len(queue) // 3, "boss")     # 5웨이브마다 보스 등장
+            self.show_banner("웨이브 %d" % n, "!! 보스 출현 !!", C_RED, 3.0)
+        else:
+            self.show_banner("웨이브 %d" % n, "좀비 %d마리 접근 중" % count, C_AMBER, 2.4)
+        self.spawn_queue = queue
+        self.spawn_timer = 0.6
+        self.add_shake(5)
+
+    def spawn_interval(self):
+        return max(0.22, 1.05 - self.wave * 0.06)
+
+    def pick_spawn_point(self):
+        """화면 밖 도로/공터 입구 중 하나에서 등장 위치를 고른다."""
+        for _ in range(12):
+            side = random.randint(0, 3)
+            if side == 0:
+                x, y = random.uniform(250, 1030), -40
+            elif side == 1:
+                x, y = random.uniform(230, 1050), SCREEN_H + 40
+            elif side == 2:
+                x, y = -40, random.uniform(220, 530)
+            else:
+                x, y = SCREEN_W + 40, random.uniform(220, 520)
+            if math.hypot(x - self.player.x, y - self.player.y) > 260:
+                return x, y
+        return -40, 360
+
+    def update_waves(self, dt):
+        if self.wave_state == "intermission":
+            self.wave_timer -= dt
+            if self.wave_timer <= 0:
+                self.start_wave(self.wave + 1)
+        elif self.wave_state == "active":
+            alive = sum(1 for z in self.zombies if z.active)
+            if self.spawn_queue:
+                self.spawn_timer -= dt
+                if self.spawn_timer <= 0 and alive < MAX_ALIVE_ZOMBIES:
+                    # 가끔 2~3마리 무리 등장
+                    group = 1 if random.random() < 0.7 else random.randint(2, 3)
+                    x, y = self.pick_spawn_point()
+                    for i in range(group):
+                        if not self.spawn_queue:
+                            break
+                        kind = self.spawn_queue.pop()
+                        z = Zombie(kind, x + random.uniform(-25, 25), y + random.uniform(-25, 25), self.wave)
+                        self.zombies.append(z)
+                        if kind == "boss":
+                            self.boss = z
+                            self.add_shake(12)
+                            self.float_text(SCREEN_W / 2, 200, "도살자가 나타났다!", C_RED, 40, 2.2)
+                    self.spawn_timer = self.spawn_interval()
+            elif alive == 0:
+                bonus = 400 * self.wave
+                self.score += bonus
+                self.wave_state = "cleared"
+                self.wave_timer = 3.0
+                self.show_banner("웨이브 %d 클리어" % self.wave, "보너스 +%d" % bonus, C_TOXIC, 2.6)
+                # 웨이브 사이 보급품: 탄약이 부족하면 탄약 상자 지급
+                p = self.player
+                if p.reserve + p.ammo < p.mag_size * 3:
+                    self.drop_item("ammo", *self.random_open_point())
+                if p.hp < p.max_hp * 0.5:
+                    self.drop_item("medkit", *self.random_open_point())
+        elif self.wave_state == "cleared":
+            self.wave_timer -= dt
+            if self.wave_timer <= 0:
+                self.wave_state = "intermission"
+                self.wave_timer = 0.4
+
+    def random_open_point(self):
+        for _ in range(30):
+            x, y = random.uniform(120, SCREEN_W - 120), random.uniform(140, SCREEN_H - 120)
+            if not self.map.blocked(x, y, 24):
+                return x, y
+        return SCREEN_W / 2, SCREEN_H / 2
+
+    # =================================================================
+    # 아이템 / 처치 처리
+    # =================================================================
+    def drop_item(self, kind, x, y):
+        if len(self.items) < 14:
+            self.items.append(Item(kind, x, y))
+
+    def roll_drops(self, z):
+        p = self.player
+        x, y = z.x, z.y
+        if z.kind == "boss":
+            self.drop_item("medkit", x - 30, y)
+            self.drop_item("ammo", x + 30, y)
+            self.drop_item("rapid", x, y + 30)
+            return
+        mult = 2.0 if z.kind == "tank" else 1.0
+        med = 0.05 + (0.08 if p.hp < p.max_hp * 0.4 else 0)
+        ammo = 0.09 + (0.14 if p.reserve + p.ammo < p.mag_size * 2 else 0)
+        rapid = 0.02
+        roll = random.random()
+        if roll < med * mult:
+            self.drop_item("medkit", x, y)
+        elif roll < (med + ammo) * mult:
+            self.drop_item("ammo", x, y)
+        elif roll < (med + ammo + rapid) * mult:
+            self.drop_item("rapid", x, y)
+
+    def pickup(self, item):
+        p = self.player
+        if item.kind == "medkit":
+            healed = p.heal(30)
+            self.float_text(item.x, item.y - 20, "체력 +%d" % healed, (255, 110, 110), 30)
+        elif item.kind == "ammo":
+            amount = p.mag_size * 3
+            p.reserve += amount
+            self.float_text(item.x, item.y - 20, "탄약 +%d" % amount, C_AMBER, 30)
+        else:
+            p.rapid_t = 8.0
+            self.float_text(item.x, item.y - 20, "속사 발동!", C_CYAN, 32)
+        # 획득 효과: 링 + 반짝임
+        self.spawn_particle(item.x, item.y, 0, 0, 0.45, item.color, 46, 1.0, "ring")
+        self.burst(item.x, item.y, 16, item.color, (80, 240), (0.25, 0.5), (2, 4), "spark")
+        self.score += 25
+
+    def on_zombie_killed(self, z):
+        p = self.player
+        self.kills += 1
+        self.combo += 1
+        self.combo_t = 2.2
+        mult = 1 + min(self.combo, 30) * 0.05
+        gained = int(z.score * (1 + 0.1 * (self.wave - 1)) * mult)
+        self.score += gained
+        if p.lifesteal:
+            p.heal(p.lifesteal)
+        # 피 분출 + 바닥 데칼
+        big = z.kind in ("tank", "boss")
+        self.burst(z.x, z.y, 34 if big else 18, C_BLOOD, (80, 340), (0.3, 0.8), (2, 6))
+        self.burst(z.x, z.y, 8, (60, 90, 50), (60, 200), (0.3, 0.6), (2, 4))
+        CityMap.splat(self.ground, z.x, z.y, z.radius * (1.3 if big else 1.0),
+                      (random.randint(90, 120), 12, 16))
+        self.float_text(z.x, z.y - z.radius - 8, "+%d" % gained, (255, 230, 120), 24, 0.8)
+        if big:
+            self.add_shake(14 if z.kind == "boss" else 6)
+        if z is self.boss:
+            self.boss = None
+            self.show_banner("보스 처치!", "+%d" % gained, C_AMBER, 2.4)
+        ups = p.add_xp(z.xp)
+        if ups:
+            self.pending_levelups += ups
+            p.heal(10)
+            self.levelup_flash = 0.6
+            self.burst(p.x, p.y, 30, C_TOXIC, (100, 320), (0.4, 0.8), (2, 4), "spark")
+        self.roll_drops(z)
+
+    # =================================================================
+    # 레벨업 강화
+    # =================================================================
+    def upgrade_available(self, key):
+        p = self.player
+        caps = {
+            "firerate": p.fire_delay > 0.055, "speed": p.speed < 380, "reload": p.reload_time > 0.45,
+            "pierce": p.pierce < 4, "multishot": p.multishot < 4, "crit": p.crit < 0.6,
+            "lifesteal": p.lifesteal < 5,
+        }
+        return caps.get(key, True)
+
+    def open_levelup(self):
+        pool = [u for u in UPGRADES if self.upgrade_available(u[0])]
+        self.upgrade_choices = random.sample(pool, min(3, len(pool)))
+        w, h, gap = 300, 300, 40
+        total = len(self.upgrade_choices) * w + (len(self.upgrade_choices) - 1) * gap
+        x0 = (SCREEN_W - total) // 2
+        self.card_rects = [pygame.Rect(x0 + i * (w + gap), 250, w, h) for i in range(len(self.upgrade_choices))]
+        self.state = "levelup"
+
+    def apply_upgrade(self, key):
+        p = self.player
+        if key == "damage":
+            p.damage *= 1.25
+        elif key == "firerate":
+            p.fire_delay *= 0.87
+        elif key == "speed":
+            p.speed *= 1.10
+        elif key == "maxhp":
+            p.max_hp += 20
+            p.heal(20)
+        elif key == "mag":
+            p.mag_size += 5
+        elif key == "reload":
+            p.reload_time *= 0.8
+        elif key == "pierce":
+            p.pierce += 1
+        elif key == "multishot":
+            p.multishot += 1
+        elif key == "lifesteal":
+            p.lifesteal += 1
+        elif key == "crit":
+            p.crit += 0.10
+        self.pending_levelups -= 1
+        if self.pending_levelups > 0:
+            self.open_levelup()
+        else:
+            self.state = "playing"
+
+    # =================================================================
+    # 이벤트 처리
+    # =================================================================
+    def handle_event(self, event):
+        if event.type == pygame.QUIT:
+            if not IS_WEB:
+                self.running = False
+            return
+        focus_lost = getattr(pygame, "WINDOWFOCUSLOST", None)
+        if focus_lost is not None and event.type == focus_lost and self.state == "playing":
+            self.state = "paused"              # 창이 포커스를 잃으면 자동 일시정지
+            return
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_F3:
+            self.show_fps = not self.show_fps
+
+        if self.state == "menu":
+            if self.btn_start.clicked(event) or (event.type == pygame.KEYDOWN and event.key in (pygame.K_RETURN, pygame.K_SPACE)):
+                self.start_game()
+        elif self.state == "playing":
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_r:
+                    self.player.start_reload()
+                elif event.key in (pygame.K_ESCAPE, pygame.K_p):
+                    self.state = "paused"
+        elif self.state == "paused":
+            if self.btn_resume.clicked(event) or (event.type == pygame.KEYDOWN and event.key in (pygame.K_ESCAPE, pygame.K_p)):
+                self.state = "playing"
+            elif self.btn_p_restart.clicked(event):
+                self.start_game()
+            elif self.btn_p_menu.clicked(event):
+                self.state = "menu"
+                self.reset()
+        elif self.state == "levelup":
+            choice = None
+            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                for i, r in enumerate(self.card_rects):
+                    if r.collidepoint(event.pos):
+                        choice = i
+            elif event.type == pygame.KEYDOWN and event.key in (pygame.K_1, pygame.K_2, pygame.K_3):
+                choice = event.key - pygame.K_1
+            if choice is not None and choice < len(self.upgrade_choices):
+                self.apply_upgrade(self.upgrade_choices[choice][0])
+        elif self.state == "gameover":
+            if self.go_t < 0.6:
+                return                           # 실수로 바로 넘어가지 않도록 잠깐 대기
+            if self.btn_restart.clicked(event) or (event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN):
+                self.start_game()
+            elif self.btn_menu.clicked(event) or (event.type == pygame.KEYDOWN and event.key == pygame.K_m):
+                self.state = "menu"
+                self.reset()
+
+    # =================================================================
+    # 갱신
+    # =================================================================
+    def update(self, dt):
+        self.t += dt
+        mouse = pygame.mouse.get_pos()
+        self.update_rain(dt)
+        if self.state == "menu":
+            self.btn_start.update(dt, mouse)
+            self.update_menu(dt)
+        elif self.state == "playing":
+            self.update_play(dt, mouse)
+        elif self.state == "dying":
+            # 사망 연출: 슬로 모션으로 잠시 진행 후 게임 오버
+            self.death_t += dt
+            self.update_world(dt * 0.25)
+            if self.death_t > 1.6:
+                self.enter_gameover()
+        elif self.state == "paused":
+            for b in (self.btn_resume, self.btn_p_restart, self.btn_p_menu):
+                b.update(dt, mouse)
+        elif self.state == "gameover":
+            self.go_t += dt
+            self.btn_restart.update(dt, mouse)
+            self.btn_menu.update(dt, mouse)
+            self.update_world(dt * 0.15)
+        if self.banner:
+            self.banner[3] -= dt
+            if self.banner[3] <= 0:
+                self.banner = None
+
+    def update_play(self, dt, mouse):
+        p = self.player
+        self.survival_time += dt
+        keys = pygame.key.get_pressed()
+        if p.update(dt, keys, mouse, self.map.obstacles) == "reloaded":
+            self.float_text(p.x, p.y - 34, "재장전 완료", (180, 220, 255), 22, 0.6)
+        # 사격 (왼쪽 버튼을 누르고 있으면 연사)
+        if pygame.mouse.get_pressed()[0]:
+            if p.can_fire():
+                for b in p.fire():
+                    self.bullets.append(b)
+                self.add_shake(2.2)
+                mx, my = p.muzzle_pos()
+                for _ in range(4):
+                    a = p.angle + random.uniform(-0.45, 0.45)
+                    s = random.uniform(150, 420)
+                    self.spawn_particle(mx, my, math.cos(a) * s, math.sin(a) * s, 0.12, (255, 210, 120), 2, 0.8, "spark")
+                # 탄피 배출
+                ea = p.angle + math.pi / 2 + random.uniform(-0.3, 0.3)
+                self.spawn_particle(p.x, p.y, math.cos(ea) * 160, math.sin(ea) * 160, 0.6, (200, 160, 70), 2, 0.85, "shell")
+            elif p.ammo == 0 and not p.reloading and p.fire_cd <= 0:
+                if not p.start_reload():
+                    p.fire_cd = 0.4
+                    self.float_text(p.x, p.y - 34, "탄약 없음", C_RED, 24, 0.5)
+        # 탄약이 완전히 떨어지면 일정 시간 후 탄약 상자 보급 (진행 불가 방지)
+        if p.ammo == 0 and p.reserve == 0 and not any(i.kind == "ammo" for i in self.items):
+            self.no_ammo_t += dt
+            if self.no_ammo_t > 2.5:
+                self.drop_item("ammo", *self.random_open_point())
+                self.float_text(SCREEN_W / 2, 160, "보급품 투하!", C_AMBER, 36, 1.6)
+                self.no_ammo_t = 0
+        else:
+            self.no_ammo_t = 0
+        self.update_world(dt)
+        self.update_waves(dt)
+        # 콤보 감소
+        if self.combo_t > 0:
+            self.combo_t -= dt
+            if self.combo_t <= 0:
+                self.combo = 0
+        self.damage_flash = max(0.0, self.damage_flash - dt)
+        self.levelup_flash = max(0.0, self.levelup_flash - dt)
+        if not p.alive:
+            self.state = "dying"
+            self.death_t = 0.0
+            self.burst(p.x, p.y, 60, C_BLOOD, (80, 420), (0.5, 1.2), (3, 7))
+            CityMap.splat(self.ground, p.x, p.y, 26, (120, 10, 14))
+            self.add_shake(16)
+            return
+        if self.pending_levelups > 0:
+            self.open_levelup()
+
+    def update_world(self, dt):
+        """좀비, 총알, 아이템, 파티클 갱신 및 충돌 판정."""
+        p = self.player
+        # 1) 공간 격자 재구성
+        grid = self.grid
+        grid.clear()
+        for z in self.zombies:
+            if z.active:
+                grid.insert(z)
+        # 2) 좀비 이동 및 공격
+        for z in self.zombies:
+            z.update(dt, p.x, p.y, grid, self.map.obstacles, self)
+            if z.active and p.alive:
+                dx, dy = p.x - z.x, p.y - z.y
+                reach = z.radius + p.radius + 3
+                if dx * dx + dy * dy < reach * reach and z.attack_cd <= 0:
+                    z.attack_cd = 0.85
+                    dmg = int(z.damage * (1.6 if z.state == "charge" else 1.0))
+                    if p.take_damage(dmg, z.x, z.y):
+                        self.damage_flash = 0.35
+                        self.add_shake(9 if z.kind != "boss" else 15)
+                        self.burst(p.x, p.y, 14, C_BLOOD, (60, 260), (0.25, 0.6), (2, 5))
+                        self.float_text(p.x, p.y - 30, "-%d" % dmg, C_RED, 30, 0.8)
+        # 3) 총알 이동 + 충돌 (2단계 세분화로 터널링 방지)
+        obstacles = self.map.obstacles
+        for b in self.bullets:
+            steps = 2
+            sdt = dt / steps
+            for _ in range(steps):
+                if not b.alive:
+                    break
+                b.update(sdt)
+                if not b.alive:
+                    break
+                # 장애물
+                for r in obstacles:
+                    if r.collidepoint(b.x, b.y):
+                        b.alive = False
+                        self.burst(b.x, b.y, 5, (200, 190, 160), (60, 200), (0.1, 0.25), (1, 2), "spark")
+                        break
+                if not b.alive:
+                    break
+                # 좀비 (격자로 주변만 검사)
+                for z in grid.query(b.x, b.y, 48):
+                    if not z.active:
+                        continue
+                    if b.hit_ids and z.id in b.hit_ids:
+                        continue
+                    dx, dy = b.x - z.x, b.y - z.y
+                    if dx * dx + dy * dy <= (z.radius + 3) ** 2:
+                        ang = math.atan2(b.vy, b.vx)
+                        killed = z.take_hit(b.damage, ang)
+                        self.burst(b.x, b.y, 6, C_BLOOD, (60, 220), (0.15, 0.4), (2, 4))
+                        self.float_text(z.x + random.uniform(-8, 8), z.y - z.radius - 6,
+                                        str(int(b.damage)), (255, 120, 80) if b.crit else C_WHITE,
+                                        30 if b.crit else 22, 0.55)
+                        if killed:
+                            self.on_zombie_killed(z)
+                        if b.pierce > 0:
+                            b.pierce -= 1
+                            if b.hit_ids is None:
+                                b.hit_ids = set()
+                            b.hit_ids.add(z.id)
+                        else:
+                            b.alive = False
+                            break
+        # 4) 죽은 객체 정리 (리스트 재구성으로 메모리 누수 방지)
+        self.bullets = [b for b in self.bullets if b.alive]
+        self.zombies = [z for z in self.zombies if not z.dead]
+        if self.boss is not None and self.boss.dead:
+            self.boss = None
+        # 5) 아이템
+        for it in self.items:
+            it.update(dt, p)
+            if p.alive:
+                dx, dy = p.x - it.x, p.y - it.y
+                if dx * dx + dy * dy < (p.radius + it.radius) ** 2:
+                    it.alive = False
+                    self.pickup(it)
+        self.items = [i for i in self.items if i.alive]
+        # 6) 파티클 / 텍스트
+        self.particles = [pt for pt in self.particles if pt.update(dt)]
+        self.texts = [tx for tx in self.texts if tx.update(dt)]
+        # 7) 화면 흔들림 감쇠
+        self.shake = max(0.0, self.shake - dt * 30 - self.shake * dt * 4)
+
+    def update_rain(self, dt):
+        for d in self.rain:
+            d[1] += d[2] * dt
+            d[0] += d[2] * 0.18 * dt
+            if d[1] > SCREEN_H:
+                d[0], d[1] = random.uniform(-100, SCREEN_W), random.uniform(-40, -5)
+
+    def _spawn_menu_zombie(self, initial=False):
+        kind = random.choice(("normal", "normal", "fast", "tank"))
+        left = random.random() < 0.5
+        x = random.uniform(0, SCREEN_W) if initial else (-40 if left else SCREEN_W + 40)
+        y = random.uniform(330, 690)
+        z = Zombie(kind, x, y, 1)
+        z.speed *= 0.45
+        z.menu_target = (SCREEN_W + 80, y + random.uniform(-40, 40)) if left else (-80, y + random.uniform(-40, 40))
+        self.menu_zombies.append(z)
+
+    def update_menu(self, dt):
+        self.menu_grid.clear()
+        for z in self.menu_zombies:
+            self.menu_grid.insert(z)
+        for z in self.menu_zombies:
+            tx, ty = z.menu_target
+            z.update(dt, tx, ty, self.menu_grid, ())
+            if abs(z.x - tx) < 30:
+                z.dead = True
+        before = len(self.menu_zombies)
+        self.menu_zombies = [z for z in self.menu_zombies if not z.dead]
+        for _ in range(before - len(self.menu_zombies)):
+            self._spawn_menu_zombie()
+
+    def enter_gameover(self):
+        self.state = "gameover"
+        self.go_t = 0.0
+        if not self.stats_saved:
+            self.stats_saved = True
+            if self.score > self.best.get("score", 0):
+                self.new_record = True
+                self.best = {"score": self.score, "wave": self.wave, "kills": self.kills,
+                             "time": int(self.survival_time)}
+                Storage.save(self.best)
+
+    # =================================================================
+    # 그리기
+    # =================================================================
+    def draw(self):
+        s = self.screen
+        if self.state == "menu":
+            self.draw_menu(s)
+        else:
+            self.draw_world(s)
+            if self.state in ("playing", "levelup", "paused", "dying"):
+                self.draw_hud(s)
+            if self.state == "levelup":
+                self.draw_levelup(s)
+            elif self.state == "paused":
+                self.draw_pause(s)
+            elif self.state == "gameover":
+                self.draw_gameover(s)
+        self.draw_cursor(s)
+        if self.show_fps:
+            draw_text(s, "FPS %d" % self.clock.get_fps(), 22, C_TOXIC, (SCREEN_W - 10, SCREEN_H - 24), "topright")
+
+    def draw_world(self, s):
+        # 화면 흔들림 오프셋
+        if self.shake > 0.3:
+            ox = random.uniform(-self.shake, self.shake)
+            oy = random.uniform(-self.shake, self.shake)
+            s.fill(C_BLACK)
+        else:
+            ox = oy = 0
+        s.blit(self.ground, (ox, oy))
+        for it in self.items:
+            it.draw(s, ox, oy)
+        # 쓰러지는 좀비를 먼저(아래에) 그림
+        t = self.t
+        for z in self.zombies:
+            if z.dying:
+                z.draw(s, ox, oy, t)
+        for z in self.zombies:
+            if not z.dying:
+                z.draw(s, ox, oy, t)
+        self.player.draw(s, ox, oy)
+        for b in self.bullets:
+            b.draw(s, ox, oy)
+        for pt in self.particles:
+            pt.draw(s, ox, oy)
+        self.draw_rain(s)
+        for tx in self.texts:
+            tx.draw(s, ox, oy)
+        # 피격 / 저체력 붉은 비네트
+        p = self.player
+        alpha = 0
+        if self.damage_flash > 0:
+            alpha = int(255 * self.damage_flash / 0.35)
+        if p.alive and p.hp < p.max_hp * 0.3:
+            alpha = max(alpha, int(90 + 70 * math.sin(self.t * 6)))
+        if self.state in ("dying", "gameover"):
+            alpha = 200
+        if alpha > 0:
+            self.red_vignette.set_alpha(min(255, alpha))
+            s.blit(self.red_vignette, (0, 0))
+        if self.levelup_flash > 0:
+            glow = Assets.glow(160, (60, 200, 60))
+            s.blit(glow, (p.x - 160, p.y - 160), special_flags=pygame.BLEND_RGB_ADD)
+
+    def draw_rain(self, s):
+        col = (110, 120, 140)
+        for x, y, v in self.rain:
+            pygame.draw.line(s, col, (x, y), (x - v * 0.012, y - v * 0.03), 1)
+
+    def draw_cursor(self, s):
+        mx, my = pygame.mouse.get_pos()
+        if self.state == "playing":
+            p = self.player
+            gap = 7 + int(p.spread_heat * 12) + int(p.recoil)
+            col = C_RED if p.ammo == 0 else (240, 240, 240)
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                pygame.draw.line(s, (0, 0, 0), (mx + dx * gap, my + dy * gap), (mx + dx * (gap + 9), my + dy * (gap + 9)), 4)
+                pygame.draw.line(s, col, (mx + dx * gap, my + dy * gap), (mx + dx * (gap + 9), my + dy * (gap + 9)), 2)
+            pygame.draw.circle(s, col, (mx, my), 2)
+            if p.reloading:
+                frac = p.reload_t / p.reload_time
+                rect = pygame.Rect(mx - 22, my - 22, 44, 44)
+                pygame.draw.arc(s, C_CYAN, rect, math.pi / 2, math.pi / 2 + math.tau * frac, 3)
+        else:
+            pygame.draw.circle(s, (0, 0, 0), (mx, my), 9, 4)
+            pygame.draw.circle(s, C_WHITE, (mx, my), 8, 2)
+            pygame.draw.circle(s, C_RED, (mx, my), 2)
+
+    # ----- HUD -----
+    def panel(self, s, rect, alpha=170):
+        surf = pygame.Surface(rect.size, pygame.SRCALPHA)
+        pygame.draw.rect(surf, (*C_PANEL, alpha), surf.get_rect(), border_radius=10)
+        pygame.draw.rect(surf, (255, 255, 255, 34), surf.get_rect(), 1, border_radius=10)
+        s.blit(surf, rect.topleft)
+
+    def bar(self, s, rect, frac, color, back=(30, 32, 36)):
+        frac = clamp(frac, 0, 1)
+        pygame.draw.rect(s, back, rect, border_radius=5)
+        if frac > 0:
+            fill = pygame.Rect(rect.x, rect.y, max(6, int(rect.w * frac)), rect.h)
+            pygame.draw.rect(s, color, fill, border_radius=5)
+            hi = pygame.Rect(fill.x + 2, fill.y + 2, max(0, fill.w - 4), max(1, rect.h // 3))
+            pygame.draw.rect(s, lerp_color(color, (255, 255, 255), 0.35), hi, border_radius=3)
+        pygame.draw.rect(s, (0, 0, 0), rect, 2, border_radius=5)
+
+    def draw_hud(self, s):
+        p = self.player
+        # --- 좌상단: 체력 / 레벨 / 경험치 ---
+        self.panel(s, pygame.Rect(14, 12, 380, 104))
+        draw_text(s, "체력", 22, (255, 120, 120), (30, 26))
+        hp_col = lerp_color((220, 40, 40), (90, 220, 90), p.hp / p.max_hp)
+        self.bar(s, pygame.Rect(70, 24, 300, 24), p.hp / p.max_hp, hp_col)
+        draw_text(s, "%d / %d" % (p.hp, p.max_hp), 22, C_WHITE, (220, 36), "center")
+        draw_text(s, "LV %d" % p.level, 26, C_TOXIC, (30, 64))
+        self.bar(s, pygame.Rect(96, 64, 274, 14), p.xp / p.xp_next, (90, 210, 255))
+        draw_text(s, "경험치 %d / %d" % (p.xp, p.xp_next), 18, C_MUTED, (96, 84))
+        stats = "공격 %d   속도 %d   치명 %d%%" % (p.damage, p.speed, p.crit * 100)
+        draw_text(s, stats, 18, C_MUTED, (370, 84), "topright")
+
+        # --- 상단 중앙: 웨이브 ---
+        self.panel(s, pygame.Rect(SCREEN_W // 2 - 130, 10, 260, 70))
+        draw_text(s, "웨이브 %d" % max(1, self.wave), 40, C_AMBER, (SCREEN_W // 2, 34), "center")
+        if self.wave_state == "active":
+            remain = len(self.spawn_queue) + sum(1 for z in self.zombies if z.active)
+            draw_text(s, "남은 좀비  %d" % remain, 20, C_MUTED, (SCREEN_W // 2, 64), "center")
+        else:
+            draw_text(s, "다음 웨이브 준비 중", 20, C_TOXIC, (SCREEN_W // 2, 64), "center")
+
+        # --- 보스 체력바 ---
+        if self.boss is not None and self.boss.active:
+            bw = 520
+            rect = pygame.Rect(SCREEN_W // 2 - bw // 2, 96, bw, 18)
+            draw_text(s, "도살자", 24, (255, 90, 80), (SCREEN_W // 2, 86), "center")
+            self.bar(s, rect, self.boss.hp / self.boss.max_hp, (200, 30, 30))
+
+        # --- 우상단: 점수 / 처치 / 시간 ---
+        self.panel(s, pygame.Rect(SCREEN_W - 284, 12, 270, 104))
+        draw_text(s, "점수", 20, C_MUTED, (SCREEN_W - 268, 22))
+        draw_text(s, "{:,}".format(self.score), 40, C_WHITE, (SCREEN_W - 28, 18), "topright")
+        draw_text(s, "처치", 20, C_MUTED, (SCREEN_W - 268, 62))
+        draw_text(s, str(self.kills), 28, (255, 140, 120), (SCREEN_W - 160, 58), "topright")
+        draw_text(s, "시간", 20, C_MUTED, (SCREEN_W - 140, 62))
+        draw_text(s, fmt_time(self.survival_time), 28, C_WHITE, (SCREEN_W - 28, 58), "topright")
+        draw_text(s, "최고 {:,}".format(max(self.best.get("score", 0), self.score)), 18, C_AMBER,
+                  (SCREEN_W - 28, 92), "topright")
+        if self.combo >= 3:
+            k = clamp(self.combo_t / 2.2, 0, 1)
+            draw_text(s, "%d 콤보" % self.combo, 34 + min(self.combo, 20), lerp_color((120, 60, 30), C_AMBER, k),
+                      (SCREEN_W - 28, 128), "topright", alpha=120 + 135 * k)
+
+        # --- 우하단: 탄약 ---
+        self.panel(s, pygame.Rect(SCREEN_W - 300, SCREEN_H - 112, 286, 100))
+        draw_text(s, "돌격소총", 18, C_MUTED, (SCREEN_W - 286, SCREEN_H - 102))
+        ammo_col = C_RED if p.ammo <= max(2, p.mag_size // 5) else C_WHITE
+        r = draw_text(s, str(p.ammo), 64, ammo_col, (SCREEN_W - 286, SCREEN_H - 84))
+        draw_text(s, "/ %d" % p.reserve, 32, C_MUTED, (r.right + 8, SCREEN_H - 62))
+        # 탄창 칸 표시
+        n = p.mag_size
+        gap = 2 if n <= 35 else 1
+        pw = max(1, min(10, 130 // max(1, n) - gap))      # 라벨과 겹치지 않도록 폭 130px 이내
+        x0 = SCREEN_W - 28 - n * (pw + gap)
+        for i in range(n):
+            col = C_AMBER if i < p.ammo else (50, 52, 56)
+            pygame.draw.rect(s, col, (x0 + i * (pw + gap), SCREEN_H - 100, pw, 14))
+        if p.reloading:
+            draw_text(s, "재장전 중...", 22, C_CYAN, (SCREEN_W - 28, SCREEN_H - 74), "topright")
+            self.bar(s, pygame.Rect(SCREEN_W - 160, SCREEN_H - 48, 132, 12), p.reload_t / p.reload_time, C_CYAN)
+        elif p.ammo == 0 and p.reserve == 0:
+            draw_text(s, "탄약 없음", 24, C_RED, (SCREEN_W - 28, SCREEN_H - 66), "topright")
+        elif p.ammo <= max(2, p.mag_size // 5):
+            a = 150 + 105 * math.sin(self.t * 10)
+            draw_text(s, "R 키로 재장전", 24, C_RED, (SCREEN_W - 28, SCREEN_H - 66), "topright", alpha=a)
+
+        # --- 좌하단: 강화 효과 ---
+        y = SCREEN_H - 40
+        if p.rapid_t > 0:
+            draw_text(s, "속사  %.1f초" % p.rapid_t, 26, C_CYAN, (24, y))
+            y -= 30
+        perks = []
+        if p.pierce:
+            perks.append("관통 %d" % p.pierce)
+        if p.multishot:
+            perks.append("발사 x%d" % (p.multishot + 1))
+        if p.lifesteal:
+            perks.append("흡혈 %d" % p.lifesteal)
+        if perks:
+            draw_text(s, "   ".join(perks), 20, C_MUTED, (24, y))
+
+        # --- 중앙 배너 (웨이브 알림) ---
+        if self.banner:
+            title, sub, color, left, dur = self.banner
+            k = left / dur
+            appear = clamp((1 - k) * 6, 0, 1)
+            fade = clamp(left * 2.5, 0, 1)
+            a = 255 * min(appear, fade)
+            yy = 250 - (1 - appear) * 40
+            band = pygame.Surface((SCREEN_W, 120), pygame.SRCALPHA)
+            band.fill((0, 0, 0, int(140 * min(appear, fade))))
+            s.blit(band, (0, yy - 50))
+            draw_text(s, title, 92, color, (SCREEN_W // 2, yy), "center", alpha=a)
+            draw_text(s, sub, 30, C_WHITE, (SCREEN_W // 2, yy + 50), "center", alpha=a)
+
+    # ----- 메뉴 화면 -----
+    def draw_menu(self, s):
+        s.blit(self.map.menu_bg, (0, 0))
+        t = self.t
+        for z in self.menu_zombies:
+            z.draw(s, 0, 0, t)
+        self.draw_rain(s)
+        # 위쪽 어둠 그라데이션 띠
+        shade = pygame.Surface((SCREEN_W, 300), pygame.SRCALPHA)
+        for i in range(30):
+            pygame.draw.rect(shade, (0, 0, 0, int(200 * (1 - i / 30))), (0, i * 10, SCREEN_W, 10))
+        s.blit(shade, (0, 0))
+        # 번개 연출
+        if math.sin(t * 0.9) > 0.985 or (math.sin(t * 3.3) > 0.995):
+            flash = pygame.Surface((SCREEN_W, SCREEN_H), pygame.SRCALPHA)
+            flash.fill((200, 210, 255, 40))
+            s.blit(flash, (0, 0))
+        # 로고
+        cx = SCREEN_W // 2
+        flicker = 1.0 if (int(t * 13) % 23) else 0.55
+        logo_col = lerp_color((40, 0, 0), (215, 30, 30), flicker)
+        title_rect = draw_text(s, "ZOMBIE SURVIVAL", 130, logo_col, (cx, 128), "center")
+        # 글자에서 흘러내리는 피
+        for d in self.drips:
+            d[1] += 18 * (1 / 60) * (d[2] / 14)
+            if d[1] > 46:
+                d[0], d[1], d[2] = random.uniform(-260, 260), 0, random.uniform(8, 22)
+            x = cx + int(d[0])
+            y0 = title_rect.bottom - 18
+            pygame.draw.line(s, (150, 16, 16), (x, y0), (x, y0 + int(d[1])), 3)
+            pygame.draw.circle(s, (150, 16, 16), (x, y0 + int(d[1])), 3)
+        draw_text(s, "-  좀비 서바이벌 : 마지막 날  -", 46, C_WHITE, (cx, 212), "center")
+        draw_text(s, "바이러스가 도시를 삼켰다. 남은 생존자는 당신뿐이다.", 26, C_MUTED, (cx, 258), "center")
+        # 바이오해저드 마크 (도형)
+        for side in (-1, 1):
+            bx, by = cx + side * 470, 130
+            pygame.draw.circle(s, (130, 200, 60), (bx, by), 38, 4)
+            for k in range(3):
+                a = t * 0.8 + k * math.tau / 3
+                pygame.draw.circle(s, (130, 200, 60), (int(bx + math.cos(a) * 18), int(by + math.sin(a) * 18)), 14, 3)
+            pygame.draw.circle(s, (130, 200, 60), (bx, by), 7)
+        # 최고 기록
+        best = self.best
+        draw_text(s, "최고 점수  {:,}   |   웨이브 {}   |   처치 {}".format(best.get("score", 0), best.get("wave", 0), best.get("kills", 0)),
+                  24, C_AMBER, (cx, 300), "center")
+        # START 버튼
+        self.btn_start.draw(s)
+        a = 140 + 115 * math.sin(t * 3)
+        draw_text(s, "게임 시작을 클릭하거나 ENTER", 22, C_MUTED, (cx, 500), "center", alpha=a)
+        # 게임 설명 패널
+        left = pygame.Rect(60, 340, 400, 330)
+        self.panel(s, left, 200)
+        draw_text(s, "생존 방법", 30, C_RED, (left.x + 22, left.y + 18))
+        lines = [
+            ("좀비가 끝없이 웨이브로 몰려옵니다.", C_WHITE),
+            ("5웨이브마다 보스가 등장합니다.", (255, 120, 110)),
+            ("좀비를 처치해 경험치를 얻고 레벨업!", C_WHITE),
+            ("레벨업마다 강화를 하나 고르세요.", C_WHITE),
+            ("떨어진 아이템:", C_WHITE),
+        ]
+        for i, (ln, col) in enumerate(lines):
+            draw_text(s, ln, 23, col, (left.x + 22, left.y + 62 + i * 30))
+        items = [("medkit", "구급상자 +30"), ("ammo", "탄약 상자"), ("rapid", "속사")]
+        for i, (k, lab) in enumerate(items):
+            pygame.draw.circle(s, ITEM_TYPES[k]["color"], (left.x + 38, left.y + 228 + i * 30), 8)
+            draw_text(s, lab, 22, ITEM_TYPES[k]["color"], (left.x + 56, left.y + 219 + i * 30))
+        # 좀비 종류
+        zx = left.x + 250
+        for i, (k, lab) in enumerate((("normal", "워커"), ("fast", "러너"), ("tank", "브루트"))):
+            yy = left.y + 228 + i * 30
+            pygame.draw.circle(s, ZOMBIE_TYPES[k]["color"], (zx, yy), 9)
+            draw_text(s, lab, 22, ZOMBIE_TYPES[k]["color"], (zx + 18, yy - 9))
+        # 조작 방법 패널
+        right = pygame.Rect(SCREEN_W - 460, 340, 400, 330)
+        self.panel(s, right, 200)
+        draw_text(s, "조작 방법", 30, C_RED, (right.x + 22, right.y + 18))
+        kx, ky = right.x + 70, right.y + 70
+        self.keycap(s, "W", kx + 38, ky)
+        for i, k in enumerate("ASD"):
+            self.keycap(s, k, kx + i * 38, ky + 38)
+        draw_text(s, "이동", 24, C_WHITE, (right.x + 230, ky + 26))
+        # 마우스 아이콘
+        mx, my = right.x + 108, ky + 112
+        pygame.draw.rect(s, (200, 200, 200), (mx - 20, my - 4, 40, 58), 2, border_radius=18)
+        pygame.draw.rect(s, C_RED, (mx - 18, my - 2, 18, 22), border_top_left_radius=16)
+        pygame.draw.line(s, (200, 200, 200), (mx, my - 4), (mx, my + 20), 2)
+        draw_text(s, "조준 + 좌클릭", 24, C_WHITE, (right.x + 160, my + 8))
+        draw_text(s, "누르고 있으면 연사", 20, C_MUTED, (right.x + 160, my + 32))
+        self.keycap(s, "R", kx + 38, ky + 190)
+        draw_text(s, "재장전", 24, C_WHITE, (right.x + 160, ky + 186))
+        self.keycap(s, "ESC", kx + 38, ky + 230, w=58)
+        draw_text(s, "일시정지", 24, C_WHITE, (right.x + 160, ky + 226))
+        draw_text(s, "Python + Pygame  |  pygbag web build", 20, (110, 114, 120), (cx, SCREEN_H - 22), "center")
+
+    def keycap(self, s, label, x, y, w=34):
+        r = pygame.Rect(0, 0, w, 32)
+        r.center = (x, y)
+        pygame.draw.rect(s, (0, 0, 0), r.move(0, 3), border_radius=6)
+        pygame.draw.rect(s, (52, 56, 62), r, border_radius=6)
+        pygame.draw.rect(s, (130, 134, 140), r, 2, border_radius=6)
+        draw_text(s, label, 24, C_WHITE, r.center, "center", shadow=False)
+
+    # ----- 레벨업 화면 -----
+    def draw_levelup(self, s):
+        dim = pygame.Surface((SCREEN_W, SCREEN_H), pygame.SRCALPHA)
+        dim.fill((0, 0, 0, 170))
+        s.blit(dim, (0, 0))
+        pulse = 0.5 + 0.5 * math.sin(self.t * 5)
+        draw_text(s, "레벨 업!", 100, lerp_color((90, 220, 80), (190, 255, 150), pulse), (SCREEN_W // 2, 150), "center")
+        draw_text(s, "레벨 %d  -  강화를 선택하세요  (클릭 또는 1 / 2 / 3)" % self.player.level, 28, C_WHITE,
+                  (SCREEN_W // 2, 210), "center")
+        mouse = pygame.mouse.get_pos()
+        for i, (rect, up) in enumerate(zip(self.card_rects, self.upgrade_choices)):
+            key, title, desc, icon, color = up
+            hover = rect.collidepoint(mouse)
+            r = rect.move(0, -10) if hover else rect
+            pygame.draw.rect(s, (0, 0, 0), r.move(6, 8), border_radius=14)
+            pygame.draw.rect(s, (26, 28, 34) if not hover else (40, 44, 52), r, border_radius=14)
+            pygame.draw.rect(s, color if hover else (90, 94, 100), r, 3, border_radius=14)
+            pygame.draw.circle(s, lerp_color(color, (0, 0, 0), 0.6), (r.centerx, r.y + 90), 50)
+            pygame.draw.circle(s, color, (r.centerx, r.y + 90), 50, 4)
+            draw_text(s, icon, 46, color, (r.centerx, r.y + 90), "center")
+            draw_text(s, title, 34, C_WHITE, (r.centerx, r.y + 175), "center")
+            draw_text(s, desc, 23, C_MUTED, (r.centerx, r.y + 215), "center")
+            draw_text(s, "[%d]" % (i + 1), 26, color, (r.centerx, r.bottom - 32), "center")
+
+    # ----- 일시정지 화면 -----
+    def draw_pause(self, s):
+        dim = pygame.Surface((SCREEN_W, SCREEN_H), pygame.SRCALPHA)
+        dim.fill((0, 0, 0, 160))
+        s.blit(dim, (0, 0))
+        draw_text(s, "일시정지", 100, C_WHITE, (SCREEN_W // 2, 200), "center")
+        for b in (self.btn_resume, self.btn_p_restart, self.btn_p_menu):
+            b.draw(s)
+
+    # ----- 게임 오버 화면 -----
+    def draw_gameover(self, s):
+        k = clamp(self.go_t / 0.8, 0, 1)
+        dim = pygame.Surface((SCREEN_W, SCREEN_H), pygame.SRCALPHA)
+        dim.fill((10, 0, 0, int(190 * k)))
+        s.blit(dim, (0, 0))
+        y = 130 - (1 - k) * 60
+        draw_text(s, "게임 오버", 120, (210, 30, 30), (SCREEN_W // 2, y), "center", alpha=255 * k)
+        draw_text(s, "%d 웨이브까지 생존했습니다" % max(1, self.wave), 32, C_MUTED, (SCREEN_W // 2, y + 80),
+                  "center", alpha=255 * k)
+        box = pygame.Rect(SCREEN_W // 2 - 330, 260, 660, 260)
+        self.panel(s, box, int(210 * k))
+        rows = [
+            ("최종 점수", "{:,}".format(self.score), C_WHITE),
+            ("생존 시간", fmt_time(self.survival_time), C_WHITE),
+            ("처치한 좀비", str(self.kills), (255, 140, 120)),
+            ("도달 레벨", str(self.player.level), C_TOXIC),
+            ("최고 기록", "{:,}".format(self.best.get("score", 0)), C_AMBER),
+        ]
+        for i, (lab, val, col) in enumerate(rows):
+            yy = box.y + 26 + i * 46
+            draw_text(s, lab, 30, C_MUTED, (box.x + 40, yy), alpha=255 * k)
+            draw_text(s, val, 40, col, (box.right - 40, yy - 4), "topright", alpha=255 * k)
+        if self.new_record and int(self.t * 3) % 2 == 0:
+            draw_text(s, "신기록!", 40, C_AMBER, (box.right - 40, box.y - 34), "topright")
+        if self.go_t > 0.6:
+            self.btn_restart.draw(s)
+            self.btn_menu.draw(s)
+            draw_text(s, "ENTER = 다시 시작    M = 메인 메뉴", 22, C_MUTED, (SCREEN_W // 2, 666), "center")
+
+    # =================================================================
+    # 메인 루프 (pygbag 호환 async)
+    # =================================================================
+    async def run(self):
+        while self.running:
+            dt = self.clock.tick(FPS) / 1000.0
+            dt = min(dt, 0.05)                   # 탭 전환 등으로 생긴 큰 dt 제한
+            for event in pygame.event.get():
+                self.handle_event(event)
+            self.update(dt)
+            self.draw()
+            pygame.display.flip()
+            await asyncio.sleep(0)               # 브라우저에 제어권 반환 (필수)
+        if not IS_WEB:
+            pygame.quit()
+
+
+# ---------------------------------------------------------------------
+# 한글 폰트 데이터 (Noto Sans CJK KR Bold, SIL Open Font License)
+# 게임에 쓰는 글자만 남긴 부분 폰트를 base64로 넣어 외부 파일 없이 실행되게 함
+# ---------------------------------------------------------------------
+KFONT_B64 = """
+T1RUTwAPAIAAAwBwQkFTRULjT+4AAMMEAAAA3kNGRiAczYAlAAABBAAAqBtHUE9TRHZMdQAAw+QAAAAgR1NVQtDOzMIAAMQEAAAA
+SE9TLzJjYjdaAACuWAAAAGBWT1JHA3EAAAAAxEwAAAAIY21hcMEsAk0AALcQAAAL1GhlYWQf82SmAACpIAAAADZoaGVhDAQItAAA
+rjQAAAAkaG10eAi5PCsAAKlYAAAE2m1heHACClAAAAAA/AAAAAZuYW1l1mIBcgAArrgAAAhWcG9zdP+GADIAAMLkAAAAIHZoZWEM
+ahcDAADIbAAAACR2bXR4VRRPfQAAxFQAAAQWAABQAAIKAAABAAQCAAEBARNOb3RvU2Fuc0NKS2pwLUJvbGQAAQEBRfgb+ByLDB74
+HQH4HgL4HwP4FAT7KgwD/on+qhwLbhwHDgUeKgA5mZ8MHx0AAP//DCL3+w8cBXoMJR0AAKfSDCQcBYsRAAkBAQYOY3iIo73W9UFk
+b2JlSWRlbnRpdHlDb3B5cmlnaHQgMjAxNC0yMDIxIEFkb2JlIChodHRwOi8vd3d3LmFkb2JlLmNvbS8pLiBOb3RvIGlzIGEgdHJh
+ZGVtYXJrIG9mIEdvb2dsZSBJbmMuTm90byBTYW5zIENKSyBKUCBCb2xkTm90byBTYW5zIENKSyBKUE5vdG9TYW5zQ0pLanAtQm9s
+ZC1EaW5nYmF0c05vdG9TYW5zQ0pLanAtQm9sZC1HZW5lcmljTm90b1NhbnNDSktqcC1Cb2xkLUhhbmd1bE5vdG9TYW5zQ0pLanAt
+Qm9sZC1Qcm9wb3J0aW9uYWwAAAAAAQACAAMABAAFAAYABwAIAAkACgALAAwADQAOAA8AEAARABIAEwAUABUAFgAXABgAGQAaABsA
+HAAdAB4AHwAgACEAIgAjACQAJQAmACcAKAApACoAKwAsAC0ALgAvADAAMQAyADMANAA1ADYANwA4ADkAOgA7ADwAPQA+AD8AQABB
+AEIAQwBEAEUARgBHAEgASQBKAEsATABNAE4ATwBQAFEAUgBTAFQAVQBWAFcAWABZAFoAWwBcAF0AXgBfAHADHLn7ufy5/7oLugy6
+DboQuhS6F7oYuiy6a7pvunK6c7p7un66h7qkuqu6tLq4ur+627rwuve6+7sMu0u7Z7tou4e7n7vXu9u787v3u/u8BLwrvC+8R7xL
+vFe8Y70vvT6+R75Pvli+k76Xvpu+o76nvqi+r76zvwO/BL8LvxO/Hr8fv3S//8ADwBvAb8CPwJPAoMDDwN/A4MDjwOfA78D0wPvB
+T8FkwWvBv8HAwcfB1MITwhfCJMJLwlvCXMLXwtjC28LfwuzDD8MQwyTDJcNHw5vDo8QLxVvFd8WTxcTF58X3xgPGB8YfxiDGV8ZY
+xsfG48dTx1vHb8dzx3fHf8enx6jHq8e3x7jHvMfDx8THx8fLx9jH2cffx+PH8MgzyDfIO8hPyGLIa8hvyIDIo8ikyKvIs8i2yS/J
+M8k3yfPJ+8oKyg/KEcoTyhfKJMoryizKf8qDyofKj8qQypzKn8qjyrjKu8rvyvDK88t7y3/Lg8uEzAfMD8w/zEfMW8xczNLNy86n
+zqvOr863zrzOw87EztjO8s8XzxjPGc8bzx/PLM8zzzvPRs9Pz1PPh8+Iz4vP29AT0IPQn9Cn0LDQ19DY0NvQ39Dn0OzRDtLr0z/T
+Q9NF00fTVNNZ01vTeNOQ06/TttPA08HTy9Pn0+jT69Pv0/fT/NQB1APUH9Qg1C/UMNQy1DvUP9Rz1HfUj9Sk1KvUr9S71MDUx9TL
+1OPU9NT/1RvVI9U31TvVP9VH1VPVb9Vz1XfVeNV+1X/VgNWD1YvVjNWP1ZvVoNWn1fvV/NX/1gvWDNYQ1hfWa9Zs1m/We9aA1ofW
+99b41vvW/9cM15jXu9e817/Xw9fL19jYuNoj2jjaP9qT2pvaptqv2wPbGNtX24/bl9uk3FPcVNxX3GPcc9x33Ivc39zj3Ofc+90r
+3U/dU91f3i/eZ95r3m/ed96f3rvev97M3tfe2N7o3yvfL98730jfV9+f36zfsOAn4LPgt+Dr4QfhC+EP4SPhlOGz4cvh5+Ho4evi
+V+J74oPi/+MH4zfjOOM/40rjU+NU41fjW+Nj42Tjb+OD44TjoOPH49Pj3+Pn4/vj/+QD5BDkM+Q75E/kUORT5IfkiOSa5Jzko+S/
+5U/lU+Vc5YPlh+WTAwAEAAABAAEDAGEAAGICAgoCCgIAAQACAAUANQBhALYBDQGDAg4CJgJYAocCtQLRAvgDBQMfAy8DagOIA8gE
+HQRRBJkE8gUYBYQF3AYLBkgGbQaCBqcG8weTB8gIEghTCIQInwi2CP8JGgkmCU4JeQmICdgKDQpQCn4K4gscC3MLhwu0C94MOgyE
+DLQM0QzoDPkNEQ01DUENUA2mDfYONA6FDtEPBQ+gD88P7xAuEFgQgBDOEP4ROBGIEdYSBBJTEo4SwhLrE0gTjhPbE/kUTRRaFK0U
+3BUNFTgVbRWvFfEWOxaJFvgXZBeuF+gYMRihGNYZGhlgGasZ9hpTGpIa3RsxG4gb+hxEHHoc4h04HZweKB5kHo8exB8iH3sfrx/t
+IBwgSyCGIMIg7iEpIXwh1iI2Iooi7iNuI8EkFCRmJJ8k5SU1JYQmAiZzJq0m9icuJ3QnwigQKIQowyjuKRApQSmIKbMp2yoNKmAq
+kSrKKw4rUiuiK+4sXCyXLM0tOy15LZwtyi4ALlkumS7oL0QvaS+eL90v/DAnMFIwhjDeMQ8xTTG2MhYyajK5Mx8zazOzM/U0ODS5
+NPo1UDWVNeY2LTZ8NqY23DcUNz83cje8N+E4EzhOOIY4vjkEOUo5mTntOl46iTrCOvw7QTulPAA8MTxxPL485z0fPWI9lD3wPiY+
+aD7UPvw/Mj9tP6c/9kAgQFtAlkC5QPZBUkGFQdNCFUJhQs5DB0NPQ4JDw0QMRFVEokTwRTtFjkXYRiFGUkaLRsRG9EczR3RH0Ef6
+SDlIY0ilSO5JR0mhSfVKOkqKSuVLPUu2S/9MVEzRTUZNik3aTjZOhk7fT1tPq1ANUIRQ0lEnUXNRw1IXUnZSvFMHU0pTmlPtVC1U
+dlS/VRNVZFXYVm9WxVcUV29YC1hsWPBZYFm1Whtag1rQWyZbhVwIXGBcwV0oXY9eAF5vXwJffV/mYDRgi2DnYUlhuWIoYpti/2Nq
+Y8hkVmSiZP5lWmXZZkJmtWclZ7JoF2hsaNNpGmltacZqH2p8asJrFGtua+RsgmzcbTttw24Mbl9usm8Ob4xv2HAhcHZwznErcYty
+CnJecq5zA3NYc7R0MHScdOF1L3WDddl2UHbFdwl3WHeod/94VXjBeS55f3oCeld6qXsMe4F723wsfKl9En1ffbx+OX6CftV/KX+B
+f9GAK4BzgLSBA4FdgaqCOoJ7gsaDFoNsg6aD4IQlhGmEo4TihSyFhYXEhhOGbYathvaHRoeXh/CIJIhjiL2I6IkLiTuJc4m3igqK
+ZoqtiweLX4uvi+aMKIxpjKqM9I07jWuNso3wjjyOlo7+j1iPuJAZkIaQ7pFbkbmSVpLlk3mT2ZRBlKSVGJV5leSWU5belzWXn5gU
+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
+p6GsG7ekblxRPUP7DCYfDvl/+EMV/Vcl+VcGYGxWVGZY5VkY0OPx5uXGMcYl5kbjMVkYsFjAVLZsCA75DPnbFf4y9xr4YvcV9wH7
+Fff3B/1AKxUg98IHdPti+wf7Jvtr+wPWJhj3yPcv9feC96oaDvcr95kVIvh5+4n3GffyB/sZ+NUV/K73Gfdp9w/3AfsP92wH/UpX
+FSH3uQd3+w/7BSX7Y1fCJBj3ptL3Lvc894saDvkP+dkV/Sr3Gve79w/3AfsP95YH/UtGFSH3wQd3+xX7CCD7YVLCIhj3qNr3LvdC
+948a+/D8ohX7z/kK9vyF92QHDvc997EV/AD47PgAB/sWIhX7Lvvn9y4H9+T5JhX8mfcZ92P3D/cA+w/3Xgf9SlYVIfe5B3f7DvsE
+JvthV78jGPen0vcu9zv3ixoO9zn3vxX8Dvjw+A4H+xgz++jjBvtSBPfoOfvoBvfm+b8V/Ir3GvdW9w/3AfsP91sH/UFaFSH3rwd7
++wQlLftqXrwgGPetyvcq9y73ixoO95L0FeU7MQb4EvnBFfyL9xn3XfcP9wH7D/dVB/1FWxUh97MHe/sEJSz7al28IBj3rcv3Kvcu
+94wa3vx/FUYHO2M6Llse96D7DTQx4vsP/AH34s8HwT7Op7m8qMUZp1C6W89vz+4YI7Zg4eMazwcO+Gn3thX7TvsRQfsI+wj3EUL3
+TvdP9xDU9wj3CPsQ1ftPHyQE9wXObVJSSG77BfsESKjExM6p9wQf9zv5HxX8rPcZ92b3D/cC+w/3bAf9SE4VIfe4B3f7EvsGIvtd
+VcEhGPek1vcv90H3jRoO+RD52hX8efcZB/dO9w/3AfsP91IH/URNFSH3tQd/Jisw+3RnvyEY966/9yj3IveKGvv5/YoVKvkK7PyF
+wvho6fxov/hx7Pz2Bw74ifnCFf3y9xH4Qtz8avcS+jL7EvvxOvfZB/y7MRUh938HevtKPPsY+037AtguGPeW9yvY92f3mRoO91D3
+lRUiB/iR+4UG9xn37gb73fjIFfyf9xD3b9r7cfcS+LL7EvtqPPdZB/y6WxUi93kHefsROC77QUvKKxj3hOj3APcx930aDviY96kV
++1f7EUX7A/sE9xFF91f3V/cS0fcE9wP7EtH7Vx8lBPcLz3FWVUdx+wv7CkalwcDQpfcKH3z5GhX8kfcQ91wH2vt69xL4wPsS+288
+914G/LNZFSD3cgd4+xY5K/tAR8wpGPeG7/T3NveBGg74jPh3FfsA90b8ZPcZ+jL7Gfv2B/z095cVIffBB3j7Xiz7JPt7+wjRJBj3
+1fc05Pd6960aDvif+MwV+wD3M/u/9xr5Ofsa+6IH/Nv3XBUh97QHdfsc+w37AftVTsIhGPeh4Pcv90v3jhr71fywFfvB+Qr2/IX3
+VgcO6vmlFSH3qwd3+xH7Aib7W1W+Ixj3pNf3Kfc894oakfs9FfsA9zP7T/ca+Jn7GvtyB/xw/OEVIfkJ9fyE9yYH+HP0/PgGDvid
++RUVIvc1+zX3Gvhj+xr7WQf81fc2FSL3mgd5+wIqM/tdXrgiGPekzPci9yf3hRr7xf2eFSL5CfT8hMX4cveU/Pgj+HJW/HEHDvdh
+964V+/349/f9B/sXIxX7LPvx9ywH+4X48xUh96sHd/sP+wMn+1pVviMY96PW9yv3O/eJGpD7OxX7AAf3M/tS9xr4mvsa+3AGDvif
++OQVIPcz+5r3Gvj7+xr7igf82/dEFSH3qAd5+xgpJPtjTcIkGPer4/cY9zn3kRo6/HEVbQciLvsA+1htHr4i9yak8s3C5BnCMvJK
+9yVzv/MY+1ipLvb0GqkHDvlb+doV/jL3E/oyB/2K+wEVIPd7B3r7Sjv7GftN+wLWLhj3F9fg5r/1CPck/Dz3EPn1+xD74yQGoNeU
+3eMaDvdM940VIviG+3r3GvfjB/vl94cVIPdfKvca+Lr7Ggf7KfsxB5CojamqGvxCIfezBnf7EfsGJPthVr4jGPdYv/cb8Mj3Igj3
+UTAGDvhx+LIVJ/dhRvca+GX7Ggf7CPs9B4+ljaanGvwyIfefBnv7AC0z+2dguCAY91649xfixPceCPdYPAb8cfyZFSL5CfT8hMX4
+cveU/Pgj+HJW/HEHDvdd97wV/Az4+vgMB/sXNPvz4gb7UgT38zz78wb38fm/FfsQ+zgHjqKMo6Qa/Dwh96wGevsKJiv7Z1m+Ixj3
+Yb/3F+zD9yYI91I3+137APddPfcZ+IkGDviR97kV+1D7EUP7CPsI9xFC91D3UPcQ1PcI9wj7ENP7UB8lBPcFz21TUkdu+wX7Bkeo
+xMPPqfcGH/wv+NwVIfesB3r7EiYn+2hUviMY92DD9xbvw/cmCPdVNftfIPdfM/ca+Kn7Gvsn+zoGj6aNp6gaDvlb+doV/jL3E/oy
+B/2K+wEVIPd4B3r7Sjv7GftM+wLWLhj3QvHn9xS19y4I9wP7Egb7FCEG9xT7w/cQ+fX7EPt1MQaQt464uhoO9xP5ixUh+K4H+wCJ
++xVp+0Me9xl9BbD3WYv3F/cIGuMH/GL7yhX70vu8+wD52vcA/Cz30gcO+Fr3mRX7W/sVSfsB+wH3FUn3W/dc9xXN9wH3AfsVzftc
+HycE9xLScllaRHH7EvsRRaW8vdGk9xEf+9L5DxUjB/iRBk6ITHU5HvcYfgWl6ova1BrXB/w/+2YV+zb7yCL51fT8HPc2Bw7a+X4V
+IffuBzmIJ3b7GB73FoAFpPcui/cD5RrXB/yT/RwV9zT3ZI+r908fhew3gDCFMYgZ96L7FvumB/s6igX47/kMFf4y9xj4UAf3EfcC
+BvsR+AgGDt35lhUh9+wHilSHR3w19xV8GKH3CIvmzBrFB/ya/IoV9zOM92yP91OuguoYNn8uhDCGCPdD+xf7Rwf7PYoF+P/4ZBX9
+Sfca98EH9wP3AQb7A/evBvz+/QwV+6v5HPb8lvdABw74aPebFftZ+xBJ+wH7AvcQSfdZ91n3D833AvcB+w/N+1kfJQT3C8xzWlpK
+dPsL+wxKory8zKP3DB/8FvkGFSL36weKV4hOfED3FYAYoPCL3cgaxwf8mPxwFfc592aPq/dSH4LpBTaALoUwiAj3M/sX+zYH+z2K
+Bfj/+DkV/Mn3Gvd49wP3AfsD93gHDvcO+YsVIfi4ByCK+xBt+zwe9xh+Bav3T4v3FPcFGuUH+/n75RX7tyn3t/sX+7f7RPsA+dr3
+APvD97cHDrT4GhX7APfv/Af3GvgH9/n3APsOB6L3Fovq4hrd/Rci+JQHOokxdPsKHg73EveGFSL4oPt29xn33/uW9xYH9/f2+woG
+nu2L2dAa1f0RIfiOB06ISHo2HvzhIPf0+xYGDvcL+awVIffIB4lbh0x+PQiD+xn7GIr7ARubIQXP2YyP3B/7RQf7Cfuv+UT2Bvy/
+9zcG9wn3WgbXktiU1piD6RgzgQWd9wiL4bwarAde/FUVJfdGJ/ca+U37GvyDBw75aPnaFf4y9xP6Mgf8WfzOFSP3Ivtm9xD5+PsQ
+/L4H/IjCFbrEjI7HH/vq9xIH9/IHyJDIksGVgukYSYQFn/cGi+DCGrj8CyH3jAeKV4ZJezcIhigmikEbDrT4GBUg90/8B/cZ+Af3
+UPwH9xn4B/dZ9gf7Ggam9y2L9wDZGsb9DSD4igeKQoYtdPsQCA60+FgVIveq+133F/dd5vtd9xf3XQf3ZPT7CAad9Yvd1hrb/RYh
++JIHR4lBeSwe/Ir7cRX7xPk79vy291kHDrT3IBX7APna9wAH/YT4+RUh+JiHB/sSi/sYaftFHvcZfwWt91KL9xP3Fhr3AgcOtPhA
+FSH52/X7Cweg9wWL4toa2/0SIfiOB0KJPXclHvx2+00V+8/5KvX8pvdlBw60+JQVIQf52/X7CAac54vVxxrK/REi+I4HiliIUHtB
+CPyD/H8VJPkw8vyryQf4k/eY/Rkl+JRP/JMGDvcg98oV/Bn5EvgZ+xgr/AvrB/tbBPgLN/wLBvt6+FYVIAf52/b7Cwaf8ovV1BrV
+/REh+I4HTYhHeTMeDvk7+doV/jL3GfoyB/1jKxUh98kHd/thJPsl+4D7BdEiGPfd9zPq93v3sBoO+Tf52hX9Nfca+TUH/VNHFfsA
+97YHdvsY+wgg+2JRvyIY96zc9y73RPeRGvvu/LgV+7v5DvX8ifdRBw75GPnaFf4y9xn4Wgf3DPcCBvsM9/4G/V4sFSAH9xAGhPtO
+aPsZ+w/7HPM/GPc490yi91r3lBqrFiDtB4T7Ymr7L/sO+y/zQhj3Nfddovd296EaDs35jxUhB/cOBn77E1w8KDjgORj3L/cTt/cn
+918aqxYhB/IGf/seXi37AS3hORj3OPcfs/c192oay9UV/Tf3Gfe09w/3APsP96sH/PP8/RX7ufkT9vyN904HDvc796QV+/P47vfz
+B/sWIhX7Ifvp9yEH+3z4/RUh9w4HffsGXkQlQ+A5GPcy9we39xj3WhqqFiHuB3/7FF82JDfoQBj3K/cTtPcl92IazcAV/KL3Gfdp
+9w/3AfsP92AHDviu+coV/fr3EPhA0Pxo9xL6MvsS+/RG9+QH/PEwFSHuB4T7QWv7FzD7HPFSGPcI90Sk91n3ehqnFiEH1gaF+1Bx
++y4o+y3zUhj3DvdVnvd194QaDvhl+cEVIfddB4lehlN4RPcUfBio8YvexBq+B/wZ+14V+xX8ASL51fT75Qf3FQf8Q/deFSEH9zEG
+iGCAVWtC9xR3GLzzi+LEGrsH+4r9rBUj+R/z/JzC+H33jv0CJfh+WPx8Bw74Zfm7FSL3XQeKW4VReD/3FHwYqPWL38YawAf8GPtn
+FfsW/AIg+dX2++MH9xYH/EX3ZxUiB/cyBodegVNpPfcVdxi89ovkxhq8B4f8cBVB+4sk94YHdk0yTfs+e7coGPcpmvO/wtLCRPNX
+9yl8t+4Y+z2bMsh2ygj3hvL7i9UGDvhs+b4VIgf3RQaKWIVMdDoI+3gGp+yL2skayfvHIvdGB4lWhU9wOQj7ayH52/X7Ewam9Yvd
+xhrAB/0W/aUVI/kq8/yly/iM95L9EiX4jlL8jQcO9x/3oBX76/kS9+sH+xYjFfsa/A33Ggf3Y/kUFSEH90UGik+GQnMsCPt8Bqz3
+DovlzhrC+8ch90UHilCEQ24qCPtuIfnb9fsPBqb3CIvjzxrJBw74cfm6FSP3RQeKU4ZLdDcI+30GrPcFi+HGGr37xyP3RQeJV4RJ
+cDUI+28i+dv0+w0GpO+L28waygf9Ff2lFSf5Gu/8lcb4eOr8eMT4ju39EwcO+Qz52xX+Mvca+GX3FfcC+xX38wf9TfziFfsD2gf3
+HfcolKv3Lh999wD7FXL7EoH7CYkZ+Ij7GAcO2fhDFfsB2Qf3F/cjlKn3Kx989wD7EXL7DIH7AokZ9+z7GQf4wsgV/S33Gfe69w/3
+BPsP95cH/Oj87xX7x/kG9vyA91wHDvkQ+doV/F73GfdF9w/3APsP90EH/Uf71xX7AtgH9xb3IZSp9yoffPb7D3P7CYL7AokZ9637
+GQfc/ZcVIvkR9PyLx/hw95T89yT4clT8cQcO9zv3phX79fju9/UH+xUiFfsj++r3Iwf35vkxFfye9xn3bvcP9wH7D/dXB/1H/AIV
++wLYB/cX9yOUqvcqH3z1+xBz+wuC+wKJGffV+xkHDvkQ+doV/JP3Gfdh9w/3APsP91oH/Uf7+hX7AdgH9xf3I5Oq9yoffPb7EHL7
+C4L7AokZ98L7GQf4g/yCFWAHR206QFMeQsBu2NYatvsVYAcwWC37DGAezSreqsLDqtAZqUPATuBr363AyanSq0TCU+FszewY+w6y
+W+btGrYHDvhl97EV+1H7EkP7CPsH9xJD91H3UvcR0/cH9wj7EdP7Uh8iBPcIznBTVUhv+wj7B0inwcPOpvcHH/dA+SYV/LH3Gfdv
+9w73AfsO92kH/Uj8DRX7AdgH9xf3I5Or9yoffPX7EHP7C4H7AokZ99f7GQcO+Ij5yhX99/cQ+Dfe/GL3Evoy+xL7+Tj36Qf8t/zP
+FfsGywfo9o+h9wwff/cGNHo7hUOJGfh3+xkHDviK+ckV/RX3EPe42fvS9xL5QPsS+5c994YH/Dz82RX7yvkf9vyZ918H+5f3TxX7
+AMoH9wbskKL3Ah9+9Tl6QIU6iRn34PsZBw74SPi7FSD3jfyr9xn6NfsZ+7MH/On7zhX7A9oH9xz3IZSp9ykfffcB+xBy+wyC+weI
+GfiK+xgHDvdM948VIfiG+373GvfoB/1p91YV+wLZB/cc9x+SqfcmH3z3AfsOc/sJgvsFiBn36/sYB/gDIBUg93T7rvca+Lb7Gvsx
+Bw7m+IgV+wHZB/ca9x6Sp/cpH3z1+w91+wmD+wSJGffA+xgH+OOxFfsV+3Qh93T7fPca+GcH/Pf9wBUi+Q30/IjD+HL3kvz4Ivhy
+WPxxBw73XPeiFfvx+Pz38Qf7FyMV+yD79vcgB/uE97IV+wLZB/cc9x+SqfcmH3z3AfsOc/sJgvsFiBn35PsYB/gDIhUg93T7n/ca
++KX7GvsvBw74hfdQFfs3JlgzM/BY9zf3OPC+4+Mmvvs4HywE4rl+bGtdfjQ1XZirqrmY4R/8KvhGFfsB2Qf3Gfcfkqf3KR979vsP
+dfsHgvsEiRn3nfsZB/jjuRX7B/t4Ifd4+5b3GvhzB/wV/FQVPvufJwf5Lu/7ntgGDvlb+doV/jL3E/oyB/2O/OUV+wTMB/cJ8I+i
+9wMfevcDNno+hTeJGfiL+xcH+EvUFfup+0og90r8efcQ+fkHDvcb93oVIfiR+2n3GffTB/1z90UVIfnZ9fv27PeZ9vyR92n7GfvU
+940qBw73JfmwFfv0+Rv0/Jb3iwf7gfxeFSD38fvU9xj31Pf69gcO9yj5wRX73fkT9PyP93QH+4L8LhUi9/77NvcZ9zb36vQH/Xj7
+WRX7q/kh9fyc90EHDrn3qBXQ1IuN1x/75/caB/ftB9eQ2JLXlYPsGHn7U/tsivtKG/hq+zUVJPdP+2T3Gfoy+xn8+wf80fjPFfvT
++F3z+9f3awcO9yL5sBX7+PkX9fyS944H+378XRUgB/dT+9X3GPfV91P71fcY99X3VPYGDrT4FhUh+dr1B/1z+DcV+9f5FvX8kfdt
+B/sh/OoV+6j5I/b8nvc9Bw60+HsVIvna9Af9c/fpFfus+RP0/I/3Qwf7IP26FSb5M/D8rcX4kveK/Rkn+JRX/JMHDrX4OxUh+dn1
+B/w6+zoV+1z7DU37AvsB9w1M91z3XPcOyvcBH/cC+w7J+1weJgT3EMp1WlxMdPsQ+xBMorq8yqH3EB/7y/kuFfvU+RT0/I/3awcO
++T752hX+MvcY+jIH/Wn83RX7Bd4H9yH3LZSs9zIfffcD+xtw+xiB+w2IGfiF+xkHDvkM+dsV/jX3Gvhw9xr3Avsa9+sH/UY1Ff0B
+2Qf3NfcTkKT3IB9+9wL7C3b7AYT7GIkZ+Cj3v/YHDvcr944VIfh5+333GffnB/sZ+OAV/LL3Gfds9w/3AvsP92wH/UpKFfxB2Af3
+Y/SRo/cFH371J3Uwhfs5ihn3bPeu9QcO+RD52RX9MfcZ98j3D/cB+w/3kAf9SkIV/FHYB/dj9JCl9wUffvQndTCF+zmKGfd89671
+B/vS/KEV+8z5Cvb8hPdhBw7T+aoV/B3YB/da9wSQpvcMH33yInUrhPszihn3TPeu8wf3KbsV/GD3GQf3RfcP9wD7D/dDB/z2/cAV
+IvkR9PyNxfhy95P89yMH+HRV/HMGDvc796oV+/n47vf5B/sWIxX7KPvp9ygH9+b5LBX8m/cZ91/3D/cA+w/3ZAf9SlEV/EHYB/dj
+9I+k9wUffvQndjCF+zmKGfdu96v0Bw74Z/ezFftT+w9E+wn7CvcPRPdT91P3DtL3CvcJ+w7S+1MfIQT3CcxwVFRKcPsJ+wlKpsLC
+zKb3CR/3PvklFfyr9xr3Y/cN9wH7DfdvB/1PTRX8PdkH92X1kKT3Bh9+9SZ1L4X7PIoZ92f3rvYHDviK+coV/ff3D/g33/xi9xP6
+MvsT+/k39+kH/MIvFfz2zAf3Cu2PoPcFH4D3ADR7PIY1iRn4Hfdm9gcO4PmIFf0D1gf3PPcDj6L3ER9+9wAheCyF+xiKGfgs97L1
+B177ghX7APd2/In3Gfo1+xn71AcO+Ir3oxX7WPsNSPsF+wb3DUn3WPdY9w3N9wb3BfsNzvtYHyUE9wzLclZWS3H7DPsNS6XAwMuk
+9w0fZfhNFSEH9277cfca+L/7Gvt4Bvzk9zkV/F7UB/c89o+i9w0ffvQmeS6F+xaKGfeI97D2Bw75WvnaFf4y9xL6Mgf70noV+9X7
+NCD3NPxN9xD5+Qf80zMV/PzMB/cb5o+g8x+A9wA4e0GFK4kZ+Cb3c/QHDvcf+ZoV/Fz3kvtW+/T7Afnb9wH79/dW9532/Jv3h/iU
+9QcO9xn3chUi+Jb7ZPcZ980H/RH41hX73veOOvv0Ivna9Pv23Pea9fyU9wv4jPQHDrP4YxUi+dr0+/XF95Pz/IvY+IP0/Qf7sveM
+UQf7lPxRFSf5LO/8qMD4j/eD/RQo+JFb/JAHDvhd948V+1z7DU37AfsA9w1N91z3XPcOyfcAH/cB+w7J+1weJgT3EMp1W1xMdfsQ
++xBMobq7yqH3EB/7zvkcFfvT948++/Qi+dn0+/TY95Xz/JH3AviM9AcO+Tz52xX+NfcZ+jUH/YX9fxX3QYr3Y433W6uC7BhFg0GG
+QIgI9yr3RPb78vdP9+31/HP8JPdD+y4HiTo7i0MbDvk7+doV/U33GflNB/2D/OQV9z/3ZI6n91UfgeoFSIREhkSICOf3NfQH+9X3
+DvfQ9PxV++AG9zMrBok5O4tCG/cg+zUV+5v5IPb8mvcwBw75PfnaFfyu9xn4rgf9B/zTFfvq+Qf36gf7GEb8ANAG+z0E+ABH/AAG
++1n5lRX7xwf3MUMGiDc6i0UbmyT3Noz3a473WK8ZguZHgkSFQ4YZzvcz9Af70ez3y/QGDvcn+akV/BX5EPX8iPdB+H71B/1w/HAV
+IPfx+7r3Gfe69/j2Bw75HvceFfsE/BL3BAf7FvQV+9b5FvfW+5PY9/b1/dkh9/M+B/uO+MMV+9D5GPT8lPX4jPQHDvcf96wV+/v5
+E/f7+xg3/AvfB/tNBPgLR/wLBvt5+DEVIffzByb3GAfw9/b1B/10+AMV+8f5GPX8lOv4jPQHDrT3FxX7APnb9wAH/Xn5CxX8Xfkf
+9Pyb94j4lPcABw61+CQVIfnZ9Qf9fvtMFSL4lvtd9xn3xgf9EfjjFfvi+Rj1/JT3DviM9QcOtfgQFSH52fUH/XT4PBX78fkY9fyU
+9x74jPQH/RP86xX7qfkh9fyc9z8HDrX4chUj+dnzB/1y9+oV+7j5D/T8i934g/QH/Q/9sxUl+Szx/KjC+I/3iv0UJviRWPyQBw61
++DIV+wD52fcAB/w6+zYV+1z7DU37AfsA9w1N91z3XPcOyfcAH/cB+w7J+1weJgT3EMp1W1xMdfsQ+xBMobq7yqH3EB/7zvkqFfvj
++RX0/JH3D/iM9gcO+Tj52hX+NfcZ+jUH/Vw5Ff0G2wf3WvcJj6P3Eh9/9wL7BHUlhvs3ihn4LPfO9wAHDvdH94kVIviG+3n3Gffi
+B/sZ+OMV/Lb3Gfi2B/1hRBX8R9sH92z3A4+j9wwff/T7AHYqhvtGihn3cvfH9gcO+Tn52hX8vfcZ+L0H+838xxX7V/sOSPsH+wj3
+Dkj3V/dX9w7O9wj3B/sOzvtXHyQE9wzLclVVS3H7DPsNTKXBwcqk9w0f/Cj46RX8QdsH92X3Bo+k9w4ffvX7AXQnhvs/ihn3bPfH
+9gcO+Tn52hX8ovcZ+KIH/Pf8yBUh930HdEYzS/s5d7kmGPconvLDwdnAPfNT9yh4ufAY+zmeM8x00Aj3gfUG/Wr4ihX8NNsH91P3
+DZCj9xcfgfX7CnYihvsyihn3XvfI9QcO+Wj52hX7+kj37PsO/fr3Dvg3zvxh9xD6Mgf9rPsCFfzltAe7vYyZzR+C9wBvhXKIdIkZ
++ArW9getFvzltgfDwYya0R+C9wBohG2HbokZ+Avd9gcOyPmFFfz5ugfhv4yZzB9+9wBng2uHZYoZ+CEH9vUGtxb8+b4H9wTEjZvQ
+H4D3AFyAYYdRihn4IfcM9Qdl+4EV+wD3HfyF9xn6MvsZ+9UHDsH5rRX8J7kH28aMmdYfgfFgg2aHY4kZ91n3A/IHuBb8J70H9w/A
+jJrKH4LxXoBjiEuJGfda9xPyB/w3/ZQVI/k08/yuw/iU9479HCT4l1j8lQf4E/hsFSj3FvtL9xn4avsZ+1AHDvh9+Y4V/D734fUH
++133avdXBvUH/D38ZRX7P/vy+wD52/cAB/v49z8G/Df3KBX7AcUH9wTajZ3oH4H3AUd9T4dEihn3ZfdV9vvaBw75SPnZFf4y9xn6
+Mgf9gTAV/PG7B9rHjJzXH4D3AGCCZYZkiRn4GfcL9QeyFvzxvwf3AMiMm9MfgfcAWYBgiFGKGfgZ9xv1Bw75DvnbFf419xkH+Gn3
+GfcB+xn38wf9RjwVIPe6B/sn+7j8EtgH9zb3E5Gk9x8ff/b7DHb7AoX7GIoZ9zv3uff7Bw7L+X8VIvdzB/so+3H8DswH9wXvjZ/3
+Ch+B9wAvfTuGNokZ9zj3cPf6B+LWFf339w8H+D7f/Gn3E/oy+xP78jf34gcO+GX3mxX7VfsMSvsD+wP3DEr3VfdW9wvM9wP3A/sL
+zPtWHyYE9w3Jc1hYTXP7DfsMTaO+vsmj9wwf9z/5OBX8w/cZ9xYH9w/3AQb7D+IG9w/3AAb7D/cRBv1NVBUh97hB+7b7sdkH9073
+Co+k9xUff/X7BnYlhfssihna97b3qwcO+K74jRUg9yX8fPcY+jX7GPviB/z495MVIfeyB/se+7H8HNcH9y73EJCh9x4ff/cA+wl3
+IYb7EYoZ90b3sPfxBw73V/eRFfvg+QH34Af7FyMV+w/7/PcPB/dp+IUVIgf3JPuM9xr4tPsa+1MG/PT3KBUh97MHO/ux+7bXB/c+
+9waNoPcXH4L2+wV5KIf7HooZ4Pew97AHDvlZ+doV/jL3E/oyB/2YLxUi91z7JPta/AXNB/cH8o6g9wofgPYuezmGNIkZ9zD3Wff2
+B/cV1hX7vjD7Aeb8XvcP+fUHDvlU+doV/Uz3EvlMB/2GRRUkB/daLPtY+8HKBvcd5Y6e8x9/8jd9QoYqihnt91n3vAf3BsAV+2s5
+IN375fcR+ScH/Ej8+RX7rfkb9vyV90IHDvik+BkVIfcv/An3GPo1+xj7WvstIfct+yYH/Pj4BxUi9677Kfut/BvVB/cg9wuOofcb
+H4H3APsHeiiG+wSKGfdF96z3+gcO90n3dBUi+In7ZPca980H/Xr4xRUh96g0+6b7wtEH90bqjp/3AB999TB6O4f7GooZ6/el97gH
+wPulFSH3KPsg9xr4z/sa+xT7KCH3KDAHDvcd+AIVIfeU+x/79PsA+dv3APv39x/3rfX8rfL4mPfJ/R0h+Jko/JgHDvcZ90wVIfiZ
++zj3GfeiB/0S99gVJveNSfv1Ivna9Pv1zfeh8PybyAf4ifeP/Q0m+IpT/IkGDvcd+AUVIQf3CPsi+2j7APnb9wD7YPci9xb1Bvyt
+8fiY98f9HSH4mSr8mAb3i/xaFfci9zb7IgcO9x74XBUi+S/0/KjX+JL3qP0aIviTRPySByr78RUh9/P7n/cY95/39/UHDrT3uhUj
+91X7q/cZ96v3T/ur9xn3q/dU8wf9efdAFSH5L/X8qNP4kvej/Roi+JNH/JIHDvcckhUx+TLl/K6++JT3cAcgwfdi6/3aK/dhVfsD
+MQb4ll38lQb3hvdSFfc3Vfs3Bvt9960VMfkd5fyaufiJ9279DTH4il78iQcOtPcQFfsB+dv3AQf9e/eDFSH5MfX8rfL4mPfK/R0g
++Jko/JgHDrT35RUh+dr1B/1x+zAV+5L5Ifb8nfcnB/sZ984VJvke8Pyby/iJ95b9DSb4ikz8iQcOtPg6FSv52usH/Xv8MRUx+TLl
+/K69+JT3cP0ZMfiWXfyVB5T4MBUx+R3l/Jq7+In3b/0NMfiKXvyJBw60+AYVIvna9Af9cfs0Ffu1+RD3tQf7FyMVO/wK2wf7GPgz
+FSb5HvD8m7/4ifeL/Q0m+IpX/IkHDvk6+dsV/jX3Gvo1B/1nPBUg98L7J/vA/BHdB/c89x2RpvcqH332+xZ0+wqE+yCKGfc798D3
++wcO+Tn52hX8zvcZ+M4H/Qv89hUh+Ib7Z/cZ99EH/Wf4wxUh97s6+7n7udsH9033EI6i9x0ffPX7DHf7AIb7LYoZ5Pe797EHDvk5
++dkV/T73Gfk+B/0A/QYV+7D5F/b8kvdFB/uA+MoVIfe7Lwf7ufvH2wb3W/cKkKT3FR9+9PsHdSOG+ziKGfD3u/e9Bw75OfnaFfy5
+9xn4uQf8/PzjFfva+Pz32gf7FiMV+wn79/cJB/uC+RYVIfe7QQf7ufuy2wb3TfcQj6L3HR989fsMd/sAhvstihna97v3rAcO+Tn5
+2hX8mfcZ+JkH/Pz8wBX7/fj89/0H+xg9+/XZBvtIBPf1Qfv1BvuC+ZQVIfe7RAf7ufuu2wb3TfcQjqL3HR989fsMd/sAhvstihnY
+97v3qAcO+Tn52RX8xvcZ+MYH+8v81hX7WPsNS/sC+wP3DUv3WPdY9w3L9wP3AvsNy/tYHyQE9w3KdFtaTHX7DfsOTKG8u8qi9w4f
+/DD5BxUh97s9B/u5+7PbBvdN9xCPovcdH3z1+wx3+wCG+y2KGd33u/euBw7Q+YMV/Pr4T/j6B/sXIhX8KftJ+CkH+ET3UxX+Mvca
++Gj3GvcB+xr38QcOzvmYFfxE+E74RAf7FyIV+3P7SPdzB1z8OBUh+Hn7evcZ9+QH+xn44hX8ufcZ93D3D/cC+w/3bwcOzvmOFfxU
++E74VAf7FyEV+4H7SPeBB/hK90kV/Tf3Gfe/9w/3AfsP958H/On89RX7wfkK9vyE91YHDs75rhX8FfhO+BUH+xckFftF+0j3RQf4
+SvcmFfxi9xn3RfcO9wD7DvdFB/z2/cAVI/kR8/yNx/hy95L89yQH+HRU/HMGDs75mBX8NPhO+DQH+xchFfth+0j3YQf3ofwZFftU
++w5G+wb7CPcOR/dU91T3Dc/3CPcG+w3Q+1QfIgT3CspyVlVMcfsK+wpMpcHAyqT3Ch/3PfktFfys9xn3cPcP9wH7D/djBw7O+Z8V
+/C34TvgtB/sXIRX7WftI91kH+Er3OBX8mvcZ92X3D/cB+w/3XAf89PzFFSL3fgd2RjVI+zt3uyYY9yif8cTA2cA98U/3Jnm68Bj7
+NqAyz3bPCPd99AYOzvl7Ffzs+AH47Af7DyMV/B37CvgdB/fQ90wV/fr3EPg92vxm9xL6MvsS+/Y89+cHDtT5gRX8SvgC+EoH+w8l
+Fft++wv3fgf3y/dCFf0V9xD3tdP70/cS+UP7EvuYQ/eIB/w+/N8V+8f5G/b8lfdcBw7U+ZwV/Cj4AvgoB/sPJRX7W/sL91sHj/wP
+FfwK+Qn4Cgf7Fzj8A94G+00E+AM5/AMG90T5rBX8dPcQ91kH0/tf9xL4i/sS+1VD90QGDvgV+SAV/C/7R/gvB/hz908V+9T7PfeC
+/E39APhN96f3PfyK9xn6NQcO+Bb5JxX7g/tF94MH+G33RhX7h/s69z38SvxT+Er3P/c6+9j3Gvk2B/z4/PYV+8D5Dfb8iPdVBw74
+GPlHFftM+0b3TAf4bPcmFftL+zj3IfxL/Bz4S/cn9zj7RPcZ+GMH/Pb9wBUj+RHz/I7F+HP3kfz4JAf4dVX8cwYO98n5ExX8HfsK
++B0H+Jv3WxX+MvcS+jIH+898FfvWMveG/AH87PgB94/k/E33EPn6Bw75VPnZFf0A9xL5AAf8lvtGFftr+wv3awf7EO8V/DH4Avcy
+2vtb9xD4lvsQ+2Q89ygHkfyEFXQHKywm+1xyHrsj9yqh9cnD4BnENvVN9yp1u/MY+1ykLfDrGqIHDvgV+SAV/C/7R/gvB/fK+xYV
+9z37JPs9Bvc9+GEV+2b7PQf3FPxN/QD4Tfcb9z37/vcZ+jUHDvgW+ScV+4j7RfeIB/fHQhX3Oi77Ogb3OvfsFfsl+zoH0vxK/Fn4
+SgfY9zr7dPca+TYH/Pn89xX7v/kN9vyI91QHDvgW+S4V+237RfdtB/e5/B8V+1j7DUn7BfsH9w1J91j3WPcNzfcH9wX7Dc37WB8l
+BPcMy3JXVUty+wz7DUukwb/LpPcNH/dI+EEVPPs62gf8SvdBFfw++EoHz/c6+wr3Gviy+xr7Gfs6B84HDvkl+SwV+4j8IfeIB/sX
+9BX8W/ec+0/79PsA+dv3APv390/3m/hbBw75FflNFfsL/AP3Cwf7Ifx3FSMH+JP7W/cZ98MG/XX3QBUi+dr0+/bjB/eM99v9Cfvb
+940zBg75FflYFTX8A+EH+xbxFfu294tP+/Mi+dr0+/bH94z3tgf9D/2sFSb5LPD8qL/4j/eC/RQp+JFc/JAHDvce94EV+9D5FPfQ
+B/sWIhUh/BD1B/gJ+M4V+wn8A/cJB/t++70VIvna9Pv21/eM99j9CfvY940/Bw75FflNFfsG/AP3Bgf7fvvAFSP52vP79d33i/fW
+/Qn71veNOQeK+ycVegcrMSz7YXMeuiT3LKD2xsTeGcM49lD3LHa78hj7YaMw6usanAcO9x35rBX8CfkW+AkH+xYjFfs5/BH3OQf7
+d/wEFSD38fvC9xn3wvf49gcO9yP5sxX77fkJ9+0H+xcjFfsc/AP3HAf7fvvPFSL4AAf7MPcZB/cw9+n0B/15+0sV+6L5Hfb8mPc3
+Bw73JPm+Ffu2+Qj3tgf7FyUVNfwD4Qf7Hf1GFSb5LPD8qL/4j/eC+5DF9/b0/doi9/RR+5Qp+JFc/JAHDuH5hxX9A/hR+QMH+xYi
+Ffwx+0z4MQf4X/dRFf419xn6NQcO4/msFfwd+FT4HQf7FiMV+0z7UPdMB/hf9ykV/Gb3GfhmB/z8/cQVI/kT8/yQxfh594/8/iUH
++HpV/HgGDuP5ohX8G/hU+BsH+xYjFftM+1D3TAf4X/czFfyh9xn4oQf8EPyHFUD7lif3kwd8Sy9F+0x7tSgY9y+Z9wHBw9PDRPcA
+VPcufbbuGPtLmy/UfcgI95HvBvuV1gYO0PmRFf0T+Fb5E/sY+3b7Tvd2B/vdBPdO+2D7Tgb4Q/jxFf4y9xoH+Gz3GvcC+xr37AcO
+zvmiFfxM+FH4TPsX+wj7SvcIB/tvBPdK+wn7SgZF+1EVIgf3QfuF9xf37ga0FiL3OfuFB/cW9+4G+xn42BX8rvcZ92v3D/cC+w/3
+aQcOzvmXFfxq+FH4avsX+xj7SvcYB/t+BPdK+xf7Sgb4SfhDFf099xkH98v3D/cC+w/3mAf86fz5Ffu9+Qr2/IT3UgcOzvmxFfwp
++FH4KfsX+wL7SvcCB/tlBPdKLvtKBvhJ9+oV/Gr3GQf3TPcO9wH7DvdFB/z2/cQVI/kR8/yNxfhy95H89yUH+HRT/HMGDvhn96QV
++1T7Dkf7BfsG9w5I91T3VPcNzvcG9wX7Dc/7VB8iBPcKynNXVkxy+wr7CkykwL/Ko/cKH/wk+PgV/Ej4UfhI+xf7B/tK9wcH+20E
+90r7B/tKBvhJ+BoV/LX3GQf3cfcP9wH7D/drBw7O+YcV/QT4AfkE+w/7ZPsJ92QH+8sE9wn7Y/sJBvfP+N4V/fr3EAf4Pdr8ZvcS
++jL7Evv2PPfnBw7U+Z4V/FT4AvhU+w8H+xb7CvcWB/t7BPcK+wT7CgaG+1oVIviM+3EH9xn32gb71vjcFfyu9xD3cdP7dPcS+MH7
+Evt2Q/dmBw73Y/hKFfdK+2D7Sgb7GPioFf0S+FEH96r3OfyE9xn6NfsZ+9r7OfeR+xcH+3X7Svd1Bw73Z/iqFfdE+xb7RAb7GPgI
+Ffxy+EsH90/3OPvf9xr5P/sa+4n7OPdM+xcH+yD7RPcgB4P8vxX7uvkN9vyI908HDvdn+OQV90Qp+0QG+xj3xRX8LfhLB/cv9zj7
+R/cZ+Gv7GftP+zj3KfsXByH7RPUHhf2aFSP5EfP8jsL4c/eO/PglB/h1V/xzBg73Z/jEFfdE+wf7RAZ++0oV++r4/vfqB/sXIxX7
+Gfv49xkH9/X5OhX7bvs49zr7Fwf7D/tE9w/7GPxQ+EsH9z/3OPtn9xr4rAcO92f40BX3RPsA+0QGgftBFfwE+Pr4BPsXOfvz3Qf7
+TQT38z378wb38fm9Fftm+zj3N/sXB/sJ+0T3CfsY/EX4Swf3Nvc4+1H3GviPBw75VPnZFfzD9xL4wwf9EfzqFSEH+Iz7cgb3Gffc
+Bv0M98UV9wr7BvsKBvsR9+8V/Ff4Agf3Q9j7bPcQ+K37EPtrPvc++w8H+xf7CvcXBw75VPnZFf1O9xL5Tgf9DPvNFfcK+w37Cgb7
+EfgAFfxp+AIH90Xa+8n3EPkk+xD7hDz3TfsPB/sh+wr3IQeT/K0V+8P5G/b8lfdYBw75VPnZFfxw9xL4cAf9DPuMFfcKKfsKBvsR
+97sV/CD4Agf3Kdj7QvcQ+Fz7EPtFPgf3IvsPJ/sK7weP/ZMVJfkm8fyhw/iD9439CiQH+IVZ/IMGDvdn+LwV90T7DPtEBnD7UBUh
++Ib7d/ca9+EH+7739BX3ODb7OAb3OPfaFfsb+zjc+xcH+xX7RPcV+xj8XfhLB9v3OPsN9xr4vAcO92f4qhX3RPsW+0QG+Gv3QRUu
++zjoB/xL91sV/HL4Swfb9zj7dPca+T/7Gvsu+zjo+xcH+yD7RPcgB4P8vxX7uvkN9vyI908HDvea+KgV+B77FfweBvsZ+AwV/Hb3
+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
+WqYw7e0aoQcO+UH52xX7t/tFIPdF/Kf3Gfo1B/zGQxX7Gwf7RET7R/sxQh7eIfK+0eyy9wsZsfsEzzHwWdv1GPsu0Ej3PfdDGvcb
+Bw73TPeJFSH4hvt49xr34gf7GvjkFftA+z37APc9+6P3Gvi7B/zIXBU0B/sRTPsP+y9YHtEj9K/S0rPlGbI4zkrtadHzGPslu033
+BfcHGuoHDvcu95YVIfdJ+4X3GvfvB7IWIfdC+4X3GvfvB/sa+NcV+zr7PfsA9z37nfca+K8H/MhhFTUH+xBL+w37Llke0SL0r9HR
+tOUZsTnPSe5q0PIY+ya7TfcD9wYa6gcO+T752RX7WPs9+wD3PfwP9xr5Pwf8x1MVJwf7F0r7FPstVx7RI/Wy09ay6xmyNs1I7GjR
+8Rj7Jb5N9wv3CxrwB/tM/MMV+7v5Dfb8iPdQBw75PvnZFfsb+z0h9z37efca+GoH/Pf9wBUj+RHz/I3B+HP3jvz4JAf4dFj8cwa6
++Q0VSAf7CUv7BfsuXB7PI/Wt1M+z4xmyPM9N7WzP8Rj7JbhM9vcBGs4HDviK96MV+1j7DUn7BfsH9w1J91j3WPcNzfcH9wX7Dc37
+WB8kBPcMy3JYVkty+wz7DUukwL7LpPcNH/uK+QEVOQf7FEn7EfsyWR7RIPcCsNXVs+kZsjrOTOxp0PMY+ye6T/cG9xAa1wf3DvsM
+FfsA9z37nvca+LL7Gvs8Bw75WvnaFf4y9xL6Mgf7z3wV+70H+wj7AAb3CPxl9xD5+gb8SUkV+y8H+zJa+zn7HDge2yfevsLiq/IZ
+qC69O9hb1PMY+xLdY/cv9ysa9ykHDvlU+dkV/Hb3Evh2B/vLfhX7FSIi9Pt69xD4ZAf8S3UVUQf7CVr7CvsTUB7VKNyxwc2q2xmp
+Rb1T2GrN8Bj7B7tf8/cFGscH+xb9oRUj+Sbz/KLA+IT3jP0KJAf4h1r8hQYO+VT52RX9CPcS+QgH+8t5Ffs9B/sC+wAG9wL7i/cQ
++KAG+1P8xxV3BywtKPtdch67JPcqoPbIw+AZxDb2TvcpdrvyGPtcpCzu6hqfB/wQ+KAVIgciWfsF+xJRHtEm3K7Cyq3XGalGvVLU
+adLwGPsGwV3x9Rr0Bw74mPhAFfsB9zv8Lfcb+jX7G/tN+zv7Afc7+wkH/D/35xX7Gwf7RET7R/sxQh7eIvK+0Ouy9wsZsfsHzi/x
+Wdz1GPsu0Ej3QPdFGvcbBw75PvnZFfsM+y0h9y1D+y0h9y37rfca+UEH/MdXFSAH+xtL+xb7LlUe0iT0stHWs+oZsTHNROtl1PMY
++ybCTvcS9xMa9gf7TPzPFfuz+Q32/Ij3SAcO+Bn34hX7Yvvw+wD52/cA+/r3Ygf7HfhYFUgH+xT7Bvsi+2dpHsL7A/c2qfcK4sf3
+BhnH+wb3CjT3N23C9wMY+2et+wX3H/cXGs4HDvcZ924VIviT+173GffHB/wW97YV+wz78yL52/T79wf3DAf7GvfNFW8HJCch+2Rx
+Hrwj9zCi9wTNxeUZxTD3BEv3MXO88xj7ZqUp8fYapwcO9yL3VxX7oPkW9vyR9zUH9wj3uBX7FvvzIvnb9Pv3B/cWB/sa99gVbwf7
+ACj7A/tjbh6+I/cuo/cC0MXoGcUt9wNI9y9yvfMY+2WnKvcA9wQapwcO+Tz52xX+NfcZ+jUH/YX9fhX3NIz3boz3XbKC7BhDgD+E
+P4cI9zz7GvtCB4g5PYtIG/d2+NAVUAf7CEn7A/swXh7LI/cErNfQtOQZtTvUTPVty/MY+y22SPT3ABrEBw74Gvm/FV8H+wAh+w37
+aG4evyD3NaT3CNbH7hnGKPcIQPc1cr/2GPtoqCH3DvYatwf8fvxwFfsAB/fx+9D3GffQ9/j3AAYOtPfbFSH3U/vM9xn3zPdV+8z3
+GffM91D1B/x9+HgVXwf7AiH7DvtobR6/IPc2pPcH18fwGcYm9wc/9zZyvvYY+2apIPcP9wEatwcOtPcZFfsB+dv3AQf8g/kfFUgH
++xj7B/sn+2VnHsT7A/c0q/cK5sb3CBnH+wn3CTH3NmvE9wMY+2av+wb3JPcbGs4HDrP4axUi+dr0B/x79/sVegcxJiz7ZXYeuCf3
+NJ73B8fF4BnGNvcGT/c0eLjvGPtloCbq5RqcB/wa/cAVJvks8PyowfiP94T9FCn4kVj8kAcO9x73rxX7/vkO9/77Fz38B9kH+0UE
++Ac6/AcG+3r4LBUj+drzB/x7+B8VbwctJiP7ZXMeuyT3Mp/3BszF4xnGM/cGSvcxd7vyGPtkoyXz6RqnBw75OPnbFf419xn6NQf8
+s0IV+xoH+0g/+0f7NUUe2vsC9wO/1u609w8ZtPsF0zD1W9j3ABj7Ms5C9z73QBr3GgcO90f3iRUh+Ib7ePcZ9+IH+xn45BX8vPcZ
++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
+m4ibHvcm93cV+wz7YQe4X0ulQhv7HiEs+xj7F/Us9x4f08ult7cf92L7Avca+LIGDve8+TwVz7xiRUZaYUdHWrXQ0by0zx/4Fk8V
+J/smB46bjZucGp2JnIebHvuD9z0V+x8iL/sU+xT0L/cfH9PJo7S3H/dkMvca+JT7GvsD+2YGs19OokQb+w39ixUi+Sf0+xP3LfcH
+9P0RIvcI+y0H9xb3LRX3Jfst+yUGDvla+doV/jL3EvoyB/zf+1MVv6lG+yL7IW1FV1du0fch9yKo0L8f96j7DRX7RzsHjqeNqKsa
+q4mpiKce+1j3ixX7Djz7FPtl+2ba+xP3Dh/Zxr7lrR/0+7P3EPn6+xD7USEG5GlQvT4bDvhf+UEV9xTiUy0sNFT7FPsTM8Lq6ePD
+9xMf/Db8whX7APnb9wD79/cwB/c4n/cI6vcdGvcu+yjw+1r7WfspJvsu+x33CSz3N3ce+zAHDvhf+V8V9xLTcVRUQ3D7EvsRQ6bC
+H8LTpfcRHvva/IkVIviT+1r3GffDB/119z4VIfna9fv2B84H9zuY88/xGvcG+xjS+2D7X/sYRPsGJfJI9zl9HkgHDvhf+WcV9xPS
+cFdXRHH7E/sSRKW/v9Km9xIf+9X8ehX70PkU99AH+xYiFSH8EPUH+3j3ohUj+drz+/bLB/c7mfPL7xr3BfsXz/th+2D7F0f7BR4o
+8Ur3OX4eSgcO+F/5bBX3FNFyWVlFcvsU+xNFpL290aT3Ex/71fxcFfvz+RT38/sYRPwM0gf7PwT4DED8DAb7evgeFSH52vX79scH
+9zuY88ntGvcB+xfN+2H7YfsWSfsBHirxTfc5fh5OBw74X/llFfcT0nBXV0Rx+xP7EkSlv7/SpvcSH/EE+2D7F0b7BCjxSvc5fh9I
++/Mi+dr0+/YHzQf3O5nzy+8a9wT7F9D7YR5H/NIVegcqMS37YXIevSX3KqD2x8PeGcM49k/3Kna98Rj7YaQw6ewanAcO9875MhXR
+v2FDQldhRURXtdTTv7XSH/uf/NIV9y+K92OL91SvgesYSIJDhUSICPcSB/cApNfg9wMa9xj7AOr7I/sk+wAs+xj7BNg29wJzHvsX
+B4o9QItKG/j0+Q8V/jL3GfhZB/cO9wIG+w73/wYO99H5URXKt2tSU19rTEtfq8PEt6vLH/uc/FYV9y33ZY6u908fgupJgUOFRIcZ
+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
+Fftw+x37APcd+3L3Gvi6Bw75PvnZFfuD+yUg9yX73fca+TcH/Pj8/hX7uPkN9vyI900H+534wBUhB/dLgAb7Ckj7DPssWB7NIfcA
+sNXUs+cZszjPSPFqzPIY+ya9S/cG9wEalvdJ9QcO91r3nRX77Pj+9+wH+xcjFfsb+/j3Gwf39fk4Ffto+yD7APcg+2v3GvirB/18
+XRUh90sHiPsGSPsI+ylZzSIY9wGv1NWz5rM40EjwaszzGPsivEv3AIf1CPdJ9QYO9133uhX8Cfj6+AkH+xc2+/PgBvtPBPfzPPvz
+Bvfx+b0V+2P7ICD3IPtU9xn4jgf9e2EVIvdKB4X7A0j7A/slWs0iGPcAr9XUs+ezONBI8GrM8xj7HrlK9IXyCPdI9AYO+Ir3nxX7
+WPsNSPsD+wb3DUr3WPdY9w3M9wb3A/sNzvtYHyYE9wzLcldWS3L7DPsNS6TAv8uk9w0f90j5MxX7c/sg+wD3IPtv9xr4ugf9fFMV
+IvdLB4f7CEn7CfspWM4iGPcBsNTWs+izOc9J8GrM8xj7IbpK9wCH9Qj3SfQGDvlZ+doV/jL3E/oyB/vOfBX7wgf7CvsABvcK/F/3
+EPn5BvziPRUg9yldB/szXPs5+xw1Htop37/B5av2GaoqvzrdW9jrGPsa2l73L/cvGrn3G/YHDvge998V+2H79fsA+dv3APv292EH
+/DT4SBUhB/eqBn/7DPsA+wf7V23AIRj3NKn3CNvF9wLF+wD3Cj33Nm6/9Bj7W6j7AfcEf/cMCPeq9QYO9xn3axUi+JP7W/cZ98QH
+/Sj44BUj94oHdUowSvtCe7ojGPdCnPcGzrvluzD3Bkn3Q3q58xj7Q5swy3bNCPeM8wb8MPu9FfsL+/Mh+dv1+/cH9wsHDvcJ+bIV
+IveMB3tBMD77SXe8IRj3QKD3BdO767sr9wVD90F2u/UY+0qfMNd81gj3jvQG/Sn88hX7nfkW9vyR9zIH9wj3thX7E/vzIfnb9fv3
+B/cTBw73Hvd7FfvK+RT3ygf7FiIVJ/wQ7wf7K/k9FSL3iAd0TTFO+0B9uSMY90Ob9wbMu+S8MvcGSvdDe7nzGPtBmTHIc8kI94v0
+Bv2P/CcVIvna9Pv2B/cA+xkH+wAHDvhd94IV+137DFAiI/cMUPdd9133Dcbz9PsNxvtdHycE9xHJd19fTXf7EfsRTZ+3t8mf9xEf
+/DX3lBUi+dr0+/YH9wT7GQf7BAf7pvgpFSL3iAd0TTBO+z99uSMY90Ob9wbMu+S8MvcGSvdDe7nzGPtBmTHIdMkI94r0Bg7P+ZEV
++wAH90kGhCVIKvshYswjGPar1M604LM/0k7xbsrxGPsds0rlg+kI90r3AAb8nv06Ffcv92KKsPdWH4HrBUmCRIVFiAj3LfsY+zIH
+ijtAi0kb+PT5FxX+MvcZ+FYH9w73Agb7DvgCBg73B/mqFSL3ngd9Myox+1FzvCQY9zag9wXRwunCLfcFRfc2drzyGPtQoynlfeMI
+95v0Bv2N/GMVIPfx+8n3GffJ9/j2Bw73GfdtFSL4k/td9xn3xvuQ5ff29f3bIff1MQf7qPjeFSP3igd1SjBK+0J7uiMY90Kc9wbO
+u+W7MPcGSfdDernzGPtDmzDLds0I94zzBg73CfmyFSL3jAd7QjA/+0l3vCIY90Cf9wXTu+q7LPcFQ/dBd7v0GPtJnzDXe9QI9470
+Bv2P/DkVIfgA+zH3Gfcx9+n1B/15+0sV+5/5Hfb8mPc0Bw73HZwVJ/ks7/yov/iP94P7j8X39fP92iP39VH7lSn4kVr8kAd3+SAV
+I/eQB2xWL1n7PYC0Jxj3P5f3CMHB18I/9wdV9z9/tO8Y+z6WL7xuwQj3kfMGDvhd9yUV9xDKd1xeTHb7EPsQTKC4usqf9xAf/DX3
+pBUh9/VIB/s2fyxRKxoh9w1O91z3XPcOyPUe6izF+zOXHs/39fUH/Y34EhUi94gHdE0wTvs/fbkiGPdDnPcGzLvkvDL3BUr3Q3q5
+9Bj7QJkxyHTJCPeK9AYOs/guFSL52vQH/Dn7MBX7XPsNTfsB+wH3DUz3XPdc9w7K9wH3AfsOyftcHyUE9xDKdVxbTHb7EPsQTKC7
+usqh9xAf++j5FhUi94kHdUwxTftCfLkjGPdDm/cGzbvkvDL3BUn3Q3u58xj7QpowyXbKCPeL9AYO+Tj52RX+MvcZ+jIH/XczFfsC
+91ZXB/swP/s/+y9FHtci9wG91e+09wwZtfsC1TD1XdT1GPsvy0D3NPcpGr/3VPcCBw75OfnaFfzD9xn4wwf9C/zsFSL4hvty9xn3
+2wf9bvi1FSL3TQeJ+wZI+wn7LFrPJBj3AK7V07TltDjTSPJrzvMY+ye6R/cBifcACPdL9AYO+Tn52RX9MPcZ+TAH/W5KFSEH902B
+BvsISfsM+y9ZHs8j9wCu1dO05hm0N9NJ8mvO8hj7KrtI9wX3AhqV90v1B/wb/LMV+8L5Ffb8kPdXBw75OfnZFfxu9xn4bgf8/P3G
+FSX5E/H8kMX4efeN/P0nB/h5VPx4BvsG+QQVIgf3TAaCKUgr+yRjySMY9wSr18+14rU91E/2bsjxGPsfsUfjgeUI90r0Bg75OfnZ
+Ffyq9xn4qgf8/PzTFfvp+Pz36Qf7FiMV+xj79/cYB/uJ+QUVIgf3TQaG+wNI+wL7KV3PIhj3Aa7V0rTltDjTSvJrzfMY+yS4SPKF
+8wj3S/QGDvcq94oVIviW+3r3GvfjB/xN+KcVIQe2BkJ/OFxJHlvNft/TGrn1+6Eh7gaKImz7AyRU0C0Yy62zw6PNoUexT8plyrGx
+x6DQo0i0U8tp0OkYJMJs9wKK9Qjo9Qa4xxX8vPca93Ln9wEv93EHDvcX92sVIviV+1v3GffEB/vA+OIVI+YHil1mWkRvQ6hmvYq3
+CObz++wj9wwGUFdL+wByHsIq46LEu6rGGapWwl7hd+GfwreqwKlQxVvkdcHsGPsAo1fJyRr3C/MG/ED75RVB+/Uh+dv1+/bVBw73
+h/nEFfsV+1Ai91BqB/sfRvsw+ypGHtIk9LrS6LP3AhmxJc417V7S7xj7JdFK9yn3Fxqs9030B/tM9xUG95SgFf4y9xr4Xfca9wL7
+Gvf7Bw74Z/eaFftV+w1K+wP7AvcNSvdV91X3DMz3AvcD+wzM+1UfJgT3C8lzWFpNc/sL+wtNo7y+yaP3Cx/7b/k7FSj7SiP3SgeJ
+I0sk+yhiySQY9wCq1My03rRC01LycMfyGPsnsUvpiekI90vz+0vuBveTiBX8wvcZB/d89w/3AvsP92wHDvde+bsV+xL7KCD3KHsH
++yJc+yv7GD4e1ifeusHdq+sZrDPBQtxg0+4Y+xfRXPch9x8am/cn9vsn9xIH91CbFf369xD4Otb8Y/cT+jL7E/v3QPfoBw74nfh3
+FfsA9zj8ZfcZ+jX7Gfv4B/xD9+EV+xX7UCIH91FqBvsfRfsw+ypGHtIk9LrT6bL3Axm0I9Mz8l/Q8Bj7Kc5E9yr3GRqs90z0+0z3
+FQcO94z53BU8+0oi90qJBzJJNPsqaR7FJfcDpdfEtNYZtkjWV/V0wvAY+yeqRt3dGo33S/T7S9oH98GIFftq+yEg9yH7MvcZ+HMH
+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
+l/cS9v1WIPcS+5cG9yj7qxX3Qvcz+0IH+0L4rhX3UPuX+1AGDvcM+PAVJ/k47/sC9wX3Cu/9Ryf3CvsFB/cZ9wUV91H7BftRBvt3
+/OIVKvks7PyovPiP93v7kMX39vP92iP39FH7lCz4kVz8kAcO+Rz3CxUu/BDoB/sW8xX7wvkU98L7kdf39fT92iL39T8H+6X37BUi
++Tj0B/sC9x/3CvX9RyH3CvsfBvcZ9x8V91H7H/tRBg609xMV+wH52/cBB/2W94sVIflO9fsP96n3Evb9ViD3EvupB/cZ96kV91D7
+qftQBg6z+FUVI/na8wf9ivcnFSf5OO/7AvcJ9wrv/Ucn9wr7CQf3GfcJFfdR+wn7UQb7d/zaFSr5LOz8qLz4j/d7/RQs+JFc/JAH
+Dvk7+dkV/jL3GfoyB/2M/V4V9zqM92qO91etg+sYZYZkiGSICPgl2/T8nCLb/DQjB/d9+DQV8Qb8LQclhwUO90f3fhUg+Ib7bPcZ
+99cH+xn47xX8yfcZ+MkH/Xf8qBX3M/dkjqr3TR+C7GiHZ4dmiBn3hNT1/Ich1fuRKgf3dPeRFewG+4sHKocFDvk7+dkV/G73Gvhu
+B/0G/cQVI/kf8/ybwviC944H/Qcl+IJXBvyBBvsJ92MV9zSM92SP90uqhOkYaIdnh2aICPdJ1PIH/Ick1ftWKgb3dPdWFewG+1AH
+KocFDvk5+dkV/QX3GfkFB/13/KUV9y33aY+u904fgutohmeHZogZ93nU9vyHINX7iCoH93T3iBXsBvuCByqIBfcn+zIVfQcnLyX7
+W3AeviP3KKP0y8LjGcIz9Ev3KXO+8xj7W6Yv8e8amQcO98j4shX7Gycw+xX7Fu8w9xv3Gu/m9xb3FSfm+xof+wAEybhiREReYU1M
+XrXS0ri0yh/32vgnFf4y9xkH+Fv3GfcC+xn3/Qf8o3wV+w37YCH4sPX7Xgf3DQcO9835AxX7GSxGJCbqR/cZ9xrpz/DyLdD7Gh8m
+BMezdFteY3JPUGKkuLu0osYf+zb7xBUi+Hn7XvcZ98cH/J75BRU1+2Ii+LT0+2LhB/eVhRX82PcZ9333D/cB+w/3ggcO98347xX7
+GSxCIiDqQ/cZ9xnq0/b0LNT7GR8mBMa0cFlYYnBQUGKmvr20psYf99f34xX9SPcZB/fA9w/3AvsP964H/J6MFSn7YiP4tPP7Yu0H
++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
+ubq0oswfR/fTFTL7ZyL4wfT7aOQHDgAEAQEMFyIt+CAMJpAdAACoBhL4IQwmkB0AAKgLEvgiDCaQHQAAqBAS+CMMJpEdAACoFRL6
+fBT2Ffp8FPYV+iwU9hX5BhT5MRUAAAEAAAACAQa8lITWXw889QADA+gAAAAA3LCP5AAAAADcsI/k/Av76gtuBw4AAQADAAIAAAAA
+AAAD6ABkAOMAAAFyAF4CPgBXAk4AJwJOADADwwAgAuQAHgFFAFcBegBVAXoANAH7ADICTgAnAUUANQFyADEBRQBHAYMADgJOACwC
+TgBSAk4AIwJOABoCTgAVAk4AGgJOADICTgAyAk4ALwJOACgBRQBHAUUANQJOACcCTgAnAk4AJwICAC0D7wA3AoH//AKpAFsCkAA2
+AsoAWwJnAFsCSQBbAs0ANgL1AFsBSgBbAjgAFwKuAFsCQgBbA1UAWwLtAFsDAgA2ApsAWwMCADYCqgBbAnAAKgJxAB4C7ABYAmv/
++wOTABMCcwAPAkT/+gJlACsBegBlAYMAHAF6ADACTgA8AjcADgJyAG8CTwAzAoQATwIPACwChAAvAkUALAF0ABwCVQArAoAATwEw
+AEQBMv/KAlwATwE7AE8DxABPAoEATwJyACwChABPAoQALwG0AE8B7wAaAaUAFQJ9AEkCQAAOA18AHAIyABACPgAOAf8AKQF6ACUB
+KABkAXoAMAJOACMBqAAjA+gAKAOYAB8AHAAiAB8AIwAjACIAJgAdAB4AHwAeADMALQAzAC0ANAAdADIAMwAxADAAGwApACsAIQAb
+ABsAKQApACkAIgAcACkAKQApACkAKQApACsANQAWAB0AGwAaACsAKwAoACgAKABFAE4ATgBOAEIATgBNAE0AWABbAFsAWwBbAEwA
+KgApACoAHgApACkAKQAqAFkATABLAEsASABLAEgAQwBVAFoAQwApACkAKAAqAC0ALQArACkAKgAqACkAKgAqACoAKgBhAF0AXQBd
+ADgAPQA2ACkATABNAEAASABHAEoAQABMAEcASgApACkAKQApACkAKQApACkAKQApAFkAVwBXAFcAVwBXAEUAQwBDAEMAQwBDAEMA
+SQBJAEsATgBPAEMASQBLAE4ATgApACgAKAAoACgAKQAoACgAVgBYAFgARQBDAEMAQwBDAEMASQBLAE8ATwBPAE8ASQBJAEkATwBP
+ACkAKAAoACkAKAAoACgAKQAoAFYAWAAtADIAOAAoABYAGgAcABwAGgAXABwAHAAeABwAIgAiACMAIgAgABcAHAAcABwAIwApACgA
+KAAtACkAKQApACgAKAAdACUAJQAkACQAJQAXACQALQAvAC8ALwAvAC8AMAAvADEANwA0ADQANAAwADcANAA0ADQANAA0ADQAMAAp
+ACgAKAAoACgAHwAlAC0ALgApACgAKQApACgAKAAmACUAGgAjACwAKQAoACkAKAAoACgALQBDADYANgA2ADYANgA2ADYAFAAbABsA
+GQAcABcAGwAkACQAJAAkACQAFgApACgAKAAoACgAHwApACgAKAAoACgAKAAhACwALAAsACwAFQAoABgAIgAXACMAIAAiABgAKQAo
+AC0AKQArACgALQAxADEAMAAuACwAJwAgADYAOAAkADcAKAArACsAJAApACgAKwAoAC8ATQBKAEoARwBIAEgAUgBTAFMATABMACgA
+KAAoACgAKQAoAFoAHQAjACMAIAAhACkAIAApACgAKAApACgAKAApACgAJwA5ADkAOQAkACkAKQApACkAKQAoACQAJAApACsAKwAo
+ACQAKgArACsAKwApACgAHwAeAB4ALgAuAC4ALgApACkAKAAoACgAPAA0ADQAAAABAAAEiP7gAAALuPwL/bgLbgABAAAAAAAAAAAA
+AAAAAAAAYwADA9MCvAAFAAACigJYAAAASwKKAlgAAAFeADIBRQAAAgsIAAAAAAAAAAAAAAMBAAAAAAAAAAAAAABHT09HACAAINeY
+A3D/iAAABIgBIAAAAAEAAAAAAh8C3QAAACAABgAAAA8AugADAAEECQAAAFQAAAADAAEECQABACAAVAADAAEECQACAAgAdAADAAEE
+CQADAEYAfAADAAEECQAEACoAwgADAAEECQAFAGQA7AADAAEECQAGACQBUAADAAEECQAHAEQBdAADAAEECQAIAAoBuAADAAEECQAJ
+AZQBwgADAAEECQAKAQoDVgADAAEECQALAD4EYAADAAEECQAMADQEngADAAEECQANApYE0gADAAEECQAOADQHaACpACAAMgAwADEA
+NAAtADIAMAAyADEAIABBAGQAbwBiAGUAIAAoAGgAdAB0AHAAOgAvAC8AdwB3AHcALgBhAGQAbwBiAGUALgBjAG8AbQAvACkALgBO
+AG8AdABvACAAUwBhAG4AcwAgAEMASgBLACAASwBSAEIAbwBsAGQAMgAuADAAMAA0ADsARwBPAE8ARwA7AE4AbwB0AG8AUwBhAG4A
+cwBDAEoASwBrAHIALQBCAG8AbABkADsAQQBEAE8AQgBFAE4AbwB0AG8AIABTAGEAbgBzACAAQwBKAEsAIABLAFIAIABCAG8AbABk
+AFYAZQByAHMAaQBvAG4AIAAyAC4AMAAwADQAOwBoAG8AdABjAG8AbgB2ACAAMQAuADAALgAxADEAOAA7AG0AYQBrAGUAbwB0AGYA
+ZQB4AGUAIAAyAC4ANQAuADYANQA2ADAAMwBOAG8AdABvAFMAYQBuAHMAQwBKAEsAawByAC0AQgBvAGwAZABOAG8AdABvACAAaQBz
+ACAAYQAgAHQAcgBhAGQAZQBtAGEAcgBrACAAbwBmACAARwBvAG8AZwBsAGUAIABJAG4AYwAuAEEAZABvAGIAZQBSAHkAbwBrAG8A
+IABOAEkAUwBIAEkAWgBVAEsAQQAgiX9YWm28W1AAIAAoAGsAYQBuAGEALAAgAGIAbwBwAG8AbQBvAGYAbwAgACYAIABpAGQAZQBv
+AGcAcgBhAHAAaABzACkAOwAgAFAAYQB1AGwAIABEAC4AIABIAHUAbgB0ACAAKABMAGEAdABpAG4ALAAgAEcAcgBlAGUAawAgACYA
+IABDAHkAcgBpAGwAbABpAGMAKQA7ACAAUwBhAG4AZABvAGwAbAAgAEMAbwBtAG0AdQBuAGkAYwBhAHQAaQBvAG4AcwAgwLCzzM7k
+u6SyyM8Ax3TBWAAsACAAUwBvAG8ALQB5AG8AdQBuAGcAIABKAEEATgBHACDHpcIYxgEAIAAmACAASgBvAG8ALQB5AGUAbwBuACAA
+SwBBAE4ARwAgrBXI/MXwACAAKABoAGEAbgBnAHUAbAAgAGUAbABlAG0AZQBuAHQAcwAsACAAbABlAHQAdABlAHIAcwAgACYAIABz
+AHkAbABsAGEAYgBsAGUAcwApAEQAcgAuACAASwBlAG4AIABMAHUAbgBkAGUAIAAoAHAAcgBvAGoAZQBjAHQAIABhAHIAYwBoAGkA
+dABlAGMAdAAsACAAZwBsAHkAcABoACAAcwBlAHQAIABkAGUAZgBpAG4AaQB0AGkAbwBuACAAJgAgAG8AdgBlAHIAYQBsAGwAIABw
+AHIAbwBkAHUAYwB0AGkAbwBuACkAOwAgAE0AYQBzAGEAdABhAGsAYQAgAEgAQQBUAFQATwBSAEkAIGcNkOhrY4y0ACAAKABwAHIA
+bwBkAHUAYwB0AGkAbwBuACAAJgAgAGkAZABlAG8AZwByAGEAcABoACAAZQBsAGUAbQBlAG4AdABzACkAaAB0AHQAcAA6AC8ALwB3
+AHcAdwAuAGcAbwBvAGcAbABlAC4AYwBvAG0ALwBnAGUAdAAvAG4AbwB0AG8ALwBoAHQAdABwADoALwAvAHcAdwB3AC4AYQBkAG8A
+YgBlAC4AYwBvAG0ALwB0AHkAcABlAC8AVABoAGkAcwAgAEYAbwBuAHQAIABTAG8AZgB0AHcAYQByAGUAIABpAHMAIABsAGkAYwBl
+AG4AcwBlAGQAIAB1AG4AZABlAHIAIAB0AGgAZQAgAFMASQBMACAATwBwAGUAbgAgAEYAbwBuAHQAIABMAGkAYwBlAG4AcwBlACwA
+IABWAGUAcgBzAGkAbwBuACAAMQAuADEALgAgAFQAaABpAHMAIABGAG8AbgB0ACAAUwBvAGYAdAB3AGEAcgBlACAAaQBzACAAZABp
+AHMAdAByAGkAYgB1AHQAZQBkACAAbwBuACAAYQBuACAAIgBBAFMAIABJAFMAIgAgAEIAQQBTAEkAUwAsACAAVwBJAFQASABPAFUA
+VAAgAFcAQQBSAFIAQQBOAFQASQBFAFMAIABPAFIAIABDAE8ATgBEAEkAVABJAE8ATgBTACAATwBGACAAQQBOAFkAIABLAEkATgBE
+ACwAIABlAGkAdABoAGUAcgAgAGUAeABwAHIAZQBzAHMAIABvAHIAIABpAG0AcABsAGkAZQBkAC4AIABTAGUAZQAgAHQAaABlACAA
+UwBJAEwAIABPAHAAZQBuACAARgBvAG4AdAAgAEwAaQBjAGUAbgBzAGUAIABmAG8AcgAgAHQAaABlACAAcwBwAGUAYwBpAGYAaQBj
+ACAAbABhAG4AZwB1AGEAZwBlACwAIABwAGUAcgBtAGkAcwBzAGkAbwBuAHMAIABhAG4AZAAgAGwAaQBtAGkAdABhAHQAaQBvAG4A
+cwAgAGcAbwB2AGUAcgBuAGkAbgBnACAAeQBvAHUAcgAgAHUAcwBlACAAbwBmACAAdABoAGkAcwAgAEYAbwBuAHQAIABTAG8AZgB0
+AHcAYQByAGUALgBoAHQAdABwADoALwAvAHMAYwByAGkAcAB0AHMALgBzAGkAbAAuAG8AcgBnAC8ATwBGAEwAAAAAAAIAAAADAAAA
+FAADAAEAAAAUAAQLwAAAAuwCAAAIAOwAfgCyIZKsAawErBKsFawZrB2sMaxwrHSseKyArIOsjKyprLCsuay9rMSs4Kz1rPytAK0R
+rVCtba2MraSt3K3grfit/K4ArgmuMK40rkyuUK5crmivNK9DsEywVLBdsJiwnLCgsKiwrbC0sLixCbEQsRixJLF5sgSyCLIgsnSy
+lLKYsqWyyLLlsuiy7LL0svmzALNUs2mzcLPFs8yz2bQYtBy0KbRQtGG03bTgtOS08bUVtSq1TLWgtai2ELdgt3y3mLfJt+y3/LgI
+uAy4JbhduMy46LlYuWC5dLl4uXy5hLmtubC5vbnBucm5zLnQud655LnoufW6OLo8ukC6VLpnunC6dLqFuqm6sLq4uru7NLs4uzy7
++LwAvA+8FLwWvBi8HLwpvDG8hLyIvIy8lbyhvKS8qLy9vMC89bz4vYC9hL2Jvgy+FL5Evky+Yb7Xv9DArMCwwLTAvMDBwMnA3cD3
+wR7BIMEkwTHBOMFAwUvBVMFYwY3BkMHgwhjCiMKkwqzCtcLdwuDC5MLswvHDE8TwxUTFSMVKxUzFWcVexWDFfcWVxbTFu8XGxdDF
+7cXwxfTF/MYBxgbGCMYlxjXGN8ZAxkTGeMZ8xpTGqcawxrTGwMbFxszG0MboxvnHBMcgxyjHPMdAx0THTMdYx3THeMd9x4XHiMeR
+x5THoMelx6zIAcgEyBHIFcgcyHHIdMiAyIXIjMj9yQDJBMkRyZ3JwcnEycjJ0Mndyr3MKMw9zETMmMygzKvMtM0IzR3NXM2UzZzN
+qc5ZzlzOaM54znzOkM7kzujO7M8AzzDPVM9Yz2TQNNBs0HDQdNB80KTQwNDE0NHQ3dDt0TDRNNFA0U3RXNGk0bHRtdIs0rjSvNLw
+0wzTENMU0yjTmdO409DT7dPw1FzUgNSI1QTVDNU91UTVT9VZ1VzVYNVp1XTVidWl1czV2NXk1ezWANYE1gjWFdY41kDWVdZY1o3W
+n9ah1qjWxNdU11jXYdeI14zXmP//AAAAIACyIZKsAKwErBCsFawZrBysMaxwrHSsd6yArIOsjKyprLCsuay9rMSs4Kz1rPytAK0R
+rVCtbK2MraSt3K3grfit/K4ArgmuMK40rkyuUK5crmivNK9DsEywVLBdsJiwnLCgsKiwrLC0sLixCLEQsRixI7F5sgSyCLIgsnSy
+lLKYsqWyyLLksuiy7LL0svmzALNUs2mzcLPEs8yz2bQYtBy0KbRQtGC03LTgtOS08bUUtSm1TLWgtai2ELdgt3y3mLfJt+y3/LgI
+uAy4JLhcuMy46LlYuWC5dLl4uXy5hLmsubC5vLnBuci5zLnQud255LnoufW6OLo8ukC6VLpnunC6dLqFuqi6sLq4uru7NLs4uzy7
++LwAvA+8FLwWvBi8HLwpvDC8hLyIvIy8lLyhvKS8qLy9vMC89Lz4vYC9hL2Ivgy+FL5Evky+YL7Xv9DArMCwwLTAvMDBwMjA3cD3
+wRzBIMEkwTHBOMFAwUvBVMFYwYzBkMHgwhjCiMKkwqzCtcLcwuDC5MLswvHDE8TwxUTFSMVKxUzFWcVexWDFfcWVxbTFu8XFxdDF
+7MXwxfTF/MYBxgbGCMYkxjTGN8ZAxkTGeMZ8xpTGqcawxrTGwMbFxszG0MboxvnHBMcgxyjHPMdAx0THTMdYx3THeMd8x4PHiMeQ
+x5THoMelx6zIAMgEyBDIFcgcyHDIdMiAyIXIjMj8yQDJBMkRyZ3JwMnEycjJ0Mndyr3MKMw9zETMmMygzKvMtM0IzR3NXM2UzZzN
+qc5YzlzOaM54znzOkM7kzujO7M8AzzDPVM9Yz2TQNNBs0HDQdNB80KTQwNDE0NHQ3NDt0TDRNNFA0U3RXNGk0bHRtdIs0rjSvNLw
+0wzTENMU0yjTmdO409DT7NPw1FzUgNSI1QTVDNU81UTVT9VY1VzVYNVo1XTViNWl1czV2NXk1ezWANYE1gjWFdY41kDWVNZY1ozW
+n9ah1qjWxNdU11jXYdeI14zXmP///+H/rt7PVGJUYFRVVFNUUFROVDtT/VP6U/hT8VPvU+dTy1PFU71TulO0U5lThVN/U3xTbFMu
+UxNS9VLeUqdSpFKNUopSh1J/UllSVlI/UjxSMVImUVtRTVBFUD5QNk/8T/lP9k/vT+xP5k/jT5RPjk+HT31PKU6fTpxOhU4yThNO
+EE4ETeJNx03FTcJNu023TbFNXk1KTURM8UzrTN9MoUyeTJJMbExdS+NL4UveS9JLsEudS3xLKUsiSrtJbElRSTZJBkjkSNVIykjH
+SLBIekgMR/FHgkd7R2hHZUdiR1tHNEcyRydHJEceRxxHGUcNRwhHBUb5RrdGtEaxRp5GjEaERoFGcUZPRklGQkZARchFxUXCRQdF
+AETyRO5E7UTsROlE3UTXRIVEgkR/RHhEbURrRGhEVERSRB9EHUOWQ5NDkEMOQwdC2ELRQr5CSUFRQHZAc0BwQGlAZUBfQExAM0AP
+QA5ACz//P/k/8j/oP+A/3T+qP6g/WT8iPrM+mD6RPok+Yz5hPl4+Vz5TPjI8VjwDPAA7/zv+O/I77jvtO9E7ujucO5Y7jTuEO2k7
+ZztkO107WTtVO1Q7OTsrOyo7IjsfOuw66TrSOr46uDq1Oqo6pjqgOp06hjp2Omw6UTpKOjc6NDoxOio6HzoEOgE5/jn5Ofc58Dnu
+OeM53znZOYY5hDl5OXY5cDkdORs5EDkMOQY4lziVOJI4hjf7N9k31zfUN803wTbiNXg1ZDVeNQs1BDT6NPI0nzSLNE00FjQPNAMz
+VTNTM0gzOTM2MyMy0DLNMsoytzKIMmUyYjJXMYgxUTFOMUsxRDEdMQIw/zDzMOkw2jCYMJUwijB+MHAwKTAdMBovpC8ZLxYu4y7I
+LsUuwi6vLj8uIS4KLe8t7S2CLV8tWCzdLNYspyyhLJcsjyyNLIosgyx5LGYsSywlLBosDywIK/Ur8ivvK+MrwSu6K6crpStyK2Er
+YCtaKz8qsCqtKqUqfyp8KnEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAP+DADIAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAACABoAGQABAAHREZMVAAsY3lybAA+
+Z3JlawA+aGFuZwAsaGFuaQAsa2FuYQAsbGF0bgA+AAYAAAAAAAIABAAeACIAJgCYAAYAAAAAAAMABAAMABAAFACGAAH/qwABA00A
+Af+IAAQAFgAEaWNmYmljZnRpZGVvcm9tbgAHREZMVAAsY3lybAA+Z3JlawA+aGFuZwAsaGFuaQAsa2FuYQAsbGF0bgA+AAYAAAAA
+AAIABAAeACIAJgAqAAYAAAAAAAMABAAMABAAFAAYAAEAIwABA8UAAQAAAAEAeAAAAAEAAAAKABwAHgABREZMVAAIAAQAAAAA//8A
+AAAAAAAAAQAAAAoARABGAAdERkxUACxjeXJsADZncmVrADZoYW5nADZoYW5pADZrYW5hADZsYXRuADYABAAAAAD//wAAAAAAAAAA
+AAAAAQAAA3AAAAPoAAADcAB3AGUAjgAiAH4AfgBlAC8ALwBIAPACvgIdAr4ASgB+AIsAfgB+AIsAiwB+AIsAfwB+AUMBQwD9AUQA
+/QBqAIAAiwCLAH4AiwCLAIsAfgCLAIsAiwCLAIsAiwCLAH4AiwB+AIsAfgCLAIsAiwCLAIsAiwCLAE0ASgBNAHcDtv/UATIAUgEy
+AFIBMgBEATIAUgBFAEUAUgBSATIBMgEyATIBMgEyATIAqQFAAUABQAFAAUABQABNAB0ATQGZ//gBBgApACoAKwAqACoAKgAqACoA
+KgAqACoAKwAqACoAKgAqACoAKgAqACoAKgAqACoAeQBUACoAKgAqAHkAYABSACoAKgBeAFUAfwBdAE8ATwAqACoAKgArACsAKgBD
+AEkARgBMAEoAKQArACoAKgAqACoAKgAqACoAKgAqACoAKgAqADgAVABDACoAVABLADQAOgAqACkAKgArACoAKgAqACoAKgAqACoA
+agBQAEkAUgApACoAKgBbAE4ASQB2AEkATAA8AEMAKgAsACoAKgAqACsAKwB2ACsAKQAqACoAKQArACoAKgApACsAZgA8AGYASABH
+ADkAaAA/ADoAPAApACoAKwAqACoAKwArACsAKwArACsAKwAqACsAKwApACsAKwAqACsAKQArACsAbwBPAEYASwBPAFgAUQBGACkA
+KwArACsAKwArACsAKwAqACsAKQArACsAKwArACsAKwArACsAKwBlAEIATABOAEgAOAA4AGYAOgApACsAKwArACsASAArACsAKwAr
+ACsAKgArACsAKgApACsAKwArACsAKwAqACsAKwApACsAXgA7AEUAKQBFAEUAYAAyADQAKQArACsAKwArACsAKwBtACsAKwArACsA
+KwAqACoAKwArACkAKwArACsAKgApACsAKwArACsAKwArACoAWgA9ADcANAA5ACoAKwApACoAWAA4AEoAOwA3ADoAKgAqACsAKwAq
+AEoAMwBZAEYANwA8ACkAKQArACsAKwArACsAKwArACsAKwArACsAKwAqACkAKwArACsAKwArACoAcQBNAFIASQBRACoAWgBNAFIA
+QwBRAFYAKwAqACsAKwArACsASwArACgAKgApACgAKAAqADcALQApAC0AKgAtACoAKAArACcAKwAqACsAKwAqACoAKgArAHcATgBA
+ACoAewBUAEsASQAqACsAKwArACoAKgArACkAKgArACoAKwBIADoAQgBPAG4ASAArACsAKwArACsAKwArACsAdgBJAE0AcwA/AEQA
+egBDACsAKwArACsAKwAlACoAJAAkACMAKgArACsAJAApACMAKwAqACsAKAAiACMANAAhACsAIwAmACsAJAAkACQANQAqACcAIQAi
+ACoAKQAkAAAAARAAAfT+DAAAC7j/BP0+C24AAAABAAAAAAAAAAAAAAAAAAE=
+"""
+
+
+async def main():
+    game = Game()
+    await game.run()
+
+
+
+asyncio.run(main())
+
+# --></script></html>
+
