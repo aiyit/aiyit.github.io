@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>벽돌깨기 DX (Python)</title>
+<link rel="stylesheet" href="https://pyscript.net/releases/2024.11.1/core.css">
+<script type="module" src="https://pyscript.net/releases/2024.11.1/core.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:#0b0b14; color:#e8e8f0; font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+         display:flex; flex-direction:column; align-items:center; padding:12px; user-select:none; }
+  h1 { margin:4px 0 8px; font-size:26px; }
+  canvas { width:100%; max-width:480px; aspect-ratio:3/4; border-radius:10px; touch-action:none; cursor:none; display:block; background:#111; }
+  .help { margin-top:10px; font-size:13px; color:#9a9ab8; text-align:center; line-height:1.7; }
+</style>
+</head>
+<body>
+<h1>🧱 벽돌깨기 DX</h1>
+<canvas id="c" width="480" height="640"></canvas>
+<div class="help">마우스 / 터치 드래그 / ← → 로 이동 · 클릭, 탭, 스페이스로 발사 · M키 음소거<br>
+아이템: <b>M</b> 분열 · <b>L</b> 레이저 · <b>B</b> 빅볼 · <b>F</b> 화염 · <b>P</b> 패들 업그레이드<br>
+벽돌: 나무/플라스틱 · 유리 · 돌(2번) · 금속(3번)</div>
+
+<script type="py">
+import random, math
+from types import SimpleNamespace as NS
+from js import document, window
+from pyodide.ffi import create_proxy, to_js
+
+W, H = 480, 640
+cv = document.getElementById("c")
+ctx = cv.getContext("2d")
+COLS, MARGIN, GAP, TOP, BH = 8, 20, 6, 84, 22
+BW = (W - 2 * MARGIN - GAP * (COLS - 1)) / COLS
+PY, PH = H - 44, 14
+PWS = [90, 120, 150]
+PCOL = ["#dfe6f2", "#7fd4ff", "#ffd95c"]
+# 이름, 배경 위, 배경 아래, 조명색, 선색
+THEMES = [("우주 네온", "#1a1040", "#05030f", "#8a5cff", "#5cc8ff"),
+          ("용암 동굴", "#3a0f0a", "#0f0302", "#ff6a2a", "#ffd95c"),
+          ("심해", "#06304a", "#010c14", "#2ad4ff", "#6fe0c0"),
+          ("고대 숲", "#0f3a1c", "#020d06", "#6fe08a", "#d4ff6a")]
+MAT = {"wood": (1, 10), "glass": (1, 15), "stone": (2, 25), "metal": (3, 40)}
+WOOD = ["#d66a5a", "#5aa6d6", "#6fc27a", "#d6b84a", "#a07ad6", "#e08a4a"]
+ITEMS = {"multi": ("M", "#3aa8ff", "멀티볼!"), "laser": ("L", "#ff4d5e", "레이저!"), "big": ("B", "#46d36a", "빅볼!"),
+         "fire": ("F", "#ff8a2a", "화염구!"), "wide": ("P", "#a06bff", "패들 업그레이드!")}
+
+try:
+    best0 = int(window.localStorage.getItem("bestBreakoutDX") or 0)
+except Exception:
+    best0 = 0
+
+S = NS(state="ready", score=0, lives=3, level=1, best=best0, combo=0, shake=0, zoom=1, pad_sq=0,
+       px=W / 2, pvx=0, prev=W / 2, plevel=0, laser_t=0, big_t=0, fire_t=0, laser_cd=0, tick=0, muted=False)
+keys = {"l": False, "r": False}
+balls, bricks, parts, items, bolts, texts = [], [], [], [], [], []
+deco = [{"x": random.uniform(0, W), "y": random.uniform(40, H - 160), "z": random.uniform(.3, 1), "v": random.uniform(.2, .6),
+         "k": random.randint(0, 1), "r": random.random() * 6} for _ in range(12)]
+
+# ---------------- 사운드 (WebAudio 합성) ----------------
+actx, nbuf = None, None
+
+def audio_init():
+    global actx, nbuf
+    if actx is None:
+        try:
+            AC = getattr(window, "AudioContext", None) or getattr(window, "webkitAudioContext")
+            actx = AC.new()
+            sr = int(actx.sampleRate)
+            nbuf = actx.createBuffer(1, sr, sr)
+            nbuf.getChannelData(0).set(to_js([random.random() * 2 - 1 for _ in range(sr)]))
+        except Exception:
+            actx = None
+    elif actx.state == "suspended":
+        actx.resume()
+
+def tone(f, d=.1, t="square", v=.08, f2=None):
+    if actx is None or S.muted: return
+    try:
+        n = actx.currentTime
+        o = actx.createOscillator(); g = actx.createGain()
+        o.type = t; o.frequency.setValueAtTime(f, n)
+        if f2: o.frequency.exponentialRampToValueAtTime(f2, n + d)
+        g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + d)
+        o.connect(g); g.connect(actx.destination); o.start(n); o.stop(n + d)
+    except Exception: pass
+
+def noise(d=.15, v=.1, fq=2000, typ="lowpass"):
+    if actx is None or S.muted or nbuf is None: return
+    try:
+        n = actx.currentTime
+        s = actx.createBufferSource(); s.buffer = nbuf
+        fl = actx.createBiquadFilter(); fl.type = typ; fl.frequency.value = fq
+        g = actx.createGain(); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + d)
+        s.connect(fl); fl.connect(g); g.connect(actx.destination); s.start(n); s.stop(n + d)
+    except Exception: pass
+
+def sfx_hit(m):
+    if m == "wood": tone(260, .08, "triangle", .12, 140)
+    elif m == "glass": tone(2000, .12, "sine", .07, 1400); noise(.06, .04, 6000, "highpass")
+    elif m == "stone": noise(.1, .12, 600); tone(120, .1, "sine", .12)
+    else: tone(1000, .18, "square", .05, 700); tone(1500, .25, "sine", .05)
+
+def sfx_break(m):
+    if m == "glass": noise(.35, .12, 5000, "highpass"); tone(2400, .2, "sine", .05, 800)
+    elif m == "stone": noise(.4, .2, 500); tone(90, .3, "sine", .2, 40)
+    elif m == "metal": tone(500, .35, "sawtooth", .07, 120); noise(.2, .08, 3000)
+    else: noise(.2, .12, 1500); tone(200, .12, "triangle", .1, 90)
+
+def sfx_heavy():
+    tone(70, .35, "sine", .35, 35); noise(.25, .2, 300)
+
+# ---------------- 파티클 / 텍스트 ----------------
+def P(x, y, vx, vy, k, c, s, life, g=0):
+    if len(parts) < 280:
+        parts.append({"x": x, "y": y, "vx": vx, "vy": vy, "k": k, "c": c, "s": s, "l": life, "m": life, "g": g,
+                      "r": random.random() * 6, "vr": random.uniform(-.3, .3)})
+
+def burst(b, full):
+    cx, cy, m = b["x"] + BW / 2, b["y"] + BH / 2, b["mat"]
+    k = 1 if full else .3
+    if m != "metal" or full:
+        for _ in range(int((14 if m == "glass" else 9) * k) + 1):
+            P(cx + random.uniform(-BW / 3, BW / 3), cy + random.uniform(-BH / 3, BH / 3), random.uniform(-3, 3),
+              random.uniform(-4.5, 0), "shard", b["col"], random.uniform(3, 7), random.uniform(60, 100), .28)
+    if m == "stone":
+        for _ in range(int(10 * k) + 2):
+            P(cx + random.uniform(-BW / 2, BW / 2), cy, random.uniform(-1, 1), random.uniform(-1, .3), "dust", "#bbb",
+              random.uniform(8, 16), 40)
+    if m == "metal" or full:
+        for _ in range(int((14 if m == "metal" else 6) * k) + 2):
+            a = random.uniform(0, 6.28); s = random.uniform(2, 6)
+            P(cx, cy, math.cos(a) * s, math.sin(a) * s - 1, "spark", "#ffd95c", 2, random.uniform(15, 30), .12)
+
+def pop_text(t, x, y, c="#ffd95c"):
+    texts.append({"t": t, "x": x, "y": y, "l": 50, "c": c})
+
+# ---------------- 게임 로직 ----------------
+def pw():
+    return PWS[S.plevel]
+
+def set_paddle(x):
+    S.px = max(pw() / 2, min(W - pw() / 2, x))
+
+def mkball(x, y, vx, vy):
+    return {"x": x, "y": y, "vx": vx, "vy": vy, "r": 8, "spin": 0, "rot": 0, "tr": []}
+
+def speed():
+    return min(5.5 + .6 * (S.level - 1), 10)
+
+def build():
+    rows = min(4 + S.level, 8)
+    bricks.clear()
+    mt = min(.04 + .04 * S.level, .24)
+    for r in range(rows):
+        for c in range(COLS):
+            q = random.random()
+            m = "metal" if q < mt else "stone" if q < mt + .2 else "glass" if q < mt + .36 else "wood"
+            grain = m == "wood" and (r + c) % 3 == 0
+            col = {"metal": "#9aa6b4", "stone": "#7d7f86", "glass": "#9ee3ff"}.get(m) or ("#b9803f" if grain else WOOD[(r + c) % 6])
+            bricks.append({"x": MARGIN + c * (BW + GAP), "y": TOP + r * (BH + GAP), "mat": m, "hp": MAT[m][0],
+                           "mhp": MAT[m][0], "col": col, "alive": True, "wx": 0, "wy": 0, "grain": grain,
+                           "sp": [(random.random(), random.random()) for _ in range(5)]})
+
+def reset_ball():
+    S.state = "ready"
+    balls[:] = [mkball(S.px, PY - 9, 0, 0)]
+    items.clear(); bolts.clear()
+
+def new_game():
+    S.score, S.lives, S.level, S.plevel, S.combo = 0, 3, 1, 0, 0
+    S.laser_t = S.big_t = S.fire_t = 0
+    parts.clear(); texts.clear()
+    build(); reset_ball(); S.zoom = .88
+
+def next_level():
+    S.level += 1
+    build(); reset_ball(); S.zoom = .88
+
+def launch():
+    a = math.radians(random.uniform(-25, 25)); s = speed()
+    balls[0]["vx"], balls[0]["vy"] = s * math.sin(a), -s * math.cos(a)
+    S.state = "playing"; tone(440, .1, "square", .08, 880)
+
+def multi():
+    for ba in list(balls):
+        if len(balls) >= 8: break
+        s = math.hypot(ba["vx"], ba["vy"]) or speed()
+        for da in (-.45, .45):
+            a = math.atan2(ba["vy"], ba["vx"]) + da
+            balls.append(mkball(ba["x"], ba["y"], math.cos(a) * s, math.sin(a) * s))
+
+def apply_item(k):
+    if k == "multi": multi()
+    elif k == "laser": S.laser_t = 600
+    elif k == "big": S.big_t = 600
+    elif k == "fire": S.fire_t = 480
+    else:
+        S.plevel = min(2, S.plevel + 1); set_paddle(S.px)
+    pop_text(ITEMS[k][2], S.px, PY - 30, ITEMS[k][1])
+    tone(600, .12, "square", .08, 1200)
+
+def hit_brick(b, dmg, ba=None):
+    m = b["mat"]; cx, cy = b["x"] + BW / 2, b["y"] + BH / 2
+    if ba:
+        sp = math.hypot(ba["vx"], ba["vy"]); an = math.atan2(ba["vy"], ba["vx"])
+    else:
+        sp, an = 8, -1.57
+    b["wx"], b["wy"] = math.cos(an) * 5, math.sin(an) * 5      # 반동
+    b["hp"] -= dmg; S.combo += 1
+    heavy = S.fire_t > 0 or S.big_t > 0 or sp > 9.5 or S.combo % 8 == 0
+    if b["hp"] <= 0:
+        b["alive"] = False
+        S.score += MAT[m][1] * (1 + S.combo // 5)
+        if S.score > S.best:
+            S.best = S.score
+            try: window.localStorage.setItem("bestBreakoutDX", str(S.best))
+            except Exception: pass
+        burst(b, True); sfx_break(m); S.shake = max(S.shake, 4)
+        if random.random() < .17:
+            items.append({"x": cx, "y": cy, "k": random.choice(list(ITEMS)), "t": 0})
+    else:
+        burst(b, False); sfx_hit(m); S.shake = max(S.shake, 1.5)
+    if S.combo >= 3:
+        sfx_combo(S.combo); pop_text("x" + str(S.combo), cx, cy)
+    if heavy:
+        sfx_heavy(); S.shake = max(S.shake, 8); S.zoom = 1.03
+
+def sfx_combo(n):
+    tone(400 + min(n, 12) * 70, .12, "square", .06)
+
+def lose_life():
+    S.lives -= 1; S.combo = 0
+    S.laser_t = S.big_t = S.fire_t = 0
+    S.shake = 9; tone(150, .5, "sawtooth", .15, 40)
+    if S.lives <= 0: S.state = "over"
+    else: reset_ball()
+
+def update(dt):
+    S.tick += dt
+    mv = (1 if keys["r"] else 0) - (1 if keys["l"] else 0)
+    if mv: set_paddle(S.px + mv * 9 * dt)
+    S.pvx = S.pvx * .6 + (S.px - S.prev) / max(dt, .3) * .4; S.prev = S.px
+    S.pad_sq = max(0, S.pad_sq - .07 * dt); S.shake *= .88 ** dt
+    S.zoom += (1 - S.zoom) * min(1, .1 * dt)
+    for d in deco: d["x"] = (d["x"] + d["v"] * d["z"] * dt) % (W + 60)
+    for b in bricks:
+        b["wx"] *= .8 ** dt; b["wy"] *= .8 ** dt
+    for p in parts:
+        p["x"] += p["vx"] * dt; p["y"] += p["vy"] * dt; p["vy"] += p["g"] * dt; p["l"] -= dt
+        if p["k"] == "shard": p["r"] += p["vr"] * dt
+        elif p["k"] == "dust": p["s"] += .3 * dt; p["vx"] *= .97
+    parts[:] = [p for p in parts if p["l"] > 0 and p["y"] < H + 20]
+    for t in texts: t["y"] -= .6 * dt; t["l"] -= dt
+    texts[:] = [t for t in texts if t["l"] > 0]
+
+    if S.state == "ready" and balls:
+        balls[0]["x"] = S.px; balls[0]["y"] = PY - balls[0]["r"] - 1
+    if S.state != "playing": return
+
+    S.laser_t = max(0, S.laser_t - dt); S.big_t = max(0, S.big_t - dt); S.fire_t = max(0, S.fire_t - dt)
+    p_w = pw()
+    # 레이저
+    if S.laser_t > 0:
+        S.laser_cd -= dt
+        if S.laser_cd <= 0:
+            S.laser_cd = 16
+            bolts.append({"x": S.px - p_w / 2 + 5, "y": PY}); bolts.append({"x": S.px + p_w / 2 - 5, "y": PY})
+            tone(900, .06, "sawtooth", .04, 300)
+    for bo in bolts:
+        bo["y"] -= 12 * dt
+        for b in bricks:
+            if b["alive"] and b["x"] <= bo["x"] <= b["x"] + BW and b["y"] <= bo["y"] <= b["y"] + BH:
+                hit_brick(b, 1); bo["y"] = -99; break
+    bolts[:] = [bo for bo in bolts if bo["y"] > 0]
+    # 아이템 낙하
+    for it in items:
+        it["t"] += dt; it["y"] += (2 + it["t"] * .03) * dt
+        if it["y"] >= PY - 8 and it["y"] <= PY + PH + 10 and abs(it["x"] - S.px) <= p_w / 2 + 12:
+            apply_item(it["k"]); it["y"] = H + 99
+    items[:] = [it for it in items if it["y"] < H + 30]
+
+    fire = S.fire_t > 0
+    alive = []
+    for ba in balls:
+        r = 13 if S.big_t > 0 else 8
+        ba["r"] = r
+        ba["vx"] += ba["spin"] * .02 * dt; ba["spin"] *= .995 ** dt
+        ba["x"] += ba["vx"] * dt; ba["y"] += ba["vy"] * dt
+        sp = math.hypot(ba["vx"], ba["vy"])
+        ba["rot"] += (ba["spin"] * .4 + .06 * sp) * dt
+        ba["tr"].append((ba["x"], ba["y"]))
+        while len(ba["tr"]) > int(5 + sp * 1.6): ba["tr"].pop(0)
+        if fire and random.random() < .7:
+            P(ba["x"], ba["y"], random.uniform(-.6, .6), random.uniform(-1.5, -.3), "spark",
+              random.choice(["#ff8a2a", "#ffd95c", "#ff4d2a"]), random.uniform(2, 4), 22, -.02)
+        if ba["x"] < r: ba["x"], ba["vx"] = r, abs(ba["vx"])
+        elif ba["x"] > W - r: ba["x"], ba["vx"] = W - r, -abs(ba["vx"])
+        if ba["y"] < r: ba["y"], ba["vy"] = r, abs(ba["vy"])
+        # 패들 (맞은 위치 + 패들 속도 반영)
+        if ba["vy"] > 0 and PY - r <= ba["y"] <= PY + PH and abs(ba["x"] - S.px) <= p_w / 2 + r:
+            hit = max(-1, min(1, (ba["x"] - S.px) / (p_w / 2)))
+            s = min(max(sp + .15, speed()), 11)
+            a = hit * math.radians(60)
+            vx = max(-s * .94, min(s * .94, s * math.sin(a) + S.pvx * .25))
+            ba["vx"], ba["vy"] = vx, -math.sqrt(max(s * s - vx * vx, s * s * .1))
+            ba["spin"] = S.pvx * .08; ba["y"] = PY - r
+            S.pad_sq = 1; S.combo = 0
+            tone(220, .08, "triangle", .12, 330)
+        if ba["y"] > H + r: continue
+        # 벽돌
+        for b in bricks:
+            if not b["alive"]: continue
+            cx = max(b["x"], min(ba["x"], b["x"] + BW)); cy = max(b["y"], min(ba["y"], b["y"] + BH))
+            nx, ny = ba["x"] - cx, ba["y"] - cy
+            if nx * nx + ny * ny <= r * r:
+                pierce = fire and b["mat"] != "metal"
+                hit_brick(b, 2 if fire else 1, ba)
+                if not pierce:
+                    if nx == 0 and ny == 0: ba["vy"] = -ba["vy"]
+                    elif abs(nx) > abs(ny): ba["vx"] = abs(ba["vx"]) if nx > 0 else -abs(ba["vx"])
+                    else: ba["vy"] = abs(ba["vy"]) if ny > 0 else -abs(ba["vy"])
+                    break
+        alive.append(ba)
+    balls[:] = alive
+    if not balls:
+        lose_life(); return
+    if not any(b["alive"] for b in bricks):
+        S.state = "clear"
+        for f in (523, 659, 784, 1047): tone(f, .7, "triangle", .07)
+
+# ---------------- 렌더링 ----------------
+def text(msg, x, y, size, color="#fff", align="center"):
+    ctx.fillStyle = color; ctx.font = "bold " + str(size) + "px sans-serif"; ctx.textAlign = align
+    ctx.fillText(msg, x, y)
+
+def draw_bg(th, lx, ly):
+    ctx.fillStyle = th[2]; ctx.fillRect(-W, -H, W * 3, H * 3)
+    g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, th[1]); g.addColorStop(1, th[2])
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
+    # 원근 바닥 그리드 (가짜 3D)
+    ctx.strokeStyle = th[4]; ctx.lineWidth = 1; ctx.globalAlpha = .16; ctx.beginPath()
+    vp = 290
+    for i in range(-9, 10):
+        ctx.moveTo(W / 2 + i * 22, vp); ctx.lineTo(W / 2 + i * 110, H)
+    off = (S.tick * .012) % 1
+    for j in range(9):
+        z = (j + off) / 9; y = vp + (H - vp) * z * z
+        ctx.moveTo(0, y); ctx.lineTo(W, y)
+    ctx.stroke()
+    # 시차(패럴랙스) 떠다니는 오브젝트
+    ctx.fillStyle = th[3]
+    for d in deco:
+        z = d["z"]; size = 8 + 34 * z
+        x = d["x"] - 30 - (lx - W / 2) * .05 * z; y = d["y"] + math.sin(S.tick * .02 + d["r"]) * 10 * z
+        ctx.globalAlpha = .08 + .14 * z
+        if d["k"] == 0:
+            ctx.beginPath(); ctx.arc(x, y, size / 2, 0, 6.283); ctx.fill()
+        else:
+            ctx.save(); ctx.translate(x, y); ctx.rotate(S.tick * .01 * z + d["r"]); ctx.fillRect(-size / 2, -size / 2, size, size); ctx.restore()
+    # 공을 따라다니는 입체 조명
+    g2 = ctx.createRadialGradient(lx, ly, 0, lx, ly, 300)
+    g2.addColorStop(0, th[3]); g2.addColorStop(1, "rgba(0,0,0,0)")
+    ctx.globalAlpha = .3; ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1
+
+def draw_brick(b, lx, ly):
+    x, y, m = b["x"] + b["wx"], b["y"] + b["wy"], b["mat"]
+    ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.fillRect(x + 3, y + 5, BW, BH)       # 그림자
+    if m == "glass":
+        ctx.fillStyle = "rgba(150,225,255,.38)"; ctx.fillRect(x, y, BW, BH)
+        ctx.strokeStyle = "rgba(230,250,255,.85)"; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, BW, BH)
+        ctx.beginPath(); ctx.moveTo(x + 8, y + BH - 4); ctx.lineTo(x + 20, y + 4); ctx.stroke()
+    else:
+        ctx.fillStyle = b["col"]; ctx.fillRect(x, y, BW, BH)
+        if m == "metal":
+            ctx.fillStyle = "rgba(255,255,255,.22)"; ctx.fillRect(x, y, BW, BH / 2)
+            bx = x + (lx / W) * (BW - 12)                                       # 금속 반사광
+            ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.fillRect(bx, y, 12, BH)
+            ctx.fillStyle = "rgba(60,70,85,.5)"; ctx.fillRect(x, y, 3, BH); ctx.fillRect(x + BW - 3, y, 3, BH)
+        elif m == "stone":
+            ctx.fillStyle = "rgba(0,0,0,.25)"
+            for u, v in b["sp"]: ctx.fillRect(x + u * (BW - 4), y + v * (BH - 4), 3, 3)
+        else:
+            ctx.fillStyle = "rgba(255,255,255,.3)"; ctx.fillRect(x, y, BW, 6)
+            if b["grain"]:
+                ctx.fillStyle = "rgba(60,30,10,.35)"
+                for gy in (7, 12, 17): ctx.fillRect(x + 3, y + gy, BW - 6, 1)
+        ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fillRect(x, y + BH - 4, BW, 4)
+        k = 1 - math.hypot(lx - (x + BW / 2), ly - (y + BH / 2)) / 220          # 공 조명
+        if k > .05:
+            ctx.fillStyle = "rgba(255,255,255," + str(round(k * .25, 2)) + ")"; ctx.fillRect(x, y, BW, BH)
+    if b["hp"] < b["mhp"]:                                                      # 균열
+        ctx.strokeStyle = "rgba(0,0,0,.65)"; ctx.lineWidth = 1.5; ctx.beginPath()
+        for i in range(b["mhp"] - b["hp"]):
+            o = i * BW * .3
+            ctx.moveTo(x + BW * .25 + o, y); ctx.lineTo(x + BW * .4 + o, y + BH * .5); ctx.lineTo(x + BW * .3 + o, y + BH)
+        ctx.stroke()
+
+def draw():
+    th = THEMES[(S.level - 1) % 4]
+    lx, ly = (balls[0]["x"], balls[0]["y"]) if balls else (S.px, PY)
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.save()
+    ctx.translate(W / 2, H / 2); ctx.scale(S.zoom, S.zoom)                      # 카메라 줌
+    ctx.translate(-W / 2 + random.uniform(-S.shake, S.shake), -H / 2 + random.uniform(-S.shake, S.shake))
+    draw_bg(th, lx, ly)
+    for b in bricks:
+        if b["alive"]: draw_brick(b, lx, ly)
+    for it in items:                                                            # 아이템 캡슐
+        c = ITEMS[it["k"]]
+        ctx.fillStyle = c[1]; ctx.beginPath(); ctx.arc(it["x"], it["y"], 12, 0, 6.283); ctx.fill()
+        text(c[0], it["x"], it["y"] + 5, 14)
+    ctx.fillStyle = "#ff6b7a"
+    for bo in bolts: ctx.fillRect(bo["x"] - 2, bo["y"], 4, 14)
+    for p in parts:
+        ctx.globalAlpha = max(0, min(1, p["l"] / p["m"])); ctx.fillStyle = p["c"]
+        if p["k"] == "shard":
+            ctx.save(); ctx.translate(p["x"], p["y"]); ctx.rotate(p["r"])
+            ctx.fillRect(-p["s"] / 2, -p["s"] / 3, p["s"], p["s"] * .66); ctx.restore()
+        elif p["k"] == "dust":
+            ctx.globalAlpha *= .35; ctx.beginPath(); ctx.arc(p["x"], p["y"], p["s"], 0, 6.283); ctx.fill()
+        else:
+            ctx.fillRect(p["x"], p["y"], p["s"], p["s"])
+    ctx.globalAlpha = 1
+    fire = S.fire_t > 0
+    for ba in balls:
+        r, x, y, tr = ba["r"], ba["x"], ba["y"], ba["tr"]
+        n = len(tr)
+        ctx.fillStyle = "#ff7a1a" if fire else th[4]
+        for i in range(n):
+            f = (i + 1) / n; ctx.globalAlpha = f * .4
+            ctx.beginPath(); ctx.arc(tr[i][0], tr[i][1], r * f * .9, 0, 6.283); ctx.fill()
+        ctx.globalAlpha = 1
+        g = ctx.createRadialGradient(x, y, 0, x, y, r * 3.5)
+        g.addColorStop(0, "rgba(255,140,40,.7)" if fire else "rgba(255,255,255,.55)"); g.addColorStop(1, "rgba(255,255,255,0)")
+        ctx.fillStyle = g; ctx.fillRect(x - r * 3.5, y - r * 3.5, r * 7, r * 7)
+        g = ctx.createRadialGradient(x - r * .35, y - r * .35, 1, x, y, r)
+        g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#ff9a3a" if fire else "#bcd0ff")
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill()
+        ctx.save(); ctx.translate(x, y); ctx.rotate(ba["rot"])                  # 회전 줄무늬
+        ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 2; ctx.beginPath()
+        ctx.moveTo(-r * .8, 0); ctx.lineTo(r * .8, 0); ctx.stroke(); ctx.restore()
+    # 패들
+    w = pw() * (1 + .08 * S.pad_sq); h = PH * (1 - .4 * S.pad_sq); px = S.px - w / 2; py = PY + PH - h
+    if S.pad_sq > 0:
+        ctx.globalAlpha = S.pad_sq * .6; ctx.fillStyle = th[3]; ctx.fillRect(px - 5, py - 5, w + 10, h + 10); ctx.globalAlpha = 1
+    ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.fillRect(px + 3, py + 5, w, h)
+    ctx.fillStyle = PCOL[S.plevel]; ctx.fillRect(px, py, w, h)
+    ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.fillRect(px, py, w, h * .4)
+    if S.laser_t > 0:
+        ctx.fillStyle = "#ff4d5e"; ctx.fillRect(px + 2, py - 8, 6, 8); ctx.fillRect(px + w - 8, py - 8, 6, 8)
+    for t in texts:
+        ctx.globalAlpha = min(1, t["l"] / 25); text(t["t"], t["x"], t["y"], 18, t["c"])
+    ctx.globalAlpha = 1
+    ctx.restore()
+    # HUD
+    text("점수 " + str(S.score), 20, 32, 20, "#fff", "left")
+    text("최고 " + str(S.best), W / 2, 32, 16, "#9a9ab8")
+    text("♥ " * S.lives, W - 20, 32, 20, "#ff5c7a", "right")
+    text("STAGE " + str(S.level) + " · " + th[0], 20, 56, 13, "#9a9ab8", "left")
+    st = ""
+    if S.fire_t > 0: st += "🔥" + str(int(S.fire_t / 60) + 1) + "s "
+    if S.laser_t > 0: st += "⚡" + str(int(S.laser_t / 60) + 1) + "s "
+    if S.big_t > 0: st += "🔵" + str(int(S.big_t / 60) + 1) + "s "
+    if S.muted: st += "🔇"
+    text(st, W - 20, 56, 13, "#ffd95c", "right")
+    if S.combo >= 3: text("COMBO x" + str(S.combo), W / 2, 58, 15, "#ffd95c")
+    if S.state == "ready":
+        text("클릭 / 스페이스로 발사", W / 2, H / 2 + 90, 22, "#ffd95c")
+    elif S.state != "playing":
+        ctx.fillStyle = "rgba(10,10,20,0.7)"; ctx.fillRect(0, 0, W, H)
+        if S.state == "over":
+            text("GAME OVER", W / 2, H / 2 - 20, 44, "#ff5c7a")
+            text("점수 " + str(S.score), W / 2, H / 2 + 20, 22)
+            text("클릭하여 다시 시작", W / 2, H / 2 + 60, 18, "#ffd95c")
+        else:
+            text("STAGE CLEAR!", W / 2, H / 2 - 10, 40, "#6fe08a")
+            text("클릭하여 다음 단계", W / 2, H / 2 + 35, 18, "#ffd95c")
+
+last = [0]
+
+def frame(ts):
+    dt = 1 if not last[0] else min((ts - last[0]) / 16.667, 2.5)
+    last[0] = ts
+    update(dt); draw()
+    window.requestAnimationFrame(frame_proxy)
+
+frame_proxy = create_proxy(frame)
+
+# ---------------- 입력 ----------------
+def action(*a):
+    audio_init()
+    if S.state == "ready": launch()
+    elif S.state == "over": new_game()
+    elif S.state == "clear": next_level()
+
+def to_x(cx):
+    rc = cv.getBoundingClientRect()
+    return (cx - rc.left) * W / rc.width
+
+def on_key_down(e):
+    audio_init()
+    k = e.key.lower()
+    if k in ("arrowleft", "a"): keys["l"] = True; e.preventDefault()
+    elif k in ("arrowright", "d"): keys["r"] = True; e.preventDefault()
+    elif k == " ": e.preventDefault(); action()
+    elif k == "m": S.muted = not S.muted
+
+def on_key_up(e):
+    k = e.key.lower()
+    if k in ("arrowleft", "a"): keys["l"] = False
+    elif k in ("arrowright", "d"): keys["r"] = False
+
+def on_touch(e):
+    e.preventDefault(); set_paddle(to_x(e.touches.item(0).clientX))
+
+def on_touch_end(e):
+    e.preventDefault(); action()
+
+document.addEventListener("keydown", create_proxy(on_key_down))
+document.addEventListener("keyup", create_proxy(on_key_up))
+cv.addEventListener("mousemove", create_proxy(lambda e: set_paddle(to_x(e.clientX))))
+cv.addEventListener("touchstart", create_proxy(on_touch))
+cv.addEventListener("touchmove", create_proxy(on_touch))
+cv.addEventListener("touchend", create_proxy(on_touch_end))
+cv.addEventListener("click", create_proxy(action))
+
+new_game()
+window.requestAnimationFrame(frame_proxy)
+</script>
+</body>
+</html>
