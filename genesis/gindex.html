@@ -165,130 +165,25 @@ footer { padding:25px 20px 38px; text-align:center; color:#8398b9; border-top:1p
       </div>
       <div class="count" id="game-count">검색 중…</div>
     </div>
-    <div class="grid" id="game-grid" aria-live="polite">
-      <div class="empty">게임 HTML 파일을 검색하고 있다…</div>
+    <div class="grid" id="g80-grid">
+      <a class="card" href="ceh/pygame_ceh.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">ceh</span><span class="path">genesis/ceh/</span></a>
+      <a class="card" href="jeonjh/pygame_jeonjh.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">jeonjh</span><span class="path">genesis/jeonjh/</span></a>
+      <a class="card" href="jhj/pygame_jhj.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">jhj</span><span class="path">genesis/jhj/</span></a>
+      <a class="card" href="jjh/pygame_jjh.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">jjh</span><span class="path">genesis/jjh/</span></a>
+      <a class="card" href="kjh/pygame_kjh.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">kjh</span><span class="path">genesis/kjh/</span></a>
+      <a class="card" href="https://gamersbase.github.io/html/project-zero/"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">kjs</span><span class="path">genesis/kjs/</span></a>
+      <a class="card" href="kmh/pygame_kmh.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">kmh</span><span class="path">genesis/kmh/</span></a>
+      <a class="card" href="lwj/pygame_lwj.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">ljw</span><span class="path">genesis/ljw/</span></a>
+      <a class="card" href="rhh/pygame_rhh.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">rhh</span><span class="path">genesis/rhh/</span></a>
+      <a class="card" href="rth/pygame_rth.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">rth</span><span class="path">genesis/rth/</span></a>
+      <a class="card" href="sde/pygame_sde.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">sde</span><span class="path">genesis/sde/</span></a>
+      <a class="card" href="yjh/pygame_yjh.html"><div class="card-top"><span class="card-icon">◇</span><span class="arrow">↗</span></div><span class="name">yjh</span><span class="path">genesis/yjh/</span></a>
     </div>
-    <p class="status" id="scan-status">하위 디렉토리의 웹 서버 디렉토리 목록을 확인하고 있다.</p>
   </section>
 </main>
 
 <footer>© YIT AI Software · Genesis 3D &amp; Python Game Projects</footer>
 
-<script>
-/*
- * 각 작성자 폴더(genesis/ceh, genesis/yjh 등) 아래의 모든 하위 폴더를
- * 재귀적으로 탐색해 pygame*.html 파일을 카드 링크로 등록한다.
- *
- * 디렉토리 목록(index of)이 서버에서 비활성화되어 있으면 브라우저만으로
- * 하위 파일명을 알아낼 수 없으므로, 서버의 디렉토리 목록 허용 또는
- * 별도 manifest.json이 필요하다.
- */
-const authorDirs = ['ceh','jeonjh','jhj','jjh','kjh','kjs','kmh','lwj','rhh','rth','sde','yjh'];
-const gameGrid = document.getElementById('game-grid');
-const gameCount = document.getElementById('game-count');
-const scanStatus = document.getElementById('scan-status');
 
-function escapeHtml(value) {
-  return value.replace(/[&<>"']/g, ch => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  })[ch]);
-}
-
-function normalizePath(path) {
-  const parts = [];
-  for (const part of path.split('/')) {
-    if (!part || part === '.') continue;
-    if (part === '..') parts.pop();
-    else parts.push(part);
-  }
-  return parts.join('/');
-}
-
-async function fetchDirectory(relativeDir) {
-  const url = './' + relativeDir.split('/').map(encodeURIComponent).join('/') + '/';
-  const response = await fetch(url, {cache:'no-store'});
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  const source = await response.text();
-  const doc = new DOMParser().parseFromString(source, 'text/html');
-  return [...doc.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).filter(Boolean);
-}
-
-async function scanRecursively(rootDir) {
-  const found = [];
-  const visited = new Set();
-
-  async function visit(relativeDir) {
-    const normalizedDir = normalizePath(relativeDir);
-    if (visited.has(normalizedDir)) return;
-    visited.add(normalizedDir);
-
-    let links;
-    try {
-      links = await fetchDirectory(normalizedDir);
-    } catch (_) {
-      return;
-    }
-
-    for (const href of links) {
-      if (/^(?:[a-z]+:|\/\/|#|\?)/i.test(href)) continue;
-
-      let decoded;
-      try { decoded = decodeURIComponent(href); }
-      catch (_) { decoded = href; }
-
-      // 디렉토리 목록의 상위 이동 링크 및 현재 디렉토리 링크는 제외한다.
-      if (decoded === '../' || decoded === './' || decoded.startsWith('/')) continue;
-
-      const isDirectory = decoded.endsWith('/');
-      const leaf = decoded.replace(/\/$/, '').split('/').pop();
-      if (!leaf) continue;
-
-      const childPath = normalizePath(normalizedDir + '/' + decoded);
-      // 작성자 폴더 밖으로 나가는 경로는 탐색하지 않는다.
-      if (childPath !== rootDir && !childPath.startsWith(rootDir + '/')) continue;
-
-      if (isDirectory) {
-        await visit(childPath);
-      } else if (/^pygame.*\.html$/i.test(leaf)) {
-        found.push({
-          dir: normalizedDir,
-          file: leaf,
-          href: './' + childPath.split('/').map(encodeURIComponent).join('/')
-        });
-      }
-    }
-  }
-
-  await visit(rootDir);
-  return found;
-}
-
-async function loadGames() {
-  gameGrid.innerHTML = '<div class="empty">작성자 폴더와 하위 폴더를 검색하고 있다…</div>';
-  const results = await Promise.all(authorDirs.map(scanRecursively));
-  const games = results.flat().sort((a,b) =>
-    a.dir.localeCompare(b.dir,'ko') || a.file.localeCompare(b.file,'ko'));
-
-  gameGrid.innerHTML = '';
-  if (games.length) {
-    for (const game of games) {
-      const a = document.createElement('a');
-      a.className = 'card';
-      a.href = game.href;
-      a.innerHTML = `<div class="card-top"><span class="card-icon">▶</span><span class="arrow">↗</span></div>
-        <span class="name">${escapeHtml(game.file.replace(/\.html$/i,''))}</span>
-        <span class="path">${escapeHtml(game.dir + '/' + game.file)}</span>`;
-      gameGrid.appendChild(a);
-    }
-    gameCount.textContent = `${games.length} GAMES`;
-    scanStatus.textContent = `${authorDirs.length}개 작성자 폴더와 모든 하위 폴더에서 ${games.length}개 게임 페이지를 찾았다.`;
-  } else {
-    gameGrid.innerHTML = '<div class="empty">pygame*.html 파일을 찾지 못했다. 웹 서버에서 디렉토리 목록이 비활성화되어 있다면 하위 폴더를 자동으로 검색할 수 없다. 이 경우 파일 목록(manifest.json)을 사용하도록 구성해야 한다.</div>';
-    gameCount.textContent = '0 GAMES';
-    scanStatus.textContent = '검색 대상 작성자 폴더: ' + authorDirs.join(', ');
-  }
-}
-loadGames();
-</script>
 </body>
 </html>
