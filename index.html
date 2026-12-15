@@ -49,23 +49,13 @@ nav a:hover{color:var(--cyan)}
 .hero h1{font-size:clamp(26px,3.8vw,38px);font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
 .hero p{color:var(--muted);margin:8px 0 0;max-width:48ch;font-size:14px}
 .cta{display:flex;flex-wrap:wrap;gap:8px}
-.scene{height:190px;display:grid;place-items:center;position:relative;isolation:isolate;perspective:900px;overflow:visible}
-.hbm-stage{position:relative;width:min(100%,340px);height:190px;display:grid;place-items:center;transform-style:preserve-3d}
-.hbm-stack{position:relative;width:156px;height:116px;transform:rotateX(58deg) rotateZ(-28deg);transform-style:preserve-3d;animation:hbmTurn 18s linear infinite}
-.hbm-die{position:absolute;left:15px;width:126px;height:86px;border:1px solid rgba(92,225,255,.9);border-radius:7px;background:linear-gradient(135deg,rgba(19,91,143,.96),rgba(9,24,62,.96) 65%,rgba(42,27,112,.94));box-shadow:0 0 15px rgba(0,229,255,.22),inset 0 0 18px rgba(0,229,255,.12);transform:translateZ(var(--z));animation:hbmLift 5s ease-in-out infinite;animation-delay:var(--delay)}
-.hbm-die:before{content:"";position:absolute;inset:9px;border:1px solid rgba(117,225,255,.42);border-radius:3px;background:repeating-linear-gradient(90deg,transparent 0 10px,rgba(0,229,255,.16) 11px 12px),repeating-linear-gradient(0deg,transparent 0 10px,rgba(0,229,255,.12) 11px 12px)}
-.hbm-die:after{content:"";position:absolute;inset:15px 20px;background:radial-gradient(circle,rgba(116,239,255,.9) 1px,transparent 2px);background-size:12px 12px;opacity:.7}
-.hbm-interposer{position:absolute;left:0;top:0;width:156px;height:106px;transform:translateZ(-13px);border:2px solid #8b5cff;border-radius:7px;background:linear-gradient(135deg,rgba(80,52,150,.75),rgba(10,26,64,.92));box-shadow:0 0 24px rgba(139,92,255,.45)}
-.hbm-interposer:before{content:"";position:absolute;inset:8px;background:repeating-linear-gradient(90deg,transparent 0 8px,rgba(0,229,255,.45) 9px 10px),repeating-linear-gradient(0deg,transparent 0 8px,rgba(139,92,255,.5) 9px 10px)}
-.hbm-tsv{position:absolute;left:50%;top:50%;width:5px;height:90px;transform:translate(-50%,-50%) rotateX(-58deg);background:linear-gradient(180deg,transparent,#a7f7ff 25%,#00e5ff 75%,transparent);filter:drop-shadow(0 0 5px #00e5ff);animation:tsvPulse 1.8s ease-in-out infinite}
+.scene{height:260px;position:relative;isolation:isolate}
+#hbm3d{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
 .hbm-label{position:absolute;right:0;bottom:4px;color:#8ff4ff;font:11px ui-monospace,monospace;letter-spacing:.12em;text-shadow:0 0 9px #00e5ff}
 .hbm-caption{position:absolute;left:4px;top:8px;color:#b7caff;font:10px ui-monospace,monospace;letter-spacing:.12em}
-@keyframes hbmTurn{to{transform:rotateX(58deg) rotateZ(332deg)}}
-@keyframes hbmLift{0%,100%{translate:0 0}50%{translate:0 -5px}}
-@keyframes tsvPulse{0%,100%{opacity:.45}50%{opacity:1}}
-@media(max-width:820px){.scene{height:150px}.hbm-stage{height:150px;transform:scale(.82)}}
-@media(prefers-reduced-motion:reduce){.hbm-stack,.hbm-die,.hbm-tsv{animation:none}}
-@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.scene{height:110px;order:-1}}
+.hbm-label,.hbm-caption{pointer-events:none;z-index:1}
+@media(max-width:820px){.scene{height:200px}}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.scene{height:200px;order:-1}}
 .grid{display:grid;gap:10px;margin-top:12px}
 .g4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
 .g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
@@ -116,7 +106,7 @@ footer{border-top:1px solid var(--line);padding:16px 0;color:var(--muted);font-s
 footer .wrap{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 footer a:hover{color:var(--cyan)}
 .links{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-@media(prefers-reduced-motion:reduce){.hbm-stack,.hbm-die,.hbm-tsv{animation:none}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 [hidden]{display:none!important}
 .badge{display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;padding:2px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(0,229,255,.08);font:12px ui-monospace,monospace;color:var(--cyan)}
@@ -160,20 +150,9 @@ footer a:hover{color:var(--cyan)}
       <p>Python부터 웹·앱, AI 콘텐츠, VR/AR, 3D 디지털 트윈까지. 배운 기술로 바로 결과물을 만듭니다.</p>
     </div>
     <div class="scene" aria-label="HBM 고대역폭 메모리 3D 적층 애니메이션">
-      <div class="hbm-stage">
-        <span class="hbm-caption">HIGH BANDWIDTH MEMORY</span>
-        <div class="hbm-stack">
-          <div class="hbm-interposer"></div>
-          <div class="hbm-die" style="--z:0px;--delay:0s"></div>
-          <div class="hbm-die" style="--z:13px;--delay:.12s"></div>
-          <div class="hbm-die" style="--z:26px;--delay:.24s"></div>
-          <div class="hbm-die" style="--z:39px;--delay:.36s"></div>
-          <div class="hbm-die" style="--z:52px;--delay:.48s"></div>
-          <div class="hbm-die" style="--z:65px;--delay:.60s"></div>
-          <div class="hbm-tsv"></div>
-        </div>
-        <span class="hbm-label">TSV · 3D STACK</span>
-      </div>
+      <canvas id="hbm3d"></canvas>
+      <span class="hbm-caption">HIGH BANDWIDTH MEMORY</span>
+      <span class="hbm-label">TSV · 3D STACK</span>
     </div>
   </div>
 </section>
@@ -370,6 +349,121 @@ document.querySelectorAll('.video').forEach(function(v){
     v.innerHTML='';v.appendChild(f);
   });
 });
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* 헤더 HBM 3D: 회전하며 분해·조립 (Three.js r128) */
+(function(){
+if(!window.THREE)return;
+const cv=document.getElementById('hbm3d'),hero=cv.parentElement;
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(err){return}
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,200);
+
+// 반사용 스튜디오 환경맵
+(function(){
+  const e=new THREE.Scene(),c=document.createElement('canvas');c.width=2;c.height=256;
+  const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);
+  g.addColorStop(0,'#2a4a7a');g.addColorStop(.5,'#0b1426');g.addColorStop(1,'#02050c');
+  x.fillStyle=g;x.fillRect(0,0,2,256);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+  e.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide})));
+  const panel=(w,h,p,col,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(col).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(p[0],p[1],p[2]);m.lookAt(0,0,0);e.add(m)};
+  panel(30,8,[0,30,10],0xffffff,6);panel(10,24,[-30,8,6],0x9fd4ff,4);
+  panel(10,24,[30,6,-10],0xffd9a8,3);panel(24,6,[0,4,-35],0xffffff,2);
+  S.environment=new THREE.PMREMGenerator(R).fromScene(e,.02).texture;
+})();
+const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(4,9,6);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:30});key.shadow.bias=-.0004;
+S.add(key);const rim=new THREE.PointLight(0x4fd1ff,40,40);rim.position.set(-6,3,-6);S.add(rim);
+
+// 텍스처
+function tex(draw){const c=document.createElement('canvas');c.width=c.height=512;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
+const dramTex=tex(x=>{x.fillStyle='#1b2a46';x.fillRect(0,0,512,512);
+  for(let i=0;i<4;i++)for(let j=0;j<8;j++){x.fillStyle='#24385f';x.fillRect(12+i*124,10+j*62,116,54);x.fillStyle='#31497a';
+    for(let k=0;k<6;k++)for(let l=0;l<10;l++)x.fillRect(16+i*124+l*11,14+j*62+k*8,9,6)}
+  x.fillStyle='#0f1a30';x.fillRect(0,248,512,16)});
+const gpuTex=tex(x=>{x.fillStyle='#27334a';x.fillRect(0,0,512,512);
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++){const a=24+i*58,b=24+j*58;x.fillStyle=(i+j)%2?'#35466a':'#2e3d5e';x.fillRect(a,b,52,52);
+    x.strokeStyle='#5a7099';for(let k=4;k<52;k+=6){x.beginPath();x.moveTo(a,b+k);x.lineTo(a+52,b+k);x.stroke()}}});
+const ipTex=tex(x=>{x.fillStyle='#202c40';x.fillRect(0,0,512,512);x.strokeStyle='#3b4f72';x.lineWidth=1;
+  for(let i=0;i<512;i+=8){x.beginPath();x.moveTo(i,0);x.lineTo(i,512);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(512,i);x.stroke()}});
+const subTex=tex(x=>{x.fillStyle='#10302a';x.fillRect(0,0,512,512);x.strokeStyle='#1b4a3f';x.lineWidth=2;
+  for(let i=0;i<60;i++){x.beginPath();x.moveTo(Math.random()*512,Math.random()*512);x.lineTo(Math.random()*512,Math.random()*512);x.stroke()}});
+
+// 재료
+const M=(o)=>new THREE.MeshStandardMaterial(o);
+const sideM=M({color:0x8e9bb4,metalness:.85,roughness:.32});
+const dramTop=M({map:dramTex,metalness:.55,roughness:.38});
+const logicTop=M({map:dramTex,color:0x8a99bd,metalness:.6,roughness:.45});
+const capTop=M({color:0x6c7790,metalness:.85,roughness:.25});
+const gpuTop=M({map:gpuTex,metalness:.6,roughness:.32});
+const bumpM=M({color:0xcfd6e4,metalness:1,roughness:.28}),padM=M({color:0xc8794a,metalness:1,roughness:.3});
+const ufM=M({color:0xd9a441,transparent:true,opacity:.45,roughness:.5});
+const bg=new THREE.CylinderGeometry(.011,.011,.014,8),pg=new THREE.CylinderGeometry(.02,.02,.008,10);
+const D=new THREE.Object3D();
+function inst(geo,mat,pts){const m=new THREE.InstancedMesh(geo,mat,pts.length);
+  pts.forEach((p,i)=>{D.position.set(p[0],p[1],p[2]);D.updateMatrix();m.setMatrixAt(i,D.matrix)});return m}
+function layer(w,d,h,top,o){o=o||{};const g=new THREE.Group();
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),[sideM,sideM,top,sideM,sideM,sideM]);
+  m.position.y=h/2;m.castShadow=m.receiveShadow=true;g.add(m);
+  if(o.bump){const p=[],nx=Math.floor((w-.1)/.075),nz=Math.floor((d-.1)/.075);
+    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)p.push([(i-(nx-1)/2)*.075,-.01,(j-(nz-1)/2)*.075]);
+    g.add(inst(bg,bumpM,p));const u=new THREE.Mesh(new THREE.BoxGeometry(w-.02,.02,d-.02),ufM);u.position.y=-.01;g.add(u)}
+  if(o.pads){const p=[],nx=Math.floor((w-.1)/.06);
+    for(let i=0;i<nx;i++)for(const s of[-1,1])p.push([(i-(nx-1)/2)*.06,h+.003,s*.035]);g.add(inst(pg,padM,p))}
+  return g}
+
+const pivot=new THREE.Group();S.add(pivot);const root=new THREE.Group();pivot.add(root);const L=[];
+function put(g,y0,a,b,k){g.position.y=y0;root.add(g);L.push({g,y0,a,b,k})}
+
+// 패키지 기판 + 솔더볼 + 칩 커패시터
+const sub=new THREE.Mesh(new THREE.BoxGeometry(8.2,.25,6),[M({color:0x8f8a5a,roughness:.7}),M({color:0x8f8a5a,roughness:.7}),M({map:subTex,roughness:.55,metalness:.1}),M({color:0x222222}),M({color:0x8f8a5a,roughness:.7}),M({color:0x8f8a5a,roughness:.7})]);
+sub.position.y=-.125;sub.receiveShadow=true;root.add(sub);
+const balls=[],bx=47,bz=34;for(let i=0;i<bx;i++)for(let j=0;j<bz;j++)balls.push([(i-(bx-1)/2)*.17,-.29,(j-(bz-1)/2)*.17]);
+root.add(inst(new THREE.SphereGeometry(.06,10,8),M({color:0xc9ced8,metalness:.9,roughness:.3}),balls));
+const caps=[];for(let z=-2.6;z<=2.61;z+=.4){caps.push([-3.65,.04,z],[3.65,.04,z])}
+for(let x=-3;x<=3.01;x+=.5){caps.push([x,.04,-2.55],[x,.04,2.55])}
+const cp=inst(new THREE.BoxGeometry(.14,.08,.08),M({color:0xc9a96a,metalness:.5,roughness:.4}),caps);cp.castShadow=true;root.add(cp);
+
+// 실리콘 인터포저, GPU, HBM 스택(베이스 다이 + DRAM 8단 + 캡)
+put(layer(6.4,4,.1,M({map:ipTex,metalness:.5,roughness:.4})),0,.12,0,0);
+put(layer(2.7,2.7,.22,gpuTop),.1,.3,0,0);
+[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(q){
+  const x=q[0]*2.15,z=q[1]*.78;let y=.12;
+  const s=new THREE.Group();s.position.set(x,0,z);root.add(s);
+  const add=(g,h,k)=>{g.position.y=y;s.add(g);L.push({g,y0:y,a:.3,b:.4,k});y+=h+.02};
+  add(layer(1.3,1.5,.07,logicTop,{bump:1,pads:1}),.07,0);
+  for(let i=1;i<=8;i++)add(layer(1.2,1.4,.05,dramTop,{bump:1,pads:1}),.05,i);
+  add(layer(1.2,1.4,.09,capTop,{bump:1}),.09,9);
+});
+
+// 카메라 · 입력 · 자동 분해/조립
+let th=.7,ph=1.0,drag=null,e=0,dist=15,vis=true;const ease=t=>t*t*(3-2*t),T0=performance.now();
+cv.addEventListener('pointerdown',ev=>{drag={x:ev.clientX,y:ev.clientY};cv.setPointerCapture(ev.pointerId);cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',ev=>{if(!drag)return;th-=(ev.clientX-drag.x)*.008;ph=Math.min(1.45,Math.max(.35,ph-(ev.clientY-drag.y)*.006));drag={x:ev.clientX,y:ev.clientY}});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>{drag=null;cv.style.cursor='grab'}));
+function size(){const w=hero.clientWidth,h=hero.clientHeight||1,a=w/h;R.setSize(w,h,false);cam.aspect=a;
+  dist=Math.max(13,17.8/(Math.tan(16*Math.PI/180)*2*a)*1.0);cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(hero);size();
+if('IntersectionObserver' in window)new IntersectionObserver(en=>{vis=en[0].isIntersecting}).observe(hero);
+
+(function loop(){
+  requestAnimationFrame(loop);
+  if(!vis)return;
+  if(!drag&&!reduce)th+=.004;
+  const p=((performance.now()-T0)/1000%14)/14;
+  e=reduce?0:p<.15?0:p<.5?ease((p-.15)/.35):p<.65?1:p<1?ease(1-(p-.65)/.35):0;
+  L.forEach(l=>{l.g.position.y=l.y0+e*(l.a+l.b*l.k)});
+  root.rotation.y=th;cam.position.set(0,.4+dist*Math.cos(ph),dist*Math.sin(ph));
+  cam.lookAt(0,.4+e*.9,0);
+  R.render(S,cam);
+})();
+})();
 </script>
 </body>
 </html>
