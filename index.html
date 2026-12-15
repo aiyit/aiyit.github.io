@@ -448,7 +448,7 @@ cv.addEventListener('pointerdown',ev=>{drag={x:ev.clientX,y:ev.clientY};cv.setPo
 cv.addEventListener('pointermove',ev=>{if(!drag)return;th-=(ev.clientX-drag.x)*.008;ph=Math.min(1.45,Math.max(.35,ph-(ev.clientY-drag.y)*.006));drag={x:ev.clientX,y:ev.clientY}});
 ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>{drag=null;cv.style.cursor='grab'}));
 function size(){const w=hero.clientWidth,h=hero.clientHeight||1,a=w/h;R.setSize(w,h,false);cam.aspect=a;
-  dist=Math.max(13,17.8/(Math.tan(16*Math.PI/180)*2*a)*1.0);cam.updateProjectionMatrix()}
+  dist=Math.max(13,17.8/a);cam.updateProjectionMatrix()}
 new ResizeObserver(size).observe(hero);size();
 if('IntersectionObserver' in window)new IntersectionObserver(en=>{vis=en[0].isIntersecting}).observe(hero);
 
