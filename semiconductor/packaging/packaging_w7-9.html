@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반도체 패키징 7~9주차 강의</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14212B; --paper:#F5F7F6; --card:#FFFFFF; --line:#D5DCD9;
+  --pcb:#1F6B52; --gold:#B8901F; --si:#4F7391; --mute:#5B6A72;
+  --ok:#1F6B52; --bad:#A63D40;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.85;font-size:16px}
+h1,h2,h3{font-family:"Noto Serif KR",serif;line-height:1.4;margin:0}
+a{color:#9FD3BE}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+header.top{background:var(--ink);color:#fff;padding:40px 0 28px}
+header.top h1{font-size:clamp(26px,5vw,40px);font-weight:800}
+header.top p{margin:10px 0 0;color:#B9C6CD;max-width:60ch}
+header.top .prev{display:inline-block;margin:12px 16px 0 0;font-size:14px}
+
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{flex:1 0 auto;background:none;border:0;border-bottom:3px solid transparent;padding:14px 18px;font:500 15px "Noto Sans KR",sans-serif;color:var(--mute);cursor:pointer;text-align:left}
+nav.tabs button strong{display:block;font-size:13px;font-weight:700;color:var(--gold)}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--pcb)}
+nav.tabs button:focus-visible,.layer-btns button:focus-visible,.opt:focus-visible,summary:focus-visible,.calc input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+section.week{display:none;padding:36px 0 64px}
+section.week.on{display:block}
+section.week > .wrap > h2{font-size:clamp(24px,4vw,32px);font-weight:800}
+.lead{color:var(--mute);margin:6px 0 24px}
+
+h3{font-size:20px;margin:40px 0 12px;font-weight:600}
+p{margin:0 0 14px;max-width:72ch}
+ul,ol{margin:0 0 14px;padding-left:22px;max-width:72ch}
+li{margin-bottom:6px}
+
+.goal{border-left:4px solid var(--pcb);background:var(--card);padding:16px 20px;margin:0 0 8px}
+.goal h3{margin:0 0 6px;font-size:17px}
+.goal ul{margin:0}
+
+.card{background:var(--card);border:1px solid var(--line);padding:18px 20px;margin:0 0 14px}
+.card h4{margin:0 0 6px;font-size:16px}
+.card p:last-child{margin-bottom:0}
+
+.tw{overflow-x:auto;margin:0 0 18px}
+table{border-collapse:collapse;width:100%;min-width:560px;background:var(--card);font-size:15px}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#E8EEEC;font-weight:700}
+
+.note{background:#FBF5E3;border:1px solid #E6D49A;padding:14px 18px;margin:0 0 16px;max-width:72ch}
+.summary{background:var(--ink);color:#E8EEF1;padding:20px 24px;margin-top:36px}
+.summary h3{color:#fff;margin:0 0 8px;font-size:18px}
+.summary ul{margin:0}
+
+.xs{background:var(--card);border:1px solid var(--line);padding:16px;margin:8px 0 20px}
+.xs svg{width:100%;height:auto;display:block}
+.layer-btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.layer-btns button{border:1px solid var(--line);background:var(--paper);padding:6px 14px;font:500 14px "Noto Sans KR",sans-serif;cursor:pointer;color:var(--ink)}
+.layer-btns button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.layer-info{min-height:96px;border-top:1px solid var(--line);padding-top:12px}
+.layer-info b{font-family:"Noto Serif KR",serif}
+
+details{background:var(--card);border:1px solid var(--line);margin:0 0 10px}
+summary{padding:14px 18px;cursor:pointer;font-weight:700}
+details[open] summary{border-bottom:1px solid var(--line)}
+details .in{padding:14px 18px 6px}
+
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px;padding:0;list-style:none;max-width:none}
+.flow li{margin:0;padding:8px 14px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.flow li.hit{background:var(--pcb);border-color:var(--pcb);color:#fff;font-weight:700}
+.flow li.done{color:var(--mute);background:#EAEFED}
+
+.calc{background:var(--card);border:1px solid var(--line);padding:16px 20px;margin:0 0 18px;max-width:560px}
+.calc label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.calc input{width:96px;font:inherit;padding:6px 8px;border:1px solid var(--line);background:var(--paper)}
+.calc .res{font-weight:700;font-size:18px;border-top:1px solid var(--line);padding-top:10px;margin:0}
+
+.quiz h3{margin-top:44px}
+.q{background:var(--card);border:1px solid var(--line);padding:16px 20px;margin:0 0 12px}
+.q p.qt{font-weight:700;margin-bottom:10px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--paper);padding:9px 14px;margin:0 0 6px;font:inherit;cursor:pointer;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--pcb)}
+.opt.right{background:#DDEFE7;border-color:var(--ok)}
+.opt.wrong{background:#F6DFE0;border-color:var(--bad)}
+.exp{display:none;margin:8px 0 0;font-size:15px;color:var(--mute)}
+.q.done .exp{display:block}
+.score{font-weight:700;margin-top:6px}
+
+footer{border-top:1px solid var(--line);padding:24px 0;color:var(--mute);font-size:14px}
+footer a{color:var(--pcb)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>반도체 패키징</h1>
+    <p>7~9주차 강의. 완성된 패키지를 검사하고 신뢰성을 확인하는 방법을 배운 뒤, 패키지를 더 작고 얇게 만드는 웨이퍼 레벨 패키지와 여러 칩을 하나로 묶는 적층·SiP 패키지를 학습한다.</p>
+    <a class="prev" href="packaging_w1-3.html">1~3주차 강의</a><a class="prev" href="packaging_w4-6.html">4~6주차 강의</a>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="주차 선택">
+  <div class="wrap" role="tablist">
+    <button role="tab" id="t7" aria-selected="true" aria-controls="w7"><strong>7주차</strong>최종 테스트와 신뢰성</button>
+    <button role="tab" id="t8" aria-selected="false" aria-controls="w8"><strong>8주차</strong>웨이퍼 레벨·팬아웃 패키지</button>
+    <button role="tab" id="t9" aria-selected="false" aria-controls="w9"><strong>9주차</strong>적층 패키지와 SiP</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ================= 7주차 ================= -->
+<section class="week on" id="w7" role="tabpanel" aria-labelledby="t7">
+<div class="wrap">
+  <h2>7주차. 최종 테스트와 신뢰성</h2>
+  <p class="lead">완성된 패키지가 정상인지, 오래 쓸 수 있는지 어떻게 확인하는가?</p>
+
+  <div class="goal">
+    <h3>학습 목표</h3>
+    <ul>
+      <li>웨이퍼 테스트와 최종 테스트의 차이를 설명한다.</li>
+      <li>번인의 목적을 욕조 곡선으로 설명한다.</li>
+      <li>대표 신뢰성 시험의 종류와 목적을 구분한다.</li>
+      <li>공정별 수율로 누적 수율을 계산한다.</li>
+    </ul>
+  </div>
+
+  <h3>1. 공정 흐름에서의 위치</h3>
+  <ol class="flow">
+    <li class="done">몰딩</li>
+    <li class="done">마킹·솔더볼</li>
+    <li class="done">싱귤레이션</li>
+    <li class="hit">최종 테스트</li>
+    <li class="hit">신뢰성 시험</li>
+    <li>포장·출하</li>
+  </ol>
+
+  <h3>2. 웨이퍼 테스트와 최종 테스트</h3>
+  <div class="tw"><table>
+    <tr><th>구분</th><th>웨이퍼 테스트</th><th>최종 테스트</th></tr>
+    <tr><td>시점</td><td>패키징 이전 (웨이퍼 상태)</td><td>패키징 이후 (완성된 패키지)</td></tr>
+    <tr><td>연결 도구</td><td>프로브 카드의 바늘을 칩 패드에 접촉</td><td>테스트 소켓에 패키지를 꽂아 접촉</td></tr>
+    <tr><td>이송 장비</td><td>프로버</td><td>핸들러</td></tr>
+    <tr><td>목적</td><td>불량 칩을 미리 걸러 패키징 비용을 아낀다</td><td>패키징 과정에서 생긴 불량까지 걸러 출하 품질을 보증한다</td></tr>
+  </table></div>
+
+  <h3>3. 최종 테스트 항목</h3>
+  <div class="card"><h4>연결 시험 (Open/Short)</h4><p>모든 단자가 칩과 제대로 연결되었는지, 이웃 단자끼리 붙지 않았는지 확인한다.</p></div>
+  <div class="card"><h4>DC 시험</h4><p>단자의 전압과 전류, 소비 전력이 규격 안에 있는지 측정한다.</p></div>
+  <div class="card"><h4>기능·AC 시험</h4><p>실제 동작 패턴을 넣어 올바른 출력이 나오는지, 정해진 타이밍과 속도에서 동작하는지 확인한다.</p></div>
+  <div class="card"><h4>등급 분류 (Binning)</h4><p>같은 제품이라도 동작 속도 등 성능이 다르게 나오므로, 결과에 따라 등급을 나누어 분류한다.</p></div>
+
+  <h3>4. 번인과 욕조 곡선</h3>
+  <p>제품의 고장률은 시간에 따라 변한다. 그래프의 구간을 눌러 확인한다.</p>
+  <div class="xs">
+    <svg id="btSvg" viewBox="0 0 640 270" role="img" aria-label="욕조 곡선 그래프"></svg>
+    <div class="layer-btns" id="btBtns"></div>
+    <div class="layer-info" id="btInfo" aria-live="polite"></div>
+  </div>
+  <p><b>번인(Burn-in)</b>은 높은 온도와 전압을 가해 제품에 일부러 스트레스를 주는 시험이다. 약한 제품이 초기 불량기에 해당하는 시간을 미리 겪게 해서, 고객에게 가기 전에 걸러낸다.</p>
+
+  <h3>5. 신뢰성 시험</h3>
+  <p>신뢰성 시험은 제품이 사용 환경에서 오래 견디는지 확인한다. 실제 수명은 너무 길어서, 온도와 습도를 높여 노화를 <b>가속</b>한다.</p>
+  <div class="tw"><table>
+    <tr><th>시험</th><th>방법</th><th>확인하는 것</th></tr>
+    <tr><td>온도 사이클 (TC)</td><td>저온과 고온을 반복한다 (예: -65℃ ↔ 150℃)</td><td>열팽창 차이로 인한 솔더, 범프, 와이어 접합부 피로</td></tr>
+    <tr><td>고온 보관 (HTS)</td><td>고온에서 오래 방치한다</td><td>금속 간 확산, 재료 열화</td></tr>
+    <tr><td>고온 동작 수명 (HTOL)</td><td>고온에서 전압을 가해 동작시킨다</td><td>동작 중 노화, 수명 예측</td></tr>
+    <tr><td>고온고습 (THB, 예: 85℃/85%RH)</td><td>고온다습 상태에서 전압을 가한다</td><td>습기에 의한 부식, 누설</td></tr>
+    <tr><td>HAST</td><td>고압 증기로 습도 시험을 가속한다</td><td>내습성을 짧은 시간에 평가</td></tr>
+    <tr><td>프리컨디셔닝 (MSL)</td><td>습기를 흡수시킨 뒤 리플로우를 거친다</td><td>팝콘 크랙, 박리</td></tr>
+    <tr><td>낙하·진동</td><td>충격과 진동을 가한다</td><td>솔더볼 접합 등 기계적 강도</td></tr>
+  </table></div>
+
+  <h3>6. 불량 분석 방법</h3>
+  <ul>
+    <li><b>X-ray</b>: 패키지를 열지 않고 내부 와이어, 범프, 보이드를 본다.</li>
+    <li><b>SAM(초음파 현미경)</b>: 박리와 보이드처럼 층 사이의 틈을 찾는다.</li>
+    <li><b>단면 연마</b>: 패키지를 잘라 단면을 현미경이나 SEM으로 관찰한다.</li>
+    <li><b>디캡(Decap)</b>: 화학적으로 수지를 녹여 칩 표면과 와이어를 직접 확인한다.</li>
+  </ul>
+
+  <h3>7. 수율 계산해 보기</h3>
+  <p>수율은 투입한 수량 중 양품의 비율이다. 공정이 여러 단계이면 <b>각 단계 수율을 곱해서</b> 전체 수율을 구한다.</p>
+  <div class="calc">
+    <label>공정별 수율 (%) <input type="number" id="yPer" value="99" min="0" max="100" step="0.1"></label>
+    <label>공정 수 <input type="number" id="yN" value="5" min="1" max="30" step="1"></label>
+    <p class="res" id="yRes"></p>
+  </div>
+  <div class="note">각 공정이 99%로 높아 보여도 단계가 많아지면 전체 수율은 빠르게 떨어진다. 그래서 공정마다 수율을 관리해야 한다.</div>
+
+  <h3>8. 생각해 볼 문제</h3>
+  <ul>
+    <li>웨이퍼 테스트를 먼저 하는 것이 비용 측면에서 왜 유리할까?</li>
+    <li>번인으로 출하 전에 불량을 걸러내면 제품의 고장률 곡선은 어떻게 달라질까?</li>
+    <li>온도 사이클 시험에서 어떤 접합부가 가장 먼저 문제될 가능성이 클까? 그 이유는?</li>
+  </ul>
+
+  <div class="summary">
+    <h3>7주차 정리</h3>
+    <ul>
+      <li>웨이퍼 테스트는 패키징 전, 최종 테스트는 패키징 후 불량을 거른다.</li>
+      <li>번인은 가혹 조건으로 초기 불량을 출하 전에 제거한다.</li>
+      <li>신뢰성 시험은 온도, 습도, 충격으로 수명을 가속 평가한다.</li>
+      <li>누적 수율은 공정별 수율의 곱이다.</li>
+    </ul>
+  </div>
+
+  <div class="quiz"><h3>확인 문제</h3><div id="quiz7"></div></div>
+</div>
+</section>
+
+<!-- ================= 8주차 ================= -->
+<section class="week" id="w8" role="tabpanel" aria-labelledby="t8">
+<div class="wrap">
+  <h2>8주차. 웨이퍼 레벨 패키지와 팬아웃</h2>
+  <p class="lead">웨이퍼를 자르기 전에 패키징하면 무엇이 달라지는가?</p>
+
+  <div class="goal">
+    <h3>학습 목표</h3>
+    <ul>
+      <li>웨이퍼 레벨 패키지(WLP)의 개념과 장점을 설명한다.</li>
+      <li>재배선층(RDL)의 역할을 설명한다.</li>
+      <li>팬인과 팬아웃의 차이를 구조로 구분한다.</li>
+      <li>팬아웃 공정의 순서를 말한다.</li>
+    </ul>
+  </div>
+
+  <h3>1. 웨이퍼 레벨 패키지란</h3>
+  <p>지금까지 배운 패키지는 웨이퍼를 <b>먼저 자른 뒤</b> 칩 하나씩 패키징했다. WLP는 반대로 <b>웨이퍼 상태에서 패키징 공정을 대부분 마치고</b> 마지막에 자른다.</p>
+  <ul>
+    <li>한 번에 웨이퍼 전체를 처리해 생산 효율이 높다.</li>
+    <li>패키지 크기가 칩 크기와 같아 매우 작고 얇다.</li>
+    <li>기판과 와이어가 없어 연결 경로가 짧고 전기 특성이 좋다.</li>
+  </ul>
+
+  <h3>2. 재배선층 (RDL)</h3>
+  <p>칩의 패드는 가장자리에 촘촘하게 모여 있는 경우가 많다. 이대로는 솔더볼을 붙일 수 없으므로, 절연막 위에 구리 배선을 새로 만들어 패드를 <b>넓은 간격의 단자 위치로 옮기는</b> 층이 RDL(Redistribution Layer)이다.</p>
+  <ol>
+    <li>칩 위에 절연막(폴리이미드 등)을 올리고 패드 부분을 연다.</li>
+    <li>구리 배선(RDL)을 도금해 원하는 위치까지 연결한다.</li>
+    <li>다시 절연막을 올리고 범프(솔더볼) 위치를 연다.</li>
+    <li>UBM과 솔더볼을 형성한다.</li>
+  </ol>
+
+  <h3>3. 팬인과 팬아웃</h3>
+  <p>버튼을 눌러 두 구조를 비교한다.</p>
+  <div class="xs">
+    <svg id="foSvg" viewBox="0 0 640 260" role="img" aria-label="팬인과 팬아웃 단면도"></svg>
+    <div class="layer-btns" id="foBtns"></div>
+    <div class="layer-info" id="foInfo" aria-live="polite"></div>
+  </div>
+
+  <h3>4. 팬아웃 공정 흐름 (칩 퍼스트 방식)</h3>
+  <ol>
+    <li><b>캐리어 준비</b>: 임시 접착 필름을 붙인 지지판(캐리어)을 준비한다.</li>
+    <li><b>칩 재배열</b>: 양품 칩만 골라 회로면이 아래로 가게 간격을 두고 배치한다.</li>
+    <li><b>몰딩</b>: 칩 사이를 수지로 채워 하나의 인공 웨이퍼(재구성 웨이퍼)를 만든다.</li>
+    <li><b>캐리어 제거</b>: 지지판을 떼어 칩 회로면을 드러낸다.</li>
+    <li><b>RDL 형성</b>: 칩과 몰드 위에 배선을 만들어 칩 바깥까지 확장한다.</li>
+    <li><b>범프 형성과 다이싱</b>: 솔더볼을 붙이고 개별 패키지로 자른다.</li>
+  </ol>
+  <p>RDL을 먼저 만들고 칩을 나중에 올리는 <b>칩 라스트(RDL 퍼스트)</b> 방식도 있다. 불량 칩이 비싼 RDL에 올라가는 손실을 줄일 수 있다.</p>
+
+  <h3>5. 패키지 방식 비교</h3>
+  <div class="tw"><table>
+    <tr><th>구분</th><th>팬인 WLP</th><th>팬아웃 WLP</th><th>플립칩 BGA</th></tr>
+    <tr><td>기판</td><td>없음</td><td>없음 (RDL이 대신함)</td><td>있음</td></tr>
+    <tr><td>단자 배치</td><td>칩 면적 안</td><td>칩 바깥까지 확장</td><td>기판 전체 면</td></tr>
+    <tr><td>단자 수</td><td>제한적</td><td>팬인보다 많음</td><td>많음</td></tr>
+    <tr><td>두께</td><td>매우 얇음</td><td>얇음</td><td>상대적으로 두꺼움</td></tr>
+    <tr><td>주 용도</td><td>소형 칩, 센서, 무선 부품</td><td>모바일 AP 등 고성능 소형 기기</td><td>CPU, GPU 등</td></tr>
+  </table></div>
+
+  <h3>6. 주의할 점</h3>
+  <ul>
+    <li><b>칩 이동(Die shift)</b>: 몰딩할 때 칩이 제자리에서 밀리면 RDL과 정렬이 어긋난다.</li>
+    <li><b>휨(Warpage)</b>: 칩, 수지, 배선층의 열팽창 차이로 웨이퍼가 휜다.</li>
+    <li><b>보드 레벨 신뢰성</b>: 기판이 없어 솔더볼이 받는 응력이 크다.</li>
+  </ul>
+
+  <h3>7. 생각해 볼 문제</h3>
+  <ul>
+    <li>칩의 단자 수가 늘어나면 팬인 WLP로는 부족해지는 이유를 면적 관점에서 설명해 보자.</li>
+    <li>팬아웃에서 양품 칩만 골라 배치하는 것이 수율에 주는 이점은 무엇일까?</li>
+  </ul>
+
+  <div class="summary">
+    <h3>8주차 정리</h3>
+    <ul>
+      <li>WLP는 웨이퍼 상태에서 패키징하고 마지막에 자른다.</li>
+      <li>RDL은 칩 패드를 원하는 단자 위치로 옮기는 재배선층이다.</li>
+      <li>팬인은 칩 면적 안, 팬아웃은 칩 바깥까지 단자를 배치해 단자 수를 늘린다.</li>
+      <li>팬아웃은 몰딩으로 재구성 웨이퍼를 만든 뒤 RDL을 형성한다.</li>
+    </ul>
+  </div>
+
+  <div class="quiz"><h3>확인 문제</h3><div id="quiz8"></div></div>
+</div>
+</section>
+
+<!-- ================= 9주차 ================= -->
+<section class="week" id="w9" role="tabpanel" aria-labelledby="t9">
+<div class="wrap">
+  <h2>9주차. 적층 패키지와 SiP</h2>
+  <p class="lead">여러 칩을 어떻게 한 패키지에 담아 기능과 용량을 늘리는가?</p>
+
+  <div class="goal">
+    <h3>학습 목표</h3>
+    <ul>
+      <li>MCP, PoP, SiP의 구조와 차이를 설명한다.</li>
+      <li>와이어 본딩 다이 스택의 구조와 한계를 안다.</li>
+      <li>SoC와 SiP를 비교한다.</li>
+      <li>KGD가 왜 중요한지 설명한다.</li>
+    </ul>
+  </div>
+
+  <h3>1. 왜 여러 칩을 묶는가</h3>
+  <p>스마트폰이나 웨어러블 기기는 작은 공간에 많은 기능이 필요하다. 칩을 따로따로 기판에 올리면 면적이 커지고 배선이 길어진다. 여러 칩을 하나의 패키지로 묶으면 면적과 신호 경로를 줄일 수 있다.</p>
+
+  <h3>2. 세 가지 구조 살펴보기</h3>
+  <p>버튼을 눌러 단면을 비교한다.</p>
+  <div class="xs">
+    <svg id="sipSvg" viewBox="0 0 640 262" role="img" aria-label="적층 패키지 단면도"></svg>
+    <div class="layer-btns" id="sipBtns"></div>
+    <div class="layer-info" id="sipInfo" aria-live="polite"></div>
+  </div>
+
+  <h3>3. 구조별 비교</h3>
+  <div class="tw"><table>
+    <tr><th>구분</th><th>MCP (다이 스택)</th><th>PoP</th><th>SiP</th></tr>
+    <tr><td>구성</td><td>한 패키지 안에 같은 종류 칩을 쌓음</td><td>패키지 위에 패키지를 쌓음</td><td>서로 다른 칩과 수동 소자를 한 패키지에 구성</td></tr>
+    <tr><td>대표 예</td><td>대용량 메모리</td><td>프로세서 + 메모리</td><td>웨어러블, 무선 통신 모듈</td></tr>
+    <tr><td>장점</td><td>작은 면적에 용량 증대</td><td>각 패키지를 따로 테스트한 뒤 결합</td><td>이종 기능을 소형으로 통합</td></tr>
+    <tr><td>단점</td><td>두께, 열 집중</td><td>높이, 휨</td><td>설계와 테스트 복잡도</td></tr>
+  </table></div>
+
+  <h3>4. 와이어 본딩 다이 스택</h3>
+  <ul>
+    <li>칩을 계단 모양으로 어긋나게 쌓아 아래 칩의 패드를 노출한다.</li>
+    <li>칩 사이에는 접착 필름(DAF)을 쓴다. 위 칩이 밀려 나오는 길이가 길면 처짐이 생기므로 <b>스페이서</b>를 넣기도 한다.</li>
+    <li>칩이 얇아야 전체 두께가 유지되므로 3주차의 백그라인딩이 핵심 기술이 된다.</li>
+    <li>한계: 층수가 늘면 와이어가 길어지고 두께가 증가한다. 이를 해결하려는 방법이 칩을 관통하는 전극(TSV)이다.</li>
+  </ul>
+
+  <h3>5. SoC와 SiP</h3>
+  <div class="tw"><table>
+    <tr><th>구분</th><th>SoC (System on Chip)</th><th>SiP (System in Package)</th></tr>
+    <tr><td>통합 위치</td><td>하나의 칩 안에 모든 기능을 집적</td><td>패키지 안에서 여러 칩을 결합</td></tr>
+    <tr><td>공정</td><td>모든 기능이 같은 공정을 써야 한다</td><td>칩마다 알맞은 공정을 따로 쓸 수 있다</td></tr>
+    <tr><td>개발 기간</td><td>길다</td><td>상대적으로 짧다</td></tr>
+    <tr><td>특징</td><td>면적과 성능에 유리하나 비용 부담이 큰 편</td><td>이종 칩 결합에 유연</td></tr>
+  </table></div>
+
+  <h3>6. KGD (Known Good Die)</h3>
+  <p>칩을 여러 개 쌓은 뒤 그중 하나만 불량이어도 전체 패키지를 버려야 한다. 그래서 적층 전에 <b>검증된 양품 칩</b>(KGD)만 쓰는 것이 중요하다. 7주차의 수율 계산을 떠올려 보자. 칩 하나의 양품률이 99%여도 8개를 쌓으면 0.99의 8제곱, 약 92%가 된다.</p>
+
+  <h3>7. 열 관리</h3>
+  <p>칩을 쌓거나 가까이 배치하면 열이 한곳에 모인다. 아래쪽 칩의 열이 빠져나가기 어렵고, 칩 사이 온도 차이로 응력이 생긴다. 열을 내보낼 경로(열전도 접착제, 방열판 등)를 함께 설계해야 한다.</p>
+
+  <h3>8. 생각해 볼 문제</h3>
+  <ul>
+    <li>PoP에서 프로세서와 메모리 패키지를 따로 만들어 쌓는 방식이 수율 측면에서 갖는 장점은?</li>
+    <li>다이 스택에서 칩을 얇게 만들수록 필요해지는 기술과 생기는 위험은?</li>
+    <li>SoC보다 SiP가 유리한 제품은 어떤 경우일까?</li>
+  </ul>
+
+  <div class="summary">
+    <h3>9주차 정리</h3>
+    <ul>
+      <li>MCP는 칩을 쌓고, PoP는 패키지를 쌓고, SiP는 이종 칩과 부품을 한 패키지로 통합한다.</li>
+      <li>다이 스택은 계단식 적층, DAF, 얇은 칩이 핵심이며 층수 확대에는 한계가 있다.</li>
+      <li>적층에서는 KGD와 열 관리가 중요하다.</li>
+    </ul>
+  </div>
+
+  <div class="quiz"><h3>확인 문제</h3><div id="quiz9"></div></div>
+</div>
+</section>
+
+</main>
+
+<footer><div class="wrap">반도체 패키징 · 7~9주차 강의 자료 · <a href="packaging_w1-3.html">1~3주차</a> · <a href="packaging_w4-6.html">4~6주차</a></div></footer>
+
+<script>
+/* ---------- 주차 탭 ---------- */
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function showWeek(n){
+  tabs.forEach((t,i)=>t.setAttribute('aria-selected',String(i+7===n)));
+  document.querySelectorAll('section.week').forEach((s,i)=>s.classList.toggle('on',i+7===n));
+  history.replaceState(null,'','#w'+n);
+  window.scrollTo({top:0});
+}
+tabs.forEach((t,i)=>t.addEventListener('click',()=>showWeek(i+7)));
+const hm=location.hash.match(/^#w([789])$/); if(hm) showWeek(+hm[1]);
+
+/* ---------- 그림 도우미 ---------- */
+const SUB='#1F6B52',SI='#4F7391',SI2='#6B8DA8',SI3='#8CA9BE',GOLD='#B8901F',BALL='#9AA5AD',MOLD='#C9D3D8',DARK='#2E3840',PI='#E8D9A8',INK='#14212B';
+const R=(x,y,w,h,f,r)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'" stroke="'+INK+'" stroke-width="1.5"'+(r?' rx="'+r+'"':'')+'/>';
+const C=(x,y,r,f)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" stroke="'+INK+'" stroke-width="1.5"/>';
+const T=(x,y,s,c,a)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'middle')+'" fill="'+(c||INK)+'" font-size="14" font-family="Noto Sans KR,sans-serif">'+s+'</text>';
+const Wr=d=>'<path d="'+d+'" fill="none" stroke="'+GOLD+'" stroke-width="2.5"/>';
+const DIM=(x1,x2,y,label)=>'<line x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'" stroke="'+INK+'" stroke-width="1.5"/>'+
+  '<line x1="'+x1+'" y1="'+(y-6)+'" x2="'+x1+'" y2="'+(y+6)+'" stroke="'+INK+'" stroke-width="1.5"/>'+
+  '<line x1="'+x2+'" y1="'+(y-6)+'" x2="'+x2+'" y2="'+(y+6)+'" stroke="'+INK+'" stroke-width="1.5"/>'+
+  T((x1+x2)/2,y+20,label);
+
+function makeStepper(p,steps,draw){
+  const svg=document.getElementById(p+'Svg'),btns=document.getElementById(p+'Btns'),info=document.getElementById(p+'Info');
+  function go(i){
+    svg.innerHTML=draw(i);
+    btns.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+    info.innerHTML='<b>'+steps[i].t+'</b><br>'+steps[i].d;
+  }
+  steps.forEach((s,i)=>{
+    const b=document.createElement('button');b.type='button';b.textContent=s.b;b.setAttribute('aria-pressed','false');
+    b.onclick=()=>go(i);btns.appendChild(b);
+  });
+  go(0);
+}
+
+/* ---------- 욕조 곡선 ---------- */
+const btSteps=[
+ {b:'초기 불량기',t:'초기 불량기',d:'제조 결함(약한 접합, 미세 균열, 이물질)이 있는 제품이 초기에 많이 고장 나고, 시간이 지나면 고장률이 줄어든다. 번인으로 이 구간을 출하 전에 소진시켜 불량품을 걸러낸다.'},
+ {b:'우발 불량기',t:'우발 불량기',d:'고장률이 낮고 거의 일정한 구간으로, 제품의 정상 사용 기간이다. 고장은 예측하기 어려운 우연한 원인으로 가끔 발생한다.'},
+ {b:'마모 불량기',t:'마모 불량기',d:'열 피로, 부식, 금속 이동 같은 노화가 쌓여 고장률이 다시 올라간다. 신뢰성 시험으로 이 시기를 미리 평가해 제품 수명을 예측한다.'}
+];
+function btDraw(i){
+  const bands=[[60,140,'#A63D40'],[200,240,'#1F6B52'],[440,160,'#B8901F']];
+  let s='';
+  bands.forEach((b,k)=>{s+='<rect x="'+b[0]+'" y="20" width="'+b[1]+'" height="200" fill="'+b[2]+'" fill-opacity="'+(k===i?'.35':'.08')+'"/>';});
+  s+='<line x1="60" y1="20" x2="60" y2="220" stroke="'+INK+'" stroke-width="1.5"/><line x1="60" y1="220" x2="600" y2="220" stroke="'+INK+'" stroke-width="1.5"/>';
+  s+='<path d="M60 40 C 90 170, 130 205, 200 208 L 440 208 C 510 205, 560 140, 600 40" fill="none" stroke="'+INK+'" stroke-width="3"/>';
+  s+=T(68,16,'고장률','#5B6A72','start')+T(600,262,'사용 시간','#5B6A72','end');
+  s+=T(130,240,'초기 불량기')+T(320,240,'우발 불량기')+T(520,240,'마모 불량기');
+  if(i===0)s+=T(150,90,'번인으로 미리 걸러냄',INK);
+  if(i===1)s+=T(320,186,'낮고 일정한 고장률',INK);
+  if(i===2)s+=T(510,110,'노화로 다시 증가',INK);
+  return s;
+}
+makeStepper('bt',btSteps,btDraw);
+
+/* ---------- 수율 계산 ---------- */
+(function(){
+  const p=document.getElementById('yPer'),n=document.getElementById('yN'),r=document.getElementById('yRes');
+  function calc(){
+    const y=parseFloat(p.value),k=parseInt(n.value,10);
+    if(isNaN(y)||isNaN(k)||y<0||y>100||k<1){r.textContent='값을 확인한다 (수율 0~100, 공정 수 1 이상)';return;}
+    r.textContent='누적 수율 = '+(Math.pow(y/100,k)*100).toFixed(1)+'%';
+  }
+  p.addEventListener('input',calc);n.addEventListener('input',calc);calc();
+})();
+
+/* ---------- 팬인 / 팬아웃 ---------- */
+const foSteps=[
+ {b:'팬인 WLP',t:'팬인(Fan-in) WLP',d:'웨이퍼 상태에서 칩 위에 RDL과 솔더볼을 만든다. 솔더볼이 칩 면적 안에만 놓이므로 패키지 크기가 칩 크기와 같다. 단자 수가 많아지면 배치할 공간이 부족해진다.'},
+ {b:'팬아웃 WLP',t:'팬아웃(Fan-out) WLP',d:'칩을 수지(몰드) 안에 재배열해 칩보다 넓은 면적을 만들고, RDL을 칩 바깥까지 확장한다. 솔더볼을 칩 바깥에도 둘 수 있어 단자 수를 늘릴 수 있고, 기판이 필요 없다.'}
+];
+function foDraw(i){
+  if(i===0){
+    return R(200,70,240,60,SI)+T(320,106,'칩','#fff')+
+      R(200,130,240,8,GOLD)+R(200,138,240,8,PI)+
+      [235,293,347,405].map(x=>C(x,164,14,BALL)).join('')+
+      T(320,60,'RDL(금색) 층이 패드를 중앙 쪽 단자로 옮긴다','#5B6A72')+
+      DIM(200,440,212,'패키지 폭 = 칩 폭');
+  }
+  return R(150,70,340,76,DARK)+R(250,86,140,60,SI)+T(320,121,'칩','#fff')+T(190,112,'몰드','#fff')+T(450,112,'몰드','#fff')+
+    R(150,146,340,8,GOLD)+R(150,154,340,8,PI)+
+    [190,265,320,375,450].map(x=>C(x,180,14,BALL)).join('')+
+    T(320,60,'RDL이 칩 바깥까지 이어진다','#5B6A72')+
+    DIM(250,390,216,'칩 폭')+
+    '<line x1="150" y1="240" x2="490" y2="240" stroke="'+INK+'" stroke-width="1.5"/>'+
+    '<line x1="150" y1="234" x2="150" y2="246" stroke="'+INK+'" stroke-width="1.5"/><line x1="490" y1="234" x2="490" y2="246" stroke="'+INK+'" stroke-width="1.5"/>'+
+    T(320,257,'패키지 폭 (칩보다 넓다)');
+}
+makeStepper('fo',foSteps,foDraw);
+
+/* ---------- 적층 / PoP / SiP ---------- */
+const sipSteps=[
+ {b:'다이 스택 (MCP)',t:'다이 스택 (MCP)',d:'한 패키지 안에 칩을 계단 모양으로 쌓고, 각 칩의 가장자리 패드에서 기판으로 와이어를 연결한다. 같은 면적에서 메모리 용량을 늘리는 데 많이 쓰인다.'},
+ {b:'PoP',t:'PoP (Package on Package)',d:'하부에 프로세서 패키지, 상부에 메모리 패키지를 쌓고 사이를 솔더볼로 연결한다. 두 패키지를 따로 테스트한 뒤 조합할 수 있다.'},
+ {b:'SiP',t:'SiP (System in Package)',d:'로직 칩, 메모리 칩, 저항·커패시터 같은 수동 소자를 기판 위에 나란히 배치해 한 패키지로 만든다. 서로 다른 기능과 공정의 부품을 하나의 모듈로 통합한다.'}
+];
+function sipDraw(i){
+  const balls=(xs,cy)=>xs.map(x=>C(x,cy,11,BALL)).join('');
+  if(i===0){
+    return R(120,70,420,130,MOLD,12)+R(100,200,460,24,SUB)+
+      R(200,168,190,28,SI)+T(295,188,'칩 1','#fff')+
+      R(230,140,190,28,SI2)+T(325,160,'칩 2','#fff')+
+      R(260,112,190,28,SI3)+T(355,132,'칩 3')+
+      Wr('M200 170 C 190 190, 180 192, 170 198')+Wr('M230 142 C 205 125, 150 150, 150 198')+Wr('M260 114 C 220 80, 120 120, 130 198')+
+      R(164,196,12,4,GOLD)+R(144,196,12,4,GOLD)+R(124,196,12,4,GOLD)+
+      balls([160,240,320,400,480],238)+T(320,256,'칩을 계단식으로 쌓고 와이어로 연결');
+  }
+  if(i===1){
+    return T(320,76,'상부 패키지 (메모리)')+R(160,88,320,58,MOLD,6)+R(230,104,180,42,SI)+T(320,130,'메모리','#fff')+
+      R(150,146,340,14,SUB)+C(175,178,15,BALL)+C(465,178,15,BALL)+
+      R(150,194,340,16,SUB)+R(270,164,100,30,SI2)+T(320,184,'프로세서','#fff')+
+      balls([190,255,320,385,450],224)+T(320,252,'하부 패키지 (프로세서)');
+  }
+  return R(110,120,420,70,MOLD,10)+R(100,190,440,20,SUB)+
+    R(140,150,110,40,SI)+T(195,176,'로직','#fff')+
+    R(270,158,90,32,SI2)+T(315,179,'메모리','#fff')+
+    R(385,172,26,18,GOLD)+R(425,172,26,18,GOLD)+R(465,172,26,18,GOLD)+T(438,152,'수동 소자')+
+    Wr('M148 150 C 135 130, 125 150, 125 188')+Wr('M352 160 C 375 140, 390 150, 392 188')+
+    balls([150,230,310,390,470],226)+T(320,254,'서로 다른 칩과 부품을 한 패키지에 나란히 배치');
+}
+makeStepper('sip',sipSteps,sipDraw);
+
+/* ---------- 퀴즈 ---------- */
+const quizzes={
+ 7:[
+  {q:'패키징 이후에 완성된 패키지를 소켓에 꽂아 진행하는 테스트는?',o:['웨이퍼 테스트','최종 테스트','프로브 테스트','공정 중 외관 검사'],a:1,e:'최종 테스트는 완성된 패키지를 테스트 소켓에 꽂아 핸들러로 이송하며 진행한다.'},
+  {q:'번인(Burn-in)의 주된 목적은?',o:['웨이퍼를 얇게 만들기','초기 불량 제품을 출하 전에 걸러내기','패키지 표면에 글자 새기기','솔더볼 접합 강화'],a:1,e:'가혹 조건을 가해 초기 불량기의 약한 제품을 미리 걸러낸다.'},
+  {q:'저온과 고온을 반복해서 열팽창 차이에 의한 접합부 피로를 보는 시험은?',o:['온도 사이클(TC)','고온 보관(HTS)','HAST','낙하 시험'],a:0,e:'TC는 온도를 반복해서 바꿔 열팽창 차이로 생기는 피로를 평가한다.'},
+  {q:'각 공정 수율이 90%인 공정을 3번 거쳤을 때 누적 수율은?',o:['90%','81%','72.9%','27%'],a:2,e:'0.9의 3제곱은 0.729이므로 72.9%이다.'}
+ ],
+ 8:[
+  {q:'WLP의 가장 큰 특징은?',o:['칩을 하나씩 잘라 기판에 붙인다','웨이퍼 상태에서 패키징한 뒤 마지막에 자른다','반드시 와이어 본딩을 쓴다','패키지가 칩보다 항상 크다'],a:1,e:'WLP는 웨이퍼 상태에서 패키징 공정을 마친 뒤 다이싱한다.'},
+  {q:'재배선층(RDL)의 역할은?',o:['칩을 수지로 감싼다','칩 패드를 원하는 위치의 단자로 옮겨 연결한다','웨이퍼를 얇게 간다','칩을 자른다'],a:1,e:'RDL은 절연막 위의 구리 배선으로 칩 패드를 넓은 간격의 단자 위치로 옮긴다.'},
+  {q:'팬아웃 WLP의 특징으로 맞는 것은?',o:['단자를 칩 면적 안에만 둘 수 있다','단자를 칩 바깥까지 확장할 수 있다','반드시 패키지 기판이 필요하다','웨이퍼를 자르지 않는다'],a:1,e:'몰드 속에 칩을 배치하고 RDL을 칩 바깥까지 확장해 단자 수를 늘린다.'},
+  {q:'팬아웃 공정에서 몰딩 후 캐리어를 제거하는 이유는?',o:['칩 회로면을 드러내 RDL을 형성하기 위해','칩을 얇게 하려고','솔더볼을 녹이려고','마킹하려고'],a:0,e:'캐리어를 떼면 칩의 회로면이 드러나 그 위에 RDL을 만들 수 있다.'}
+ ],
+ 9:[
+  {q:'프로세서 패키지 위에 메모리 패키지를 쌓는 구조는?',o:['MCP','PoP','SoC','WLP'],a:1,e:'PoP(Package on Package)는 패키지를 위아래로 쌓는다.'},
+  {q:'SiP의 설명으로 알맞은 것은?',o:['하나의 칩 안에 모든 기능을 집적한다','서로 다른 칩과 부품을 한 패키지에 통합한다','칩을 웨이퍼 상태로 판매한다','와이어 본딩만 가능하다'],a:1,e:'SiP는 패키지 안에서 이종 칩과 수동 소자를 결합한다.'},
+  {q:'KGD(Known Good Die)가 중요한 이유는?',o:['칩이 클수록 좋기 때문에','적층 후 칩 하나만 불량이어도 전체를 버려야 하기 때문에','와이어를 줄일 수 있어서','몰드가 필요 없어서'],a:1,e:'양품이 검증된 칩만 쌓아야 적층 패키지의 수율 손실을 줄일 수 있다.'},
+  {q:'칩을 많이 쌓을수록 특히 주의해야 하는 문제는?',o:['색상','열이 한곳에 모이는 문제','마킹 글자 크기','웨이퍼 지름'],a:1,e:'적층하면 열이 빠져나가기 어려워 열 관리가 중요해진다.'}
+ ]
+};
+Object.entries(quizzes).forEach(([wk,list])=>{
+  const box=document.getElementById('quiz'+wk);
+  let right=0,answered=0;
+  const score=document.createElement('p');score.className='score';
+  list.forEach((it,qi)=>{
+    const q=document.createElement('div');q.className='q';
+    q.innerHTML='<p class="qt">문제 '+(qi+1)+'. '+it.q+'</p>';
+    it.o.forEach((t,oi)=>{
+      const b=document.createElement('button');b.type='button';b.className='opt';b.textContent=t;
+      b.onclick=()=>{
+        if(q.classList.contains('done'))return;
+        q.classList.add('done');answered++;
+        const bs=q.querySelectorAll('.opt');
+        bs.forEach(x=>x.disabled=true);
+        bs[it.a].classList.add('right');
+        if(oi===it.a){right++;}else{b.classList.add('wrong');}
+        if(answered===list.length){score.textContent='결과: '+list.length+'문제 중 '+right+'문제 정답';}
+      };
+      q.appendChild(b);
+    });
+    const ex=document.createElement('p');ex.className='exp';ex.textContent='해설: '+it.e;q.appendChild(ex);
+    box.appendChild(q);
+  });
+  box.appendChild(score);
+});
+</script>
+</body>
+</html>
