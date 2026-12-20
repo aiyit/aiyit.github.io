@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반도체 패키징 1~3주차 강의</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14212B; --paper:#F5F7F6; --card:#FFFFFF; --line:#D5DCD9;
+  --pcb:#1F6B52; --gold:#B8901F; --si:#4F7391; --mute:#5B6A72;
+  --ok:#1F6B52; --bad:#A63D40;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.85;font-size:16px}
+h1,h2,h3{font-family:"Noto Serif KR",serif;line-height:1.4;margin:0}
+a{color:var(--pcb)}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+/* 상단 */
+header.top{background:var(--ink);color:#fff;padding:40px 0 28px}
+header.top h1{font-size:clamp(26px,5vw,40px);font-weight:800}
+header.top p{margin:10px 0 0;color:#B9C6CD;max-width:60ch}
+
+/* 주차 탭 */
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{flex:1 0 auto;background:none;border:0;border-bottom:3px solid transparent;padding:14px 18px;font:500 15px "Noto Sans KR",sans-serif;color:var(--mute);cursor:pointer;text-align:left}
+nav.tabs button strong{display:block;font-size:13px;font-weight:700;color:var(--gold)}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--pcb)}
+nav.tabs button:focus-visible,.layer-btns button:focus-visible,.opt:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+section.week{display:none;padding:36px 0 64px}
+section.week.on{display:block}
+section.week > .wrap > h2{font-size:clamp(24px,4vw,32px);font-weight:800}
+.lead{color:var(--mute);margin:6px 0 24px}
+
+h3{font-size:20px;margin:40px 0 12px;font-weight:600}
+p{margin:0 0 14px;max-width:72ch}
+ul,ol{margin:0 0 14px;padding-left:22px;max-width:72ch}
+li{margin-bottom:6px}
+
+.goal{border-left:4px solid var(--pcb);background:var(--card);padding:16px 20px;margin:0 0 8px}
+.goal h3{margin:0 0 6px;font-size:17px}
+.goal ul{margin:0}
+
+.card{background:var(--card);border:1px solid var(--line);padding:18px 20px;margin:0 0 14px}
+.card h4{margin:0 0 6px;font-size:16px}
+.card p:last-child{margin-bottom:0}
+
+.tw{overflow-x:auto;margin:0 0 18px}
+table{border-collapse:collapse;width:100%;min-width:560px;background:var(--card);font-size:15px}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#E8EEEC;font-weight:700}
+
+.note{background:#FBF5E3;border:1px solid #E6D49A;padding:14px 18px;margin:0 0 16px;max-width:72ch}
+.summary{background:var(--ink);color:#E8EEF1;padding:20px 24px;margin-top:36px}
+.summary h3{color:#fff;margin:0 0 8px;font-size:18px}
+.summary ul{margin:0}
+
+/* 단면도 */
+.xs{background:var(--card);border:1px solid var(--line);padding:16px;margin:8px 0 20px}
+.xs svg{width:100%;height:auto;display:block}
+.xs .lyr{cursor:pointer}
+.xs .lyr:hover .shape,.xs .lyr.sel .shape{stroke:var(--gold);stroke-width:3}
+.layer-btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.layer-btns button{border:1px solid var(--line);background:var(--paper);padding:6px 14px;font:500 14px "Noto Sans KR",sans-serif;cursor:pointer;color:var(--ink)}
+.layer-btns button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.layer-info{min-height:84px;border-top:1px solid var(--line);padding-top:12px}
+.layer-info b{font-family:"Noto Serif KR",serif}
+
+/* 계층 */
+.levels{display:grid;gap:10px;margin:0 0 18px}
+.levels div{display:grid;grid-template-columns:110px 1fr;gap:14px;background:var(--card);border:1px solid var(--line);padding:12px 16px;align-items:center}
+.levels b{color:var(--pcb)}
+@media(max-width:560px){.levels div{grid-template-columns:1fr;gap:2px}}
+
+/* 공정 흐름 */
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px;padding:0;list-style:none;max-width:none}
+.flow li{margin:0;padding:8px 14px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.flow li.hit{background:var(--pcb);border-color:var(--pcb);color:#fff;font-weight:700}
+details{background:var(--card);border:1px solid var(--line);margin:0 0 10px}
+summary{padding:14px 18px;cursor:pointer;font-weight:700}
+details[open] summary{border-bottom:1px solid var(--line)}
+details .in{padding:14px 18px 6px}
+
+/* 퀴즈 */
+.quiz h3{margin-top:44px}
+.q{background:var(--card);border:1px solid var(--line);padding:16px 20px;margin:0 0 12px}
+.q p.qt{font-weight:700;margin-bottom:10px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--paper);padding:9px 14px;margin:0 0 6px;font:inherit;cursor:pointer;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--pcb)}
+.opt.right{background:#DDEFE7;border-color:var(--ok)}
+.opt.wrong{background:#F6DFE0;border-color:var(--bad)}
+.exp{display:none;margin:8px 0 0;font-size:15px;color:var(--mute)}
+.q.done .exp{display:block}
+.score{font-weight:700;margin-top:6px}
+
+footer{border-top:1px solid var(--line);padding:24px 0;color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>반도체 패키징</h1>
+    <p>1~3주차 강의. 패키징이 무엇인지 알고, 패키지의 구조와 재료를 익힌 뒤, 첫 번째 공정 단계인 백그라인딩·다이싱·다이 어태치까지 학습한다.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="주차 선택">
+  <div class="wrap" role="tablist">
+    <button role="tab" id="t1" aria-selected="true" aria-controls="w1"><strong>1주차</strong>패키징 개요</button>
+    <button role="tab" id="t2" aria-selected="false" aria-controls="w2"><strong>2주차</strong>패키지 구조와 재료</button>
+    <button role="tab" id="t3" aria-selected="false" aria-controls="w3"><strong>3주차</strong>공정 ① 백그라인딩~다이 어태치</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ================= 1주차 ================= -->
+<section class="week on" id="w1" role="tabpanel" aria-labelledby="t1">
+<div class="wrap">
+  <h2>1주차. 반도체 패키징 개요</h2>
+  <p class="lead">칩 한 개가 제품 속에서 동작하려면 무엇이 더 필요한가?</p>
+
+  <div class="goal">
+    <h3>학습 목표</h3>
+    <ul>
+      <li>반도체 제조 흐름에서 패키징(후공정)의 위치를 설명한다.</li>
+      <li>패키징의 네 가지 역할을 말할 수 있다.</li>
+      <li>패키지 계층(레벨 0~3)을 구분한다.</li>
+    </ul>
+  </div>
+
+  <h3>1. 패키지의 단면 살펴보기</h3>
+  <p>아래는 와이어 본딩 방식 BGA 패키지의 단면을 단순화한 그림이다. 각 층을 눌러 역할을 확인한다.</p>
+
+  <div class="xs">
+    <svg viewBox="0 0 640 290" role="img" aria-label="BGA 패키지 단면도">
+      <!-- 몰드 -->
+      <g class="lyr" data-id="mold"><rect class="shape" x="70" y="64" width="500" height="136" rx="16" fill="#C9D3D8" stroke="#14212B" stroke-width="1.5"/></g>
+      <!-- 기판 -->
+      <g class="lyr" data-id="substrate"><rect class="shape" x="50" y="200" width="540" height="36" fill="#1F6B52" stroke="#14212B" stroke-width="1.5"/>
+        <rect x="100" y="196" width="26" height="5" fill="#B8901F"/><rect x="514" y="196" width="26" height="5" fill="#B8901F"/></g>
+      <!-- 접착 -->
+      <g class="lyr" data-id="attach"><rect class="shape" x="220" y="186" width="200" height="14" fill="#D9C27A" stroke="#14212B" stroke-width="1.5"/></g>
+      <!-- 다이 -->
+      <g class="lyr" data-id="die"><rect class="shape" x="220" y="136" width="200" height="50" fill="#4F7391" stroke="#14212B" stroke-width="1.5"/>
+        <text x="320" y="167" text-anchor="middle" fill="#fff" font-size="16" font-family="Noto Sans KR,sans-serif">칩(다이)</text></g>
+      <!-- 와이어 -->
+      <g class="lyr" data-id="wire">
+        <path class="shape" d="M234 136 C 222 78, 136 78, 113 198" fill="none" stroke="#B8901F" stroke-width="3"/>
+        <path class="shape" d="M406 136 C 418 78, 504 78, 527 198" fill="none" stroke="#B8901F" stroke-width="3"/></g>
+      <!-- 솔더볼 -->
+      <g class="lyr" data-id="ball">
+        <circle class="shape" cx="110" cy="250" r="14" fill="#9AA5AD" stroke="#14212B" stroke-width="1.5"/>
+        <circle class="shape" cx="185" cy="250" r="14" fill="#9AA5AD" stroke="#14212B" stroke-width="1.5"/>
+        <circle class="shape" cx="260" cy="250" r="14" fill="#9AA5AD" stroke="#14212B" stroke-width="1.5"/>
+        <circle class="shape" cx="335" cy="250" r="14" fill="#9AA5AD" stroke="#14212B" stroke-width="1.5"/>
+        <circle class="shape" cx="410" cy="250" r="14" fill="#9AA5AD" stroke="#14212B" stroke-width="1.5"/>
+        <circle class="shape" cx="485" cy="250" r="14" fill="#9AA5AD" stroke="#14212B" stroke-width="1.5"/>
+        <circle class="shape" cx="540" cy="250" r="14" fill="#9AA5AD" stroke="#14212B" stroke-width="1.5"/></g>
+    </svg>
+    <div class="layer-btns" id="layerBtns"></div>
+    <div class="layer-info" id="layerInfo" aria-live="polite">층을 선택하면 설명이 표시된다.</div>
+  </div>
+
+  <h3>2. 반도체 제조 흐름과 패키징의 위치</h3>
+  <ul>
+    <li><b>설계</b>: 회로를 설계하고 검증한다.</li>
+    <li><b>전공정(Fab)</b>: 웨이퍼 위에 트랜지스터와 배선을 형성한다. 산화, 포토, 식각, 증착, 이온주입 등이 반복된다.</li>
+    <li><b>후공정(OSAT)</b>: 웨이퍼를 칩으로 자르고 패키징한 뒤 최종 테스트한다.</li>
+  </ul>
+  <p>전공정은 칩의 <b>회로를 만드는</b> 단계이고, 후공정은 만들어진 칩이 <b>제품에서 쓸 수 있게 완성하는</b> 단계이다.</p>
+
+  <h3>3. 패키징의 네 가지 역할</h3>
+  <div class="card"><h4>전기적 연결</h4><p>칩 내부 회로와 외부 기판(PCB) 사이로 신호와 전원을 전달한다.</p></div>
+  <div class="card"><h4>기계적 보호</h4><p>얇고 깨지기 쉬운 칩을 충격과 진동에서 보호하고, 다루기 쉬운 크기와 형태로 만든다.</p></div>
+  <div class="card"><h4>열 방출</h4><p>동작 중 발생한 열을 외부로 내보낸다. 온도가 높아지면 성능과 수명이 떨어진다.</p></div>
+  <div class="card"><h4>환경 차단</h4><p>습기, 먼지, 화학 물질로 인한 부식과 오염을 막는다.</p></div>
+
+  <h3>4. 패키지 계층 구조</h3>
+  <div class="levels">
+    <div><b>레벨 0</b><span>칩 내부의 트랜지스터와 배선 (전공정에서 형성)</span></div>
+    <div><b>레벨 1</b><span>칩 → 패키지 연결 (와이어 본딩, 플립칩 범프 등)</span></div>
+    <div><b>레벨 2</b><span>패키지 → 인쇄회로기판(PCB) 연결 (솔더 접합)</span></div>
+    <div><b>레벨 3</b><span>PCB → 시스템(메인보드, 기기 전체) 연결</span></div>
+  </div>
+  <p>일반적으로 &ldquo;패키징&rdquo;이라고 하면 레벨 1과 레벨 2를 중심으로 다룬다.</p>
+
+  <h3>5. 패키지 기술의 발전</h3>
+  <div class="tw"><table>
+    <tr><th>시기</th><th>대표 패키지</th><th>특징</th></tr>
+    <tr><td>1970년대</td><td>DIP</td><td>핀을 기판 구멍에 꽂는 삽입형. 핀 수가 적다.</td></tr>
+    <tr><td>1980년대</td><td>SOP, QFP</td><td>표면실장 시작. 사방으로 리드가 나온다.</td></tr>
+    <tr><td>1990년대</td><td>BGA, CSP</td><td>하단에 솔더볼 배열. 핀 수 증가, 크기 감소.</td></tr>
+    <tr><td>2000년대</td><td>WLP, SiP</td><td>웨이퍼 상태에서 패키징, 여러 칩을 하나로 통합.</td></tr>
+    <tr><td>2010년대 이후</td><td>FOWLP, 2.5D/3D, HBM</td><td>칩을 쌓거나 나란히 배치해 성능을 높인다.</td></tr>
+  </table></div>
+  <div class="note">미세 공정은 비용이 급증하고 물리적 한계에 가까워졌다. 그래서 칩 자체를 더 작게 만드는 대신, <b>여러 칩을 어떻게 묶느냐</b>(패키징)가 성능 향상의 핵심이 되었다.</div>
+
+  <h3>6. 핵심 용어</h3>
+  <div class="tw"><table>
+    <tr><th>용어</th><th>뜻</th></tr>
+    <tr><td>웨이퍼(Wafer)</td><td>칩을 만드는 원판형 실리콘 기판</td></tr>
+    <tr><td>다이(Die)</td><td>웨이퍼에서 잘라낸 개별 칩</td></tr>
+    <tr><td>I/O</td><td>칩이 외부와 신호를 주고받는 단자</td></tr>
+    <tr><td>피치(Pitch)</td><td>단자와 단자 사이의 간격</td></tr>
+    <tr><td>OSAT</td><td>후공정(조립·테스트)을 전문으로 하는 업체</td></tr>
+  </table></div>
+
+  <div class="summary">
+    <h3>1주차 정리</h3>
+    <ul>
+      <li>패키징은 후공정이며, 연결·보호·방열·환경 차단의 역할을 한다.</li>
+      <li>칩→패키지는 레벨 1, 패키지→PCB는 레벨 2이다.</li>
+      <li>미세 공정의 한계로 패키징의 중요성이 커졌다.</li>
+    </ul>
+  </div>
+
+  <div class="quiz"><h3>확인 문제</h3><div id="quiz1"></div></div>
+</div>
+</section>
+
+<!-- ================= 2주차 ================= -->
+<section class="week" id="w2" role="tabpanel" aria-labelledby="t2">
+<div class="wrap">
+  <h2>2주차. 패키지의 구조와 재료</h2>
+  <p class="lead">패키지는 어떤 부품으로 이루어지고, 각 부품은 무엇으로 만드는가?</p>
+
+  <div class="goal">
+    <h3>학습 목표</h3>
+    <ul>
+      <li>패키지 구성 요소 다섯 가지를 설명한다.</li>
+      <li>와이어 본딩과 플립칩을 비교한다.</li>
+      <li>DIP, SOP, QFP, BGA, CSP의 특징을 구분한다.</li>
+      <li>주요 패키징 재료의 종류와 쓰임을 안다.</li>
+    </ul>
+  </div>
+
+  <h3>1. 패키지 구성 요소</h3>
+  <div class="card"><h4>다이(칩)</h4><p>실제 회로가 만들어진 실리콘 조각.</p></div>
+  <div class="card"><h4>리드프레임 또는 기판</h4><p>칩을 올려 고정하고 외부 단자로 이어 주는 받침대. 리드프레임은 금속판, 기판은 여러 층의 배선이 있는 수지 판이다.</p></div>
+  <div class="card"><h4>접합부(레벨 1 연결)</h4><p>칩의 패드와 기판을 전기적으로 잇는 부분. 와이어 또는 범프를 쓴다.</p></div>
+  <div class="card"><h4>봉지재(몰드)</h4><p>칩과 연결부를 감싸 보호하는 수지.</p></div>
+  <div class="card"><h4>외부 단자</h4><p>PCB와 연결되는 리드(다리) 또는 솔더볼.</p></div>
+
+  <h3>2. 칩 연결 방식: 와이어 본딩과 플립칩</h3>
+  <div class="tw"><table>
+    <tr><th>구분</th><th>와이어 본딩</th><th>플립칩</th></tr>
+    <tr><td>연결 방법</td><td>칩 위쪽을 향하게 두고 가는 금속선으로 패드와 기판을 연결</td><td>칩을 뒤집어 범프(작은 돌기)로 기판에 직접 접합</td></tr>
+    <tr><td>연결 위치</td><td>칩 가장자리 중심</td><td>칩 전체 면에 배치 가능</td></tr>
+    <tr><td>I/O 수</td><td>상대적으로 적음</td><td>많음</td></tr>
+    <tr><td>전기 경로</td><td>길다 (신호 지연, 손실)</td><td>짧다 (고속에 유리)</td></tr>
+    <tr><td>비용</td><td>낮음, 공정 성숙</td><td>상대적으로 높음</td></tr>
+    <tr><td>주 용도</td><td>범용 메모리, 저가·중급 칩</td><td>CPU, GPU, 고성능 칩</td></tr>
+  </table></div>
+
+  <h3>3. 실장 방식</h3>
+  <ul>
+    <li><b>삽입 실장(THT)</b>: 리드를 PCB 구멍에 꽂아 납땜한다. 튼튼하지만 집적도가 낮다.</li>
+    <li><b>표면 실장(SMT)</b>: PCB 표면의 패드 위에 올려 솔더 리플로우로 접합한다. 소형화와 양면 실장에 유리하다.</li>
+  </ul>
+
+  <h3>4. 대표 패키지 비교</h3>
+  <div class="tw"><table>
+    <tr><th>패키지</th><th>단자 위치</th><th>특징</th></tr>
+    <tr><td>DIP</td><td>양쪽 두 변, 삽입형</td><td>구조가 단순. 핀 수 적고 부피가 큼.</td></tr>
+    <tr><td>SOP</td><td>양쪽 두 변, 표면실장</td><td>DIP를 얇고 작게 만든 형태.</td></tr>
+    <tr><td>QFP</td><td>사방 네 변</td><td>핀 수를 늘렸지만 핀 간격 축소에 한계.</td></tr>
+    <tr><td>BGA</td><td>하단 면 전체 (솔더볼)</td><td>많은 핀을 넓은 간격으로 배치. 전기 특성과 방열 우수.</td></tr>
+    <tr><td>CSP</td><td>하단 (BGA와 유사)</td><td>패키지 크기가 칩 크기의 약 1.2배 이내로 거의 같은 크기.</td></tr>
+  </table></div>
+
+  <h3>5. 주요 재료</h3>
+  <div class="tw"><table>
+    <tr><th>부품</th><th>재료</th><th>선택 이유</th></tr>
+    <tr><td>리드프레임</td><td>구리 합금, 철-니켈 합금(Alloy 42)</td><td>전기·열 전도, 가공성, 가격</td></tr>
+    <tr><td>본딩 와이어</td><td>금(Au), 구리(Cu), 은 합금, 알루미늄(Al)</td><td>금은 안정적이나 고가, 구리는 저가에 전도성 우수</td></tr>
+    <tr><td>봉지재(EMC)</td><td>에폭시 수지 + 실리카 필러</td><td>절연, 내습성, 기계적 강도, 열팽창 조절</td></tr>
+    <tr><td>패키지 기판</td><td>BT 수지, ABF 필름 등</td><td>미세 배선, 다층 구조, 치수 안정성</td></tr>
+    <tr><td>솔더</td><td>Sn-Ag-Cu계 무연 솔더</td><td>환경 규제(납 사용 제한) 대응</td></tr>
+  </table></div>
+  <div class="note">서로 다른 재료가 접합되어 있어 <b>열팽창계수(CTE) 차이</b>가 생긴다. 온도가 변하면 재료마다 팽창하는 정도가 달라 휨(warpage)과 균열이 일어날 수 있으므로, 재료 선정의 핵심 기준이 된다.</div>
+
+  <div class="summary">
+    <h3>2주차 정리</h3>
+    <ul>
+      <li>패키지는 다이, 기판(리드프레임), 접합부, 봉지재, 외부 단자로 구성된다.</li>
+      <li>플립칩은 와이어 본딩보다 I/O가 많고 전기 경로가 짧다.</li>
+      <li>DIP → QFP → BGA → CSP 순으로 소형화와 고밀도화가 진행되었다.</li>
+      <li>재료는 전기·열·기계 특성과 열팽창 차이를 함께 고려해 고른다.</li>
+    </ul>
+  </div>
+
+  <div class="quiz"><h3>확인 문제</h3><div id="quiz2"></div></div>
+</div>
+</section>
+
+<!-- ================= 3주차 ================= -->
+<section class="week" id="w3" role="tabpanel" aria-labelledby="t3">
+<div class="wrap">
+  <h2>3주차. 패키징 공정 ① 백그라인딩에서 다이 어태치까지</h2>
+  <p class="lead">웨이퍼가 어떻게 패키지에 올릴 수 있는 개별 칩이 되는가?</p>
+
+  <div class="goal">
+    <h3>학습 목표</h3>
+    <ul>
+      <li>패키징 공정의 큰 흐름을 순서대로 말한다.</li>
+      <li>백그라인딩의 목적과 방법을 설명한다.</li>
+      <li>다이싱 방식의 종류와 대표 불량을 안다.</li>
+      <li>다이 어태치에 쓰는 접착 방식을 구분한다.</li>
+    </ul>
+  </div>
+
+  <h3>1. 전체 공정 흐름</h3>
+  <p>이번 주에는 초록색으로 표시한 세 단계를 다룬다. 나머지는 이후 주차에서 학습한다.</p>
+  <ol class="flow">
+    <li>웨이퍼 검사</li>
+    <li class="hit">백그라인딩</li>
+    <li class="hit">다이싱</li>
+    <li class="hit">다이 어태치</li>
+    <li>와이어 본딩 / 플립칩</li>
+    <li>몰딩</li>
+    <li>마킹·솔더볼</li>
+    <li>최종 테스트</li>
+  </ol>
+
+  <h3>2. 단계별 학습</h3>
+
+  <details open>
+    <summary>백그라인딩 (Back Grinding)</summary>
+    <div class="in">
+      <p><b>목적</b>: 웨이퍼 뒷면을 갈아 두께를 줄인다. 웨이퍼는 공정 중 깨지지 않도록 두껍게(수백 μm) 만들어지지만, 패키지에는 훨씬 얇은 칩이 필요하다.</p>
+      <ul>
+        <li>패키지 전체 두께를 줄인다 (모바일 기기 등).</li>
+        <li>칩에서 기판으로의 열 경로를 짧게 해 방열을 돕는다.</li>
+        <li>여러 칩을 쌓는 적층 패키지(3D, HBM)에 필수이다.</li>
+      </ul>
+      <p><b>진행 방법</b></p>
+      <ol>
+        <li>회로면에 보호 테이프(BG 테이프)를 붙인다.</li>
+        <li>뒷면을 위로 향하게 척에 고정한다.</li>
+        <li>연삭 휠로 거칠게 간 뒤(조연삭), 정밀하게 마무리한다(정연삭).</li>
+        <li>필요하면 연마(폴리싱)로 연삭 손상층을 제거한다.</li>
+      </ol>
+      <p><b>주의할 점</b>: 얇아질수록 웨이퍼가 휘고(warpage) 깨지기 쉬워진다.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>다이싱 (Dicing)</summary>
+    <div class="in">
+      <p><b>목적</b>: 웨이퍼를 칩 단위로 자른다. 칩 사이에는 <b>스크라이브 레인</b>이라는 절단용 여유 공간이 있다.</p>
+      <p>웨이퍼 뒷면을 다이싱 테이프에 붙여 프레임에 고정한 뒤 자른다. 잘린 칩이 흩어지지 않게 하기 위해서이다.</p>
+      <div class="tw"><table>
+        <tr><th>방식</th><th>원리</th><th>특징</th></tr>
+        <tr><td>블레이드 다이싱</td><td>다이아몬드 입자가 박힌 얇은 칼날로 절단</td><td>가장 널리 쓰임. 물로 냉각하며 자른다. 칩핑이 생길 수 있다.</td></tr>
+        <tr><td>레이저 다이싱</td><td>레이저로 절단 또는 내부 개질(스텔스)</td><td>얇은 웨이퍼와 좁은 레인에 유리. 장비 비용이 높다.</td></tr>
+        <tr><td>플라즈마 다이싱</td><td>식각으로 레인을 파냄</td><td>기계적 충격이 없어 손상이 적다.</td></tr>
+      </table></div>
+      <p><b>대표 불량</b>: 칩 가장자리가 깨지는 <b>칩핑(chipping)</b>, 칩에 금이 가는 크랙, 가루가 표면에 붙는 오염.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>다이 어태치 (Die Attach, Die Bonding)</summary>
+    <div class="in">
+      <p><b>목적</b>: 잘라낸 칩을 한 개씩 집어 리드프레임이나 기판의 정해진 위치에 붙인다.</p>
+      <p><b>동작 순서</b>: 이젝터 핀이 테이프 아래에서 칩을 밀어 올림 → 콜릿(진공 흡착 툴)이 칩을 집음 → 기판 위 위치로 이동 → 접착제 위에 정확히 내려놓음 → 경화(큐어).</p>
+      <div class="tw"><table>
+        <tr><th>접착 방식</th><th>설명</th><th>특징</th></tr>
+        <tr><td>에폭시 페이스트</td><td>액상 접착제를 도포한 뒤 칩을 올림</td><td>저렴하고 흔함. 양 조절이 중요하다.</td></tr>
+        <tr><td>DAF (Die Attach Film)</td><td>필름형 접착제를 웨이퍼 뒷면에 미리 부착</td><td>두께가 균일. 적층 패키지에 적합.</td></tr>
+        <tr><td>공정(Eutectic) / 솔더</td><td>금속의 녹는점 이용 접합</td><td>열전도 우수. 전력 소자 등에 사용.</td></tr>
+      </table></div>
+      <p><b>점검 항목</b>: 칩의 위치 정확도, 기울어짐(tilt), 접착층의 기공(void), 접착제가 칩 둘레로 올라온 정도(fillet).</p>
+    </div>
+  </details>
+
+  <h3>3. 생각해 볼 문제</h3>
+  <ul>
+    <li>백그라인딩을 다이싱 전에 하는 이유는 무엇일까?</li>
+    <li>칩을 얇게 만들수록 생기는 장점과 위험을 각각 두 가지씩 써 보자.</li>
+    <li>적층 패키지에서 DAF를 선호하는 이유를 접착층 두께 관점에서 설명해 보자.</li>
+  </ul>
+
+  <div class="summary">
+    <h3>3주차 정리</h3>
+    <ul>
+      <li>순서: 백그라인딩 → 다이싱 → 다이 어태치.</li>
+      <li>백그라인딩은 두께를 줄여 소형화·방열·적층을 가능하게 한다.</li>
+      <li>다이싱은 블레이드·레이저·플라즈마 방식이 있고, 대표 불량은 칩핑이다.</li>
+      <li>다이 어태치는 에폭시, DAF, 공정 접합 등으로 칩을 기판에 고정한다.</li>
+    </ul>
+  </div>
+
+  <div class="quiz"><h3>확인 문제</h3><div id="quiz3"></div></div>
+</div>
+</section>
+
+</main>
+
+<footer><div class="wrap">반도체 패키징 · 1~3주차 강의 자료</div></footer>
+
+<script>
+/* ---------- 주차 탭 ---------- */
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function showWeek(n){
+  tabs.forEach((t,i)=>t.setAttribute('aria-selected',String(i+1===n)));
+  document.querySelectorAll('section.week').forEach((s,i)=>s.classList.toggle('on',i+1===n));
+  history.replaceState(null,'','#w'+n);
+  window.scrollTo({top:0});
+}
+tabs.forEach((t,i)=>t.addEventListener('click',()=>showWeek(i+1)));
+const m=location.hash.match(/^#w([123])$/); if(m) showWeek(+m[1]);
+
+/* ---------- 패키지 단면도 ---------- */
+const layers={
+  mold:{n:'몰드(EMC)',d:'에폭시 수지에 실리카 필러를 섞은 봉지재. 칩과 와이어를 감싸 충격, 습기, 오염에서 보호한다.'},
+  wire:{n:'본딩 와이어',d:'금, 구리 등으로 만든 가는 선. 칩의 패드와 기판의 패드를 이어 신호와 전원을 전달한다. (레벨 1 연결)'},
+  die:{n:'칩(다이)',d:'웨이퍼에서 잘라낸 실리콘 조각. 트랜지스터와 배선으로 이루어진 회로가 윗면에 있다.'},
+  attach:{n:'다이 어태치 접착층',d:'칩을 기판에 고정하는 층. 에폭시, DAF 등을 쓰며 열을 기판 쪽으로 전달하는 통로이기도 하다.'},
+  substrate:{n:'패키지 기판',d:'여러 층의 구리 배선이 들어 있는 수지 판. 칩의 좁은 패드 간격을 솔더볼의 넓은 간격으로 넓혀 준다.'},
+  ball:{n:'솔더볼',d:'Sn-Ag-Cu계 합금 구슬. 리플로우로 녹여 PCB에 접합한다. (레벨 2 연결)'}
+};
+const btns=document.getElementById('layerBtns'),info=document.getElementById('layerInfo');
+function pick(id){
+  document.querySelectorAll('.lyr').forEach(g=>g.classList.toggle('sel',g.dataset.id===id));
+  btns.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));
+  info.innerHTML='<b>'+layers[id].n+'</b><br>'+layers[id].d;
+}
+Object.keys(layers).forEach(id=>{
+  const b=document.createElement('button');b.textContent=layers[id].n;b.dataset.id=id;b.setAttribute('aria-pressed','false');
+  b.onclick=()=>pick(id);btns.appendChild(b);
+});
+document.querySelectorAll('.lyr').forEach(g=>g.addEventListener('click',()=>pick(g.dataset.id)));
+
+/* ---------- 퀴즈 ---------- */
+const quizzes={
+ 1:[
+  {q:'다음 중 패키징의 역할이 아닌 것은?',o:['칩과 외부의 전기적 연결','칩의 물리적 보호','열 방출','웨이퍼 위에 트랜지스터 회로 형성'],a:3,e:'회로를 형성하는 것은 전공정(Fab)의 역할이다.'},
+  {q:'칩에서 패키지로 연결하는 단계는 몇 레벨인가?',o:['레벨 0','레벨 1','레벨 2','레벨 3'],a:1,e:'레벨 1은 칩→패키지, 레벨 2는 패키지→PCB 연결이다.'},
+  {q:'패키징이 점점 중요해진 가장 큰 배경은?',o:['웨이퍼 크기가 작아져서','미세 공정의 비용 증가와 한계','실리콘 가격이 내려서','칩 수요가 줄어서'],a:1,e:'공정 미세화만으로 성능을 높이기 어려워져, 여러 칩을 묶는 패키징이 성능 향상의 수단이 되었다.'},
+  {q:'다이(Die)의 뜻으로 알맞은 것은?',o:['패키지 외부의 다리','웨이퍼에서 잘라낸 개별 칩','칩을 감싸는 수지','인쇄회로기판'],a:1,e:'다이는 웨이퍼를 절단해 얻은 개별 칩이다.'}
+ ],
+ 2:[
+  {q:'패키지 하단에 솔더볼을 격자 모양으로 배치한 패키지는?',o:['DIP','SOP','QFP','BGA'],a:3,e:'BGA(Ball Grid Array)는 하단 면 전체에 솔더볼을 배열한다.'},
+  {q:'와이어 본딩과 비교한 플립칩의 장점은?',o:['공정 비용이 훨씬 낮다','전기 경로가 짧고 I/O를 많이 둘 수 있다','칩을 위로 향하게 둔다','금선이 반드시 필요하다'],a:1,e:'플립칩은 범프로 직접 접합하므로 경로가 짧고 칩 전면을 활용해 I/O를 늘릴 수 있다.'},
+  {q:'봉지재(EMC)의 주성분은?',o:['구리 합금','에폭시 수지와 실리카 필러','Sn-Ag-Cu 합금','알루미늄 산화물 단일 소재'],a:1,e:'EMC는 에폭시 수지에 실리카 필러를 섞어 절연, 내습성, 열팽창 특성을 맞춘다.'},
+  {q:'표면 실장(SMT) 방식의 설명으로 맞는 것은?',o:['리드를 PCB 구멍에 꽂아 납땜한다','PCB 표면 패드 위에 올려 솔더로 접합한다','칩을 웨이퍼에 직접 붙인다','와이어로만 연결한다'],a:1,e:'SMT는 PCB 표면에 실장해 소형화와 양면 실장에 유리하다.'}
+ ],
+ 3:[
+  {q:'백그라인딩의 주된 목적은?',o:['웨이퍼 뒷면을 갈아 두께를 줄인다','칩을 자른다','칩을 기판에 붙인다','패키지에 글자를 새긴다'],a:0,e:'뒷면 연삭으로 칩을 얇게 만들어 소형화, 방열, 적층에 대응한다.'},
+  {q:'다이싱 중 칩 가장자리가 깨지는 불량을 무엇이라 하는가?',o:['보이드','칩핑','틸트','필렛'],a:1,e:'칩핑(chipping)은 절단 시 가장자리가 떨어져 나가는 불량이다.'},
+  {q:'웨이퍼 뒷면에 미리 부착하는 필름형 접착제는?',o:['EMC','DAF','솔더 페이스트','BG 테이프'],a:1,e:'DAF(Die Attach Film)는 두께가 균일해 적층 패키지에 많이 쓰인다.'},
+  {q:'이번 주에 배운 공정의 올바른 순서는?',o:['다이싱 → 백그라인딩 → 다이 어태치','다이 어태치 → 다이싱 → 백그라인딩','백그라인딩 → 다이싱 → 다이 어태치','백그라인딩 → 다이 어태치 → 다이싱'],a:2,e:'먼저 웨이퍼를 얇게 만들고, 칩으로 자른 뒤, 기판에 부착한다.'}
+ ]
+};
+Object.entries(quizzes).forEach(([wk,list])=>{
+  const box=document.getElementById('quiz'+wk);
+  let right=0,answered=0;
+  const score=document.createElement('p');score.className='score';
+  list.forEach((it,qi)=>{
+    const q=document.createElement('div');q.className='q';
+    q.innerHTML='<p class="qt">문제 '+(qi+1)+'. '+it.q+'</p>';
+    it.o.forEach((t,oi)=>{
+      const b=document.createElement('button');b.type='button';b.className='opt';b.textContent=t;
+      b.onclick=()=>{
+        if(q.classList.contains('done'))return;
+        q.classList.add('done');answered++;
+        const bs=q.querySelectorAll('.opt');
+        bs.forEach(x=>x.disabled=true);
+        bs[it.a].classList.add('right');
+        if(oi===it.a){right++;}else{b.classList.add('wrong');}
+        if(answered===list.length){score.textContent='결과: '+list.length+'문제 중 '+right+'문제 정답';}
+      };
+      q.appendChild(b);
+    });
+    const ex=document.createElement('p');ex.className='exp';ex.textContent='해설: '+it.e;q.appendChild(ex);
+    box.appendChild(q);
+  });
+  box.appendChild(score);
+});
+</script>
+</body>
+</html>
