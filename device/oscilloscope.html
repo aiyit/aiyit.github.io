@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>오실로스코프 실습 페이지</title>
+<style>
+  :root{
+    --bg:#dde4ec; --card:#f4f7fa; --ink:#17202b; --muted:#5b6b7c; --line:#c3cedb;
+    --accent:#0b62b8; --ch1:#ffd60a; --ch2:#22d3ee; --amber:#f5a623; --red:#e5484d; --green:#30c46a;
+    --chassis:#2b3038; --chassis2:#22272f; --panel-ink:#e9edf3; --panel-muted:#9aa7b8;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d1219; --card:#161e29; --ink:#e6edf5; --muted:#93a5ba; --line:#2a3646; --accent:#4da3e8; }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Noto Sans KR",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font:inherit; cursor:pointer; min-height:36px}
+  main{max-width:1180px; margin:0 auto; padding:14px 14px 28px}
+  .toprow{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px}
+  .dept{font-size:13px; color:var(--muted); margin-right:auto}
+  .dept b{color:var(--ink)}
+  .scenarios{display:flex; flex-wrap:wrap; gap:8px}
+  .scen{
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:999px; padding:7px 14px; font-size:14px; font-weight:600;
+  }
+  .scen[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:#fff}
+  .desc{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:12px 16px; margin-bottom:12px;
+  }
+  .desc h2{margin:0 0 4px; font-size:17px}
+  .desc p{margin:0; font-size:14px; line-height:1.55; color:var(--ink)}
+  .desc ul{margin:8px 0 0; padding-left:18px; font-size:13.5px; line-height:1.6; color:var(--muted)}
+  .warn{
+    margin-top:10px; background:#fdecec; border:1px solid #f3b6b8; color:#8c1d22;
+    border-radius:10px; padding:9px 12px; font-size:13.5px; line-height:1.55; font-weight:600;
+  }
+  @media (prefers-color-scheme: dark){ .warn{background:#3a1a1c; border-color:#6e2b2f; color:#ffb4b8} }
+
+  .bench{display:grid; gap:12px; grid-template-columns:minmax(0,1fr) 400px;
+    grid-template-areas:"screen controls" "gen measure"; align-items:start}
+  .screen-card{grid-area:screen}
+  .controls-card{grid-area:controls}
+  .gen-card{grid-area:gen}
+  .measure-card{grid-area:measure}
+
+  /* ---------- 오실로스코프 전면 ---------- */
+  .chassis{
+    background:linear-gradient(160deg,#343b46,#232830 60%,#1d222a);
+    border-radius:18px; padding:14px; color:var(--panel-ink);
+    box-shadow:0 10px 28px rgba(10,18,30,.35), inset 0 1px 0 rgba(255,255,255,.12);
+    position:relative;
+  }
+  .screw{position:absolute; width:12px; height:12px; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#cfd6df,#6b7684 60%,#3c434d)}
+  .screw::after{content:""; position:absolute; left:1px; right:1px; top:5px; height:2px; background:#2c323b; transform:rotate(38deg)}
+  .screw.tl{top:8px; left:8px}.screw.tr{top:8px; right:8px}.screw.bl{bottom:8px; left:8px}.screw.br{bottom:8px; right:8px}
+  .brand{display:flex; justify-content:space-between; align-items:baseline; padding:0 14px 10px; gap:8px; flex-wrap:wrap}
+  .brand .name{font-weight:800; letter-spacing:.04em; font-size:15px}
+  .brand .name span{color:var(--ch1)}
+  .brand .sub{font-size:11.5px; color:var(--panel-muted); font-family:ui-monospace,Consolas,monospace}
+  .bezel{background:#10141a; border-radius:14px; padding:10px; box-shadow:inset 0 2px 10px rgba(0,0,0,.8)}
+  .screen-wrap{position:relative}
+  canvas#scope{display:block; width:100%; aspect-ratio:10/8; border-radius:8px; touch-action:pan-y; background:#07110c}
+  .ledrow{display:flex; gap:14px; align-items:center; padding:10px 14px 2px; font-size:12.5px; color:var(--panel-muted); flex-wrap:wrap}
+  .led{display:inline-block; width:10px; height:10px; border-radius:50%; background:#454e5b; margin-right:5px; vertical-align:-1px}
+  .led.on-green{background:var(--green); box-shadow:0 0 8px var(--green)}
+  .led.on-amber{background:var(--amber); box-shadow:0 0 8px var(--amber)}
+  .led.on-red{background:var(--red); box-shadow:0 0 8px var(--red)}
+
+  .section{border-top:1px solid rgba(255,255,255,.09); padding:10px 2px 4px}
+  .section:first-of-type{border-top:none; padding-top:0}
+  .section h3{margin:0 0 8px; font-size:12px; letter-spacing:.14em; color:var(--panel-muted); font-family:ui-monospace,Consolas,monospace; display:flex; align-items:center; gap:8px}
+  .section h3 .spacer{flex:1}
+  .knobrow{display:flex; gap:6px; justify-content:space-between}
+  .knobcell{flex:1; min-width:0; text-align:center}
+  .knob{
+    --angle:0deg; --ring:#8b96a5;
+    width:58px; height:58px; margin:0 auto; border-radius:50%; position:relative;
+    background:radial-gradient(circle at 34% 30%,#5a6472,#333a44 55%,#20252d);
+    border:3px solid var(--ring);
+    box-shadow:0 4px 10px rgba(0,0,0,.55), inset 0 1px 2px rgba(255,255,255,.35);
+    cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; outline-offset:3px;
+  }
+  .knob.small{width:44px; height:44px; border-width:2px}
+  .knob:active{cursor:grabbing}
+  .knob .pointer{position:absolute; inset:0; transform:rotate(var(--angle))}
+  .knob .pointer::before{content:""; position:absolute; left:50%; top:3px; width:4px; height:16px; margin-left:-2px;
+    border-radius:2px; background:#f2f5f9; box-shadow:0 0 3px rgba(0,0,0,.6)}
+  .knob.small .pointer::before{height:12px; width:3px; margin-left:-1.5px}
+  .knob.ring-ch1{--ring:var(--ch1)} .knob.ring-ch2{--ring:var(--ch2)}
+  .knob.ring-trig{--ring:#b8c2cf} .knob.ring-h{--ring:#7dd3a8}
+  .klabel{font-size:11px; font-weight:700; margin-top:6px; line-height:1.3; color:var(--panel-ink)}
+  .klabel.ch1{color:var(--ch1)} .klabel.ch2{color:var(--ch2)}
+  .kval{font-family:ui-monospace,Consolas,monospace; font-size:12px; color:#cfe3f5; margin-top:1px; white-space:nowrap}
+  .stepbtns{display:flex; justify-content:center; gap:4px; margin-top:4px}
+  .stepbtns button{
+    width:36px; height:36px; min-height:36px; border-radius:9px; border:1px solid rgba(255,255,255,.18);
+    background:#39414d; color:var(--panel-ink); font-size:16px; line-height:1; padding:0;
+  }
+  .stepbtns button:active{background:#4a5464}
+  .btnrow{display:flex; gap:8px; flex-wrap:wrap}
+  .pbtn{
+    flex:1; min-width:76px; border-radius:10px; border:1px solid rgba(255,255,255,.2);
+    background:linear-gradient(180deg,#454f5d,#333b46); color:var(--panel-ink);
+    font-weight:700; font-size:13.5px; padding:9px 6px;
+    box-shadow:0 3px 8px rgba(0,0,0,.4);
+  }
+  .pbtn:active{transform:translateY(1px)}
+  .pbtn[aria-pressed="true"]{background:linear-gradient(180deg,#1d6fb8,#155a96); border-color:#7cc0f2}
+  .pbtn.stop-on{background:linear-gradient(180deg,#c73a40,#9e272d); border-color:#ff9a9e}
+  .pbtn small{display:block; font-size:10.5px; font-weight:500; color:var(--panel-muted); margin-top:1px}
+  .pbtn[aria-pressed="true"] small,.pbtn.stop-on small{color:#d7e9f7}
+  .mini-toggle{
+    border-radius:999px; border:1px solid rgba(255,255,255,.25); background:#39414d; color:var(--panel-ink);
+    font-size:12px; font-weight:700; padding:4px 12px; min-height:32px;
+  }
+  .mini-toggle[aria-pressed="true"]{background:#0e7490; border-color:var(--ch2)}
+  .bncrow{display:flex; gap:10px; justify-content:space-around; padding:8px 0 4px; text-align:center}
+  .bnc{width:52px; height:52px; margin:0 auto; border-radius:50%; position:relative;
+    background:radial-gradient(circle at 38% 34%,#e8edf2,#9aa5b1 45%,#5d6672 75%,#39414b);
+    box-shadow:0 3px 8px rgba(0,0,0,.55), inset 0 0 0 3px rgba(0,0,0,.25)}
+  .bnc::before{content:""; position:absolute; inset:13px; border-radius:50%; background:#14181e; box-shadow:inset 0 2px 5px #000}
+  .bnc::after{content:""; position:absolute; left:50%; top:50%; width:7px; height:7px; margin:-3.5px; border-radius:50%;
+    background:radial-gradient(circle at 40% 35%,#ffe9a8,#c9971f)}
+  .bnc.ring1{box-shadow:0 0 0 3px var(--ch1),0 3px 8px rgba(0,0,0,.55)}
+  .bnc.ring2{box-shadow:0 0 0 3px var(--ch2),0 3px 8px rgba(0,0,0,.55)}
+  .bnclabel{font-size:11px; font-weight:700; margin-top:5px; font-family:ui-monospace,Consolas,monospace}
+  .bncsub{font-size:10.5px; color:var(--panel-muted)}
+  .comp-tab{width:52px; height:52px; margin:0 auto; border-radius:10px; background:#39414d; position:relative;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
+  .comp-tab::before{content:""; position:absolute; left:50%; top:8px; bottom:8px; width:8px; margin-left:-4px;
+    border-radius:4px; background:linear-gradient(180deg,#d7dee7,#8b96a5)}
+
+  /* ---------- 함수발생기 / 측정 ---------- */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px}
+  .card h2{margin:0 0 10px; font-size:16px; display:flex; align-items:center; gap:8px}
+  .card h2 .tag{font-size:11px; font-family:ui-monospace,Consolas,monospace; color:var(--muted); font-weight:500}
+  .gen-card{background:linear-gradient(160deg,#2e2a22,#23201a); border-color:#4a4232; color:#f3ead8}
+  .gen-card h2 .tag{color:#b8a888}
+  .seg{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:12px}
+  .seg button{border-radius:10px; border:1px solid rgba(255,255,255,.2); background:#3a352a; color:#f3ead8;
+    font-weight:700; font-size:14px; padding:9px 2px}
+  .seg button[aria-pressed="true"]{background:var(--amber); border-color:var(--amber); color:#2a1f05}
+  .sliderrow{display:grid; grid-template-columns:86px 1fr 92px; gap:10px; align-items:center; margin:9px 0}
+  .sliderrow label{font-size:13.5px; font-weight:600}
+  .sliderrow .num{display:flex; align-items:center; gap:4px}
+  .sliderrow input[type="number"]{
+    width:100%; min-height:36px; border-radius:8px; border:1px solid rgba(255,255,255,.25);
+    background:#171410; color:#ffe9bd; font-family:ui-monospace,Consolas,monospace; font-size:13.5px; padding:4px 6px;
+  }
+  .sliderrow .unit{font-size:12px; color:#b8a888; white-space:nowrap}
+  input[type="range"]{width:100%; height:36px; accent-color:var(--amber); margin:0}
+  .sliderrow.dim{opacity:.38}
+  .gen-sub{border-top:1px solid rgba(255,255,255,.12); margin-top:12px; padding-top:10px}
+  .gen-sub h3{margin:0 0 4px; font-size:13.5px; color:var(--ch2)}
+  .gen-sub p{margin:0 0 6px; font-size:12.5px; color:#b8a888; line-height:1.5}
+
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+  .stat{background:var(--bg); border:1px solid var(--line); border-radius:11px; padding:8px 10px; min-width:0}
+  .stat .k{font-size:11.5px; color:var(--muted); font-weight:700}
+  .stat .v{font-family:ui-monospace,Consolas,monospace; font-size:16px; font-weight:700; margin-top:2px; white-space:nowrap}
+  .stat.ch1 .v{color:#a87e00} .stat.ch2 .v{color:#0e7d99}
+  @media (prefers-color-scheme: dark){ .stat.ch1 .v{color:var(--ch1)} .stat.ch2 .v{color:var(--ch2)} }
+  .measure-note{font-size:12.5px; color:var(--muted); line-height:1.55; margin:10px 0 0}
+  .cursor-box{border-top:1px solid var(--line); margin-top:12px; padding-top:10px}
+  .cursor-box h3{margin:0 0 6px; font-size:14px}
+  .cursor-box .sliderrow{grid-template-columns:64px 1fr 92px}
+  .cursor-box input[type="range"]{accent-color:#e5538a}
+  .cursor-box input[type="number"]{background:var(--bg); color:var(--ink); border-color:var(--line)}
+  .cursor-box .unit{color:var(--muted)}
+  .cursor-box.dim{opacity:.45}
+  .cursor-read{font-family:ui-monospace,Consolas,monospace; font-size:15px; font-weight:700; margin-top:6px}
+
+  details.help{margin-top:12px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:4px 16px}
+  details.help summary{cursor:pointer; font-weight:700; font-size:15px; padding:12px 0; min-height:36px}
+  details.help .body{font-size:14px; line-height:1.7; padding-bottom:14px}
+  details.help h4{margin:14px 0 4px; font-size:14px}
+  details.help ul{margin:4px 0; padding-left:18px}
+  details.help code{font-family:ui-monospace,Consolas,monospace; background:var(--bg); border:1px solid var(--line);
+    border-radius:5px; padding:0 5px; font-size:13px}
+  .foot{font-size:12px; color:var(--muted); text-align:center; margin-top:16px; line-height:1.6}
+
+  @media (max-width:860px){
+    .bench{grid-template-columns:minmax(0,1fr); grid-template-areas:"screen" "controls" "gen" "measure"}
+    .screen-card{position:sticky; top:8px; z-index:6}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .sliderrow{grid-template-columns:74px 1fr 84px; gap:8px}
+    .knob{width:54px; height:54px}
+    main{padding:10px 10px 24px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="toprow">
+    <div class="dept"><b>여주대학교 AI소프트웨어과</b> · 오실로스코프 실습</div>
+  </div>
+  <div class="scenarios" id="scenarios" role="group" aria-label="실습 시나리오">
+    <button class="scen" data-scen="free" aria-pressed="true">자유 실습</button>
+    <button class="scen" data-scen="probe" aria-pressed="false">① 프로브 보정</button>
+    <button class="scen" data-scen="ac220" aria-pressed="false">② AC 220V 파형</button>
+    <button class="scen" data-scen="rc" aria-pressed="false">③ RC 회로 위상차</button>
+    <button class="scen" data-scen="pwm" aria-pressed="false">④ PWM 듀티</button>
+    <button class="scen" data-scen="trigfail" aria-pressed="false">⑤ 트리거 실패 체험</button>
+  </div>
+
+  <section class="desc" aria-live="polite">
+    <h2 id="desc-title"></h2>
+    <p id="desc-body"></p>
+    <ul id="desc-points"></ul>
+    <div class="warn" id="desc-warn" hidden></div>
+  </section>
+
+  <div class="bench">
+    <!-- 화면 -->
+    <section class="chassis screen-card" aria-label="오실로스코프 화면">
+      <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+      <div class="brand">
+        <div class="name">YIT <span>DSO-2202</span> 오실로스코프</div>
+        <div class="sub">2CH · 10×8 div · 교육용 시뮬레이터</div>
+      </div>
+      <div class="bezel"><div class="screen-wrap">
+        <canvas id="scope" aria-label="파형 화면. 커서가 켜져 있으면 커서 선을 좌우로 끌 수 있습니다"></canvas>
+      </div></div>
+      <div class="ledrow">
+        <span><span class="led" id="led-trig"></span><span id="led-trig-text">트리거</span></span>
+        <span><span class="led on-green" id="led-run"></span><span id="led-run-text">RUN</span></span>
+        <span style="margin-left:auto">CH1 <span style="color:var(--ch1)">■</span> · CH2 <span style="color:var(--ch2)">■</span> · 트리거 소스 CH1</span>
+      </div>
+    </section>
+
+    <!-- 조작부 -->
+    <section class="chassis controls-card" aria-label="오실로스코프 조작부">
+      <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+
+      <div class="section">
+        <h3>수직 VERTICAL <span class="spacer"></span>
+          <button class="mini-toggle" id="btn-ch2" aria-pressed="false">CH2 표시 OFF</button></h3>
+        <div class="knobrow">
+          <div class="knobcell">
+            <div class="knob ring-ch1" data-knob="ch1volts" role="slider" tabindex="0" aria-label="CH1 VOLTS/DIV"><div class="pointer"></div></div>
+            <div class="klabel ch1">CH1 VOLTS/DIV</div><div class="kval" id="val-ch1volts"></div>
+            <div class="stepbtns"><button data-step="ch1volts:-1" aria-label="CH1 VOLTS/DIV 감소">−</button><button data-step="ch1volts:1" aria-label="CH1 VOLTS/DIV 증가">+</button></div>
+          </div>
+          <div class="knobcell">
+            <div class="knob small ring-ch1" data-knob="ch1pos" role="slider" tabindex="0" aria-label="CH1 수직 위치"><div class="pointer"></div></div>
+            <div class="klabel ch1">CH1 POSITION</div><div class="kval" id="val-ch1pos"></div>
+            <div class="stepbtns"><button data-step="ch1pos:-1" aria-label="CH1 위치 아래로">−</button><button data-step="ch1pos:1" aria-label="CH1 위치 위로">+</button></div>
+          </div>
+          <div class="knobcell">
+            <div class="knob ring-ch2" data-knob="ch2volts" role="slider" tabindex="0" aria-label="CH2 VOLTS/DIV"><div class="pointer"></div></div>
+            <div class="klabel ch2">CH2 VOLTS/DIV</div><div class="kval" id="val-ch2volts"></div>
+            <div class="stepbtns"><button data-step="ch2volts:-1" aria-label="CH2 VOLTS/DIV 감소">−</button><button data-step="ch2volts:1" aria-label="CH2 VOLTS/DIV 증가">+</button></div>
+          </div>
+          <div class="knobcell">
+            <div class="knob small ring-ch2" data-knob="ch2pos" role="slider" tabindex="0" aria-label="CH2 수직 위치"><div class="pointer"></div></div>
+            <div class="klabel ch2">CH2 POSITION</div><div class="kval" id="val-ch2pos"></div>
+            <div class="stepbtns"><button data-step="ch2pos:-1" aria-label="CH2 위치 아래로">−</button><button data-step="ch2pos:1" aria-label="CH2 위치 위로">+</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>수평 HORIZONTAL · 트리거 TRIGGER</h3>
+        <div class="knobrow">
+          <div class="knobcell">
+            <div class="knob ring-h" data-knob="secdiv" role="slider" tabindex="0" aria-label="SEC/DIV"><div class="pointer"></div></div>
+            <div class="klabel">SEC/DIV</div><div class="kval" id="val-secdiv"></div>
+            <div class="stepbtns"><button data-step="secdiv:-1" aria-label="SEC/DIV 감소">−</button><button data-step="secdiv:1" aria-label="SEC/DIV 증가">+</button></div>
+          </div>
+          <div class="knobcell">
+            <div class="knob small ring-h" data-knob="hpos" role="slider" tabindex="0" aria-label="수평 위치"><div class="pointer"></div></div>
+            <div class="klabel">H POSITION</div><div class="kval" id="val-hpos"></div>
+            <div class="stepbtns"><button data-step="hpos:-1" aria-label="수평 위치 왼쪽">−</button><button data-step="hpos:1" aria-label="수평 위치 오른쪽">+</button></div>
+          </div>
+          <div class="knobcell">
+            <div class="knob ring-trig" data-knob="triglevel" role="slider" tabindex="0" aria-label="트리거 레벨"><div class="pointer"></div></div>
+            <div class="klabel">TRIG LEVEL</div><div class="kval" id="val-triglevel"></div>
+            <div class="stepbtns"><button data-step="triglevel:-1" aria-label="트리거 레벨 낮추기">−</button><button data-step="triglevel:1" aria-label="트리거 레벨 높이기">+</button></div>
+          </div>
+          <div class="knobcell">
+            <button class="pbtn" id="btn-edge" style="width:100%; margin-top:6px">상승 엣지 ↑<small>눌러서 전환</small></button>
+            <button class="pbtn" id="btn-trig50" style="width:100%; margin-top:8px">레벨 50%<small>신호 중앙으로</small></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>기능</h3>
+        <div class="btnrow">
+          <button class="pbtn" id="btn-autoset">AUTOSET<small>자동 설정</small></button>
+          <button class="pbtn" id="btn-runstop" aria-pressed="false">RUN/STOP<small id="runstop-sub">측정 중</small></button>
+          <button class="pbtn" id="btn-cursor" aria-pressed="false">CURSOR<small>시간 커서 A/B</small></button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="bncrow">
+          <div><div class="bnc ring1"></div><div class="bnclabel" style="color:var(--ch1)">CH1 IN</div><div class="bncsub">노란 프로브</div></div>
+          <div><div class="bnc ring2"></div><div class="bnclabel" style="color:var(--ch2)">CH2 IN</div><div class="bncsub">시안 프로브</div></div>
+          <div><div class="bnc"></div><div class="bnclabel">EXT TRIG</div><div class="bncsub">외부 트리거</div></div>
+          <div><div class="comp-tab"></div><div class="bnclabel">PROBE COMP</div><div class="bncsub">1kHz 구형파</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 함수발생기 -->
+    <section class="card gen-card" aria-label="함수발생기">
+      <h2>함수발생기 <span class="tag">FUNCTION GENERATOR · CH1 입력 신호</span></h2>
+      <div class="seg" id="wave-seg" role="group" aria-label="파형 종류">
+        <button data-wave="sine" aria-pressed="true">사인파</button>
+        <button data-wave="square" aria-pressed="false">구형파</button>
+        <button data-wave="triangle" aria-pressed="false">삼각파</button>
+        <button data-wave="pwm" aria-pressed="false">PWM</button>
+      </div>
+      <div class="sliderrow">
+        <label for="gen-freq">주파수</label>
+        <input type="range" id="gen-freq" min="0" max="600" step="1" aria-label="주파수 슬라이더">
+        <div class="num"><input type="number" id="gen-freq-num" min="1" max="1000000" step="any" aria-label="주파수 값"><span class="unit">Hz</span></div>
+      </div>
+      <div class="sliderrow">
+        <label for="gen-vpp">진폭 Vpp</label>
+        <input type="range" id="gen-vpp" min="0" max="1000" step="1" aria-label="진폭 슬라이더">
+        <div class="num"><input type="number" id="gen-vpp-num" min="0.02" max="700" step="any" aria-label="진폭 값"><span class="unit">Vpp</span></div>
+      </div>
+      <div class="sliderrow" id="row-duty">
+        <label for="gen-duty">듀티</label>
+        <input type="range" id="gen-duty" min="1" max="99" step="1" aria-label="듀티 슬라이더">
+        <div class="num"><input type="number" id="gen-duty-num" min="1" max="99" step="1" aria-label="듀티 값"><span class="unit">%</span></div>
+      </div>
+      <div class="sliderrow">
+        <label for="gen-offset">DC 오프셋</label>
+        <input type="range" id="gen-offset" min="-10" max="10" step="0.1" aria-label="DC 오프셋 슬라이더">
+        <div class="num"><input type="number" id="gen-offset-num" min="-400" max="400" step="any" aria-label="DC 오프셋 값"><span class="unit">V</span></div>
+      </div>
+      <div class="gen-sub">
+        <h3>CH2 신호 — 위상차 · 진폭비</h3>
+        <p>CH2는 같은 신호를 위상 이동·진폭 축소한 파형입니다. RC 회로 출력처럼 입력(CH1)보다 늦고 작아진 신호를 흉내 낼 때 씁니다. 표시를 켜려면 조작부의 CH2 표시 버튼을 누르세요.</p>
+        <div class="sliderrow">
+          <label for="ch2-phase">위상차</label>
+          <input type="range" id="ch2-phase" min="-180" max="180" step="1" aria-label="CH2 위상차 슬라이더">
+          <div class="num"><input type="number" id="ch2-phase-num" min="-180" max="180" step="1" aria-label="CH2 위상차 값"><span class="unit">°</span></div>
+        </div>
+        <div class="sliderrow">
+          <label for="ch2-ratio">진폭비</label>
+          <input type="range" id="ch2-ratio" min="0" max="1.5" step="0.01" aria-label="CH2 진폭비 슬라이더">
+          <div class="num"><input type="number" id="ch2-ratio-num" min="0" max="1.5" step="0.01" aria-label="CH2 진폭비 값"><span class="unit">배</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 측정 -->
+    <section class="card measure-card" aria-label="자동 측정">
+      <h2>자동 측정 <span class="tag">MEASURE · CH1</span></h2>
+      <div class="stats">
+        <div class="stat ch1"><div class="k">Vpp (피크-피크)</div><div class="v" id="m-vpp">–</div></div>
+        <div class="stat ch1"><div class="k">Vrms (실효값)</div><div class="v" id="m-vrms">–</div></div>
+        <div class="stat ch1"><div class="k">Vmax / Vmin</div><div class="v" id="m-vmaxmin" style="font-size:13.5px">–</div></div>
+        <div class="stat ch1"><div class="k">Vavg (평균값)</div><div class="v" id="m-vavg">–</div></div>
+        <div class="stat"><div class="k">주파수</div><div class="v" id="m-freq">–</div></div>
+        <div class="stat"><div class="k">주기 T</div><div class="v" id="m-period">–</div></div>
+        <div class="stat"><div class="k">듀티</div><div class="v" id="m-duty">–</div></div>
+        <div class="stat ch2"><div class="k">CH2 Vpp · 위상차</div><div class="v" id="m-ch2" style="font-size:13.5px">꺼짐</div></div>
+      </div>
+      <p class="measure-note" id="measure-note"></p>
+      <div class="cursor-box dim" id="cursor-box">
+        <h3>커서 측정 (A · B)</h3>
+        <div class="sliderrow">
+          <label for="cur-a">커서 A</label>
+          <input type="range" id="cur-a" min="-5" max="5" step="0.05" aria-label="커서 A 위치">
+          <div class="num"><input type="number" id="cur-a-num" min="-5" max="5" step="0.05" aria-label="커서 A 값"><span class="unit">div</span></div>
+        </div>
+        <div class="sliderrow">
+          <label for="cur-b">커서 B</label>
+          <input type="range" id="cur-b" min="-5" max="5" step="0.05" aria-label="커서 B 위치">
+          <div class="num"><input type="number" id="cur-b-num" min="-5" max="5" step="0.05" aria-label="커서 B 값"><span class="unit">div</span></div>
+        </div>
+        <div class="cursor-read" id="cursor-read">커서를 켜면 Δt와 1/Δt가 표시됩니다</div>
+        <p class="measure-note">화면에서 커서 선을 직접 좌우로 끌 수도 있습니다. 한 주기의 양 끝에 맞추면 1/Δt가 주파수와 같아집니다.</p>
+      </div>
+    </section>
+  </div>
+
+  <details class="help">
+    <summary>사용법 도움말 — 노브 조작, 격자 읽는 법, 트리거 원리, 안전 주의</summary>
+    <div class="body">
+      <h4>노브 조작</h4>
+      <ul>
+        <li>노브를 <b>위아래로 끌면</b> 값이 바뀝니다. 노브 아래 <b>− / + 버튼</b>, 마우스 휠, 키보드 방향키(노브를 선택한 뒤)도 됩니다.</li>
+        <li><b>VOLTS/DIV</b>와 <b>SEC/DIV</b>는 실제 장비처럼 1-2-5 단계(…1, 2, 5, 10, 20, 50…)로만 움직입니다.</li>
+        <li>화면 왼쪽의 <b>1▶ / 2▶</b> 표시는 각 채널의 0V(접지) 위치, 오른쪽 <b>T▶</b>는 트리거 레벨 위치입니다.</li>
+      </ul>
+      <h4>격자(div) 읽는 법</h4>
+      <ul>
+        <li>세로 한 칸 = VOLTS/DIV. 예: 파형 높이가 4칸이고 1V/div이면 <code>Vpp = 4 × 1V = 4V</code></li>
+        <li>가로 한 칸 = SEC/DIV. 예: 한 주기가 5칸이고 200µs/div이면 <code>T = 5 × 200µs = 1ms</code>, <code>f = 1/T = 1kHz</code></li>
+        <li>가운데 십자선의 작은 눈금은 0.2칸 간격입니다.</li>
+      </ul>
+      <h4>트리거가 하는 일</h4>
+      <ul>
+        <li>오실로스코프는 신호가 <b>트리거 레벨을 정해진 방향(상승/하강 엣지)으로 지나는 순간</b>을 화면 중앙에 맞춰 매번 같은 위치에서 그리기 시작합니다. 그래서 파형이 멈춰 보입니다.</li>
+        <li>레벨이 신호의 최대값보다 높거나 최소값보다 낮으면 그 순간이 영원히 오지 않아 파형이 <b>흘러갑니다</b>. 시나리오 ⑤에서 체험하고, 레벨 노브를 신호 범위 안으로 돌려 보세요.</li>
+        <li><b>레벨 50%</b> 버튼은 레벨을 신호 중앙으로 되돌립니다. <b>AUTOSET</b>은 VOLTS/DIV·SEC/DIV·위치·레벨을 한 번에 맞춥니다.</li>
+        <li><b>RUN/STOP</b>으로 화면을 얼리면, 멈춘 상태에서 노브를 돌려 파형을 확대해 볼 수 있습니다.</li>
+      </ul>
+      <h4>함수발생기와 CH2</h4>
+      <ul>
+        <li>구형파는 ±Vpp/2를 오가는 양극성, PWM은 0V와 Vpp 사이를 오가는 단극성 파형입니다. PWM은 듀티를 바꾸면 평균값(Vavg)이 함께 변합니다.</li>
+        <li>CH2 위상차·진폭비는 RC 회로처럼 출력이 입력보다 늦고 작아지는 상황을 흉내 냅니다. 차단주파수에서 위상차 −45°, 진폭비 0.71(−3dB)이 됩니다.</li>
+      </ul>
+      <h4>안전 주의 (실제 장비)</h4>
+      <ul>
+        <li>이 페이지는 교육용 시뮬레이터입니다. 실제 오실로스코프 프로브의 접지 클립은 장비 접지와 연결되어 있어, <b>콘센트(AC 220V)에 직접 물리면 단락·감전 위험</b>이 있습니다.</li>
+        <li>상용 전원을 실제로 측정할 때는 절연 트랜스포머나 차동 프로브를 사용하고, 지도 교수의 지시를 따르세요.</li>
+      </ul>
+    </div>
+  </details>
+
+  <p class="foot">여주대학교 AI소프트웨어과 실습용 시뮬레이터입니다. 표시값은 입력 신호로부터 계산한 값이며, 실제 장비 측정값이 아닙니다.</p>
+</main>
+
+<script>
+"use strict";
+/* ================= 상태 ================= */
+var VOLTS_STEPS=[0.005,0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20,50,100];
+var SEC_STEPS=[];
+(function(){for(var e=-6;e<=0;e++){[1,2,5].forEach(function(m){SEC_STEPS.push(m*Math.pow(10,e));});}})();
+
+var S={
+  gen:{type:"sine", freq:1000, vpp:4, duty:50, offset:0},
+  ch1:{voltsIdx:7, pos:0},              /* 1V/div */
+  ch2:{on:false, voltsIdx:7, pos:0, phase:-45, ratio:0.71},
+  secIdx:7,                              /* 200µs/div */
+  hPos:0,
+  trig:{level:0, edge:"rising"},
+  running:true,
+  cursor:{on:false, a:-2.5, b:2.5},
+  phase0:0, frozenPhase0:0, triggered:false
+};
+
+/* ================= 신호 모델 ================= */
+function waveValue(type, phase, vpp, duty, offset){
+  var p=((phase%1)+1)%1, d=duty/100;
+  if(type==="sine") return offset + (vpp/2)*Math.sin(2*Math.PI*p);
+  if(type==="triangle") return offset + (vpp/2)*(2/Math.PI)*Math.asin(Math.sin(2*Math.PI*p));
+  if(type==="square") return offset + (p<d ? vpp/2 : -vpp/2);
+  /* pwm: 0 ~ Vpp 단극성 */
+  return offset + (p<d ? vpp : 0);
+}
+function ch1Value(phase){ var g=S.gen; return waveValue(g.type,phase,g.vpp,g.duty,g.offset); }
+function ch2Value(phase){
+  var g=S.gen;
+  return g.offset + S.ch2.ratio*(waveValue(g.type,phase+S.ch2.phase/360,g.vpp,g.duty,g.offset)-g.offset);
+}
+function signalRange(){
+  var g=S.gen;
+  if(g.type==="pwm") return {min:g.offset, max:g.offset+g.vpp};
+  return {min:g.offset-g.vpp/2, max:g.offset+g.vpp/2};
+}
+/* 트리거 교차 위상 찾기 (없으면 null) */
+function findTriggerPhase(){
+  var level=S.trig.level, rising=(S.trig.edge==="rising"), N=720, step=1/N;
+  var prev=ch1Value(0)-level;
+  for(var i=1;i<=N;i++){
+    var ph=i*step, cur=ch1Value(ph)-level;
+    var crossed = rising ? (prev<0 && cur>=0) : (prev>0 && cur<=0);
+    if(crossed){
+      var lo=ph-step, hi=ph;
+      for(var k=0;k<40;k++){
+        var mid=(lo+hi)/2, v=ch1Value(mid)-level;
+        if(rising ? v<0 : v>0) lo=mid; else hi=mid;
+      }
+      return ((lo+hi)/2)%1;
+    }
+    prev=cur;
+  }
+  return null;
+}
+
+/* ================= 표시 형식 ================= */
+function trimNum(v,dec){ var s=v.toFixed(dec); return s.replace(/\.?0+$/,""); }
+function fmtV(v){
+  var a=Math.abs(v);
+  if(a>=100) return trimNum(v,0)+"V";
+  if(a>=10) return trimNum(v,1)+"V";
+  if(a>=1) return trimNum(v,2)+"V";
+  if(a>=0.001) return trimNum(v*1000,0)+"mV";
+  return trimNum(v,3)+"V";
+}
+function fmtFreq(f){
+  if(f>=1e6) return trimNum(f/1e6,3)+"MHz";
+  if(f>=1e3) return trimNum(f/1e3,3)+"kHz";
+  return trimNum(f,2)+"Hz";
+}
+function fmtTime(t){
+  var a=Math.abs(t);
+  if(a>=1) return trimNum(t,3)+"s";
+  if(a>=0.001) return trimNum(t*1000,3)+"ms";
+  if(a>=0.000001) return trimNum(t*1e6,2)+"µs";
+  return trimNum(t*1e9,1)+"ns";
+}
+function clamp(v,lo,hi){ return Math.min(hi,Math.max(lo,v)); }
+function $(id){ return document.getElementById(id); }
+
+/* ================= 측정 계산 ================= */
+function measurements(){
+  var g=S.gen, r=signalRange(), d=g.duty/100, vrms, vavg;
+  if(g.type==="sine"){ vrms=Math.sqrt(g.offset*g.offset+(g.vpp/2)*(g.vpp/2)/2); vavg=g.offset; }
+  else if(g.type==="triangle"){ vrms=Math.sqrt(g.offset*g.offset+g.vpp*g.vpp/12); vavg=g.offset; }
+  else if(g.type==="square"){
+    var hi=g.offset+g.vpp/2, lo=g.offset-g.vpp/2;
+    vrms=Math.sqrt(d*hi*hi+(1-d)*lo*lo); vavg=d*hi+(1-d)*lo;
+  }else{
+    var hi2=g.offset+g.vpp, lo2=g.offset;
+    vrms=Math.sqrt(d*hi2*hi2+(1-d)*lo2*lo2); vavg=d*hi2+(1-d)*lo2;
+  }
+  return {vpp:g.vpp, vrms:vrms, vavg:vavg, vmax:r.max, vmin:r.min,
+          freq:g.freq, period:1/g.freq,
+          duty:(g.type==="square"||g.type==="pwm")?g.duty:null};
+}
+
+/* ================= UI 동기화 ================= */
+var KNOBS={
+  ch1volts:{angle:function(){return -135+270*S.ch1.voltsIdx/(VOLTS_STEPS.length-1);},
+            step:function(d){S.ch1.voltsIdx=clamp(S.ch1.voltsIdx+d,0,VOLTS_STEPS.length-1);}, stepped:true},
+  ch2volts:{angle:function(){return -135+270*S.ch2.voltsIdx/(VOLTS_STEPS.length-1);},
+            step:function(d){S.ch2.voltsIdx=clamp(S.ch2.voltsIdx+d,0,VOLTS_STEPS.length-1);}, stepped:true},
+  secdiv:{angle:function(){return -135+270*S.secIdx/(SEC_STEPS.length-1);},
+          step:function(d){S.secIdx=clamp(S.secIdx+d,0,SEC_STEPS.length-1);}, stepped:true},
+  ch1pos:{angle:function(){return clamp(S.ch1.pos/5,-1,1)*135;},
+          drag:function(dy){S.ch1.pos=clamp(S.ch1.pos-dy*0.02,-6,6);},
+          step:function(d){S.ch1.pos=clamp(S.ch1.pos+d*0.2,-6,6);}},
+  ch2pos:{angle:function(){return clamp(S.ch2.pos/5,-1,1)*135;},
+          drag:function(dy){S.ch2.pos=clamp(S.ch2.pos-dy*0.02,-6,6);},
+          step:function(d){S.ch2.pos=clamp(S.ch2.pos+d*0.2,-6,6);}},
+  hpos:{angle:function(){return clamp(S.hPos/5,-1,1)*135;},
+        drag:function(dy){S.hPos=clamp(S.hPos-dy*0.02,-6,6);},
+        step:function(d){S.hPos=clamp(S.hPos+d*0.2,-6,6);}},
+  triglevel:{angle:function(){
+               var divPos=S.ch1.pos+S.trig.level/VOLTS_STEPS[S.ch1.voltsIdx];
+               return clamp(divPos/4,-1,1)*135;},
+             drag:function(dy){S.trig.level-=dy*0.02*VOLTS_STEPS[S.ch1.voltsIdx];},
+             step:function(d){S.trig.level+=d*0.2*VOLTS_STEPS[S.ch1.voltsIdx];}}
+};
+
+function setNum(id,val){
+  var el=$(id);
+  if(document.activeElement!==el) el.value=(Math.round(val*1000)/1000);
+}
+function updateUI(){
+  /* 노브 각도·값 */
+  document.querySelectorAll("[data-knob]").forEach(function(el){
+    el.style.setProperty("--angle", KNOBS[el.dataset.knob].angle()+"deg");
+  });
+  $("val-ch1volts").textContent=fmtV(VOLTS_STEPS[S.ch1.voltsIdx])+"/div";
+  $("val-ch2volts").textContent=fmtV(VOLTS_STEPS[S.ch2.voltsIdx])+"/div";
+  $("val-secdiv").textContent=fmtTime(SEC_STEPS[S.secIdx])+"/div";
+  $("val-ch1pos").textContent=trimNum(S.ch1.pos,1)+" div";
+  $("val-ch2pos").textContent=trimNum(S.ch2.pos,1)+" div";
+  $("val-hpos").textContent=trimNum(S.hPos,1)+" div";
+  $("val-triglevel").textContent=fmtV(S.trig.level);
+
+  /* 버튼 상태 */
+  $("btn-ch2").setAttribute("aria-pressed", S.ch2.on);
+  $("btn-ch2").textContent="CH2 표시 "+(S.ch2.on?"ON":"OFF");
+  $("btn-edge").firstChild.textContent=(S.trig.edge==="rising"?"상승 엣지 ↑":"하강 엣지 ↓");
+  var rs=$("btn-runstop");
+  rs.setAttribute("aria-pressed", !S.running);
+  rs.classList.toggle("stop-on", !S.running);
+  $("runstop-sub").textContent=S.running?"측정 중":"멈춤 — 눌러서 재개";
+  $("btn-cursor").setAttribute("aria-pressed", S.cursor.on);
+  $("cursor-box").classList.toggle("dim", !S.cursor.on);
+  document.querySelectorAll("#wave-seg button").forEach(function(b){
+    b.setAttribute("aria-pressed", b.dataset.wave===S.gen.type);
+  });
+  $("row-duty").classList.toggle("dim", !(S.gen.type==="square"||S.gen.type==="pwm"));
+
+  /* 함수발생기 슬라이더·숫자 */
+  if(document.activeElement!==$("gen-freq")) $("gen-freq").value=Math.round(100*Math.log10(S.gen.freq));
+  setNum("gen-freq-num", S.gen.freq);
+  if(document.activeElement!==$("gen-vpp"))
+    $("gen-vpp").value=Math.round(1000*Math.log(S.gen.vpp/0.02)/Math.log(700/0.02));
+  setNum("gen-vpp-num", S.gen.vpp);
+  if(document.activeElement!==$("gen-duty")) $("gen-duty").value=S.gen.duty;
+  setNum("gen-duty-num", S.gen.duty);
+  if(document.activeElement!==$("gen-offset")) $("gen-offset").value=clamp(S.gen.offset,-10,10);
+  setNum("gen-offset-num", S.gen.offset);
+  if(document.activeElement!==$("ch2-phase")) $("ch2-phase").value=S.ch2.phase;
+  setNum("ch2-phase-num", S.ch2.phase);
+  if(document.activeElement!==$("ch2-ratio")) $("ch2-ratio").value=S.ch2.ratio;
+  setNum("ch2-ratio-num", S.ch2.ratio);
+  if(document.activeElement!==$("cur-a")) $("cur-a").value=S.cursor.a;
+  setNum("cur-a-num", S.cursor.a);
+  if(document.activeElement!==$("cur-b")) $("cur-b").value=S.cursor.b;
+  setNum("cur-b-num", S.cursor.b);
+
+  /* 측정값 */
+  var m=measurements();
+  $("m-vpp").textContent=fmtV(m.vpp);
+  $("m-vrms").textContent=fmtV(m.vrms);
+  $("m-vmaxmin").textContent=fmtV(m.vmax)+" / "+fmtV(m.vmin);
+  $("m-vavg").textContent=fmtV(m.vavg);
+  $("m-freq").textContent=fmtFreq(m.freq);
+  $("m-period").textContent=fmtTime(m.period);
+  $("m-duty").textContent=(m.duty===null?"—":m.duty+"%");
+  $("m-ch2").textContent=S.ch2.on
+    ? fmtV(S.gen.vpp*S.ch2.ratio)+" · "+trimNum(S.ch2.phase,0)+"°"
+    : "꺼짐";
+  var note="";
+  if(S.gen.type==="pwm") note="PWM 평균값 Vavg = 듀티 × Vpp = "+S.gen.duty+"% × "+fmtV(S.gen.vpp)+" ≈ "+fmtV(m.vavg)+". 듀티를 바꾸면 모터 속도·LED 밝기처럼 평균 전압이 조절됩니다.";
+  else if(S.gen.type==="sine") note="사인파 Vrms = Vpp ÷ (2√2) ≈ "+fmtV(m.vpp)+" ÷ 2.83 ≈ "+fmtV(m.vrms)+" (오프셋 0일 때). AC 220V는 실효값 표기라 피크는 약 311V입니다.";
+  else if(S.ch2.on) note="CH2는 CH1보다 "+Math.abs(S.ch2.phase)+"° "+(S.ch2.phase<0?"늦고(지연)":"빠르고")+", 시간차는 "+fmtTime(Math.abs(S.ch2.phase)/360*m.period)+"입니다. 커서 A/B를 두 파형의 같은 지점에 맞춰 직접 재 보세요.";
+  else note="격자로 직접 읽어 보세요: 세로 칸수 × VOLTS/DIV = Vpp, 가로 한 주기 칸수 × SEC/DIV = 주기 T, f = 1/T.";
+  $("measure-note").textContent=note;
+
+  /* 커서 읽기 */
+  if(S.cursor.on){
+    var dt=(S.cursor.b-S.cursor.a)*SEC_STEPS[S.secIdx];
+    $("cursor-read").textContent="Δt = "+fmtTime(dt)+(dt!==0?"   ·   1/Δt = "+fmtFreq(1/Math.abs(dt)):"");
+  }else{
+    $("cursor-read").textContent="커서를 켜면 Δt와 1/Δt가 표시됩니다";
+  }
+}
+
+/* ================= 화면 그리기 ================= */
+var canvas=$("scope"), ctx=canvas.getContext("2d");
+var viewW=640, viewH=512;
+function resize(){
+  var r=canvas.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  viewW=r.width; viewH=r.height;
+  canvas.width=Math.round(r.width*dpr); canvas.height=Math.round(r.height*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+if(window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
+window.addEventListener("resize",resize);
+
+var lastT=performance.now(), ledState="";
+function draw(now){
+  var dt=Math.min(0.05,(now-lastT)/1000); lastT=now;
+  var trigPhase=findTriggerPhase();
+  S.triggered=(trigPhase!==null);
+  if(!S.running){
+    S.phase0=S.frozenPhase0;
+  }else if(S.triggered){
+    S.phase0=trigPhase - S.hPos*SEC_STEPS[S.secIdx]*S.gen.freq;
+  }else{
+    S.phase0=(S.phase0 + dt*0.85)%1;   /* 트리거 실패: 파형 흐름 */
+  }
+
+  var W=viewW,H=viewH,divW=W/10,divH=H/8,cx=W/2,cy=H/2;
+  var grad=ctx.createRadialGradient(cx,cy,Math.min(W,H)*0.2,cx,cy,Math.max(W,H)*0.75);
+  grad.addColorStop(0,"#0b1a12"); grad.addColorStop(1,"#050d08");
+  ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+
+  /* 격자 */
+  ctx.lineWidth=1;
+  for(var i=0;i<=10;i++){
+    ctx.strokeStyle=(i===5)?"rgba(140,220,175,.45)":"rgba(120,200,160,.18)";
+    ctx.beginPath(); ctx.moveTo(i*divW,0); ctx.lineTo(i*divW,H); ctx.stroke();
+  }
+  for(var j=0;j<=8;j++){
+    ctx.strokeStyle=(j===4)?"rgba(140,220,175,.45)":"rgba(120,200,160,.18)";
+    ctx.beginPath(); ctx.moveTo(0,j*divH); ctx.lineTo(W,j*divH); ctx.stroke();
+  }
+  ctx.strokeStyle="rgba(140,220,175,.5)";
+  for(var t=-25;t<=25;t++){ /* 0.2div 눈금 */
+    if(t%5===0) continue;
+    ctx.beginPath(); ctx.moveTo(cx+t*divW/5,cy-4); ctx.lineTo(cx+t*divW/5,cy+4); ctx.stroke();
+  }
+  for(var t2=-20;t2<=20;t2++){
+    if(t2%5===0) continue;
+    ctx.beginPath(); ctx.moveTo(cx-4,cy+t2*divH/5); ctx.lineTo(cx+4,cy+t2*divH/5); ctx.stroke();
+  }
+
+  /* 커서 */
+  if(S.cursor.on){
+    ctx.save();
+    ctx.strokeStyle="rgba(245,120,175,.85)"; ctx.setLineDash([6,5]); ctx.lineWidth=1.5;
+    [["A",S.cursor.a],["B",S.cursor.b]].forEach(function(c){
+      var x=cx+c[1]*divW;
+      ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke();
+      ctx.setLineDash([]); ctx.fillStyle="#f578af";
+      ctx.font="bold 12px ui-monospace,Consolas,monospace"; ctx.textAlign="center";
+      ctx.fillText(c[0],x,16); ctx.setLineDash([6,5]);
+    });
+    ctx.restore();
+  }
+
+  /* 파형 */
+  function trace(valueFn, voltsDiv, pos, color){
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0,0,W,H); ctx.clip();
+    ctx.strokeStyle=color; ctx.lineWidth=2.4; ctx.lineJoin="round";
+    ctx.shadowColor=color; ctx.shadowBlur=7;
+    ctx.beginPath();
+    var secDiv=SEC_STEPS[S.secIdx];
+    for(var x=0;x<=W;x+=2){
+      var divX=(x-cx)/divW;
+      var phase=S.phase0 + divX*secDiv*S.gen.freq;
+      var v=valueFn(phase);
+      var y=cy-(pos+v/voltsDiv)*divH;
+      if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+  if(S.ch2.on) trace(ch2Value, VOLTS_STEPS[S.ch2.voltsIdx], S.ch2.pos, "#22d3ee");
+  trace(ch1Value, VOLTS_STEPS[S.ch1.voltsIdx], S.ch1.pos, "#ffd60a");
+
+  /* 접지·트리거 마커 */
+  function marker(y,color,label,side){
+    var yy=clamp(y,12,H-30);
+    ctx.fillStyle=color; ctx.font="bold 11px ui-monospace,Consolas,monospace";
+    ctx.beginPath();
+    if(side==="left"){
+      ctx.moveTo(2,yy-6); ctx.lineTo(14,yy); ctx.lineTo(2,yy+6); ctx.closePath(); ctx.fill();
+      ctx.textAlign="left"; ctx.fillText(label,16,yy+4);
+    }else{
+      ctx.moveTo(W-2,yy-6); ctx.lineTo(W-14,yy); ctx.lineTo(W-2,yy+6); ctx.closePath(); ctx.fill();
+      ctx.textAlign="right"; ctx.fillText(label,W-16,yy+4);
+    }
+    if(y<8||y>H-24){ ctx.textAlign=side==="left"?"left":"right";
+      ctx.fillText(y<8?"▲":"▼", side==="left"?2:W-2, y<8?12:H-24); }
+  }
+  marker(cy-S.ch1.pos*divH,"#ffd60a","1","left");
+  if(S.ch2.on) marker(cy-S.ch2.pos*divH,"#22d3ee","2","left");
+  marker(cy-(S.ch1.pos+S.trig.level/VOLTS_STEPS[S.ch1.voltsIdx])*divH,"#e8f2ec","T","right");
+
+  /* 트리거 시점 표시 (위쪽) */
+  var tx=cx+S.hPos*divW;
+  ctx.fillStyle=S.triggered?"#30c46a":"#f5a623";
+  ctx.beginPath(); ctx.moveTo(tx-6,2); ctx.lineTo(tx+6,2); ctx.lineTo(tx,11); ctx.closePath(); ctx.fill();
+
+  /* 상태 텍스트 */
+  ctx.font="bold 12.5px ui-monospace,Consolas,monospace"; ctx.textAlign="left";
+  if(!S.running){ ctx.fillStyle="#ff7a7e"; ctx.fillText("■ STOP",10,20); }
+  else if(S.triggered){
+    ctx.fillStyle="#5ee08d";
+    ctx.fillText("Trig'd "+(S.trig.edge==="rising"?"↑":"↓")+" "+fmtV(S.trig.level),10,20);
+  }else{
+    ctx.fillStyle="#f5a623";
+    ctx.fillText("Auto — 트리거 없음 (레벨 확인)",10,20);
+  }
+  ctx.textAlign="right"; ctx.fillStyle="rgba(200,230,210,.75)";
+  ctx.fillText(fmtFreq(S.gen.freq),W-10,20);
+
+  /* 하단 읽기 막대 */
+  ctx.fillStyle="rgba(0,0,0,.55)"; ctx.fillRect(0,H-26,W,26);
+  ctx.font="bold "+(W<430?11:12.5)+"px ui-monospace,Consolas,monospace"; ctx.textAlign="left";
+  var x=10;
+  ctx.fillStyle="#ffd60a";
+  var s1="CH1 "+fmtV(VOLTS_STEPS[S.ch1.voltsIdx])+"/div"; ctx.fillText(s1,x,H-9); x+=ctx.measureText(s1).width+16;
+  if(S.ch2.on){
+    ctx.fillStyle="#22d3ee";
+    var s2="CH2 "+fmtV(VOLTS_STEPS[S.ch2.voltsIdx])+"/div"; ctx.fillText(s2,x,H-9); x+=ctx.measureText(s2).width+16;
+  }
+  ctx.fillStyle="#e8f2ec";
+  ctx.fillText("M "+fmtTime(SEC_STEPS[S.secIdx])+"/div",x,H-9);
+
+  /* LED */
+  var state=!S.running?"stop":(S.triggered?"trig":"auto");
+  if(state!==ledState){
+    ledState=state;
+    var led=$("led-trig");
+    led.className="led "+(state==="trig"?"on-green":state==="auto"?"on-amber":"on-red");
+    $("led-trig-text").textContent=state==="trig"?"트리거 걸림":state==="auto"?"트리거 없음 — 파형 흐름":"멈춤";
+    $("led-run").className="led "+(S.running?"on-green":"on-red");
+    $("led-run-text").textContent=S.running?"RUN":"STOP";
+  }
+  requestAnimationFrame(draw);
+}
+
+/* ================= 노브 조작 ================= */
+document.querySelectorAll("[data-knob]").forEach(function(el){
+  var name=el.dataset.knob, def=KNOBS[name], startY=0, acc=0, dragging=false;
+  el.addEventListener("pointerdown",function(e){
+    dragging=true; startY=e.clientY; acc=0;
+    el.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  el.addEventListener("pointermove",function(e){
+    if(!dragging) return;
+    var dy=e.clientY-startY; startY=e.clientY;
+    if(def.stepped){
+      acc-=dy;
+      while(acc>=16){ def.step(1); acc-=16; }
+      while(acc<=-16){ def.step(-1); acc+=16; }
+    }else{
+      def.drag(dy);
+    }
+    updateUI();
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){
+    el.addEventListener(ev,function(){ dragging=false; });
+  });
+  el.addEventListener("wheel",function(e){
+    e.preventDefault();
+    var d=e.deltaY<0?1:-1;
+    if(def.stepped) def.step(d); else def.step(d);
+    updateUI();
+  },{passive:false});
+  el.addEventListener("keydown",function(e){
+    if(e.key==="ArrowUp"||e.key==="ArrowRight"){ def.step(1); updateUI(); e.preventDefault(); }
+    if(e.key==="ArrowDown"||e.key==="ArrowLeft"){ def.step(-1); updateUI(); e.preventDefault(); }
+  });
+});
+document.querySelectorAll("[data-step]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var parts=btn.dataset.step.split(":");
+    KNOBS[parts[0]].step(parseInt(parts[1],10));
+    updateUI();
+  });
+});
+
+/* 커서 선 직접 끌기 */
+(function(){
+  var dragging=null;
+  function divXOf(e){
+    var r=canvas.getBoundingClientRect();
+    return ((e.clientX-r.left)-r.width/2)/(r.width/10);
+  }
+  canvas.addEventListener("pointerdown",function(e){
+    if(!S.cursor.on) return;
+    var dx=divXOf(e);
+    if(Math.abs(dx-S.cursor.a)<0.45) dragging="a";
+    else if(Math.abs(dx-S.cursor.b)<0.45) dragging="b";
+    if(dragging){ canvas.setPointerCapture(e.pointerId); }
+  });
+  canvas.addEventListener("pointermove",function(e){
+    if(!dragging) return;
+    S.cursor[dragging]=clamp(Math.round(divXOf(e)*20)/20,-5,5);
+    updateUI();
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){
+    canvas.addEventListener(ev,function(){ dragging=null; });
+  });
+})();
+
+/* ================= 버튼 ================= */
+$("btn-ch2").addEventListener("click",function(){ S.ch2.on=!S.ch2.on; updateUI(); });
+$("btn-edge").addEventListener("click",function(){
+  S.trig.edge=(S.trig.edge==="rising")?"falling":"rising"; updateUI();
+});
+$("btn-trig50").addEventListener("click",function(){
+  var r=signalRange(); S.trig.level=(r.max+r.min)/2; updateUI();
+});
+$("btn-cursor").addEventListener("click",function(){ S.cursor.on=!S.cursor.on; updateUI(); });
+$("btn-runstop").addEventListener("click",function(){
+  if(S.running){ S.frozenPhase0=S.phase0; S.running=false; }
+  else S.running=true;
+  updateUI();
+});
+function nearestStep(steps,target){
+  var best=0,bd=Infinity;
+  steps.forEach(function(v,i){ var d=Math.abs(Math.log(v/target)); if(d<bd){bd=d;best=i;} });
+  return best;
+}
+$("btn-autoset").addEventListener("click",function(){
+  var g=S.gen, r=signalRange(), mid=(r.max+r.min)/2;
+  S.ch1.voltsIdx=nearestStep(VOLTS_STEPS, Math.max(g.vpp,0.01)/5);
+  S.ch1.pos=clamp(-mid/VOLTS_STEPS[S.ch1.voltsIdx],-4,4);
+  if(S.ch2.on){
+    S.ch2.voltsIdx=nearestStep(VOLTS_STEPS, Math.max(g.vpp*S.ch2.ratio,0.01)/5);
+    S.ch2.pos=S.ch1.pos;
+  }
+  S.secIdx=nearestStep(SEC_STEPS,(1/g.freq)/5);
+  S.hPos=0; S.trig.level=mid; S.running=true;
+  updateUI();
+});
+
+/* ================= 함수발생기 입력 ================= */
+$("wave-seg").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-wave]"); if(!b) return;
+  S.gen.type=b.dataset.wave; updateUI();
+});
+function bindPair(sliderId,numId,apply){
+  $(sliderId).addEventListener("input",function(){ apply(parseFloat(this.value),"slider"); updateUI(); });
+  $(numId).addEventListener("change",function(){ apply(parseFloat(this.value),"num"); updateUI(); });
+}
+bindPair("gen-freq","gen-freq-num",function(v,src){
+  if(isNaN(v)) return;
+  S.gen.freq=clamp(src==="slider"?Math.pow(10,v/100):v,1,1e6);
+});
+bindPair("gen-vpp","gen-vpp-num",function(v,src){
+  if(isNaN(v)) return;
+  S.gen.vpp=clamp(src==="slider"?0.02*Math.pow(700/0.02,v/1000):v,0.02,700);
+});
+bindPair("gen-duty","gen-duty-num",function(v){ if(!isNaN(v)) S.gen.duty=clamp(Math.round(v),1,99); });
+bindPair("gen-offset","gen-offset-num",function(v){ if(!isNaN(v)) S.gen.offset=clamp(v,-400,400); });
+bindPair("ch2-phase","ch2-phase-num",function(v){ if(!isNaN(v)) S.ch2.phase=clamp(Math.round(v),-180,180); });
+bindPair("ch2-ratio","ch2-ratio-num",function(v){ if(!isNaN(v)) S.ch2.ratio=clamp(v,0,1.5); });
+bindPair("cur-a","cur-a-num",function(v){ if(!isNaN(v)) S.cursor.a=clamp(v,-5,5); });
+bindPair("cur-b","cur-b-num",function(v){ if(!isNaN(v)) S.cursor.b=clamp(v,-5,5); });
+
+/* ================= 시나리오 ================= */
+var SCENARIOS={
+  free:{
+    title:"자유 실습 — 함수발생기와 오실로스코프를 직접 조작해 보세요",
+    body:"아래 함수발생기에서 파형·주파수·진폭을 바꾸고, 조작부의 노브로 VOLTS/DIV와 SEC/DIV를 맞춰 파형을 화면에 보기 좋게 띄워 보세요. 막히면 AUTOSET을 누르면 됩니다.",
+    points:["노브는 위아래로 끌거나 −/+ 버튼으로 조절합니다.","트리거 레벨(T▶)을 신호 범위 밖으로 밀면 파형이 흘러갑니다.","CURSOR를 켜고 A/B를 한 주기 양 끝에 맞춰 주기를 재 보세요."]
+  },
+  probe:{
+    title:"① 프로브 보정 — 1kHz 구형파 (PROBE COMP)",
+    body:"실제 장비 앞면의 PROBE COMP 단자에서는 1kHz 구형파(0~5V)가 나옵니다. 프로브를 여기에 물리고, 파형 모서리가 직각이 되도록 프로브의 보정 나사를 돌리는 것이 측정 전 첫 절차입니다. 이 화면이 보정된 상태의 기준 파형입니다.",
+    points:["세로 5칸 × 1V/div = 5Vpp, 가로 한 주기 5칸 × 200µs/div = 1ms → 1kHz임을 격자로 확인하세요.","SEC/DIV를 줄여(노브를 아래로) 상승 모서리를 확대해 보세요.","실제 프로브 보정이 어긋나면 모서리가 둥글거나 뾰족하게(오버슈트) 보입니다."]
+  },
+  ac220:{
+    title:"② AC 220V 60Hz 파형 — 실효값과 피크값",
+    body:"콘센트 전압은 실효값(RMS) 220V로 표기하지만, 실제 파형의 피크는 220×√2 ≈ 311V, 피크-피크로는 약 622V입니다. 100V/div로 맞춰야 화면 안에 들어옵니다.",
+    points:["Vpp 약 622V, Vrms 220V — 자동 측정값과 격자(세로 약 6.2칸 × 100V)를 비교하세요.","주기 16.7ms, 한 주기가 가로 약 8.3칸(2ms/div)입니다.","VOLTS/DIV를 20V/div로 줄이면 파형이 화면 밖으로 넘치는 것도 확인해 보세요."],
+    warn:"⚠ 안전: 실제 오실로스코프 프로브 접지 클립은 장비 접지와 연결되어 있어 콘센트에 직접 물리면 단락·감전 위험이 있습니다. 상용 전원 측정은 절연 트랜스포머나 차동 프로브로만, 지도 교수 지시 아래 하세요. 이 화면은 시뮬레이션입니다."
+  },
+  rc:{
+    title:"③ RC 회로 위상차 — CH2가 −45° 늦고 0.71배로 작아짐",
+    body:"RC 저역통과 회로에 사인파를 넣으면 출력(CH2, 시안)은 입력(CH1, 노랑)보다 늦어지고 작아집니다. 차단주파수(fc)에서는 위상차 −45°, 진폭비 0.71(−3dB)이 됩니다.",
+    points:["두 파형의 피크 사이 가로 간격을 세어 보세요: 45°는 한 주기(5칸)의 1/8인 0.625칸입니다.","CURSOR를 켜고 A를 CH1 피크, B를 CH2 피크에 맞추면 시간차 Δt를 잴 수 있습니다.","함수발생기의 위상차·진폭비 슬라이더를 움직여 주파수가 fc보다 높거나 낮을 때를 흉내 내 보세요."]
+  },
+  pwm:{
+    title:"④ PWM 듀티 변화 — 평균 전압으로 세기를 조절",
+    body:"PWM은 0V와 5V를 빠르게 오가며 켜진 시간 비율(듀티)로 평균 전압을 조절합니다. 지금 듀티 20%라 평균값은 약 1V입니다. 모터 속도 제어와 LED 밝기 조절에 쓰입니다.",
+    points:["듀티 슬라이더를 20% → 80%로 올려 보세요. Vavg가 1V → 4V로 변합니다.","Vpp는 듀티와 무관하게 5V로 일정한 점도 확인하세요.","주파수를 높이면(예: 10kHz) SEC/DIV를 줄여야 한 주기가 보입니다. AUTOSET도 써 보세요."]
+  },
+  trigfail:{
+    title:"⑤ 트리거 실패 체험 — 레벨이 신호 밖에 있으면 파형이 흐릅니다",
+    body:"지금 트리거 레벨(3.5V)이 신호 최대값(2V)보다 높아, 신호가 레벨을 지나는 순간이 없습니다. 그래서 매번 다른 위치에서 그리기 시작해 파형이 흘러갑니다. 실제 장비에서 파형이 안 멈출 때 가장 먼저 확인할 것이 트리거 레벨입니다.",
+    points:["TRIG LEVEL 노브를 아래로 끌어 레벨을 −2V~+2V 범위 안으로 넣어 보세요. 파형이 딱 멈춥니다.","레벨 50% 버튼을 누르면 신호 중앙(0V)으로 한 번에 돌아옵니다.","상승/하강 엣지를 바꾸면 멈추는 위치가 반대 기울기 지점으로 바뀝니다."]
+  }
+};
+function applyScenario(key){
+  var base={type:"sine",freq:1000,vpp:4,duty:50,offset:0};
+  S.gen=Object.assign({},base);
+  S.ch1={voltsIdx:7,pos:0}; S.ch2.on=false; S.ch2.voltsIdx=7; S.ch2.pos=0;
+  S.ch2.phase=-45; S.ch2.ratio=0.71;
+  S.secIdx=7; S.hPos=0; S.trig={level:0,edge:"rising"}; S.running=true;
+
+  if(key==="probe"){
+    S.gen={type:"square",freq:1000,vpp:5,duty:50,offset:2.5};
+    S.ch1.pos=-2.5; S.trig.level=2.5;
+  }else if(key==="ac220"){
+    S.gen={type:"sine",freq:60,vpp:622,duty:50,offset:0};
+    S.ch1.voltsIdx=13; /* 100V/div */
+    S.secIdx=10;       /* 2ms/div */
+    S.trig.level=0;
+  }else if(key==="rc"){
+    S.gen={type:"sine",freq:1000,vpp:4,duty:50,offset:0};
+    S.ch2.on=true; S.ch2.phase=-45; S.ch2.ratio=0.71;
+  }else if(key==="pwm"){
+    S.gen={type:"pwm",freq:1000,vpp:5,duty:20,offset:0};
+    S.ch1.pos=-2.5; S.trig.level=2.5;
+  }else if(key==="trigfail"){
+    S.gen={type:"sine",freq:1000,vpp:4,duty:50,offset:0};
+    S.trig.level=3.5;
+  }
+  var sc=SCENARIOS[key];
+  $("desc-title").textContent=sc.title;
+  $("desc-body").textContent=sc.body;
+  $("desc-points").innerHTML="";
+  sc.points.forEach(function(p){
+    var li=document.createElement("li"); li.textContent=p; $("desc-points").appendChild(li);
+  });
+  var warn=$("desc-warn");
+  if(sc.warn){ warn.textContent=sc.warn; warn.hidden=false; } else warn.hidden=true;
+  document.querySelectorAll("#scenarios .scen").forEach(function(b){
+    b.setAttribute("aria-pressed", b.dataset.scen===key);
+  });
+  updateUI();
+}
+$("scenarios").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-scen]"); if(!b) return;
+  applyScenario(b.dataset.scen);
+});
+
+/* ================= 시작 ================= */
+resize();
+applyScenario("free");
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
