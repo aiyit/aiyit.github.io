@@ -1,0 +1,273 @@
+import { frame, txt, arrow } from './special-diagrams.js';
+
+export const additionalDiagrams = {
+  'm5-l2': lesson => frame(lesson, `
+    ${txt(150,34,'축적',12,'#d9afe7')}${txt(370,34,'공핍',12,'#c9dce3')}${txt(590,34,'반전',12,'#71e0cc')}
+    ${[53,275,497].map(x=>`<rect x="${x}" y="48" width="190" height="163" fill="#10283b" stroke="#31536b"/>`).join('')}
+    ${[53,275,497].map((x,i)=>`${txt(x+95,70,'게이트 전압',8,'#9bb7c5')}
+      <path d="M${x+16} 172H${x+174}" stroke="#7294a7"/><path d="M${x+16} 108C${x+76} 108 ${x+102} ${i===0?83:i===2?136:105} ${x+174} ${i===0?83:i===2?136:105}" fill="none" stroke="#85cbe8" stroke-width="2.5"/>
+      <path d="M${x+16} 157C${x+76} 157 ${x+102} ${i===0?132:i===2?185:154} ${x+174} ${i===0?132:i===2?185:154}" fill="none" stroke="#71e0cc" stroke-width="2.5"/>
+      ${txt(x+95,199,i===0?'정공이 모임':i===1?'전하가 줄어듦':'전자 채널 생성',8,i===2?'#71e0cc':'#d9afe7')}`).join('')}
+    ${txt(370,239,'게이트 전압이 표면 밴드를 휩니다',9,'#8eaab9')}`),
+
+  'm5-l3': lesson => frame(lesson, `
+    ${txt(370,34,'게이트 전압에 따른 표면 전하',12,'#71e0cc')}
+    <path d="M85 65V203H655" fill="none" stroke="#7894a5" stroke-width="1.5"/>
+    ${txt(98,75,'전하',9,'#9bb7c5','start')}${txt(652,221,'게이트 전압 Vg →',9,'#9bb7c5','end')}
+    <path d="M100 102C175 105 226 115 290 142S370 173 416 173H635" fill="none" stroke="#d28be7" stroke-width="2.5"/>
+    <path d="M100 178H384C414 178 430 174 449 162S493 127 540 101S601 80 635 75" fill="none" stroke="#19b5a5" stroke-width="3"/>
+    <path d="M420 63V204" stroke="#f1c56b" stroke-dasharray="4 4"/><circle cx="420" cy="177" r="5" fill="#f1c56b"/>
+    ${txt(420,56,'문턱 Vt',9,'#f1c56b')}${txt(210,193,'축적·공핍',9,'#d9afe7')}${txt(536,94,'반전 전하 증가',9,'#71e0cc')}
+    ${txt(370,241,'문턱 이후 전자 채널이 자랍니다',9,'#8eaab9')}`),
+
+  'm5-l5': lesson => frame(lesson, `
+    ${txt(190,34,'출력: Vd에 따른 Id',11,'#71e0cc')}${txt(552,34,'전달: Vg에 따른 Id',11,'#d9afe7')}
+    <path d="M60 60V198H351M399 60V198H682" fill="none" stroke="#536f82"/>
+    <path d="M77 184C108 151 145 125 333 125M77 184C109 130 150 92 333 92M77 184C112 106 154 64 333 64" fill="none" stroke="#19b5a5" stroke-width="2.5"/>
+    ${txt(120,212,'드레인 전압 Vd →',8,'#9bb7c5')}${txt(72,74,'Id',8,'#9bb7c5','start')}
+    ${txt(226,72,'Vg 높을수록 전류 큼',8,'#71e0cc')}
+    <path d="M421 188C480 188 508 184 532 167S570 117 590 86S627 65 661 64" fill="none" stroke="#d28be7" stroke-width="3"/>
+    <path d="M538 60V198" stroke="#f1c56b" stroke-dasharray="4 4"/>${txt(538,55,'Vt',8,'#f1c56b')}
+    ${txt(540,212,'게이트 전압 Vg →',8,'#9bb7c5')}${txt(410,74,'Id',8,'#9bb7c5','start')}
+    ${txt(370,240,'출력 곡선과 켜짐 문턱을 비교',9,'#8eaab9')}`),
+
+  'm6-l1': lesson => frame(lesson, `
+    ${txt(180,34,'바디 역바이어스가 공핍층을 넓힘',10,'#71e0cc')}${txt(548,34,'문턱전압 상승',11,'#d9afe7')}
+    <rect x="48" y="55" width="270" height="148" fill="#10283b" stroke="#31536b"/>
+    <rect x="126" y="68" width="112" height="20" fill="#d28be7"/>${txt(182,82,'게이트',9,'#f3e7f5')}
+    <rect x="75" y="112" width="75" height="27" fill="#35728a"/>${txt(112,130,'소스 n⁺',8,'#eef7f7')}
+    <rect x="219" y="112" width="75" height="27" fill="#35728a"/>${txt(256,130,'드레인 n⁺',8,'#eef7f7')}
+    <rect x="75" y="139" width="219" height="48" fill="#1b4963"/>${txt(183,174,'p형 바디',9,'#d5e6ec')}
+    <path d="M151 141Q183 107 219 141M151 146Q183 119 219 146" fill="none" stroke="#f1c56b" stroke-dasharray="4 3"/>
+    ${txt(182,198,'VSB 증가 → 공핍층 확대',8,'#f1c56b')}
+    <path d="M397 58V202H680" fill="none" stroke="#536f82"/>
+    <path d="M424 184C485 175 546 142 654 76" fill="none" stroke="#d28be7" stroke-width="3"/>
+    ${txt(408,70,'Vt',8,'#d9afe7','start')}${txt(659,220,'바디 전압 VSB →',8,'#9bb7c5','end')}`),
+
+  'm6-l2': lesson => frame(lesson, `
+    ${txt(184,34,'CMOS 인버터 회로',12,'#71e0cc')}${txt(552,34,'입력과 반대인 출력',12,'#d9afe7')}
+    <path d="M178 60V82M178 168V197M178 126H120M222 126H278M178 197V211" stroke="#7894a5" fill="none" stroke-width="1.5"/>
+    <path d="M153 84H203V122H153ZM153 130H203V166H153Z" fill="#153a52" stroke="#19b5a5"/>
+    ${txt(178,108,'PMOS',8,'#dcecf0')}${txt(178,153,'NMOS',8,'#dcecf0')}${txt(178,56,'VDD',8,'#71e0cc')}${txt(116,121,'IN',8,'#f1c56b')}${txt(285,130,'OUT',8,'#71e0cc')}${txt(178,225,'GND',8,'#9bb7c5')}
+    <path d="M399 60V204H686M399 128H686" stroke="#536f82" fill="none"/>
+    <path d="M421 66C477 67 498 70 519 82S542 123 556 147S589 190 660 195" fill="none" stroke="#d28be7" stroke-width="3"/>
+    ${txt(413,75,'Vout',8,'#d9afe7','start')}${txt(678,221,'Vin →',8,'#9bb7c5','end')}${txt(556,119,'전환',8,'#f1c56b')}
+    ${txt(370,242,'입력이 높으면 NMOS가 출력을 낮춥니다',9,'#8eaab9')}`),
+
+  'm6-l3': lesson => frame(lesson, `
+    ${txt(370,34,'문턱 아래에도 작은 전류가 흐릅니다',12,'#71e0cc')}
+    <path d="M100 61V205H658" stroke="#7894a5" fill="none" stroke-width="1.5"/>
+    ${txt(109,72,'로그 전류',9,'#9bb7c5','start')}${txt(650,221,'게이트 전압 Vg →',9,'#9bb7c5','end')}
+    <path d="M123 186L485 65C507 59 521 59 647 59" fill="none" stroke="#19b5a5" stroke-width="3"/>
+    <path d="M492 58V204" stroke="#f1c56b" stroke-dasharray="4 4"/>
+    ${txt(492,52,'Vt',9,'#f1c56b')}${txt(282,114,'약한 반전 · 작은 전류',9,'#71e0cc')}${txt(579,81,'강한 반전',9,'#d9afe7')}
+    <path d="M123 164H647M123 123H647M123 82H647" stroke="#244257" stroke-dasharray="2 5"/>
+    ${txt(370,242,'로그 축에서는 약한 전류도 보입니다',9,'#8eaab9')}`),
+
+  'm6-l4': lesson => frame(lesson, `
+    ${txt(370,34,'드레인 전계가 소스 장벽을 낮춤 (DIBL)',11,'#71e0cc')}
+    <path d="M90 197H654M90 62V197" stroke="#7894a5" fill="none"/>
+    ${txt(96,75,'에너지',8,'#9bb7c5','start')}${txt(650,215,'소스 → 채널 → 드레인',8,'#9bb7c5','end')}
+    <path d="M110 166H213C249 166 253 91 308 91S365 166 432 166H637" fill="none" stroke="#85cbe8" stroke-width="3"/>
+    <path d="M110 166H213C249 166 253 121 308 121S365 166 432 166H637" fill="none" stroke="#f1c56b" stroke-width="3"/>
+    <rect x="115" y="115" width="83" height="42" fill="#24516a"/>${txt(156,141,'소스',8,'#e0eef2')}
+    <rect x="455" y="115" width="171" height="42" fill="#24516a"/>${txt(540,141,'드레인',8,'#e0eef2')}
+    ${txt(308,81,'작은 Vd · 장벽 높음',8,'#85cbe8')}${txt(308,113,'큰 Vd · 장벽 낮음',8,'#f1c56b')}
+    ${txt(370,242,'드레인이 게이트의 제어를 약하게 합니다',9,'#8eaab9')}`),
+
+  'm6-l5': lesson => frame(lesson, `
+    ${txt(180,34,'부하 커패시터를 충전·방전',11,'#71e0cc')}${txt(552,34,'스위칭이 잦으면 전력·지연 증가',10,'#d9afe7')}
+    <path d="M155 59V81M155 170V197M155 126H246M246 126V174M246 174V198" fill="none" stroke="#7894a5" stroke-width="1.5"/>
+    <rect x="132" y="82" width="46" height="36" fill="#153a52" stroke="#19b5a5"/>${txt(155,105,'PMOS',8,'#dcecf0')}
+    <rect x="132" y="132" width="46" height="36" fill="#153a52" stroke="#19b5a5"/>${txt(155,155,'NMOS',8,'#dcecf0')}
+    <path d="M239 161H253M239 168H253" stroke="#f1c56b" stroke-width="2"/>${txt(265,169,'C부하',8,'#f1c56b','start')}${txt(155,55,'VDD',8,'#71e0cc')}${txt(246,118,'출력',8,'#71e0cc')}
+    <path d="M389 61V200H679M389 130H679" stroke="#536f82" fill="none"/>
+    <path d="M410 82H466V168H521V82H578V168H650" fill="none" stroke="#d28be7" stroke-width="2.5"/>
+    <path d="M410 177H466V76H521V177H578V76H650" fill="none" stroke="#19b5a5" stroke-width="2.5"/>
+    ${txt(405,72,'Vin',8,'#19b5a5','start')}${txt(405,192,'Vout',8,'#d9afe7','start')}${txt(660,220,'시간 →',8,'#9bb7c5','end')}
+    ${txt(370,241,'충전과 방전이 반복될수록 에너지를 씁니다',9,'#8eaab9')}`),
+
+  'm7-l2': lesson => frame(lesson, `
+    ${txt(370,34,'베이스-이미터 전압이 커지면 컬렉터 전류 급증',11,'#71e0cc')}
+    <path d="M112 60V203H654" stroke="#7894a5" fill="none"/>
+    ${txt(118,72,'컬렉터 전류 IC',9,'#9bb7c5','start')}${txt(650,221,'베이스-이미터 전압 VBE →',9,'#9bb7c5','end')}
+    <path d="M136 192C263 192 348 187 405 169S478 113 501 70S567 55 642 55" fill="none" stroke="#19b5a5" stroke-width="3"/>
+    <circle cx="454" cy="143" r="5" fill="#f1c56b"/>${txt(458,137,'작은 ΔVBE → 큰 ΔIC',9,'#f1c56b','start')}
+    <path d="M111 194H652M111 150H652M111 106H652" stroke="#244257" stroke-dasharray="2 5"/>
+    ${txt(370,242,'BJT의 전류 변화는 접합 주입에서 시작합니다',9,'#8eaab9')}`),
+
+  'm7-l3': lesson => frame(lesson, `
+    ${txt(182,34,'공통 이미터 회로',11,'#71e0cc')}${txt(552,34,'부하선과 동작점 Q',11,'#d9afe7')}
+    <path d="M163 58V77M163 119V144M163 144V190M163 144H234M234 144V94M234 144V191" stroke="#7894a5" fill="none" stroke-width="1.5"/>
+    <rect x="143" y="78" width="40" height="38" fill="#153a52" stroke="#19b5a5"/>${txt(163,102,'Q1',8,'#dcecf0')}
+    <path d="M130 97H143M183 97H202" stroke="#f1c56b"/><path d="M234 80V94M227 80H241M229 75H239" stroke="#7894a5"/>
+    ${txt(128,90,'입력',8,'#f1c56b','end')}${txt(234,69,'RC',8,'#dcecf0')}${txt(244,148,'출력',8,'#71e0cc','start')}${txt(163,204,'이미터 공통',8,'#9bb7c5')}
+    <path d="M397 58V199H682" stroke="#7894a5" fill="none"/>
+    <path d="M414 179C456 175 484 163 502 145M414 151C461 147 488 135 512 113M414 124C466 120 494 107 522 83" fill="none" stroke="#85cbe8" stroke-width="2"/>
+    <path d="M424 70L644 184" stroke="#f1c56b" stroke-width="2"/><circle cx="533" cy="126" r="5" fill="#f1c56b"/>
+    ${txt(538,121,'Q',9,'#f1c56b')}${txt(675,216,'VCE →',8,'#9bb7c5','end')}${txt(404,68,'IC',8,'#9bb7c5','start')}
+    ${txt(370,242,'Q점이 안전한 증폭 범위를 정합니다',9,'#8eaab9')}`),
+
+  'm7-l4': lesson => frame(lesson, `
+    ${txt(370,34,'분압 바이어스와 이미터 음귀환',12,'#71e0cc')}
+    <path d="M210 57V76M210 108V142M210 142V190M210 190V211M210 142H350M350 88V112M350 163V190M350 88V57M350 190V211M350 142H492" fill="none" stroke="#7894a5" stroke-width="1.5"/>
+    <path d="M195 76L210 68L225 76L195 84L225 92L195 100L210 108" fill="none" stroke="#d28be7" stroke-width="1.4"/>
+    <path d="M210 142H250M250 142L263 130L276 154L289 130L302 154L315 130L328 142" fill="none" stroke="#19b5a5" stroke-width="1.5"/>
+    <path d="M336 112L350 104L364 112L336 120L364 128L336 136L350 144" fill="none" stroke="#f1c56b" stroke-width="1.4"/>
+    <path d="M350 163L364 171L336 179L364 187L350 195" fill="none" stroke="#19b5a5" stroke-width="1.4"/>
+    ${txt(182,71,'R1',8,'#d9afe7','end')}${txt(182,184,'R2',8,'#d9afe7','end')}${txt(300,124,'RC',8,'#71e0cc')}${txt(349,100,'Q1',8,'#dcecf0')}${txt(350,216,'RE',8,'#71e0cc')}
+    <path d="M483 173C449 208 392 216 347 202" fill="none" stroke="#f1c56b" stroke-width="1.8" marker-end="url(#sd-gold)"/>
+    ${txt(516,178,'전류↑ → RE 전압↑',8,'#f1c56b')}${txt(516,194,'→ VBE↓ → 안정',8,'#f1c56b')}
+    ${txt(370,242,'온도에 따른 전류 변화를 되돌립니다',9,'#8eaab9')}`),
+
+  'm8-l4': lesson => frame(lesson, `
+    ${txt(185,34,'AlGaN 장벽층',12,'#d9afe7')}${txt(552,34,'GaN 채널',12,'#71e0cc')}
+    <rect x="80" y="57" width="268" height="151" fill="#392c50" stroke="#865d91"/><rect x="348" y="57" width="310" height="151" fill="#153b54" stroke="#3a748a"/>
+    ${txt(210,75,'AlGaN',10,'#eadcf0')}${txt(516,75,'GaN',10,'#dff3f5')}
+    <path d="M95 121H312C332 121 336 157 362 157H641" fill="none" stroke="#85cbe8" stroke-width="3"/>
+    <path d="M95 184H641" stroke="#71e0cc" stroke-width="2"/>
+    ${[376,396,416,436,456,476,496].map(x=>`<circle cx="${x}" cy="150" r="4" fill="#f1c56b"/>`).join('')}
+    ${txt(416,139,'2차원 전자 가스',9,'#f1c56b')}${arrow(338,104,338,145,'#d9afe7',1.8)}${txt(316,98,'밴드 오프셋',8,'#d9afe7')}
+    ${txt(370,239,'계면에 얇은 전자 통로가 생깁니다',9,'#8eaab9')}`),
+
+  'm9-l1': lesson => frame(lesson, `
+    ${txt(370,34,'PIN 다이오드: 넓은 i층이 전압을 나눠 견딤',11,'#71e0cc')}
+    <rect x="76" y="81" width="128" height="94" fill="#315e78"/><rect x="204" y="81" width="332" height="94" fill="#76537d"/><rect x="536" y="81" width="128" height="94" fill="#1d536c"/>
+    ${txt(140,122,'p⁺',15,'#e8f0f3')}${txt(370,119,'i층 · 저도핑 드리프트 영역',10,'#f2e8f3')}${txt(600,122,'n⁺',15,'#e8f0f3')}
+    ${txt(140,146,'양극',8,'#a9c5d0')}${txt(600,146,'음극',8,'#a9c5d0')}
+    <path d="M210 64V190M245 64V190M280 64V190M315 64V190M350 64V190M385 64V190M420 64V190M455 64V190M490 64V190M525 64V190" stroke="#f1c56b" stroke-width="1" stroke-dasharray="3 4"/>
+    ${arrow(508,211,232,211,'#f1c56b',2)}${txt(370,230,'넓은 공핍층 · 높은 역전압 지지',9,'#f1c56b')}
+    ${txt(370,250,'p⁺ — i — n⁺',9,'#8eaab9')}`),
+
+  'm9-l4': lesson => frame(lesson, `
+    ${txt(370,34,'와이드밴드갭 재료 비교 (개념도)',12,'#71e0cc')}
+    ${[150,370,590].map((x,i)=>`<rect x="${x-84}" y="56" width="168" height="155" fill="#10283b" stroke="#31536b"/>${txt(x,80,['실리콘','SiC','GaN'][i],12,i===0?'#c8d6dd':'#71e0cc')}
+      ${txt(x,105,'밴드갭',8,'#9bb7c5')}
+      <rect x="${x-47}" y="116" width="${i===0?52:90}" height="12" fill="#85cbe8"/><rect x="${x-47}" y="144" width="${i===0?52:90}" height="12" fill="#d28be7"/>
+      ${txt(x,179,i===0?'기준':i===1?'넓음 · 고전압':'넓음 · 고주파',8,'#dcecf0')}`).join('')}
+    ${txt(370,239,'수치는 재료·소자에 따라 달라집니다',9,'#8eaab9')}`),
+
+  'm9-l5': lesson => frame(lesson, `
+    ${txt(184,34,'열은 접합에서 바깥으로 흐름',11,'#f1c56b')}${txt(553,34,'허용 동작 영역 SOA',11,'#71e0cc')}
+    ${[[54,'접합','#8a4e48'],[132,'케이스','#526c7e'],[210,'방열판','#3b7480'],[288,'공기','#315642']].map(([x,label,fill])=>`<rect x="${x}" y="92" width="61" height="61" fill="${fill}" stroke="#95aeb8"/>${txt(x+30,128,label,8,'#f1f5f6')}`).join('')}
+    ${arrow(116,122,130,122,'#f1c56b')}${arrow(194,122,208,122,'#f1c56b')}${arrow(272,122,286,122,'#f1c56b')}
+    ${txt(180,181,'손실 전력 → 발열',9,'#f1c56b')}
+    <path d="M400 60V203H685" stroke="#7894a5" fill="none"/>
+    <path d="M419 189L451 177L482 159L511 132L542 100L585 73L663 65" fill="none" stroke="#d28be7" stroke-width="3"/>
+    <path d="M419 70V189H662" fill="#19b5a5" opacity=".12"/><path d="M419 70V189H662" fill="none" stroke="#19b5a5" stroke-dasharray="4 4"/>
+    ${txt(470,95,'안전 영역',9,'#71e0cc')}${txt(679,220,'전압 →',8,'#9bb7c5','end')}${txt(407,72,'전류',8,'#9bb7c5','start')}
+    ${txt(370,241,'열 한계와 전압·전류 한계를 함께 봅니다',9,'#8eaab9')}`),
+
+  'm10-l1': lesson => frame(lesson, `
+    ${txt(370,34,'빛을 받으면 전자와 정공 한 쌍이 생김',12,'#71e0cc')}
+    <path d="M95 91H650M95 178H650" stroke="#668ba0" stroke-width="3"/>
+    ${txt(110,81,'전도대',10,'#85cbe8','start')}${txt(110,199,'가전자대',10,'#71e0cc','start')}
+    <circle cx="188" cy="166" r="6" fill="#d9afe7"/><text x="188" y="170" fill="#0b2032" font-size="9" text-anchor="middle">h⁺</text>
+    <circle cx="188" cy="104" r="7" fill="#85cbe8"/><text x="188" y="108" fill="#0b2032" font-size="9" text-anchor="middle">e⁻</text>
+    ${arrow(188,157,188,115,'#f1c56b',2)}${arrow(390,205,390,158,'#f1c56b',2)}${txt(390,220,'광자 hν',9,'#f1c56b')}
+    <path d="M205 128V154" stroke="#19b5a5" stroke-dasharray="3 3"/>
+    ${txt(473,115,'전자',9,'#85cbe8')}${txt(473,162,'정공',9,'#d9afe7')}
+    ${txt(370,242,'광자 에너지가 충분할 때 흡수됩니다',9,'#8eaab9')}`),
+
+  'm10-l2': lesson => frame(lesson, `
+    ${txt(183,34,'빛이 전하를 갈라 외부로 보냄',10,'#71e0cc')}${txt(552,34,'태양전지 전류-전압 곡선',10,'#d9afe7')}
+    <rect x="49" y="57" width="286" height="143" fill="#10283b" stroke="#31536b"/><rect x="64" y="98" width="112" height="70" fill="#315e78"/><rect x="176" y="98" width="68" height="70" fill="#76537d"/><rect x="244" y="98" width="76" height="70" fill="#1d536c"/>
+    ${txt(119,135,'p형',9,'#eef5f5')}${txt(210,135,'접합',9,'#f2e8f3')}${txt(282,135,'n형',9,'#eef5f5')}
+    ${arrow(208,85,208,101,'#f1c56b')}${txt(208,81,'빛',8,'#f1c56b')}
+    ${arrow(195,143,122,143,'#d9afe7')}${arrow(222,155,285,155,'#85cbe8')}
+    <path d="M122 168V188H287V168" fill="none" stroke="#19b5a5"/><rect x="184" y="179" width="42" height="18" fill="#153a52" stroke="#f1c56b"/>${txt(205,192,'부하',7,'#f1c56b')}
+    <path d="M397 61V199H683" stroke="#7894a5" fill="none"/>
+    <path d="M414 78C491 78 546 78 565 84S583 118 588 166S597 188 655 190" fill="none" stroke="#19b5a5" stroke-width="2.5"/>
+    <circle cx="575" cy="110" r="5" fill="#f1c56b"/>${txt(579,105,'최대 전력점',8,'#f1c56b','start')}
+    ${txt(677,218,'전압 →',8,'#9bb7c5','end')}${txt(404,70,'전류',8,'#9bb7c5','start')}`),
+
+  'm10-l3': lesson => frame(lesson, `
+    ${txt(370,34,'활성층의 빛을 거울 사이에서 키웁니다',11,'#71e0cc')}
+    <rect x="92" y="83" width="556" height="92" fill="#173b54" stroke="#416b82"/>
+    <rect x="92" y="108" width="556" height="40" fill="#8b5d36" stroke="#f1c56b"/>
+    <rect x="92" y="83" width="19" height="92" fill="#d9afe7"/><rect x="629" y="83" width="19" height="92" fill="#d9afe7" opacity=".75"/>
+    ${txt(370,104,'활성층',10,'#f2dfc7')}${txt(101,72,'반사면',8,'#d9afe7')}${txt(638,72,'반사면',8,'#d9afe7')}
+    ${arrow(125,128,605,128,'#f1c56b',2)}${arrow(605,139,125,139,'#f1c56b',1.5)}
+    ${arrow(638,128,692,128,'#19b5a5',2.5)}${txt(694,119,'출력빛',8,'#71e0cc','end')}
+    ${txt(370,205,'유도방출 + 공진기',9,'#dcecf0')}
+    ${txt(370,242,'양 끝 반사면이 같은 방향의 빛을 만듭니다',9,'#8eaab9')}`),
+
+  'm10-l4': lesson => frame(lesson, `
+    ${txt(183,34,'역전계에서 빛이 전하를 만듦',10,'#71e0cc')}${txt(552,34,'APD 내부에서 전하 증배',10,'#d9afe7')}
+    <rect x="48" y="58" width="284" height="145" fill="#10283b" stroke="#31536b"/>
+    <rect x="62" y="104" width="69" height="57" fill="#315e78"/><rect x="131" y="104" width="133" height="57" fill="#76537d"/><rect x="264" y="104" width="54" height="57" fill="#1d536c"/>
+    ${txt(96,137,'p',10,'#e8f0f3')}${txt(197,125,'증배 영역',8,'#f2e8f3')}${txt(197,148,'e⁻ e⁻ e⁻',8,'#f1c56b')}${txt(290,137,'n',10,'#e8f0f3')}
+    ${arrow(197,78,197,101,'#f1c56b')}${txt(197,74,'광자',8,'#f1c56b')}${arrow(237,157,281,157,'#85cbe8')}
+    ${txt(187,188,'큰 역바이어스',8,'#d9afe7')}
+    <path d="M396 60V199H683" stroke="#7894a5" fill="none"/>
+    <path d="M426 186V78M426 78H478M478 78V130M478 130H549M549 130V183M549 183H646" stroke="#7894a5" fill="none" stroke-width="1.5"/>
+    <path d="M508 111L549 130L508 149Z" fill="#142f43" stroke="#19b5a5" stroke-width="1.5"/><path d="M552 112V148" stroke="#f1c56b" stroke-width="2"/>
+    ${txt(426,69,'역전압',8,'#d9afe7')}${txt(564,124,'전류',8,'#71e0cc')}${txt(646,177,'출력',8,'#9bb7c5','end')}
+    ${txt(370,241,'역전계가 전하를 가속해 신호를 키웁니다',9,'#8eaab9')}`),
+
+  'm10-l5': lesson => frame(lesson, `
+    ${txt(370,34,'픽셀에서 빛 → 전하 → 영상 신호',12,'#71e0cc')}
+    <rect x="71" y="59" width="274" height="147" fill="#10283b" stroke="#31536b"/>
+    <rect x="99" y="70" width="218" height="20" fill="#45596e"/>${txt(208,84,'마이크로렌즈',8,'#e2edf1')}
+    <rect x="121" y="97" width="174" height="45" fill="#1d536c"/>${txt(208,125,'포토다이오드',9,'#e2edf1')}
+    <rect x="121" y="147" width="174" height="17" fill="#d28be7"/>${txt(208,160,'전하 전달 게이트',8,'#fff0ff')}
+    <rect x="121" y="169" width="83" height="27" fill="#315e78"/>${txt(162,187,'읽기 트랜지스터',7,'#e2edf1')}
+    ${arrow(208,45,208,67,'#f1c56b')}${txt(208,41,'빛',8,'#f1c56b')}
+    ${arrow(209,132,209,169,'#85cbe8')}
+    <path d="M364 132H430M430 132V97H508M430 132V172H508" stroke="#7894a5" fill="none" stroke-width="1.6"/>
+    <rect x="508" y="80" width="152" height="36" fill="#153a52" stroke="#19b5a5"/>${txt(584,103,'행 선택',9,'#dcecf0')}
+    <rect x="508" y="153" width="152" height="36" fill="#153a52" stroke="#d28be7"/>${txt(584,176,'열 읽기 회로',9,'#dcecf0')}
+    ${arrow(295,177,360,177,'#71e0cc')}${txt(370,241,'픽셀 전하를 차례로 읽어 냅니다',9,'#8eaab9')}`),
+
+  'm11-l2': lesson => frame(lesson, `
+    ${txt(370,32,'6T SRAM: 두 인버터 + 두 접근 스위치',11,'#71e0cc')}
+    ${txt(280,55,'BL',9,'#71e0cc')}${txt(380,55,'BL̅',9,'#d9afe7')}
+    <path d="M280 60V88M380 60V88M280 112V140M380 112V140" stroke="#7894a5" fill="none" stroke-width="1.5"/>
+    <rect x="258" y="88" width="44" height="24" fill="#153a52" stroke="#f1c56b"/><rect x="358" y="88" width="44" height="24" fill="#153a52" stroke="#f1c56b"/>
+    ${txt(280,104,'M5',8,'#f1c56b')}${txt(380,104,'M6',8,'#f1c56b')}
+    <path d="M240 100H258M302 100H358M402 100H420" stroke="#d28be7" stroke-width="1.5"/>${txt(430,104,'WL',9,'#d9afe7','start')}
+    <rect x="305" y="125" width="60" height="34" fill="#153a52" stroke="#19b5a5"/><rect x="395" y="125" width="70" height="34" fill="#153a52" stroke="#19b5a5"/>
+    ${txt(335,146,'INV1',8,'#dcecf0')}${txt(430,146,'INV2',8,'#dcecf0')}
+    <path d="M280 140H305M365 140H380M380 140H395M465 140V185H280V140" stroke="#7894a5" fill="none" stroke-width="1.5"/>
+    ${txt(280,132,'Q̅',9,'#d9afe7')}${txt(380,132,'Q',9,'#71e0cc')}
+    ${txt(370,212,'2개 접근 트랜지스터 + 4개 인버터 트랜지스터',9,'#cbdde4')}
+    ${txt(370,240,'워드선이 열릴 때 두 비트선과 셀이 연결됩니다',9,'#8eaab9')}`),
+
+  'm11-l4': lesson => frame(lesson, `
+    ${txt(150,34,'ReRAM',11,'#71e0cc')}${txt(370,34,'PCM',11,'#f1c56b')}${txt(590,34,'MRAM',11,'#d9afe7')}
+    ${[52,275,498].map(x=>`<rect x="${x}" y="50" width="190" height="160" fill="#10283b" stroke="#31536b"/>`).join('')}
+    <rect x="91" y="79" width="111" height="19" fill="#526c7e"/><rect x="91" y="161" width="111" height="19" fill="#526c7e"/><path d="M140 98V160" stroke="#f1c56b" stroke-width="5"/>${txt(147,132,'필라멘트',8,'#f1c56b')}
+    <rect x="317" y="79" width="107" height="19" fill="#526c7e"/><rect x="317" y="161" width="107" height="19" fill="#526c7e"/><rect x="317" y="98" width="107" height="63" fill="#703f61"/>${txt(370,125,'비정질',8,'#f2e8f3')}${txt(370,145,'↔ 결정질',8,'#f1c56b')}
+    <rect x="540" y="79" width="101" height="82" fill="#173b54" stroke="#536f82"/><path d="M563 142L583 105M619 142L599 105" stroke="#d9afe7" stroke-width="2" marker-end="url(#sd-arrow)"/>${txt(590,180,'자화 방향 저장',8,'#d9afe7')}
+    ${txt(147,198,'저항 상태',8,'#9bb7c5')}${txt(370,198,'상 변화',8,'#9bb7c5')}
+    ${txt(370,239,'저장 방식은 달라도 상태를 읽습니다',9,'#8eaab9')}`),
+
+  'm12-l1': lesson => frame(lesson, `
+    ${txt(370,34,'게이트 스택의 얇은 층들',12,'#71e0cc')}
+    <rect x="160" y="61" width="420" height="35" fill="#6f8192" stroke="#a9c4d0"/>${txt(370,84,'금속 게이트',10,'#f0f5f6')}
+    <rect x="160" y="96" width="420" height="48" fill="#75547e" stroke="#b891c2"/>${txt(370,124,'고유전율 절연막 · high-k',10,'#f3e9f5')}
+    <rect x="160" y="144" width="420" height="20" fill="#d28be7"/>${txt(370,159,'계면층',8,'#fff0ff')}
+    <rect x="160" y="164" width="420" height="55" fill="#1d536c" stroke="#477d94"/>${txt(370,197,'실리콘 채널',10,'#dcecef')}
+    ${arrow(206,52,206,168,'#f1c56b',1.5)}${txt(223,57,'전기장',8,'#f1c56b','start')}
+    ${txt(370,241,'층 재료와 계면이 채널을 조절합니다',9,'#8eaab9')}`),
+
+  'm12-l2': lesson => frame(lesson, `
+    ${txt(370,34,'노광 → 이온 주입 → 열처리',12,'#71e0cc')}
+    ${[53,219,385,551].map(x=>`<rect x="${x}" y="83" width="135" height="93" fill="#153b54" stroke="#41677d"/>`).join('')}
+    ${[120,286,452,618].map((x,i)=>`<circle cx="${x-45}" cy="101" r="10" fill="#19b5a5"/><text x="${x-45}" y="105" fill="#092333" font-size="9" text-anchor="middle">${i+1}</text>`).join('')}
+    ${txt(120,127,'감광막·노광',9,'#e3edf0')}${txt(120,149,'패턴 형성',8,'#9bb7c5')}
+    ${txt(286,127,'식각',10,'#e3edf0')}${txt(286,149,'필요한 곳만 열기',8,'#9bb7c5')}
+    ${txt(452,127,'이온 주입',10,'#e3edf0')}${txt(452,149,'도핑 넣기',8,'#9bb7c5')}
+    ${txt(618,127,'어닐링',10,'#e3edf0')}${txt(618,149,'열로 활성화',8,'#9bb7c5')}
+    ${[188,354,520].map(x=>arrow(x,129,x+24,129,'#19b5a5',1.8)).join('')}
+    ${txt(370,224,'마스크로 영역을 정하고 접합을 만듭니다',9,'#8eaab9')}`),
+
+  'm12-l4': lesson => frame(lesson, `
+    ${txt(185,34,'I–V에서 문턱·기울기 읽기',10,'#71e0cc')}${txt(552,34,'C–V에서 표면 상태 읽기',10,'#d9afe7')}
+    <path d="M65 58V202H347M397 58V202H679" stroke="#7894a5" fill="none"/>
+    <path d="M81 186C158 185 204 182 229 163S251 101 276 76S314 63 333 63" fill="none" stroke="#19b5a5" stroke-width="2.5"/>
+    <path d="M230 61V199" stroke="#f1c56b" stroke-dasharray="4 4"/>${txt(230,54,'Vt',8,'#f1c56b')}${txt(78,74,'전류',8,'#9bb7c5','start')}
+    <path d="M414 76C472 76 497 81 519 103S541 165 570 181S627 188 661 188" fill="none" stroke="#d28be7" stroke-width="2.5"/>
+    ${txt(414,72,'정전용량',8,'#9bb7c5','start')}${txt(662,218,'게이트 전압 →',8,'#9bb7c5','end')}
+    ${txt(370,241,'측정 곡선에서 소자 변수를 추출합니다',9,'#8eaab9')}`)
+};
