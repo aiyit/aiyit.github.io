@@ -19,7 +19,7 @@
   <url><loc>https://ai.yit.ac.kr/electric/exam/elecExam.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
   <url><loc>https://ai.yit.ac.kr/electric/plc/plcstudy.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
   <url><loc>https://ai.yit.ac.kr/en_index.html</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
-  <url><loc>https://ai.yit.ac.kr/glb.html</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ai.yit.ac.kr/xr/glb.html</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
   <url><loc>https://ai.yit.ac.kr/project/</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
   <url><loc>https://ai.yit.ac.kr/project/github.html</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
   <url><loc>https://ai.yit.ac.kr/project/vscode.html</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
@@ -42,4 +42,32 @@
   <url><loc>https://ai.yit.ac.kr/xr/genesis.html</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
   <url><loc>https://ai.yit.ac.kr/xr/notebook.html</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
   <url><loc>https://ai.yit.ac.kr/xr/switchboard-simulator.html</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/</loc><lastmod>2026-12-22</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/week01.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/week02.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/week03.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/week04.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/week05.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/week06.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/week07.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/week08.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/week09.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/week10.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/week11.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/week12.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/week13.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/week14.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/week15.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/doping.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/pn.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/diode.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/rectifier.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/zener.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/led.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/diagnosis.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/bjt.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/bjtamp.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/mosfet.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/cmos.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ai.yit.ac.kr/semiconductor/lecture/dram.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
 </urlset>
