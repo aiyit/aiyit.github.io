@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반도체 패키징 강의 | 1~15주차</title>
+<meta name="description" content="반도체 패키징 15주 강의 목차. 패키징 개요부터 와이어 본딩, 플립칩, 웨이퍼 레벨 패키지, TSV, HBM, 칩렛, 열 관리, 산업 동향까지.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14212B; --paper:#F5F7F6; --card:#FFFFFF; --line:#D5DCD9;
+  --pcb:#1F6B52; --gold:#B8901F; --si:#4F7391; --mute:#5B6A72;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.8;font-size:16px}
+h1,h2,h3{font-family:"Noto Serif KR",serif;line-height:1.4;margin:0}
+a{color:inherit}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+header.top{background:var(--ink);color:#fff;padding:48px 0 32px}
+header.top h1{font-size:clamp(28px,6vw,44px);font-weight:800}
+header.top p{margin:12px 0 0;color:#B9C6CD;max-width:58ch}
+.fig{margin-top:24px;max-width:520px}
+.fig svg{width:100%;height:auto;display:block}
+
+.jump{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.jump .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;align-items:center}
+.jump span{font-size:13px;color:var(--mute);flex:0 0 auto;margin-right:4px}
+.jump a{flex:0 0 auto;min-width:38px;text-align:center;padding:4px 10px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-size:14px;font-weight:500}
+.jump a:hover,.jump a:focus-visible{background:var(--ink);color:#fff;border-color:var(--ink);outline:none}
+
+main{padding:12px 0 48px}
+section.grp{margin-top:36px}
+section.grp > header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;margin-bottom:10px;padding-bottom:8px;border-bottom:3px solid var(--pcb)}
+section.grp h2{font-size:22px;font-weight:800}
+section.grp .desc{color:var(--mute);font-size:15px;margin:0 0 12px;max-width:70ch}
+section.grp .all{font-size:14px;color:var(--pcb);font-weight:700;text-decoration:none}
+section.grp .all:hover{text-decoration:underline}
+
+ul.weeks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ul.weeks a{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:baseline;background:var(--card);border:1px solid var(--line);padding:12px 16px;text-decoration:none}
+ul.weeks a:hover,ul.weeks a:focus-visible{border-color:var(--pcb);outline:none;box-shadow:inset 4px 0 0 var(--pcb)}
+ul.weeks .n{font-family:"Noto Serif KR",serif;font-weight:800;color:var(--gold)}
+ul.weeks .t{font-weight:700}
+ul.weeks .s{display:block;color:var(--mute);font-size:14px;font-weight:400}
+@media(max-width:480px){ul.weeks a{grid-template-columns:52px 1fr}}
+
+.tips{margin-top:44px;background:var(--card);border:1px solid var(--line);padding:18px 22px}
+.tips h2{font-size:18px;margin-bottom:8px}
+.tips ul{margin:0;padding-left:20px}
+.tips li{margin-bottom:4px}
+
+footer{border-top:1px solid var(--line);padding:24px 0;color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>반도체 패키징</h1>
+    <p>1~15주차 강의 자료. 패키지의 기본 구조에서 시작해 공정, 검증, 웨이퍼 레벨 패키지, 3D 적층과 칩렛, 열 관리, 산업 동향까지 한 학기 흐름으로 학습한다. 각 주차에는 그림과 확인 문제가 있다.</p>
+    <div class="fig">
+      <svg viewBox="0 0 520 150" role="img" aria-label="패키지 단면 그림">
+        <rect x="60" y="30" width="400" height="76" rx="12" fill="#C9D3D8" stroke="#8CA9BE" stroke-width="1.5"/>
+        <rect x="40" y="106" width="440" height="22" fill="#1F6B52"/>
+        <rect x="170" y="62" width="180" height="44" fill="#4F7391"/>
+        <path d="M185 62 C 175 28, 105 28, 88 104" fill="none" stroke="#B8901F" stroke-width="3"/>
+        <path d="M335 62 C 345 28, 415 28, 432 104" fill="none" stroke="#B8901F" stroke-width="3"/>
+        <g fill="#9AA5AD"><circle cx="90" cy="138" r="8"/><circle cx="150" cy="138" r="8"/><circle cx="210" cy="138" r="8"/><circle cx="270" cy="138" r="8"/><circle cx="330" cy="138" r="8"/><circle cx="390" cy="138" r="8"/><circle cx="450" cy="138" r="8"/></g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<nav class="jump" aria-label="주차 바로가기">
+  <div class="wrap">
+    <span>주차</span>
+    <a href="packaging_w1-3.html#w1">1</a><a href="packaging_w1-3.html#w2">2</a><a href="packaging_w1-3.html#w3">3</a>
+    <a href="packaging_w4-6.html#w4">4</a><a href="packaging_w4-6.html#w5">5</a><a href="packaging_w4-6.html#w6">6</a>
+    <a href="packaging_w7-9.html#w7">7</a><a href="packaging_w7-9.html#w8">8</a><a href="packaging_w7-9.html#w9">9</a>
+    <a href="packaging_w10-13.html#w10">10</a><a href="packaging_w10-13.html#w11">11</a><a href="packaging_w10-13.html#w12">12</a><a href="packaging_w10-13.html#w13">13</a>
+    <a href="packaging_w14-15.html#w14">14</a><a href="packaging_w14-15.html#w15">15</a>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+  <section class="grp" id="g1">
+    <header><h2>기초: 패키징의 이해</h2><a class="all" href="packaging_w1-3.html">1~3주차 전체 보기</a></header>
+    <p class="desc">패키징이 무엇인지 알고, 패키지의 구조와 재료를 익힌 뒤 첫 공정 단계를 학습한다.</p>
+    <ul class="weeks">
+      <li><a href="packaging_w1-3.html#w1"><span class="n">1주차</span><span class="t">패키징 개요<span class="s">패키징의 역할, 레벨 0~3, 기술의 발전</span></span></a></li>
+      <li><a href="packaging_w1-3.html#w2"><span class="n">2주차</span><span class="t">패키지의 구조와 재료<span class="s">구성 요소, 와이어 본딩과 플립칩, DIP에서 CSP까지</span></span></a></li>
+      <li><a href="packaging_w1-3.html#w3"><span class="n">3주차</span><span class="t">공정 ① 백그라인딩에서 다이 어태치까지<span class="s">웨이퍼를 얇게 갈고, 자르고, 기판에 붙이기</span></span></a></li>
+    </ul>
+  </section>
+
+  <section class="grp" id="g2">
+    <header><h2>연결과 봉지</h2><a class="all" href="packaging_w4-6.html">4~6주차 전체 보기</a></header>
+    <p class="desc">칩과 기판을 전기적으로 잇는 두 가지 방법, 그리고 수지로 감싸 제품을 완성하는 공정.</p>
+    <ul class="weeks">
+      <li><a href="packaging_w4-6.html#w4"><span class="n">4주차</span><span class="t">와이어 본딩<span class="s">볼 본딩과 웨지 본딩, 단계별 동작, 재료와 불량</span></span></a></li>
+      <li><a href="packaging_w4-6.html#w5"><span class="n">5주차</span><span class="t">플립칩과 언더필<span class="s">범프, UBM, 언더필, 대표 불량</span></span></a></li>
+      <li><a href="packaging_w4-6.html#w6"><span class="n">6주차</span><span class="t">몰딩과 마무리 공정<span class="s">트랜스퍼 몰딩, EMC, 마킹, 솔더볼, 싱귤레이션</span></span></a></li>
+    </ul>
+  </section>
+
+  <section class="grp" id="g3">
+    <header><h2>검증과 패키지의 확장</h2><a class="all" href="packaging_w7-9.html">7~9주차 전체 보기</a></header>
+    <p class="desc">완성된 패키지를 검사하고, 더 작고 얇게, 그리고 여러 칩을 한곳에 묶는 방식으로 확장한다.</p>
+    <ul class="weeks">
+      <li><a href="packaging_w7-9.html#w7"><span class="n">7주차</span><span class="t">최종 테스트와 신뢰성<span class="s">번인, 욕조 곡선, 신뢰성 시험, 누적 수율 계산</span></span></a></li>
+      <li><a href="packaging_w7-9.html#w8"><span class="n">8주차</span><span class="t">웨이퍼 레벨·팬아웃 패키지<span class="s">RDL, 팬인과 팬아웃 비교, 팬아웃 공정 순서</span></span></a></li>
+      <li><a href="packaging_w7-9.html#w9"><span class="n">9주차</span><span class="t">적층 패키지와 SiP<span class="s">MCP, PoP, SiP, SoC와 비교, KGD</span></span></a></li>
+    </ul>
+  </section>
+
+  <section class="grp" id="g4">
+    <header><h2>첨단 패키징</h2><a class="all" href="packaging_w10-13.html">10~13주차 전체 보기</a></header>
+    <p class="desc">TSV와 인터포저, HBM, 칩렛, 그리고 고성능 패키지의 필수 조건인 열과 전기적 특성.</p>
+    <ul class="weeks">
+      <li><a href="packaging_w10-13.html#w10"><span class="n">10주차</span><span class="t">TSV와 2.5D 패키지<span class="s">TSV 형성 순서, 실리콘 인터포저, 2.5D와 3D</span></span></a></li>
+      <li><a href="packaging_w10-13.html#w11"><span class="n">11주차</span><span class="t">HBM과 하이브리드 본딩<span class="s">HBM 구조, 대역폭 계산, 마이크로범프와 비교</span></span></a></li>
+      <li><a href="packaging_w10-13.html#w12"><span class="n">12주차</span><span class="t">칩렛<span class="s">수율 계산, 인터포저와 브리지, UCIe</span></span></a></li>
+      <li><a href="packaging_w10-13.html#w13"><span class="n">13주차</span><span class="t">열 관리와 전기적 특성<span class="s">열저항 계산, TIM, 신호·전원 무결성</span></span></a></li>
+    </ul>
+  </section>
+
+  <section class="grp" id="g5">
+    <header><h2>정리와 평가</h2><a class="all" href="packaging_w14-15.html">14~15주차 전체 보기</a></header>
+    <p class="desc">산업 동향을 살펴보고, 한 학기 내용을 종합해 점검한다.</p>
+    <ul class="weeks">
+      <li><a href="packaging_w14-15.html#w14"><span class="n">14주차</span><span class="t">산업 동향과 진로<span class="s">AI 가속기 패키지 해부도, 대표 플랫폼, 병목, 직무</span></span></a></li>
+      <li><a href="packaging_w14-15.html#w15"><span class="n">15주차</span><span class="t">종합 정리와 평가<span class="s">패키지 선택 도우미, 서술형 문제, 종합 퀴즈 10문제</span></span></a></li>
+    </ul>
+  </section>
+
+  <aside class="tips">
+    <h2>이렇게 활용한다</h2>
+    <ul>
+      <li>각 페이지 위쪽 탭에서 주차를 바꾼다.</li>
+      <li>그림의 버튼과 부품을 눌러 구조와 단계를 확인한다.</li>
+      <li>주차 끝의 확인 문제를 풀고 해설을 읽는다.</li>
+      <li>7, 11, 12, 13주차에는 직접 값을 바꿔 보는 계산기가 있다.</li>
+    </ul>
+  </aside>
+
+</div>
+</main>
+
+<footer><div class="wrap">반도체 패키징 · 1~15주차 강의 자료</div></footer>
+
+</body>
+</html>
