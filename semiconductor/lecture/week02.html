@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 — N형·P형 반도체와 캐리어</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'Segoe UI','Malgun Gothic',sans-serif;background:linear-gradient(160deg,#0b1e3a,#123a6e 55%,#0b1e3a);color:#eaf2ff;line-height:1.7;padding:24px}
+.wrap{max-width:860px;margin:0 auto}
+.card{position:relative;border:1px solid #2b4a7a;border-radius:4px;background:rgba(11,24,48,.55);backdrop-filter:blur(6px);padding:28px 32px}
+.card::before{content:"";position:absolute;top:0;left:0;width:14px;height:14px;border-top:2px solid #22d3ee;border-left:2px solid #22d3ee}
+.card::after{content:"";position:absolute;bottom:0;right:0;width:14px;height:14px;border-bottom:2px solid #c084fc;border-right:2px solid #c084fc}
+h1{font-size:clamp(24px,4.5vw,36px);margin:0 0 6px}h2{color:#7dd3fc;margin-top:34px;border-bottom:1px solid #2b4a7a;padding-bottom:6px}h3{color:#c4b5fd;margin-top:24px}
+a{color:#22d3ee}table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15px}th,td{border:1px solid #2b4a7a;padding:8px 10px;text-align:left}th{background:rgba(34,211,238,.12)}
+.lab{display:inline-block;margin:14px 0;padding:12px 20px;border:1px solid #22d3ee;border-radius:4px;color:#fff;text-decoration:none;font-weight:700;background:rgba(34,211,238,.12)}
+.lab:hover{box-shadow:0 0 18px rgba(0,229,255,.35)}
+footer{color:#8fb0dd;font-size:13px;margin-top:22px;text-align:center}
+</style></head><body><div class="wrap"><div class="card">
+<h1>2주차 — N형·P형 반도체와 캐리어</h1>
+
+<h2>학습 목표</h2>
+<ol>
+<li>도핑으로 N형·P형 반도체를 만드는 원리를 설명할 수 있다.</li>
+<li>다수 캐리어와 소수 캐리어를 구분하고, 질량작용 법칙으로 농도를 계산할 수 있다.</li>
+<li>드리프트와 확산, 두 가지 전류 발생 방식을 구분할 수 있다.</li>
+<li>도핑 농도와 온도가 전도도에 미치는 영향을 시뮬레이션으로 확인할 수 있다.</li>
+</ol>
+<h2>1. 이론 강의 (1시간)</h2>
+<h3>1.1 도핑 — 불순물을 넣어 캐리어를 만든다</h3>
+<p>순수한 실리콘(진성반도체)은 상온에서 캐리어가 너무 적어 전도도가 낮다. 여기에 불순물 원자를 소량 넣는 것을 <strong>도핑(doping)</strong>이라 한다. 실리콘 원자 약 10^22개/cm³ 중 불순물은 10^15~10^18개/cm³ 수준, 즉 백만 개 중 하나꼴로 넣어도 특성이 완전히 바뀐다.</p>
+<ul>
+<li><strong>N형 반도체</strong>: 실리콘(4가)에 5가 원소(인 P, 비소 As, 안티몬 Sb)를 넣는다. 결합에 쓰이고 전자 1개가 남아 자유전자가 된다. 전자를 주는 불순물을 <strong>도너(donor)</strong>라 한다.</li>
+<li><strong>P형 반도체</strong>: 3가 원소(붕소 B, 알루미늄 Al)를 넣는다. 결합에 전자 1개가 모자라 정공이 생긴다. 전자를 받는 불순물을 <strong>억셉터(acceptor)</strong>라 한다.</li>
+</ul>
+<h3>1.2 다수 캐리어와 소수 캐리어</h3>
+<ul>
+<li>N형: 전자(다수 캐리어) ≫ 정공(소수 캐리어)</li>
+<li>P형: 정공(다수 캐리어) ≫ 전자(소수 캐리어)</li>
+<li><strong>질량작용 법칙</strong>: 열평형에서 n × p = ni² (ni: 진성 캐리어 농도, 실리콘 상온 약 1.0×10^10/cm³)</li>
+</ul>
+<p>예제: 도너 농도 ND = 10^16/cm³인 N형 실리콘</p>
+<ul>
+<li>전자 농도 n ≈ ND = 10^16/cm³</li>
+<li>정공 농도 p = ni²/n = 10^20/10^16 = 10^4/cm³</li>
+</ul>
+<p>다수 캐리어가 소수 캐리어보다 10^12배 많다. 소수 캐리어는 적지만 다이오드 역방향 전류, 트랜지스터 동작에서 결정적 역할을 한다.</p>
+<h3>1.3 페르미 준위</h3>
+<p>페르미 준위는 전자가 존재할 확률이 50%인 에너지 위치로, 캐리어 농도를 가늠하는 기준선이다.</p>
+<ul>
+<li>진성반도체: 밴드갭 한가운데</li>
+<li>N형: 전도대 쪽으로 올라감 (도핑이 강할수록 더 가까워짐)</li>
+<li>P형: 가전자대 쪽으로 내려감</li>
+</ul>
+<p>PN 접합에서 두 페르미 준위가 일치하려는 과정이 내장전위를 만든다. (3주차)</p>
+<h3>1.4 전류가 흐르는 두 가지 방식</h3>
+<ul>
+<li><strong>드리프트(drift)</strong>: 전계(전압)에 이끌려 캐리어가 이동. 전류 밀도 J = q·n·μ·E (μ: 이동도)</li>
+<li><strong>확산(diffusion)</strong>: 농도가 높은 곳에서 낮은 곳으로 캐리어가 퍼짐. PN 접합과 트랜지스터 동작의 핵심</li>
+</ul>
+<p>전도도 σ = q(n·μn + p·μp). 도핑으로 n 또는 p를 키우면 전도도가 비례해서 커진다. 단, 도핑이 너무 강하면 불순물 산란으로 이동도 μ가 떨어져 증가율이 둔해진다.</p>
+<h3>1.5 온도의 영향</h3>
+<p>온도가 오르면 진성 캐리어 ni가 지수적으로 증가한다. 도핑된 반도체는 상온 부근에서는 캐리어 농도가 도핑 농도로 정해져 안정적이지만, 고온에서는 ni가 도핑 농도를 넘어서며 진성반도체처럼 변해 소자 동작이 무너진다. 반도체 소자의 사용 온도 한계가 정해지는 이유다.</p>
+<h2>2. 가상 실습 (2시간)</h2>
+<h3>실습 1 — 도핑 농도와 전도도</h3>
+<p>도핑 시뮬레이터에서 도핑 농도 슬라이더를 바꿔가며 전자 농도와 전도도를 측정·기록한다. 먼저 표의 빈칸을 이론으로 예측한 뒤, 시뮬레이터 값과 비교한다.</p>
+<p>조건: 실리콘, 상온, μn = 1350 cm²/V·s, q = 1.6×10^-19 C</p>
+<table><tr><th>ND (/cm³)</th><th>n (/cm³)</th><th>p = ni²/n (/cm³)</th><th>전도도 σ = q·n·μn (S/cm)</th><th>비저항 ρ = 1/σ (Ω·cm)</th></tr><tr><td>10^14</td><td></td><td></td><td></td><td></td></tr><tr><td>10^15</td><td></td><td></td><td></td><td></td></tr><tr><td>10^16</td><td></td><td></td><td></td><td></td></tr><tr><td>10^17</td><td></td><td></td><td></td><td></td></tr><tr><td>10^18</td><td></td><td></td><td></td><td></td></tr></table>
+<p><strong>확인 질문</strong>: 도핑 농도를 10배 올리면 비저항은 어떻게 변하는가? 실제 웨이퍼 비저항 규격(예: 1~10 Ω·cm)은 어느 도핑 구간에 해당하는가?</p>
+<h3>실습 2 — 멀티미터로 저항과 비저항 감각 익히기</h3>
+<p>실습 페이지: 멀티미터 3D 실습 <a href="https://ai.yit.ac.kr/electric/device/multimeter.html">https://ai.yit.ac.kr/electric/device/multimeter.html</a></p>
+<ol>
+<li>시나리오 ③ 저항 측정으로 R1(990Ω), R2(2.02kΩ) 측정</li>
+<li>같은 재료라도 길이·단면적이 다르면 저항이 달라짐을 확인 — 비저항 ρ는 재료 고유값, 저항 R = ρ·L/A</li>
+<li>도핑이 강한 웨이퍼와 약한 웨이퍼의 비저항 차이를 실습 1 표와 연결해 해석</li>
+</ol>
+<h3>실습 3 — 온도와 캐리어</h3>
+<ol>
+<li>도핑 시뮬레이터 온도 슬라이더를 25°C, 75°C, 125°C로 바꿔 ni 값 확인 (약 10배/30°C 증가 경향)</li>
+<li>ND = 10^15/cm³인 N형에서 ni가 ND에 근접하는 온도 추정</li>
+<li>그 온도 이상에서 소자가 왜 동작하지 않는지 서술</li>
+</ol>
+<h2>3. 정리와 과제</h2>
+<h3>핵심 정리</h3>
+<ul>
+<li>도핑은 캐리어 수를 정밀하게 조절하는 기술이며 소자 설계의 출발점이다.</li>
+<li>n × p = ni². 다수 캐리어를 늘리면 소수 캐리어는 그만큼 줄어든다.</li>
+<li>전류는 드리프트와 확산, 두 방식으로 흐른다.</li>
+<li>온도가 오르면 ni가 지수적으로 늘어 소자 한계가 정해진다.</li>
+</ul>
+<h3>과제 (실습 보고서)</h3>
+<ol>
+<li>실습 1 표 완성 (계산 과정 포함)</li>
+<li>확인 질문에 답하기</li>
+<li>ND = 5×10^16/cm³, NA = 2×10^16/cm³를 동시에 도핑하면 어떤 형의 반도체가 되고 캐리어 농도는 얼마인지 계산 (보상 도핑)</li>
+<li>조사 과제: 반도체 공장에서 도핑을 실제로 수행하는 공정(이온주입, 확산) 이름과 원리 간단히 정리</li>
+</ol>
+<h3>다음 주차 예고</h3>
+<p>3주차 — PN 접합과 공핍층: N형과 P형을 붙이면 접합면에서 무슨 일이 일어나는지, 바이어스에 따라 공핍층이 어떻게 변하는지 관찰한다.</p>
+<a class="lab" href="doping.html">도핑 시뮬레이터 열기 →</a> <a class="lab" href="https://ai.yit.ac.kr/electric/device/multimeter.html">멀티미터 3D 실습 열기 →</a>
+</div></div></body></html>

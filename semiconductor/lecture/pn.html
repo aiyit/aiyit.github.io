@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>PN 접합 시뮬레이터</title>
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: #0b1e3a; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    background: linear-gradient(160deg, #0b1e3a 0%, #0e2c55 55%, #123a6e 100%);
+    color: #eaf2ff;
+    padding: 28px 16px calc(40px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+
+  header { margin: 6px 2px 20px; }
+  h1 {
+    margin: 0 0 6px;
+    font-size: clamp(1.7rem, 5vw, 2.4rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  h1 .accent { color: #22d3ee; }
+  h1 .accent-p { color: #c4b5fd; }
+  .subtitle { margin: 0; color: #a9c3e8; font-size: 0.98rem; max-width: 46em; }
+  .subtitle b { color: #d7e6fb; }
+
+  .glass {
+    position: relative;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(147,197,253,0.22);
+    border-radius: 20px;
+    padding: 22px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 18px 44px rgba(2,10,28,0.45);
+  }
+  .glass::before, .glass::after {
+    content: "";
+    position: absolute;
+    width: 34px; height: 34px;
+    pointer-events: none;
+  }
+  .glass::before {
+    top: -1px; left: -1px;
+    border-top: 3px solid #22d3ee;
+    border-left: 3px solid #22d3ee;
+    border-top-left-radius: 20px;
+  }
+  .glass::after {
+    bottom: -1px; right: -1px;
+    border-bottom: 3px solid #a78bfa;
+    border-right: 3px solid #a78bfa;
+    border-bottom-right-radius: 20px;
+  }
+
+  .top-grid {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 880px) {
+    .top-grid { grid-template-columns: 1fr; }
+    .glass { padding: 18px 16px; }
+  }
+
+  .panel-title {
+    margin: 0 0 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #7dd3fc;
+  }
+  .panel-title .hint {
+    float: right;
+    letter-spacing: 0;
+    font-weight: 500;
+    color: #7f9cc4;
+    font-size: 0.78rem;
+  }
+
+  /* presets */
+  .presets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+  .presets button {
+    min-height: 48px;
+    border-radius: 14px;
+    border: 1px solid rgba(147,197,253,0.3);
+    background: rgba(255,255,255,0.04);
+    color: #c9def8;
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 6px 8px;
+    transition: background .15s, border-color .15s, color .15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .presets button small { display: block; font-size: 0.72rem; font-weight: 500; color: #8fb0da; margin-top: 1px; }
+  .presets button:hover, .presets button:focus-visible {
+    background: rgba(34,211,238,0.14);
+    border-color: #22d3ee;
+    color: #fff;
+    outline: none;
+  }
+
+  .control { margin-bottom: 20px; }
+  .control:last-of-type { margin-bottom: 6px; }
+  .control-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .control-head label { font-weight: 700; font-size: 0.95rem; }
+  .control-head label .dot {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-right: 7px;
+    vertical-align: 1px;
+  }
+  .dot-p { background: #a78bfa; }
+  .dot-n { background: #22d3ee; }
+  .dot-v { background: #fbbf24; }
+  .readout {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    color: #67e8f9;
+    font-size: 1.02rem;
+    white-space: nowrap;
+  }
+  .readout.p { color: #c4b5fd; }
+  .readout.v { color: #fcd34d; }
+  .readout .unit { font-size: 0.78rem; font-weight: 600; color: #93b8e6; }
+  .readout sup { font-size: 0.68em; }
+  .scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: #7f9cc4;
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 36px;
+    background: transparent;
+    margin: 0;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #164e7e, #22d3ee);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid #0891b2;
+    margin-top: -10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.4);
+  }
+  input[type="range"]::-moz-range-track {
+    height: 8px; border-radius: 99px;
+    background: linear-gradient(90deg, #164e7e, #22d3ee);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; border: 3px solid #0891b2;
+    box-shadow: 0 3px 10px rgba(0,0,0,.4);
+  }
+  #naSlider::-webkit-slider-runnable-track { background: linear-gradient(90deg, #4c1d95, #a78bfa); }
+  #naSlider::-moz-range-track { background: linear-gradient(90deg, #4c1d95, #a78bfa); }
+  #naSlider::-webkit-slider-thumb { border-color: #7c3aed; }
+  #naSlider::-moz-range-thumb { border-color: #7c3aed; }
+  #vSlider::-webkit-slider-runnable-track { background: linear-gradient(90deg, #2563eb 0%, #64748b 86%, #f59e0b 100%); }
+  #vSlider::-moz-range-track { background: linear-gradient(90deg, #2563eb 0%, #64748b 86%, #f59e0b 100%); }
+  #vSlider::-webkit-slider-thumb { border-color: #d97706; }
+  #vSlider::-moz-range-thumb { border-color: #d97706; }
+
+  /* message */
+  .message {
+    margin-top: 18px;
+    border-radius: 14px;
+    padding: 13px 15px;
+    font-size: 0.93rem;
+    background: rgba(34,211,238,0.10);
+    border: 1px solid rgba(34,211,238,0.35);
+    color: #d9f4fd;
+  }
+  .message b { color: #fff; }
+  .message.warn {
+    background: rgba(245,158,11,0.14);
+    border-color: rgba(245,158,11,0.55);
+    color: #fdeecb;
+  }
+  .message.reverse {
+    background: rgba(96,165,250,0.12);
+    border-color: rgba(96,165,250,0.45);
+    color: #dbeafe;
+  }
+
+  /* canvases */
+  canvas.diagram { display: block; width: 100%; }
+  #junctionCanvas { height: 320px; }
+  #bandCanvas { height: 300px; }
+  @media (max-width: 560px) {
+    #junctionCanvas { height: 280px; }
+    #bandCanvas { height: 260px; }
+  }
+  .caption {
+    margin: 10px 2px 0;
+    font-size: 0.8rem;
+    color: #8fb0da;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: #a9c3e8;
+  }
+  .legend .sw {
+    display: inline-block;
+    width: 11px; height: 11px;
+    border-radius: 3px;
+    margin-right: 6px;
+    vertical-align: -1px;
+  }
+
+  /* stat cards */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+  }
+  @media (max-width: 560px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat {
+    background: rgba(8,25,52,0.55);
+    border: 1px solid rgba(147,197,253,0.18);
+    border-radius: 16px;
+    padding: 14px 14px 12px;
+    min-width: 0;
+  }
+  .stat .name { font-size: 0.8rem; color: #93b8e6; font-weight: 600; margin-bottom: 4px; }
+  .stat .value {
+    font-size: clamp(1.02rem, 3.4vw, 1.32rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .stat .value sup { font-size: 0.62em; font-weight: 700; }
+  .stat .unit { font-size: 0.78rem; color: #7f9cc4; font-weight: 600; margin-left: 3px; }
+  .stat .sub { font-size: 0.76rem; color: #7f9cc4; margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+  .section { margin-top: 18px; }
+  .formula-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 640px) { .formula-grid { grid-template-columns: 1fr; } }
+  .formula {
+    background: rgba(8,25,52,0.55);
+    border: 1px solid rgba(147,197,253,0.18);
+    border-radius: 16px;
+    padding: 14px 16px;
+  }
+  .formula .f {
+    font-size: 1.02rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #eaf2ff;
+    margin-bottom: 4px;
+    overflow-wrap: anywhere;
+  }
+  .formula .d { font-size: 0.85rem; color: #a9c3e8; }
+
+  /* practice */
+  .task { padding: 16px 0; border-top: 1px solid rgba(147,197,253,0.16); }
+  .task:first-of-type { border-top: none; padding-top: 4px; }
+  .task h3 { margin: 0 0 6px; font-size: 1.02rem; }
+  .task h3 .no {
+    display: inline-block;
+    background: linear-gradient(135deg, #0891b2, #2563eb);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 800;
+    border-radius: 8px;
+    padding: 2px 9px;
+    margin-right: 8px;
+    vertical-align: 2px;
+  }
+  .task p, .task li { color: #c3d8f5; font-size: 0.93rem; }
+  .task p { margin: 0 0 6px; }
+  .task ol, .task ul { margin: 4px 0 6px; padding-left: 1.35em; }
+  .task li { margin-bottom: 3px; }
+  .task b { color: #fff; }
+  .task .q { color: #fcd34d; }
+
+  table.record {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 6px;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+  table.record th, table.record td {
+    border: 1px solid rgba(147,197,253,0.28);
+    padding: 8px 6px;
+    text-align: center;
+  }
+  table.record th { background: rgba(34,211,238,0.12); color: #d9f4fd; font-weight: 700; }
+  table.record td { background: rgba(8,25,52,0.4); color: #c3d8f5; height: 38px; }
+  table.record td:first-child { font-weight: 700; color: #fff; background: rgba(8,25,52,0.65); }
+
+  footer {
+    margin-top: 22px;
+    font-size: 0.8rem;
+    color: #7f9cc4;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1><span class="accent-p">P</span><span class="accent">N</span> 접합 시뮬레이터</h1>
+    <p class="subtitle"><b>3주차 실습</b> · P형과 N형을 붙이면 경계에 <b>공핍층</b>이 생기고 <b>내장전위</b>만큼의 장벽이 만들어집니다.
+    도핑 농도와 인가 전압을 바꿔 보며 공핍층 폭과 에너지 밴드가 어떻게 변하는지 확인해 보세요.</p>
+  </header>
+
+  <div class="top-grid">
+    <!-- controls -->
+    <section class="glass" aria-label="조절">
+      <h2 class="panel-title">실습 조건</h2>
+
+      <div class="presets">
+        <button type="button" data-preset="eq">평형<small>NA = ND = 10¹⁶, V = 0</small></button>
+        <button type="button" data-preset="fwd">순방향<small>V = +0.70 V</small></button>
+        <button type="button" data-preset="rev">역방향<small>V = −5.00 V</small></button>
+        <button type="button" data-preset="asym">비대칭 접합<small>NA = 10¹⁸, ND = 10¹⁵</small></button>
+      </div>
+
+      <div class="control">
+        <div class="control-head">
+          <label for="naSlider"><span class="dot dot-p"></span>P형 도핑 NA</label>
+          <span class="readout p" id="naReadout"></span>
+        </div>
+        <input type="range" id="naSlider" min="14" max="18" step="0.05" value="16"
+               aria-label="P형 도핑 농도 NA, 로그 눈금" />
+        <div class="scale"><span>10¹⁴</span><span>10¹⁵</span><span>10¹⁶</span><span>10¹⁷</span><span>10¹⁸ /cm³</span></div>
+      </div>
+
+      <div class="control">
+        <div class="control-head">
+          <label for="ndSlider"><span class="dot dot-n"></span>N형 도핑 ND</label>
+          <span class="readout" id="ndReadout"></span>
+        </div>
+        <input type="range" id="ndSlider" min="14" max="18" step="0.05" value="16"
+               aria-label="N형 도핑 농도 ND, 로그 눈금" />
+        <div class="scale"><span>10¹⁴</span><span>10¹⁵</span><span>10¹⁶</span><span>10¹⁷</span><span>10¹⁸ /cm³</span></div>
+      </div>
+
+      <div class="control">
+        <div class="control-head">
+          <label for="vSlider"><span class="dot dot-v"></span>인가 전압 V</label>
+          <span class="readout v" id="vReadout"></span>
+        </div>
+        <input type="range" id="vSlider" min="-5" max="0.8" step="0.05" value="0"
+               aria-label="인가 전압 V, 볼트" />
+        <div class="scale"><span>−5 V 역방향</span><span>0</span><span>+0.8 V 순방향</span></div>
+      </div>
+
+      <div class="message" id="message" role="status"></div>
+    </section>
+
+    <!-- junction diagram -->
+    <section class="glass" aria-label="PN 접합 구조">
+      <h2 class="panel-title">접합 구조와 공핍층 <span class="hint">실리콘 · 300 K</span></h2>
+      <canvas class="diagram" id="junctionCanvas" role="img"
+              aria-label="P형 영역과 N형 영역 사이에 공핍층이 있는 PN 접합 구조 그림"></canvas>
+      <div class="legend">
+        <span><span class="sw" style="background:#a78bfa"></span>정공 (P형 다수 캐리어)</span>
+        <span><span class="sw" style="background:#22d3ee"></span>전자 (N형 다수 캐리어)</span>
+        <span><span class="sw" style="background:#94a3b8"></span>공핍층 (이온만 남음)</span>
+      </div>
+      <p class="caption">공핍층 전체 폭은 보기 쉽게 로그 눈금으로 그렸습니다. P쪽 폭 xp와 N쪽 폭 xn의 <b>비율</b>은 실제 계산 비율 그대로입니다.</p>
+    </section>
+  </div>
+
+  <!-- stats -->
+  <div class="stats" aria-label="계산 결과">
+    <div class="stat">
+      <div class="name">내장전위 Vbi</div>
+      <div><span class="value" id="stVbi">–</span><span class="unit">V</span></div>
+      <div class="sub">도핑만으로 정해지는 값</div>
+    </div>
+    <div class="stat">
+      <div class="name">장벽 높이 Vbi − V</div>
+      <div><span class="value" id="stBarrier">–</span><span class="unit">V</span></div>
+      <div class="sub">다수 캐리어가 넘어야 할 높이</div>
+    </div>
+    <div class="stat">
+      <div class="name">공핍층 폭 W</div>
+      <div><span class="value" id="stW">–</span><span class="unit">µm</span></div>
+      <div class="sub" id="stWsub"></div>
+    </div>
+    <div class="stat">
+      <div class="name">P쪽 폭 xp / N쪽 폭 xn</div>
+      <div><span class="value" id="stSplit">–</span><span class="unit">µm</span></div>
+      <div class="sub" id="stSplitSub"></div>
+    </div>
+    <div class="stat">
+      <div class="name">최대 전계 Emax</div>
+      <div><span class="value" id="stEmax">–</span><span class="unit">V/cm</span></div>
+      <div class="sub">접합 경계에서 가장 큼</div>
+    </div>
+    <div class="stat">
+      <div class="name">접합 정전용량 C</div>
+      <div><span class="value" id="stC">–</span><span class="unit">nF/cm²</span></div>
+      <div class="sub">단위 면적당 · C = εs / W</div>
+    </div>
+  </div>
+
+  <!-- band diagram -->
+  <section class="glass section" aria-label="에너지 밴드 그림">
+    <h2 class="panel-title">에너지 밴드 그림 <span class="hint">위쪽이 높은 에너지</span></h2>
+    <canvas class="diagram" id="bandCanvas" role="img"
+            aria-label="접합을 가로질러 Ec와 Ev 밴드가 휘어지는 에너지 밴드 그림"></canvas>
+    <div class="legend">
+      <span><span class="sw" style="background:#22d3ee"></span>Ec (전도대 아래쪽 끝)</span>
+      <span><span class="sw" style="background:#a78bfa"></span>Ev (가전자대 위쪽 끝)</span>
+      <span><span class="sw" style="background:#fbbf24"></span>EF (페르미 준위)</span>
+    </div>
+    <p class="caption">순방향 전압을 걸면 밴드 굽힘이 줄고, 역방향이면 커집니다. 역방향 큰 전압에서는 굽힘 크기를 압축해 표시했습니다.</p>
+  </section>
+
+  <!-- formulas -->
+  <section class="glass section" aria-label="핵심 공식">
+    <h2 class="panel-title">핵심 공식</h2>
+    <div class="formula-grid">
+      <div class="formula">
+        <div class="f">Vbi = (kT/q) · ln(NA·ND / ni²)</div>
+        <div class="d">내장전위. 도핑이 진할수록 커지지만 로그로만 커집니다. (kT/q ≈ 0.0259 V, ni = 1.0×10¹⁰ /cm³)</div>
+      </div>
+      <div class="formula">
+        <div class="f">W = √[ 2εs(Vbi − V)/q · (1/NA + 1/ND) ]</div>
+        <div class="d">공핍층 폭. 역방향(V &lt; 0)이면 넓어지고 순방향이면 좁아집니다. εs = 11.7ε₀</div>
+      </div>
+      <div class="formula">
+        <div class="f">xp / xn = ND / NA</div>
+        <div class="d">공핍층은 <b>가볍게 도핑된 쪽</b>으로 더 넓게 퍼집니다. 전하 중성 조건 NA·xp = ND·xn 때문입니다.</div>
+      </div>
+      <div class="formula">
+        <div class="f">C = εs / W</div>
+        <div class="d">접합 정전용량. 공핍층이 넓어질수록 작아져서, 역방향 전압으로 용량을 조절하는 배리캡 다이오드에 쓰입니다.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- practice -->
+  <section class="glass section" aria-label="실습 과제">
+    <h2 class="panel-title">실습 과제</h2>
+
+    <div class="task">
+      <h3><span class="no">실습 1</span>평형 상태 측정하기</h3>
+      <ol>
+        <li><b>평형</b> 프리셋을 눌러 NA = ND = 10¹⁶ /cm³, V = 0으로 맞추세요.</li>
+        <li>내장전위 Vbi와 공핍층 폭 W를 기록하세요. (기준값: Vbi ≈ 0.72 V, W ≈ 0.43 µm)</li>
+        <li>NA와 ND를 둘 다 10¹⁷로 올려 보세요. Vbi는 얼마나 커지나요?</li>
+      </ol>
+      <p class="q">확인: 도핑을 10배 진하게 해도 Vbi가 조금만 커지는 이유는 무엇인가요?</p>
+    </div>
+
+    <div class="task">
+      <h3><span class="no">실습 2</span>바이어스에 따른 공핍층 폭과 정전용량</h3>
+      <p>NA = ND = 10¹⁶ /cm³로 고정하고 전압을 바꿔 가며 아래 표를 채우세요.</p>
+      <table class="record">
+        <tr><th>V (V)</th><th>−5</th><th>−2</th><th>0</th><th>+0.3</th><th>+0.6</th><th>+0.8</th></tr>
+        <tr><td>W (µm)</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>C (nF/cm²)</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      </table>
+      <p class="q">확인: W는 √(Vbi − V)에 비례하고 C는 1/W에 비례하는지, 표의 숫자로 확인해 보세요. V = +0.6 V를 넘으면 화면에 어떤 경고가 뜨나요?</p>
+    </div>
+
+    <div class="task">
+      <h3><span class="no">실습 3</span>비대칭 접합 관찰하기</h3>
+      <ol>
+        <li><b>비대칭 접합</b> 프리셋(NA = 10¹⁸, ND = 10¹⁵)을 누르세요.</li>
+        <li>xp와 xn을 기록하고, 공핍층이 어느 쪽으로 넓게 퍼졌는지 그림에서 확인하세요.</li>
+        <li>반대로 NA = 10¹⁵, ND = 10¹⁸로 바꾸면 어떻게 되나요?</li>
+      </ol>
+      <p class="q">확인: 실제 다이오드에서 한쪽만 진하게 도핑하는(P⁺N 접합) 이유는 무엇일까요?</p>
+    </div>
+  </section>
+
+  <footer>실리콘, 300 K 기준 · ni = 1.0×10¹⁰ /cm³, kT/q = 0.0259 V로 계산합니다.</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var NI = 1.0e10;                 // /cm^3
+  var VT = 0.0259;                 // kT/q, V
+  var EPS_S = 11.7 * 8.85e-14;     // F/cm
+  var Q = 1.602e-19;               // C
+  var EG = 1.12;                   // eV, silicon band gap (diagram scale)
+
+  var naSlider = document.getElementById("naSlider");
+  var ndSlider = document.getElementById("ndSlider");
+  var vSlider  = document.getElementById("vSlider");
+  var messageEl = document.getElementById("message");
+  var junctionCanvas = document.getElementById("junctionCanvas");
+  var bandCanvas = document.getElementById("bandCanvas");
+
+  /* ---------- formatting ---------- */
+  function fmtSig(x, sig) {
+    if (x === 0) return "0";
+    var ax = Math.abs(x);
+    if (ax >= 1000 || ax < 0.001) {
+      var e = Math.floor(Math.log10(ax));
+      var m = x / Math.pow(10, e);
+      return m.toFixed(sig - 1) + "×10<sup>" + e + "</sup>";
+    }
+    var decimals = Math.max(0, sig - 1 - Math.floor(Math.log10(ax)));
+    return x.toFixed(Math.min(decimals, 5));
+  }
+  function fmtDoping(exp) {
+    var v = Math.pow(10, exp);
+    var e = Math.floor(exp);
+    var m = v / Math.pow(10, e);
+    if (Math.abs(m - 1) < 0.005) return "10<sup>" + e + "</sup>";
+    return m.toFixed(1) + "×10<sup>" + e + "</sup>";
+  }
+  function fmtV(v) {
+    return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+  }
+
+  /* ---------- physics ---------- */
+  function compute() {
+    var naExp = parseFloat(naSlider.value);
+    var ndExp = parseFloat(ndSlider.value);
+    var V = parseFloat(vSlider.value);
+    var NA = Math.pow(10, naExp);
+    var ND = Math.pow(10, ndExp);
+    var Vbi = VT * Math.log(NA * ND / (NI * NI));
+    var barrier = Vbi - V;
+    var Wcm = Math.sqrt(2 * EPS_S * Math.max(barrier, 0.01) / Q * (1 / NA + 1 / ND));
+    var xpCm = Wcm * ND / (NA + ND);
+    var xnCm = Wcm * NA / (NA + ND);
+    var Emax = Q * NA * xpCm / EPS_S;              // V/cm
+    var C = EPS_S / Wcm;                            // F/cm^2
+    return {
+      naExp: naExp, ndExp: ndExp, V: V, NA: NA, ND: ND,
+      Vbi: Vbi, barrier: barrier,
+      Wum: Wcm * 1e4, xpUm: xpCm * 1e4, xnUm: xnCm * 1e4,
+      Emax: Emax, CnF: C * 1e9
+    };
+  }
+
+  /* ---------- shared geometry ---------- */
+  // Depletion pixel widths: total on a log scale, split by the real xp:xn ratio.
+  function depGeometry(plotW, cx, s) {
+    var logW = Math.log10(Math.max(s.Wum, 1e-4));
+    var frac = 0.05 + (logW + 1.7) / (1.1 + 1.7) * (0.70 - 0.05);
+    frac = Math.max(0.05, Math.min(0.70, frac));
+    var depW = frac * plotW;
+    var xpPx = depW * (s.xpUm / s.Wum);
+    var xnPx = depW - xpPx;
+    if (xpPx < 3) { xpPx = 3; xnPx = depW - 3; }
+    if (xnPx < 3) { xnPx = 3; xpPx = depW - 3; }
+    return { depW: depW, xpPx: xpPx, xnPx: xnPx, xL: cx - xpPx, xR: cx + xnPx };
+  }
+
+  function setupCanvas(canvas) {
+    var dpr = window.devicePixelRatio || 1;
+    var w = canvas.clientWidth;
+    var h = canvas.clientHeight;
+    if (!w || !h) return null;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  // deterministic pseudo-random points so carriers don't jump while sliding
+  function seededPoints(n, seed) {
+    var pts = [], a = seed >>> 0;
+    function rnd() {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    for (var i = 0; i < n; i++) pts.push({ x: rnd(), y: rnd() });
+    return pts;
+  }
+  var holePts = seededPoints(70, 1234567);
+  var elecPts = seededPoints(70, 7654321);
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  /* ---------- junction diagram ---------- */
+  function drawJunction(s) {
+    var c = setupCanvas(junctionCanvas);
+    if (!c) return;
+    var ctx = c.ctx, W = c.w, H = c.h;
+    var plotL = 14, plotR = W - 14, plotW = plotR - plotL;
+    var cx = W / 2;
+    var g = depGeometry(plotW, cx, s);
+    var top = 66, boxH = H - 66 - 74;   // structure box; room below for dimensions
+    var bot = top + boxH;
+
+    ctx.font = "600 12px -apple-system, 'Malgun Gothic', sans-serif";
+    ctx.textBaseline = "middle";
+
+    /* terminals + applied voltage */
+    var termY = 26;
+    var lx = plotL + plotW * 0.18, rx = plotR - plotW * 0.18;
+    ctx.strokeStyle = "rgba(147,197,253,0.55)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(lx, termY); ctx.lineTo(lx, top);
+    ctx.moveTo(rx, termY); ctx.lineTo(rx, top);
+    ctx.moveTo(lx, termY); ctx.lineTo(rx, termY);
+    ctx.stroke();
+    // battery plate at center top
+    ctx.fillStyle = "#0e2c55";
+    ctx.fillRect(cx - 34, termY - 13, 68, 26);
+    ctx.strokeStyle = "rgba(251,191,36,0.8)";
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, cx - 34, termY - 13, 68, 26, 8);
+    ctx.stroke();
+    ctx.fillStyle = "#fcd34d";
+    ctx.font = "800 13px -apple-system, 'Malgun Gothic', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("V = " + fmtV(s.V) + " V", cx, termY + 0.5);
+
+    function terminal(x, sign, color) {
+      ctx.beginPath();
+      ctx.arc(x, termY, 12, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.fillStyle = "#0b1e3a";
+      ctx.font = "800 15px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(sign, x, termY + 0.5);
+    }
+    if (s.V > 0.001) { terminal(lx, "+", "#fbbf24"); terminal(rx, "−", "#7dd3fc"); }
+    else if (s.V < -0.001) { terminal(lx, "−", "#7dd3fc"); terminal(rx, "+", "#fbbf24"); }
+    else { terminal(lx, "·", "#94a3b8"); terminal(rx, "·", "#94a3b8"); }
+
+    /* regions */
+    ctx.fillStyle = "rgba(167,139,250,0.16)";
+    ctx.fillRect(plotL, top, cx - plotL, boxH);
+    ctx.fillStyle = "rgba(34,211,238,0.13)";
+    ctx.fillRect(cx, top, plotR - cx, boxH);
+    // depletion overlay
+    ctx.fillStyle = "rgba(148,163,184,0.30)";
+    ctx.fillRect(g.xL, top, g.depW, boxH);
+    ctx.strokeStyle = "rgba(226,232,240,0.35)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(plotL, top, plotW, boxH);
+    // metallurgical junction
+    ctx.strokeStyle = "rgba(255,255,255,0.75)";
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(cx, top); ctx.lineTo(cx, bot); ctx.stroke();
+    ctx.setLineDash([]);
+    // depletion edges
+    ctx.strokeStyle = "rgba(226,232,240,0.55)";
+    ctx.beginPath();
+    ctx.moveTo(g.xL, top); ctx.lineTo(g.xL, bot);
+    ctx.moveTo(g.xR, top); ctx.lineTo(g.xR, bot);
+    ctx.stroke();
+
+    /* ions inside depletion: P side − (acceptors), N side + (donors) */
+    function ions(x0, x1, sign, color) {
+      var wdt = x1 - x0;
+      if (wdt < 12) return;
+      var cols = Math.max(1, Math.floor(wdt / 24));
+      var rows = 4;
+      ctx.fillStyle = color;
+      ctx.font = "800 15px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      for (var i = 0; i < cols; i++) {
+        for (var j = 0; j < rows; j++) {
+          var x = x0 + (i + 0.5) * wdt / cols;
+          var y = top + (j + 0.5) * boxH / rows;
+          ctx.fillText(sign, x, y);
+        }
+      }
+    }
+    ions(g.xL, cx, "−", "rgba(196,181,253,0.95)");
+    ions(cx, g.xR, "+", "rgba(103,232,249,0.95)");
+
+    /* majority carriers in neutral regions; count grows with doping */
+    function carriers(pts, x0, x1, exp, sign, fill) {
+      var wdt = x1 - x0;
+      if (wdt < 26) return;
+      var count = Math.round(14 + (exp - 14) * 11);
+      count = Math.min(count, pts.length, Math.floor(wdt / 9));
+      for (var i = 0; i < count; i++) {
+        var x = x0 + 12 + pts[i].x * (wdt - 24);
+        var y = top + 56 + pts[i].y * Math.max(boxH - 72, 20);
+        ctx.beginPath();
+        ctx.arc(x, y, 8, 0, Math.PI * 2);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.fillStyle = "#0b1e3a";
+        ctx.font = "800 11px -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(sign, x, y + 0.5);
+      }
+    }
+    carriers(holePts, plotL, g.xL, s.naExp, "+", "rgba(167,139,250,0.9)");
+    carriers(elecPts, g.xR, plotR, s.ndExp, "−", "rgba(34,211,238,0.9)");
+
+    /* region labels */
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#ddd6fe";
+    ctx.font = "800 17px -apple-system, 'Malgun Gothic', sans-serif";
+    ctx.fillText("P형", plotL + 10, top + 18);
+    ctx.fillStyle = "#a5f3fc";
+    ctx.textAlign = "right";
+    ctx.fillText("N형", plotR - 10, top + 18);
+    ctx.font = "600 11.5px -apple-system, 'Malgun Gothic', sans-serif";
+    ctx.fillStyle = "rgba(221,214,254,0.85)";
+    ctx.textAlign = "left";
+    ctx.fillText("NA = 10^" + s.naExp.toFixed(1).replace(/\.0$/, ""), plotL + 10, top + 38);
+    ctx.fillStyle = "rgba(165,243,252,0.85)";
+    ctx.textAlign = "right";
+    ctx.fillText("ND = 10^" + s.ndExp.toFixed(1).replace(/\.0$/, ""), plotR - 10, top + 38);
+
+    /* depletion label + E-field arrow */
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#f1f5f9";
+    ctx.font = "800 13.5px -apple-system, 'Malgun Gothic', sans-serif";
+    var depLabelY = top - 14;
+    ctx.fillText("공핍층  W = " + fmtSig(s.Wum, 3).replace(/<[^>]+>/g, "") + " µm", cx, depLabelY);
+    if (g.depW > 64) {
+      var ay = top + boxH / 2;
+      var ax1 = cx + g.depW * 0.32, ax0 = cx - g.depW * 0.32;
+      ctx.strokeStyle = "rgba(252,211,77,0.95)";
+      ctx.fillStyle = "rgba(252,211,77,0.95)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(ax1, ay); ctx.lineTo(ax0 + 8, ay); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(ax0, ay); ctx.lineTo(ax0 + 10, ay - 5); ctx.lineTo(ax0 + 10, ay + 5);
+      ctx.closePath(); ctx.fill();
+      ctx.font = "italic 800 14px Georgia, serif";
+      ctx.fillText("E", cx, ay - 16);
+    }
+
+    /* dimension lines: xp / xn */
+    var dimY = bot + 22;
+    function dim(x0, x1, color, label, labelSide) {
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x0, bot + 6); ctx.lineTo(x0, dimY + 5);
+      ctx.moveTo(x1, bot + 6); ctx.lineTo(x1, dimY + 5);
+      ctx.moveTo(x0, dimY); ctx.lineTo(x1, dimY);
+      ctx.stroke();
+      // arrowheads
+      [[x0, 1], [x1, -1]].forEach(function (p) {
+        ctx.beginPath();
+        ctx.moveTo(p[0], dimY);
+        ctx.lineTo(p[0] + 7 * p[1], dimY - 3.5);
+        ctx.lineTo(p[0] + 7 * p[1], dimY + 3.5);
+        ctx.closePath(); ctx.fill();
+      });
+      ctx.font = "700 12.5px -apple-system, 'Malgun Gothic', sans-serif";
+      var mid = (x0 + x1) / 2;
+      if (x1 - x0 < 74) {
+        ctx.textAlign = labelSide < 0 ? "right" : "left";
+        ctx.fillText(label, labelSide < 0 ? x0 - 8 : x1 + 8, dimY);
+      } else {
+        ctx.textAlign = "center";
+        ctx.fillText(label, mid, dimY + 16);
+      }
+    }
+    dim(g.xL, cx, "#c4b5fd", "xp = " + fmtSig(s.xpUm, 3).replace(/<[^>]+>/g, "") + " µm", -1);
+    dim(cx, g.xR, "#67e8f9", "xn = " + fmtSig(s.xnUm, 3).replace(/<[^>]+>/g, "") + " µm", 1);
+  }
+
+  /* ---------- energy band diagram ---------- */
+  function drawBand(s) {
+    var c = setupCanvas(bandCanvas);
+    if (!c) return;
+    var ctx = c.ctx, W = c.w, H = c.h;
+    var plotL = 16, plotR = W - 46, plotW = plotR - plotL;
+    var cx = plotL + plotW / 2;
+    var g = depGeometry(plotW, cx, s);
+    var top = 18, bot = H - 34;
+    var gapPx = (bot - top) * 0.40;
+    var bendPx = gapPx * 1.02 * Math.tanh(Math.max(s.barrier, 0) / EG);
+    var ecN = top + gapPx * 1.10;          // Ec on N side
+    var ecP = ecN - bendPx;                // Ec on P side (higher energy)
+    var evN = ecN + gapPx, evP = ecP + gapPx;
+
+    ctx.textBaseline = "middle";
+
+    /* depletion shading */
+    ctx.fillStyle = "rgba(148,163,184,0.16)";
+    ctx.fillRect(g.xL, top, g.depW, bot - top);
+    ctx.strokeStyle = "rgba(255,255,255,0.5)";
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx, top); ctx.lineTo(cx, bot); ctx.stroke();
+    ctx.setLineDash([]);
+
+    function smooth(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
+    function ecY(x) {
+      var t = (x - g.xL) / Math.max(g.depW, 1);
+      return ecP + (ecN - ecP) * smooth(t);
+    }
+
+    /* band-gap fill */
+    ctx.beginPath();
+    var x, i;
+    for (i = 0; i <= 80; i++) {
+      x = plotL + plotW * i / 80;
+      if (i === 0) ctx.moveTo(x, ecY(x)); else ctx.lineTo(x, ecY(x));
+    }
+    for (i = 80; i >= 0; i--) {
+      x = plotL + plotW * i / 80;
+      ctx.lineTo(x, ecY(x) + gapPx);
+    }
+    ctx.closePath();
+    ctx.fillStyle = "rgba(255,255,255,0.05)";
+    ctx.fill();
+
+    /* Ec / Ev curves */
+    function band(offset, color) {
+      ctx.beginPath();
+      for (var i2 = 0; i2 <= 120; i2++) {
+        var x2 = plotL + plotW * i2 / 120;
+        var y2 = ecY(x2) + offset;
+        if (i2 === 0) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+    }
+    band(0, "#22d3ee");
+    band(gapPx, "#a78bfa");
+
+    ctx.font = "italic 800 15px Georgia, serif";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#67e8f9";
+    ctx.fillText("Ec", plotR + 8, ecN);
+    ctx.fillStyle = "#c4b5fd";
+    ctx.fillText("Ev", plotR + 8, evN);
+
+    /* Fermi levels */
+    var dN = Math.max(0.03, Math.min(0.5, VT * Math.log(2.8e19 / s.ND)));
+    var efN = ecN + dN / EG * gapPx;
+    var efP = efN + gapPx * 1.02 * Math.tanh(s.V / EG);
+    ctx.strokeStyle = "#fbbf24";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([7, 5]);
+    ctx.beginPath();
+    ctx.moveTo(plotL, efP); ctx.lineTo(cx, efP);
+    if (Math.abs(s.V) > 0.001) ctx.lineTo(cx, efN);
+    ctx.lineTo(plotR, efN);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#fcd34d";
+    ctx.font = "italic 800 14px Georgia, serif";
+    if (Math.abs(s.V) <= 0.001) {
+      ctx.textAlign = "left";
+      ctx.fillText("EF", plotL + 6, efP - 13);
+    } else {
+      ctx.textAlign = "left";
+      ctx.fillText("EFp", plotL + 6, efP + (s.V > 0 ? 14 : -13));
+      ctx.textAlign = "right";
+      ctx.fillText("EFn", plotR - 6, efN + (s.V > 0 ? -13 : 14));
+    }
+
+    /* barrier annotation */
+    if (bendPx > 16) {
+      var ax = plotL + Math.min(64, plotW * 0.14);
+      ctx.strokeStyle = "rgba(252,211,77,0.85)";
+      ctx.fillStyle = "rgba(252,211,77,0.95)";
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(ax, ecN); ctx.lineTo(Math.min(g.xL, plotR), ecN); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(ax, ecP + 6); ctx.lineTo(ax, ecN - 6); ctx.stroke();
+      [[ecP, 1], [ecN, -1]].forEach(function (p) {
+        ctx.beginPath();
+        ctx.moveTo(ax, p[0]);
+        ctx.lineTo(ax - 4, p[0] + 8 * p[1]);
+        ctx.lineTo(ax + 4, p[0] + 8 * p[1]);
+        ctx.closePath(); ctx.fill();
+      });
+      ctx.font = "700 12.5px -apple-system, 'Malgun Gothic', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("장벽 q(Vbi−V) = " + Math.max(s.barrier, 0).toFixed(2) + " eV",
+                   ax + 10, (ecP + ecN) / 2);
+    } else {
+      ctx.fillStyle = "rgba(252,211,77,0.95)";
+      ctx.font = "700 12.5px -apple-system, 'Malgun Gothic', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("장벽이 거의 사라짐 (Vbi−V = " + s.barrier.toFixed(2) + " V)", plotL + 6, ecP - 14);
+    }
+
+    /* region labels at bottom */
+    ctx.font = "800 13.5px -apple-system, 'Malgun Gothic', sans-serif";
+    ctx.fillStyle = "#ddd6fe";
+    ctx.textAlign = "center";
+    ctx.fillText("P형", (plotL + g.xL) / 2, bot + 16);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillText("공핍층", cx, bot + 16);
+    ctx.fillStyle = "#a5f3fc";
+    ctx.fillText("N형", (g.xR + plotR) / 2, bot + 16);
+  }
+
+  /* ---------- update ---------- */
+  function update() {
+    var s = compute();
+
+    document.getElementById("naReadout").innerHTML =
+      fmtDoping(s.naExp) + ' <span class="unit">/cm³</span>';
+    document.getElementById("ndReadout").innerHTML =
+      fmtDoping(s.ndExp) + ' <span class="unit">/cm³</span>';
+    document.getElementById("vReadout").innerHTML =
+      fmtV(s.V) + ' <span class="unit">V</span>';
+
+    document.getElementById("stVbi").textContent = s.Vbi.toFixed(2);
+    document.getElementById("stBarrier").textContent = s.barrier.toFixed(2);
+    document.getElementById("stW").innerHTML = fmtSig(s.Wum, 3);
+    document.getElementById("stWsub").textContent =
+      "= " + Math.round(s.Wum * 1000).toLocaleString("ko-KR") + " nm";
+    document.getElementById("stSplit").innerHTML =
+      fmtSig(s.xpUm, 3) + " / " + fmtSig(s.xnUm, 3);
+    var ratio = s.xpUm / s.xnUm;
+    document.getElementById("stSplitSub").textContent =
+      "xp : xn = " + (ratio >= 1 ? ratio.toFixed(ratio >= 10 ? 0 : 2) + " : 1"
+                                   : "1 : " + (1 / ratio).toFixed(1 / ratio >= 10 ? 0 : 2));
+    document.getElementById("stEmax").innerHTML = fmtSig(s.Emax, 3);
+    document.getElementById("stC").innerHTML = fmtSig(s.CnF, 3);
+
+    /* state message */
+    var msg, cls = "message";
+    if (s.V >= 0.6) {
+      cls += " warn";
+      msg = "<b>순방향 · 전류 급증 영역</b> — 장벽이 낮아져 다수 캐리어가 넘어가 전류가 급격히 흐르는 영역입니다. " +
+            "실제 다이오드에서는 전류 제한 없이 이 전압을 걸면 소자가 과열될 수 있습니다.";
+    } else if (s.V > 0.05) {
+      msg = "<b>순방향 바이어스</b> — 장벽이 " + s.barrier.toFixed(2) + " V로 낮아지고 공핍층이 좁아집니다. " +
+            "전압이 커질수록 다수 캐리어가 장벽을 넘어 전류가 지수적으로 늘어납니다.";
+    } else if (s.V < -0.05) {
+      cls += " reverse";
+      msg = "<b>역방향 바이어스</b> — 장벽이 " + s.barrier.toFixed(2) + " V로 높아지고 공핍층이 넓어집니다. " +
+            "다수 캐리어는 넘어가지 못하고, 소수 캐리어에 의한 아주 작은 역방향 포화 전류만 흐릅니다.";
+    } else {
+      msg = "<b>평형 상태</b> — 확산으로 넘어가려는 힘과 내장 전계가 되돌리는 힘이 균형을 이뤄 순전류가 0입니다. " +
+            "페르미 준위 EF가 접합 전체에서 일정한 것을 밴드 그림에서 확인해 보세요.";
+    }
+    if (s.barrier <= 0.05 && s.V > 0.05) {
+      msg += " 지금은 장벽이 거의 사라진 상태입니다.";
+    }
+    messageEl.className = cls;
+    messageEl.innerHTML = msg;
+
+    drawJunction(s);
+    drawBand(s);
+  }
+
+  [naSlider, ndSlider, vSlider].forEach(function (el) {
+    el.addEventListener("input", update);
+  });
+
+  var presets = {
+    eq:   { na: 16, nd: 16, v: 0 },
+    fwd:  { na: 16, nd: 16, v: 0.7 },
+    rev:  { na: 16, nd: 16, v: -5 },
+    asym: { na: 18, nd: 15, v: 0 }
+  };
+  document.querySelectorAll("[data-preset]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var p = presets[btn.getAttribute("data-preset")];
+      naSlider.value = p.na;
+      ndSlider.value = p.nd;
+      vSlider.value = p.v;
+      update();
+    });
+  });
+
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(update, 80);
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>

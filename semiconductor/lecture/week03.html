@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 — PN 접합과 공핍층</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'Segoe UI','Malgun Gothic',sans-serif;background:linear-gradient(160deg,#0b1e3a,#123a6e 55%,#0b1e3a);color:#eaf2ff;line-height:1.7;padding:24px}
+.wrap{max-width:860px;margin:0 auto}
+.card{position:relative;border:1px solid #2b4a7a;border-radius:4px;background:rgba(11,24,48,.55);backdrop-filter:blur(6px);padding:28px 32px}
+.card::before{content:"";position:absolute;top:0;left:0;width:14px;height:14px;border-top:2px solid #22d3ee;border-left:2px solid #22d3ee}
+.card::after{content:"";position:absolute;bottom:0;right:0;width:14px;height:14px;border-bottom:2px solid #c084fc;border-right:2px solid #c084fc}
+h1{font-size:clamp(24px,4.5vw,36px);margin:0 0 6px}h2{color:#7dd3fc;margin-top:34px;border-bottom:1px solid #2b4a7a;padding-bottom:6px}h3{color:#c4b5fd;margin-top:24px}
+a{color:#22d3ee}table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15px}th,td{border:1px solid #2b4a7a;padding:8px 10px;text-align:left}th{background:rgba(34,211,238,.12)}
+.lab{display:inline-block;margin:14px 0;padding:12px 20px;border:1px solid #22d3ee;border-radius:4px;color:#fff;text-decoration:none;font-weight:700;background:rgba(34,211,238,.12)}
+.lab:hover{box-shadow:0 0 18px rgba(0,229,255,.35)}
+footer{color:#8fb0dd;font-size:13px;margin-top:22px;text-align:center}
+</style></head><body><div class="wrap"><div class="card">
+<h1>3주차 — PN 접합과 공핍층</h1>
+<h2>학습 목표</h2>
+<ol>
+<li>PN 접합이 형성될 때 캐리어 확산과 공핍층이 생기는 과정을 설명할 수 있다.</li>
+<li>내장전위 Vbi를 도핑 농도로 계산할 수 있다.</li>
+<li>순방향·역방향 바이어스가 공핍층 폭과 전위 장벽을 어떻게 바꾸는지 설명할 수 있다.</li>
+<li>시뮬레이터로 바이어스와 도핑 농도에 따른 공핍층 폭 변화를 측정할 수 있다.</li>
+</ol>
+<h2>1. 이론 강의 (1시간)</h2>
+<h3>1.1 접합 직후 일어나는 일</h3>
+<p>P형과 N형을 붙이면 농도 차이 때문에 캐리어가 확산한다. N형의 전자는 P형으로, P형의 정공은 N형으로 넘어가 재결합해 사라진다. 접합 근처에는 움직일 수 있는 캐리어가 없는 <strong>공핍층(depletion region)</strong>이 생기고, 그 자리에는 이온화된 도너(+), 억셉터(−)만 남아 전기장을 만든다.</p>
+<p>이 전기장은 확산을 막는 방향으로 작용한다. 확산하려는 힘과 전기장이 균형을 이루면 접합은 평형 상태가 되고, 양쪽 사이에 <strong>내장전위(built-in potential) Vbi</strong>가 생긴다.</p>
+<h3>1.2 내장전위</h3>
+<p>Vbi = (kT/q) · ln(NA·ND / ni²)</p>
+<p>예제: NA = ND = 10^16/cm³, 상온 kT/q = 0.0259V, ni = 10^10/cm³</p>
+<p>Vbi = 0.0259 × ln(10^32/10^20) = 0.0259 × 27.6 ≈ 0.72V</p>
+<p>실리콘 PN 접합의 내장전위는 보통 0.6~0.9V 범위다. 다이오드 문턱전압 약 0.7V의 정체가 바로 이 전위 장벽이다.</p>
+<h3>1.3 공핍층 폭</h3>
+<p>W = sqrt( 2εs(Vbi − V)/q × (1/NA + 1/ND) )</p>
+<ul>
+<li>V: 인가 전압 (순방향 +, 역방향 −)</li>
+<li>εs: 실리콘 유전율 (11.7 × 8.85×10^-14 F/cm)</li>
+</ul>
+<p>핵심 성질:</p>
+<ul>
+<li>도핑이 약할수록 공핍층이 넓다. 공핍층은 주로 도핑이 약한 쪽으로 퍼진다.</li>
+<li>역방향 전압을 걸면 (Vbi − V)가 커져 공핍층이 넓어진다.</li>
+<li>순방향 전압을 걸면 장벽이 낮아지고 공핍층이 좁아진다. V가 Vbi에 가까워지면 캐리어가 장벽을 넘어 전류가 급격히 흐른다.</li>
+</ul>
+<p>예제: NA = ND = 10^16/cm³, V = 0</p>
+<p>W = sqrt(2×1.04×10^-12×0.72/1.6×10^-19 × 2×10^-16) ≈ 4.3×10^-5 cm = 0.43µm</p>
+<h3>1.4 바이어스와 전류의 예고</h3>
+<ul>
+<li>순방향: 장벽 Vbi − V로 낮아짐 → 다수 캐리어가 넘어가 큰 전류</li>
+<li>역방향: 장벽 Vbi + |V|로 높아짐 → 다수 캐리어는 못 넘고, 소수 캐리어의 작은 역방향 포화전류만 흐름</li>
+<li>이 비대칭이 다이오드의 정류 작용이다. (4주차에서 I-V 곡선으로 측정)</li>
+</ul>
+<h3>1.5 접합 정전용량</h3>
+<p>공핍층은 절연층처럼 동작해 PN 접합은 커패시터가 된다. 역방향 전압으로 공핍층 폭을 바꾸면 정전용량이 바뀌는데, 이를 이용한 소자가 버랙터(가변 용량 다이오드)다.</p>
+<h2>2. 가상 실습 (2시간)</h2>
+<p>실습 도구: PN 접합 시뮬레이터 (pn.html), 멀티미터 3D 실습</p>
+<h3>실습 1 — 바이어스와 공핍층 폭</h3>
+<ol>
+<li>NA = ND = 10^16/cm³로 고정</li>
+<li>인가 전압을 −5V, −2V, 0V, +0.3V, +0.6V로 바꿔 공핍층 폭 W와 장벽 높이 기록</li>
+<li>W가 sqrt(Vbi − V)에 비례하는지 그래프로 확인</li>
+</ol>
+<table><tr><th>V (V)</th><th>장벽 Vbi−V (V)</th><th>W (µm)</th><th>sqrt(Vbi−V)</th></tr><tr><td>−5</td><td></td><td></td><td></td></tr><tr><td>−2</td><td></td><td></td><td></td></tr><tr><td>0</td><td></td><td></td><td></td></tr><tr><td>+0.3</td><td></td><td></td><td></td></tr><tr><td>+0.6</td><td></td><td></td><td></td></tr></table>
+<h3>실습 2 — 도핑 농도와 공핍층 분포</h3>
+<ol>
+<li>NA = 10^18, ND = 10^15/cm³로 설정 (한쪽이 1000배 강하게 도핑)</li>
+<li>공핍층이 어느 쪽으로 주로 퍼지는지 그림으로 확인</li>
+<li>NA와 ND를 바꿔가며 Vbi 변화 기록</li>
+</ol>
+<p><strong>확인 질문</strong>: 실제 다이오드에서 한쪽을 강하게 도핑하는 이유는 무엇인가? 공핍층이 약한 쪽으로 퍼지는 것과 어떤 관계가 있는가?</p>
+<h3>실습 3 — 멀티미터 다이오드 모드와 연결</h3>
+<p>실습 페이지: 멀티미터 3D 실습 <a href="https://ai.yit.ac.kr/electric/device/multimeter.html">https://ai.yit.ac.kr/electric/device/multimeter.html</a></p>
+<ol>
+<li>시나리오 ⑤ 다이오드 실행 — 순방향 약 0.62V 확인</li>
+<li>프로브를 바꿔 역방향 OL 확인</li>
+<li>측정한 0.62V와 이론 내장전위 0.72V의 차이를 해석 (측정 전류가 작을 때의 순방향 전압)</li>
+</ol>
+<h2>3. 정리와 과제</h2>
+<h3>핵심 정리</h3>
+<ul>
+<li>공핍층은 확산과 전기장이 균형을 이룬 결과이며, 내장전위가 장벽을 만든다.</li>
+<li>Vbi = (kT/q)·ln(NA·ND/ni²), 실리콘에서 약 0.7V.</li>
+<li>공핍층 폭은 sqrt(Vbi − V)에 비례하고, 도핑이 약한 쪽으로 주로 퍼진다.</li>
+<li>순방향은 장벽을 낮추고 역방향은 높인다. 이것이 정류의 원리다.</li>
+</ul>
+<h3>과제 (실습 보고서)</h3>
+<ol>
+<li>실습 1 표 완성 + W 대 sqrt(Vbi−V) 그래프</li>
+<li>확인 질문에 답하기</li>
+<li>NA = 10^17, ND = 10^15/cm³일 때 Vbi와 V=0에서 W 계산, 시뮬레이터 값과 비교</li>
+<li>조사 과제: 버랙터 다이오드가 라디오·TV 튜너에서 어떻게 쓰이는지 정리</li>
+</ol>
+<h3>다음 주차 예고</h3>
+<p>4주차 — 다이오드 I-V 특성 측정: 전압을 단계별로 올려 전류를 측정하고 I-V 곡선을 직접 그린다.</p>
+<a class="lab" href="pn.html">PN 접합 시뮬레이터 열기 →</a> <a class="lab" href="https://ai.yit.ac.kr/electric/device/multimeter.html">멀티미터 3D 실습 열기 →</a>
+</div><footer>반도체 소자 가상 실습</footer></div></body></html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1주차 — 반도체란 무엇인가</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'Segoe UI','Malgun Gothic',sans-serif;background:linear-gradient(160deg,#0b1e3a,#123a6e 55%,#0b1e3a);color:#eaf2ff;line-height:1.7;padding:24px}
+.wrap{max-width:860px;margin:0 auto}
+.card{position:relative;border:1px solid #2b4a7a;border-radius:4px;background:rgba(11,24,48,.55);backdrop-filter:blur(6px);padding:28px 32px}
+.card::before{content:"";position:absolute;top:0;left:0;width:14px;height:14px;border-top:2px solid #22d3ee;border-left:2px solid #22d3ee}
+.card::after{content:"";position:absolute;bottom:0;right:0;width:14px;height:14px;border-bottom:2px solid #c084fc;border-right:2px solid #c084fc}
+h1{font-size:clamp(24px,4.5vw,36px);margin:0 0 6px}h2{color:#7dd3fc;margin-top:34px;border-bottom:1px solid #2b4a7a;padding-bottom:6px}h3{color:#c4b5fd;margin-top:24px}
+a{color:#22d3ee}table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15px}th,td{border:1px solid #2b4a7a;padding:8px 10px;text-align:left}th{background:rgba(34,211,238,.12)}
+.lab{display:inline-block;margin:14px 0;padding:12px 20px;border:1px solid #22d3ee;border-radius:4px;color:#fff;text-decoration:none;font-weight:700;background:rgba(34,211,238,.12)}
+.lab:hover{box-shadow:0 0 18px rgba(0,229,255,.35)}
+footer{color:#8fb0dd;font-size:13px;margin-top:22px;text-align:center}
+</style></head><body><div class="wrap"><div class="card">
+<h1>1주차 — 반도체란 무엇인가, 측정 장비 익히기</h1>
+
+<h2>학습 목표</h2>
+<ol>
+<li>도체·부도체·반도체를 전기 전도도로 구분하고, 그 차이를 에너지 밴드로 설명할 수 있다.</li>
+<li>진성반도체와 불순물 반도체의 차이를 말할 수 있다.</li>
+<li>멀티미터로 전압·저항·도통을 올바른 절차로 측정할 수 있다.</li>
+<li>저항 색띠를 읽어 저항값과 허용오차를 구하고, 측정값과 비교할 수 있다.</li>
+</ol>
+<h2>1. 이론 강의 (1시간)</h2>
+<h3>1.1 전기가 통한다는 것</h3>
+<p>물질에 전압을 걸면 전하를 띤 입자(캐리어)가 이동해 전류가 흐른다. 캐리어가 얼마나 많은지, 얼마나 잘 움직이는지가 전도도를 결정한다.</p>
+<table><tr><th>구분</th><th>대표 물질</th><th>캐리어</th><th>전도도 (S/cm)</th></tr><tr><td>도체</td><td>구리, 알루미늄</td><td>자유전자 다수</td><td>약 10^5 ~ 10^6</td></tr><tr><td>반도체</td><td>실리콘, 게르마늄</td><td>조건에 따라 조절 가능</td><td>약 10^-6 ~ 10^3 (조절 가능)</td></tr><tr><td>부도체</td><td>유리, 고무, 산화막</td><td>거의 없음</td><td>약 10^-14 이하</td></tr></table>
+<p>반도체의 핵심은 전도도를 <strong>조절할 수 있다</strong>는 점이다. 불순물을 넣거나(도핑), 전압을 걸거나, 빛·열을 가하면 전도도가 크게 바뀐다. 이 조절 가능성이 스위치와 증폭기를 만드는 원리이며, 모든 반도체 소자는 이 성질의 응용이다.</p>
+<h3>1.2 에너지 밴드</h3>
+<p>고체 속 전자는 아무 에너지나 가질 수 없고, 허용된 에너지 구간(밴드)에만 존재한다.</p>
+<ul>
+<li><strong>가전자대(valence band)</strong>: 원자에 묶인 전자들이 있는 구간. 가득 차 있으면 전류가 흐르지 않는다.</li>
+<li><strong>전도대(conduction band)</strong>: 자유롭게 움직일 수 있는 전자들이 있는 구간. 여기에 전자가 있어야 전류가 흐른다.</li>
+<li><strong>밴드갭(band gap, Eg)</strong>: 가전자대와 전도대 사이의 금지 구간. 전자가 이 간격을 뛰어넘어야 전도에 참여한다.</li>
+</ul>
+<p>물질별 밴드갭:</p>
+<ul>
+<li>도체: 밴드갭이 없거나 가전자대와 전도대가 겹침 → 상온에서 이미 전자가 전도대에 가득</li>
+<li>실리콘: Eg = 1.12 eV → 상온 열에너지로 일부 전자가 전도대로 올라감</li>
+<li>게르마늄: Eg = 0.66 eV → 실리콘보다 쉽게 전도</li>
+<li>산화막(SiO2): Eg ≈ 9 eV → 사실상 부도체. MOSFET 게이트 절연막으로 사용</li>
+</ul>
+<p><strong>온도 효과</strong>: 반도체는 온도가 오르면 전도대로 올라가는 전자가 늘어 전도도가 <strong>증가</strong>한다. 금속은 반대로 온도가 오르면 저항이 증가한다. 이 차이는 반도체의 대표적 특징이다.</p>
+<h3>1.3 진성반도체와 불순물 반도체</h3>
+<ul>
+<li><strong>진성반도체</strong>: 불순물이 없는 순수한 실리콘. 전도대 전자와 가전자대의 빈자리(정공, hole)가 같은 수로 생긴다.</li>
+<li><strong>정공</strong>: 전자가 빠져나간 빈자리. 양전하를 띤 입자처럼 움직이며 전류에 기여한다. 반도체에서는 전자와 정공, 두 종류의 캐리어가 모두 전류를 만든다.</li>
+<li><strong>불순물 반도체</strong>: 실리콘에 5가 원소(인, 비소)를 넣으면 전자가 많은 <strong>N형</strong>, 3가 원소(붕소)를 넣으면 정공이 많은 <strong>P형</strong>이 된다. 도핑 농도로 캐리어 수를 정밀하게 조절할 수 있어 소자 설계의 출발점이 된다. (자세한 내용은 2주차)</li>
+</ul>
+<h3>1.4 왜 실리콘인가</h3>
+<ul>
+<li>지구상에 풍부하고 싸다.</li>
+<li>표면에 질 좋은 산화막(SiO2)이 자연스럽게 형성되어 절연과 보호에 유리하다.</li>
+<li>밴드갭 1.12 eV가 상온 동작에 적당하다. 게르마늄은 누설전류가 커서 고온에서 불안정하다.</li>
+</ul>
+<h2>2. 가상 실습 (2시간)</h2>
+<p>실습 페이지: 멀티미터 3D 실습 <a href="https://ai.yit.ac.kr/electric/device/multimeter.html">https://ai.yit.ac.kr/electric/device/multimeter.html</a></p>
+<h3>실습 1 — 멀티미터 기본 조작</h3>
+<ol>
+<li>전원 켜기, 다이얼을 각 측정 모드로 돌려보기 (전압 V, 저항 Ω, 도통, 다이오드)</li>
+<li>프로브 연결 확인: 검은색 COM, 빨간색 VΩ 단자</li>
+<li>시나리오 ① DC 전압 측정 실행 — 측정값 기록</li>
+<li>시나리오 ② AC 전압 측정 실행 — DC와 표시 차이 확인</li>
+</ol>
+<p><strong>확인 질문</strong>: 전압을 잴 때 프로브를 회로에 병렬로 대는 이유는 무엇인가?</p>
+<h3>실습 2 — 저항 색띠 읽기와 측정</h3>
+<p>저항 색띠 규칙: 첫째·둘째 띠는 숫자, 셋째 띠는 10의 거듭제곱, 넷째 띠는 허용오차(금색 ±5%, 은색 ±10%).</p>
+<table><tr><th>색</th><th>검정</th><th>갈색</th><th>빨강</th><th>주황</th><th>노랑</th><th>초록</th><th>파랑</th><th>보라</th><th>회색</th><th>흰색</th></tr><tr><td>숫자</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td></tr></table>
+<ol>
+<li>시나리오 ③ 저항 측정 실행 — 전원이 꺼진 상태에서 재는 이유 확인</li>
+<li>화면의 저항 R1, R2 색띠를 읽어 계산값 기록</li>
+<li>멀티미터로 실제 측정값 기록</li>
+<li>직렬 합성 저항을 색띠 계산과 측정으로 각각 구해 비교</li>
+</ol>
+<p><strong>측정 기록표</strong></p>
+<table><tr><th>대상</th><th>색띠 계산값</th><th>허용오차 범위</th><th>측정값</th><th>오차율</th><th>범위 내 여부</th></tr><tr><td>R1</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>R2</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>R1+R2 직렬</td><td></td><td></td><td></td><td></td><td></td></tr></table>
+<p>오차율(%) = |측정값 − 계산값| ÷ 계산값 × 100</p>
+<h3>실습 3 — 도통 측정과 부저</h3>
+<ol>
+<li>시나리오 ④ 도통 측정 실행</li>
+<li>프로브를 서로 맞대어 부저가 울리는지 확인</li>
+<li>저항값을 바꿔가며 부저가 울리는 경계값 찾기 (약 20Ω 이하에서 울림)</li>
+<li>시나리오 ⑧ 퓨즈 단선 체험 — 전류 측정 시 잘못 연결하면 어떻게 되는지 확인</li>
+</ol>
+<p><strong>확인 질문</strong>: 도통 측정은 왜 전원이 켜진 회로에서 하면 안 되는가? 전류 측정은 왜 직렬로 연결해야 하는가?</p>
+<h2>3. 정리와 과제</h2>
+<h3>핵심 정리</h3>
+<ul>
+<li>반도체는 전도도를 조절할 수 있는 물질이며, 그 조절이 소자의 동작 원리다.</li>
+<li>밴드갭이 물질의 전기적 성격을 결정한다. 실리콘 1.12 eV.</li>
+<li>캐리어는 전자와 정공 두 종류다.</li>
+<li>측정은 절차가 중요하다: 전압은 병렬, 전류는 직렬, 저항·도통은 전원 OFF.</li>
+</ul>
+<h3>과제 (실습 보고서)</h3>
+<ol>
+<li>실습 2 측정 기록표 완성 (색띠 계산, 측정값, 오차율)</li>
+<li>오차가 생기는 원인 3가지 이상 서술</li>
+<li>확인 질문 2개에 답하기</li>
+<li>조사 과제: 스마트폰 안에 들어 있는 반도체 소자를 5가지 이상 찾아 역할 정리</li>
+</ol>
+<h3>다음 주차 예고</h3>
+<p>2주차 — N형·P형 반도체와 캐리어: 도핑 농도를 바꿔가며 전도도가 어떻게 변하는지 시뮬레이션으로 확인한다.</p>
+<a class="lab" href="https://ai.yit.ac.kr/electric/device/multimeter.html">멀티미터 3D 실습 열기 →</a>
+</div></div></body></html>
