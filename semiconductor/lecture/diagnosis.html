@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>회로 고장 진단 시뮬레이터</title>
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    color: #eaf2ff;
+    background:
+      radial-gradient(900px 520px at 85% -10%, rgba(124,58,237,.45), transparent 60%),
+      radial-gradient(800px 500px at -10% 20%, rgba(8,145,178,.40), transparent 60%),
+      linear-gradient(160deg, #071633 0%, #0a2150 45%, #101a4d 100%);
+    background-attachment: fixed;
+    padding: 18px 14px max(28px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  header { margin: 4px 2px 14px; }
+  h1 { font-size: clamp(24px, 6vw, 34px); margin: 0 0 6px; letter-spacing: -0.02em; }
+  h1 .accent { color: #22d3ee; }
+  .sub { margin: 0; color: #a9bfe6; font-size: 14.5px; line-height: 1.55; }
+  .sub b { color: #eaf2ff; }
+  .card {
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(148,197,255,.22);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 12px 32px rgba(2,8,30,.35);
+  }
+  .card h2 { font-size: 16px; margin: 0 0 10px; display:flex; align-items:center; gap:8px; }
+  .step {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:24px; height:24px; border-radius:50%; flex:none;
+    background: linear-gradient(135deg,#0891b2,#7c3aed); font-size:13px; font-weight:700;
+  }
+  .scorebar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .chip {
+    background: rgba(255,255,255,.08); border:1px solid rgba(148,197,255,.25);
+    border-radius: 999px; padding: 7px 13px; font-size: 13.5px; color:#c7d8f7;
+  }
+  .chip b { color:#fff; font-variant-numeric: tabular-nums; }
+  .chip.score b { color:#22d3ee; font-size:16px; }
+  button {
+    font: inherit; cursor: pointer; min-height: 44px;
+    border-radius: 12px; border: 1px solid rgba(148,197,255,.35);
+    background: rgba(255,255,255,.08); color: #eaf2ff;
+    padding: 10px 12px; font-size: 14.5px; font-weight: 600;
+    transition: background .15s, border-color .15s, transform .05s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:hover { background: rgba(255,255,255,.15); }
+  button:active { transform: scale(.98); }
+  button:focus-visible, [tabindex]:focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }
+  button:disabled { opacity:.45; cursor:default; transform:none; }
+  .primary {
+    background: linear-gradient(135deg,#0891b2,#2563eb 55%,#7c3aed);
+    border-color: transparent; color:#fff;
+  }
+  .primary:hover { background: linear-gradient(135deg,#0aa5c4,#2f6bf0 55%,#8b4df0); }
+  /* controls row */
+  .controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
+  .seg { display:flex; background: rgba(4,12,36,.55); border:1px solid rgba(148,197,255,.25); border-radius:12px; padding:3px; gap:3px; flex:1 1 260px; }
+  .seg button { flex:1; border:none; background:transparent; min-height:40px; border-radius:9px; color:#a9bfe6; }
+  .seg button[aria-pressed="true"] { background: linear-gradient(135deg,#0891b2,#7c3aed); color:#fff; }
+  .power { display:flex; align-items:center; gap:9px; font-weight:700; font-size:14.5px; }
+  .switch {
+    width:58px; height:34px; min-height:34px; border-radius:999px; padding:3px;
+    background: rgba(4,12,36,.6); border:1px solid rgba(148,197,255,.35); position:relative; flex:none;
+  }
+  .switch .knob {
+    display:block; width:26px; height:26px; border-radius:50%;
+    background:#64748b; transition: transform .18s, background .18s;
+  }
+  .switch[aria-checked="true"] .knob { transform: translateX(24px); background:#22d3ee; box-shadow:0 0 12px rgba(34,211,238,.8); }
+  .power .state { color:#22d3ee; min-width:30px; }
+  .power .state.off { color:#94a3b8; }
+  /* circuit */
+  .circuit-box { background: rgba(3,10,32,.55); border:1px solid rgba(148,197,255,.18); border-radius:14px; padding:6px 2px; }
+  svg { display:block; width:100%; height:auto; }
+  .wire { stroke:#7dd3fc; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .comp { stroke:#e2e8f0; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .comp-fill { fill: rgba(34,211,238,.18); stroke:#e2e8f0; stroke-width:3; stroke-linejoin:round; }
+  .lbl { fill:#dbeafe; font-size:16px; font-weight:700; }
+  .lbl-small { fill:#93b4e8; font-size:13.5px; }
+  .node { fill:#0a2150; stroke:#22d3ee; stroke-width:3; }
+  .tp { cursor:pointer; }
+  .tp .tp-ring { fill: rgba(34,211,238,.14); stroke:#22d3ee; stroke-width:2; transition: fill .15s; }
+  .tp:hover .tp-ring, .tp:focus .tp-ring { fill: rgba(34,211,238,.38); }
+  .tp text { fill:#a5f3fc; font-size:13px; font-weight:800; text-anchor:middle; pointer-events:none; }
+  .tp.last .tp-ring { fill: rgba(167,139,250,.45); stroke:#a78bfa; }
+  .clickable { cursor:pointer; }
+  .clickable:hover .comp, .clickable:hover .comp-fill { stroke:#22d3ee; }
+  .hit { fill:transparent; stroke:none; }
+  .hint { color:#93b4e8; font-size:13px; margin:10px 2px 0; line-height:1.55; }
+  /* meter */
+  .meter {
+    background: linear-gradient(180deg,#1e293b,#0f172a);
+    border:1px solid rgba(148,197,255,.3); border-radius:14px; padding:14px 16px;
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  }
+  .lcd {
+    flex:1 1 220px; background:#cfe8c9; color:#17301a; border-radius:8px;
+    padding:10px 14px; box-shadow: inset 0 2px 8px rgba(0,0,0,.25);
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  .lcd .where { font-size:12.5px; font-weight:700; letter-spacing:.04em; opacity:.75; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lcd .value { font-size: clamp(26px, 7vw, 36px); font-weight:800; line-height:1.15; font-variant-numeric: tabular-nums; }
+  .lcd .value.warn { font-size: clamp(18px,5vw,23px); color:#7c2d12; }
+  .meter-mode { font-size:13px; color:#a9bfe6; text-align:center; line-height:1.5; }
+  .meter-mode b { color:#22d3ee; font-size:16px; display:block; }
+  .beep { color:#facc15; font-weight:800; }
+  /* measure buttons */
+  .btn-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:9px; margin-top:12px; }
+  .btn-grid button small { display:block; font-weight:500; color:#93b4e8; font-size:12px; margin-top:2px; }
+  @media (max-width:560px){ .btn-grid{ grid-template-columns: repeat(2,1fr);} }
+  /* log */
+  .log-empty { color:#93b4e8; font-size:14px; margin:2px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:8px 8px; border-bottom:1px solid rgba(148,197,255,.15); vertical-align:top; }
+  th { color:#93b4e8; font-size:12.5px; font-weight:700; }
+  td.val { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight:700; color:#a5f3fc; white-space:nowrap; }
+  tr.latest td { background: rgba(124,58,237,.16); }
+  /* answer */
+  .answers { display:grid; grid-template-columns: repeat(3,1fr); gap:9px; }
+  @media (max-width:560px){ .answers{ grid-template-columns: repeat(2,1fr);} }
+  .answers button[aria-pressed="true"] { background: linear-gradient(135deg,rgba(8,145,178,.85),rgba(124,58,237,.85)); border-color:#22d3ee; color:#fff; }
+  .answers button.correct { background: rgba(22,163,74,.75); border-color:#4ade80; color:#fff; }
+  .answers button.wrong { background: rgba(220,38,38,.7); border-color:#f87171; color:#fff; }
+  .action-row { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+  .action-row button { flex:1 1 150px; font-size:16px; padding:13px; }
+  .result { display:none; margin-top:14px; border-radius:14px; padding:14px 16px; line-height:1.65; font-size:14.5px; }
+  .result.show { display:block; }
+  .result.ok { background: rgba(22,163,74,.16); border:1px solid rgba(74,222,128,.55); }
+  .result.no { background: rgba(220,38,38,.14); border:1px solid rgba(248,113,113,.55); }
+  .result h3 { margin:0 0 6px; font-size:17px; }
+  .result p { margin:0 0 8px; }
+  .result .pattern { font-family: ui-monospace, Menlo, Consolas, monospace; font-size:13.5px; background:rgba(3,10,32,.5); border-radius:10px; padding:10px 12px; color:#a5f3fc; }
+  details { margin-top:4px; }
+  summary { cursor:pointer; font-weight:700; font-size:14.5px; padding:8px 2px; min-height:36px; }
+  details ol { margin:6px 0 4px; padding-left:22px; color:#c7d8f7; line-height:1.75; font-size:14px; }
+  .warnbar { display:none; margin-top:10px; background:rgba(234,179,8,.14); border:1px solid rgba(250,204,21,.5); color:#fde68a; border-radius:12px; padding:10px 13px; font-size:14px; line-height:1.55; }
+  .warnbar.show { display:block; }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>회로 <span class="accent">고장 진단</span> 시뮬레이터</h1>
+    <p class="sub">제너 정전압 회로(<b>Vin 12V · Rs 220Ω · Vz 5.1V · RL 1kΩ</b>)가 정상일 수도 있고, 고장 하나가 숨어 있을 수도 있습니다.
+    측정 포인트를 눌러 전압을 재고, 필요하면 전원을 끄고 도통을 확인한 뒤 상태를 맞혀 보세요.</p>
+  </header>
+
+  <div class="scorebar" aria-label="점수 현황">
+    <span class="chip score">점수 <b id="score">0</b></span>
+    <span class="chip">정답 <b id="hits">0</b> / <b id="tries">0</b> 문제</span>
+    <span class="chip">이번 문제 측정 <b id="mcount">0</b>회</span>
+    <span class="chip">문제 <b id="qnum">1</b>번</span>
+  </div>
+
+  <section class="card" aria-label="회로와 측정">
+    <h2><span class="step">1</span> 측정하기</h2>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="측정 모드">
+        <button type="button" id="modeV" aria-pressed="true">전압 측정 (V)</button>
+        <button type="button" id="modeC" aria-pressed="false">도통·저항 측정 (Ω)</button>
+      </div>
+      <div class="power">
+        <span>전원</span>
+        <button type="button" class="switch" id="powerSwitch" role="switch" aria-checked="true" aria-label="전원 켜기 끄기"><span class="knob"></span></button>
+        <span class="state" id="powerState">ON</span>
+      </div>
+    </div>
+
+    <div class="circuit-box">
+      <svg viewBox="0 0 640 372" role="img" aria-label="제너 정전압 회로도. TP1 입력 전압, TP2 출력 전압, TP3 Rs 양단 측정 포인트">
+        <!-- top rail + Rs -->
+        <path class="wire" d="M92 66 H196"/>
+        <path class="wire" d="M316 66 H556"/>
+        <!-- source branch -->
+        <path class="wire" d="M92 66 V138"/>
+        <path class="wire" d="M92 232 V306 H556"/>
+        <!-- zener branch wires -->
+        <path class="wire" d="M408 66 V158"/>
+        <path class="wire" d="M408 196 V306"/>
+        <!-- load branch wires -->
+        <path class="wire" d="M528 66 V128"/>
+        <path class="wire" d="M528 236 V306"/>
+        <!-- junction dots -->
+        <circle class="node" cx="408" cy="66" r="5"/>
+        <circle class="node" cx="528" cy="66" r="5"/>
+        <circle class="node" cx="408" cy="306" r="5"/>
+        <circle class="node" cx="528" cy="306" r="5"/>
+        <!-- voltage source -->
+        <circle cx="92" cy="185" r="47" fill="rgba(34,211,238,.10)" stroke="#7dd3fc" stroke-width="3"/>
+        <text class="lbl" x="92" y="180" text-anchor="middle">Vin</text>
+        <text class="lbl-small" x="92" y="202" text-anchor="middle">12 V</text>
+        <text class="lbl" x="92" y="128" text-anchor="middle" fill="#facc15">+</text>
+        <text class="lbl" x="92" y="252" text-anchor="middle">−</text>
+        <!-- Rs (clickable) -->
+        <g class="clickable" data-measure="rs" tabindex="0" role="button" aria-label="Rs 측정">
+          <rect class="hit" x="190" y="34" width="132" height="64"/>
+          <path class="comp" d="M196 66 l10-16 15 32 15-32 15 32 15-32 15 32 15-32 10 16"/>
+          <text class="lbl" x="256" y="112" text-anchor="middle">Rs 220Ω</text>
+        </g>
+        <!-- zener (clickable) -->
+        <g class="clickable" data-measure="zener" tabindex="0" role="button" aria-label="제너 다이오드 측정">
+          <rect class="hit" x="362" y="120" width="92" height="112"/>
+          <path class="comp" d="M382 158 h52 M382 158 l-8-12 M434 158 l8-12"/>
+          <path class="comp-fill" d="M408 158 L384 196 H432 Z"/>
+          <text class="lbl" x="408" y="252" text-anchor="middle">제너</text>
+          <text class="lbl-small" x="408" y="272" text-anchor="middle">Vz 5.1V</text>
+        </g>
+        <!-- load (clickable) -->
+        <g class="clickable" data-measure="load" tabindex="0" role="button" aria-label="부하 저항 측정">
+          <rect class="hit" x="492" y="112" width="80" height="140"/>
+          <path class="comp" d="M528 128 l-16 12 32 15 -32 15 32 15 -32 15 32 15 -16 12"/>
+          <text class="lbl" x="528" y="262" text-anchor="middle">RL 1kΩ</text>
+        </g>
+        <!-- GND -->
+        <path class="wire" d="M468 306 V326"/>
+        <path class="comp" d="M440 326 h56 M450 336 h36 M460 346 h16"/>
+        <text class="lbl-small" x="468" y="366" text-anchor="middle">GND</text>
+        <!-- output label -->
+        <text class="lbl" x="468" y="44" text-anchor="middle">Vout</text>
+        <!-- test points -->
+        <g class="tp" data-measure="vin" tabindex="0" role="button" aria-label="TP1 입력 전압 측정">
+          <circle class="tp-ring" cx="150" cy="66" r="19"/><text x="150" y="71">TP1</text>
+        </g>
+        <g class="tp" data-measure="vout" tabindex="0" role="button" aria-label="TP2 출력 전압 측정">
+          <circle class="tp-ring" cx="468" cy="66" r="19"/><text x="468" y="71">TP2</text>
+        </g>
+        <g class="tp" data-measure="rs" tabindex="0" role="button" aria-label="TP3 Rs 양단 전압 측정">
+          <circle class="tp-ring" cx="256" cy="30" r="19"/><text x="256" y="35">TP3</text>
+        </g>
+      </svg>
+    </div>
+    <p class="hint" id="modeHint">TP1·TP2·TP3 또는 부품을 누르면 그 지점의 전압이 멀티미터에 표시됩니다. 제너·부하는 Vout과 병렬이라 양단 전압이 Vout과 같습니다.</p>
+
+    <div class="meter" style="margin-top:12px" aria-live="polite">
+      <div class="lcd">
+        <div class="where" id="lcdWhere">측정 지점을 선택하세요</div>
+        <div class="value" id="lcdValue">- - -</div>
+      </div>
+      <div class="meter-mode"><b id="meterMode">V ⎓</b><span id="meterSub">직류 전압</span></div>
+    </div>
+    <div class="warnbar" id="warnbar" role="alert"></div>
+
+    <div class="btn-grid" id="measureBtns"></div>
+  </section>
+
+  <section class="card" aria-label="측정 기록">
+    <h2><span class="step">2</span> 측정 기록</h2>
+    <div id="logBox"><p class="log-empty">아직 측정한 값이 없습니다. 위에서 측정 포인트를 눌러 보세요.</p></div>
+  </section>
+
+  <section class="card" aria-label="고장 판정">
+    <h2><span class="step">3</span> 고장 판정</h2>
+    <div class="answers" id="answers"></div>
+    <div class="action-row">
+      <button type="button" class="primary" id="gradeBtn">채점하기</button>
+      <button type="button" id="newBtn">새 문제</button>
+    </div>
+    <div class="result" id="result" aria-live="polite"></div>
+    <details>
+      <summary>진단 순서 힌트</summary>
+      <ol>
+        <li><b>TP1 (Vin)</b> — 전원이 제대로 들어오는지 먼저 확인합니다.</li>
+        <li><b>TP2 (Vout)</b> — 정상이면 약 5.3V. 0V면 단락 또는 단선, 9.8V면 정전압이 무너진 것입니다.</li>
+        <li><b>TP3 (Rs 양단)</b> — Vout과 더하면 Vin(12V)이 되어야 합니다.</li>
+        <li>전압만으로 구분이 안 되면 <b>전원을 끄고</b> 도통·저항 모드로 부품마다 확인합니다. 단선은 OL, 단락은 0Ω에 비프음이 납니다.</li>
+      </ol>
+    </details>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var VIN = 12, RS = 220, VZ = 5.1, RZ = 7, RL = 1000;
+
+  // 정상 동작점: Vout = Vz + rz*Iz, (Vin-Vout)/Rs = Iz + Vout/RL
+  var voutNormal = (VIN/RS + VZ/RZ) / (1/RS + 1/RL + 1/RZ);      // ≈ 5.28V
+  var izNormal   = (voutNormal - VZ) / RZ;                        // ≈ 25.3mA
+  // 부하 단선: 부하 전류가 전부 제너로
+  var izLoadOpen = (VIN - VZ) / (RS + RZ);                        // ≈ 30.4mA
+  var voutLoadOpen = VZ + RZ * izLoadOpen;                        // ≈ 5.31V
+  // 제너 단선: Rs-RL 분압
+  var voutZenerOpen = VIN * RL / (RS + RL);                       // ≈ 9.84V
+  var iShort = VIN / RS;                                          // ≈ 54.5mA
+
+  function f2(v){ return v.toFixed(2); }
+  function ma(a){ return (a*1000).toFixed(1) + "mA"; }
+
+  var CONT_OK = {
+    rs:    { text: "220 Ω", beep:false },
+    zener: { text: "순방향 0.70 V · 역방향 OL", beep:false },
+    load:  { text: "1.00 kΩ", beep:false }
+  };
+
+  var FAULTS = [
+    { id:"normal", label:"정상 (고장 없음)",
+      vout:voutNormal, vrs:VIN-voutNormal, cont:{},
+      explain:"Vin 12V가 들어오고 Vout이 Vz 근처인 "+f2(voutNormal)+"V로 유지되며, Rs 양단에는 "+f2(VIN-voutNormal)+"V가 걸립니다. 제너 전류는 약 "+ma(izNormal)+"로 정전압 동작이 정상입니다. 도통 측정에서도 모든 부품이 정상값을 보입니다." },
+    { id:"rsOpen", label:"Rs 단선",
+      vout:0, vrs:VIN, cont:{ rs:{text:"OL (단선)", beep:false} },
+      explain:"Vin은 12V인데 전류가 흐르지 못해 Vout이 0V이고, 전원 전압 12V가 전부 단선된 Rs 양단에 걸립니다. 전압 패턴은 단락 고장과 같아 보이므로, 전원을 끄고 도통을 재면 Rs만 OL로 나와 구분됩니다." },
+    { id:"zenerShort", label:"제너 단락",
+      vout:0, vrs:VIN, cont:{ zener:{text:"0 Ω · 양방향 도통", beep:true} },
+      explain:"제너가 단락되어 Vout이 0V로 눌리고 Rs 양단에 12V가 걸려 약 "+ma(iShort)+"의 과전류가 흐릅니다. 전원을 끄고 재면 제너 양방향 모두 0Ω으로 비프음이 나고, 부하는 정상 1kΩ이라 부하 단락과 구분됩니다." },
+    { id:"zenerOpen", label:"제너 단선",
+      vout:voutZenerOpen, vrs:VIN-voutZenerOpen, cont:{ zener:{text:"OL · 양방향 차단", beep:false} },
+      explain:"정전압을 잡아 줄 제너가 없어 Rs와 RL의 분압으로 Vout이 "+f2(voutZenerOpen)+"V까지 올라갑니다(12×1000/1220). Rs 양단은 "+f2(VIN-voutZenerOpen)+"V뿐입니다. 도통 측정에서 제너가 양방향 모두 OL입니다." },
+    { id:"loadShort", label:"부하 단락",
+      vout:0, vrs:VIN, cont:{ load:{text:"0 Ω · 도통", beep:true} },
+      explain:"부하가 단락되어 Vout이 0V, Rs 양단에 12V가 걸려 약 "+ma(iShort)+"가 흐릅니다. 전압만으로는 제너 단락과 똑같아 보이지만, 전원을 끄고 재면 부하가 0Ω(비프음)이고 제너는 정상 다이오드 특성(순방향 0.70V)을 보입니다." },
+    { id:"loadOpen", label:"부하 단선",
+      vout:voutLoadOpen, vrs:VIN-voutLoadOpen, cont:{ load:{text:"OL (단선)", beep:false} },
+      explain:"부하가 끊겨 부하 전류가 전부 제너로 몰리면서 Iz가 "+ma(izNormal)+"에서 "+ma(izLoadOpen)+"로 늘고, rz 때문에 Vout이 "+f2(voutNormal)+"V에서 "+f2(voutLoadOpen)+"V로 살짝 오릅니다. 전압 변화가 작으므로 도통 측정에서 부하 OL을 확인하는 것이 확실합니다." }
+  ];
+
+  var POINTS = [
+    { id:"vin",   vLabel:"TP1 · Vin 지점",      vSub:"입력 전압",   cLabel:null },
+    { id:"vout",  vLabel:"TP2 · Vout 지점",     vSub:"출력 전압",   cLabel:null },
+    { id:"rs",    vLabel:"TP3 · Rs 양단",       vSub:"Rs 전압 강하", cLabel:"Rs 도통·저항",    cSub:"정상 220Ω" },
+    { id:"zener", vLabel:"제너 양단",           vSub:"= Vout",      cLabel:"제너 도통·저항",  cSub:"다이오드 검사" },
+    { id:"load",  vLabel:"부하(RL) 양단",       vSub:"= Vout",      cLabel:"부하 도통·저항",  cSub:"정상 1kΩ" }
+  ];
+
+  var state = {
+    fault:null, power:true, mode:"V", selected:null, graded:false,
+    score:0, hits:0, tries:0, qnum:0, mcount:0, log:[]
+  };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var lcdWhere=$("lcdWhere"), lcdValue=$("lcdValue"), warnbar=$("warnbar");
+
+  function contOf(fault, part){
+    return (fault.cont && fault.cont[part]) || CONT_OK[part];
+  }
+  function voltageOf(fault, point){
+    if (point==="vin") return VIN;
+    if (point==="rs") return fault.vrs;
+    return fault.vout; // vout, zener, load (병렬)
+  }
+  function pointLabel(point){
+    for (var i=0;i<POINTS.length;i++) if (POINTS[i].id===point) return POINTS[i];
+    return null;
+  }
+
+  var audioCtx = null;
+  function beep(){
+    try{
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = 1568;
+      g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.35);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + 0.4);
+    }catch(e){ /* 소리 없이 진행 */ }
+  }
+
+  function showWarn(msg){
+    if (msg){ warnbar.textContent = msg; warnbar.className = "warnbar show"; }
+    else { warnbar.textContent = ""; warnbar.className = "warnbar"; }
+  }
+  function setLcd(where, value, isWarn){
+    lcdWhere.textContent = where;
+    lcdValue.textContent = value;
+    lcdValue.className = "value" + (isWarn ? " warn" : "");
+  }
+  function markLast(point){
+    var tps = document.querySelectorAll(".tp");
+    for (var i=0;i<tps.length;i++){
+      var on = tps[i].getAttribute("data-measure") === point;
+      tps[i].classList.toggle("last", on);
+    }
+  }
+  function renderLog(){
+    var box = $("logBox");
+    if (!state.log.length){
+      box.innerHTML = '<p class="log-empty">아직 측정한 값이 없습니다. 위에서 측정 포인트를 눌러 보세요.</p>';
+      return;
+    }
+    var html = "<table><thead><tr><th>#</th><th>측정 지점</th><th>모드</th><th>측정값</th></tr></thead><tbody>";
+    state.log.forEach(function(r, i){
+      html += '<tr class="'+(i===state.log.length-1?"latest":"")+'"><td>'+(i+1)+"</td><td>"+r.where+"</td><td>"+r.mode+'</td><td class="val">'+r.value+"</td></tr>";
+    });
+    box.innerHTML = html + "</tbody></table>";
+  }
+  function renderScore(){
+    $("score").textContent = state.score;
+    $("hits").textContent = state.hits;
+    $("tries").textContent = state.tries;
+    $("mcount").textContent = state.mcount;
+    $("qnum").textContent = state.qnum;
+  }
+
+  function measure(point){
+    var p = pointLabel(point);
+    if (!p) return;
+    showWarn("");
+    if (state.mode === "V"){
+      var v = state.power ? voltageOf(state.fault, point) : 0;
+      var where = p.vLabel + (state.power ? "" : " (전원 OFF)");
+      setLcd(where, f2(v) + " V", false);
+      state.log.push({ where:p.vLabel, mode:"전압" + (state.power?"":"·OFF"), value:f2(v)+" V" });
+    } else {
+      if (state.power){
+        setLcd("도통·저항 측정", "전원을 끄세요!", true);
+        showWarn("도통·저항 측정은 회로 전원을 끈 상태에서 해야 합니다. 위 전원 스위치를 OFF로 바꾼 뒤 부품을 눌러 보세요.");
+        return;
+      }
+      if (!p.cLabel){
+        setLcd(p.vLabel, "부품을 선택하세요", true);
+        showWarn("도통·저항 모드에서는 Rs·제너·부하 부품을 눌러 측정합니다. (한쪽 단자를 분리해 측정한 값으로 표시됩니다.)");
+        return;
+      }
+      var c = contOf(state.fault, point);
+      setLcd(p.cLabel, c.text + (c.beep ? "  ♪ 비프" : ""), false);
+      state.log.push({ where:p.cLabel, mode:"도통·저항", value:c.text + (c.beep ? " ♪" : "") });
+      if (c.beep) beep();
+    }
+    state.mcount++;
+    markLast(point);
+    renderLog(); renderScore();
+  }
+
+  function renderMeasureBtns(){
+    var box = $("measureBtns");
+    box.innerHTML = "";
+    POINTS.forEach(function(p){
+      if (state.mode === "C" && !p.cLabel) return;
+      var b = document.createElement("button");
+      b.type = "button";
+      var main = state.mode === "V" ? p.vLabel : p.cLabel;
+      var sub  = state.mode === "V" ? p.vSub  : p.cSub;
+      b.innerHTML = main + "<small>" + sub + "</small>";
+      b.addEventListener("click", function(){ measure(p.id); });
+      box.appendChild(b);
+    });
+  }
+
+  function setMode(mode){
+    state.mode = mode;
+    $("modeV").setAttribute("aria-pressed", mode==="V" ? "true" : "false");
+    $("modeC").setAttribute("aria-pressed", mode==="C" ? "true" : "false");
+    $("meterMode").textContent = mode==="V" ? "V ⎓" : "Ω ·)))";
+    $("meterSub").textContent = mode==="V" ? "직류 전압" : "도통·저항";
+    $("modeHint").textContent = mode==="V"
+      ? "TP1·TP2·TP3 또는 부품을 누르면 그 지점의 전압이 멀티미터에 표시됩니다. 제너·부하는 Vout과 병렬이라 양단 전압이 Vout과 같습니다."
+      : "전원을 끈 뒤 Rs·제너·부하를 눌러 도통·저항을 확인하세요. 단선은 OL, 단락은 0Ω에 비프음이 납니다. (한쪽 단자를 분리해 측정한 값입니다.)";
+    showWarn(mode==="C" && state.power
+      ? "도통·저항 측정은 전원을 끈 상태에서 합니다. 전원 스위치를 OFF로 바꿔 주세요." : "");
+    renderMeasureBtns();
+  }
+
+  function setPower(on){
+    state.power = on;
+    $("powerSwitch").setAttribute("aria-checked", on ? "true" : "false");
+    var s = $("powerState");
+    s.textContent = on ? "ON" : "OFF";
+    s.className = "state" + (on ? "" : " off");
+    if (state.mode === "C" && on) showWarn("전원이 켜졌습니다. 도통·저항 측정을 하려면 다시 꺼 주세요.");
+    else showWarn("");
+    setLcd(on ? "전원 ON — 측정 지점을 선택하세요" : "전원 OFF — 도통 측정이 가능합니다", "- - -", false);
+  }
+
+  function renderAnswers(){
+    var box = $("answers");
+    box.innerHTML = "";
+    FAULTS.forEach(function(f){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = f.label;
+      b.setAttribute("aria-pressed", state.selected===f.id ? "true" : "false");
+      if (state.graded){
+        if (f.id === state.fault.id) b.className = "correct";
+        else if (f.id === state.selected) b.className = "wrong";
+        b.disabled = true;
+      }
+      b.addEventListener("click", function(){
+        if (state.graded) return;
+        state.selected = f.id;
+        renderAnswers();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function newProblem(){
+    var prev = state.fault;
+    var next;
+    do { next = FAULTS[Math.floor(Math.random()*FAULTS.length)]; }
+    while (prev && FAULTS.length > 1 && next.id === prev.id);
+    state.fault = next;
+    state.selected = null;
+    state.graded = false;
+    state.mcount = 0;
+    state.log = [];
+    state.qnum++;
+    $("result").className = "result";
+    $("result").innerHTML = "";
+    $("gradeBtn").disabled = false;
+    setPower(true);
+    setMode("V");
+    markLast(null);
+    renderLog(); renderAnswers(); renderScore();
+  }
+
+  function grade(){
+    if (state.graded) return;
+    if (!state.selected){
+      showWarn("먼저 아래에서 고장이라고 생각하는 항목을 하나 선택해 주세요.");
+      $("answers").scrollIntoView({ behavior:"smooth", block:"center" });
+      return;
+    }
+    showWarn("");
+    state.graded = true;
+    state.tries++;
+    var ok = state.selected === state.fault.id;
+    if (ok){ state.hits++; state.score += 100; }
+    var f = state.fault;
+    var pattern = "Vin " + f2(VIN) + "V · Vout " + f2(f.vout) + "V · Rs 양단 " + f2(f.vrs) + "V" +
+      " · 도통: Rs " + contOf(f,"rs").text + " / 제너 " + contOf(f,"zener").text + " / 부하 " + contOf(f,"load").text;
+    var r = $("result");
+    r.className = "result show " + (ok ? "ok" : "no");
+    r.innerHTML = "<h3>" + (ok ? "정답입니다! +100점" : "아쉽네요. 정답은 「" + f.label + "」입니다.") + "</h3>" +
+      "<p>" + f.explain + "</p>" +
+      '<div class="pattern">핵심 패턴 — ' + pattern + "</div>" +
+      "<p style='margin-top:10px'>측정 " + state.mcount + "회로 진단했습니다. 「새 문제」를 눌러 다음 고장에 도전해 보세요.</p>";
+    $("gradeBtn").disabled = true;
+    renderAnswers(); renderScore();
+    r.scrollIntoView({ behavior:"smooth", block:"nearest" });
+  }
+
+  // SVG 클릭/키보드
+  var clickables = document.querySelectorAll("[data-measure]");
+  for (var i=0;i<clickables.length;i++){
+    (function(el){
+      var point = el.getAttribute("data-measure");
+      el.addEventListener("click", function(){ measure(point); });
+      el.addEventListener("keydown", function(e){
+        if (e.key === "Enter" || e.key === " "){ e.preventDefault(); measure(point); }
+      });
+    })(clickables[i]);
+  }
+  $("modeV").addEventListener("click", function(){ setMode("V"); });
+  $("modeC").addEventListener("click", function(){ setMode("C"); });
+  $("powerSwitch").addEventListener("click", function(){ setPower(!state.power); });
+  $("gradeBtn").addEventListener("click", grade);
+  $("newBtn").addEventListener("click", newProblem);
+
+  newProblem();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>LED 구동 시뮬레이터</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --ink:#eef4ff; --muted:#a9bce0; --faint:#7e93bd;
+    --card:rgba(255,255,255,.07); --card2:rgba(255,255,255,.045);
+    --line:rgba(148,197,255,.22); --cyan:#38e1ff; --purple:#a78bfa;
+    --ok:#34d399; --warn:#fbbf24; --danger:#fb7185;
+  }
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:
+      radial-gradient(900px 520px at 85% -10%, rgba(124,58,237,.38), transparent 60%),
+      radial-gradient(800px 500px at -10% 18%, rgba(14,165,233,.30), transparent 58%),
+      linear-gradient(165deg,#050b26 0%,#0a1a4a 46%,#101b3d 100%);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1020px;margin:0 auto;padding:26px 16px 44px}
+  header{margin:4px 2px 18px}
+  .kicker{font-size:12.5px;font-weight:700;letter-spacing:.14em;color:var(--cyan);margin:0 0 8px}
+  h1{font-size:clamp(28px,6vw,42px);line-height:1.12;margin:0 0 10px;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:15.5px;line-height:1.65;margin:0;max-width:640px}
+  .sub b{color:#dbeafe}
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:860px){.grid{grid-template-columns:1.05fr .95fr;align-items:start}}
+  .card{
+    background:linear-gradient(160deg,var(--card),var(--card2));
+    border:1px solid var(--line);border-radius:20px;padding:18px;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:0 18px 40px rgba(2,6,23,.35);
+  }
+  .card h2{font-size:16px;margin:0 0 4px;letter-spacing:-.01em}
+  .card .hint{color:var(--faint);font-size:13px;line-height:1.55;margin:0 0 14px}
+
+  /* LED stage */
+  .stage{
+    position:relative;border-radius:16px;overflow:hidden;
+    background:radial-gradient(420px 240px at 50% 38%,rgba(56,225,255,.10),transparent 65%),linear-gradient(180deg,rgba(2,6,23,.55),rgba(2,6,23,.25));
+    border:1px solid rgba(148,197,255,.16);
+    padding:30px 14px 20px;text-align:center;
+  }
+  .led-row{display:flex;justify-content:center;align-items:center;gap:clamp(14px,5vw,34px);min-height:132px}
+  .led-unit{display:flex;flex-direction:column;align-items:center;gap:0}
+  .led{
+    width:92px;height:92px;border-radius:50%;position:relative;flex:none;
+    background:radial-gradient(circle at 36% 32%,rgba(255,255,255,.95),rgba(255,255,255,0) 42%),var(--led,#ff3b30);
+    border:2px solid rgba(255,255,255,.35);
+    transition:box-shadow .18s ease,opacity .18s ease,filter .18s ease;
+  }
+  .led::after{content:"";position:absolute;inset:14px;border-radius:50%;
+    background:radial-gradient(circle at 42% 38%,rgba(255,255,255,var(--core,.0)),transparent 62%)}
+  .legs{display:flex;gap:22px;margin-top:-2px}
+  .legs i{display:block;width:3px;height:30px;background:linear-gradient(180deg,#cbd5e1,#64748b);border-radius:2px}
+  .legs i.short{height:20px}
+  .led-label{margin-top:8px;font-size:12.5px;color:var(--muted);font-weight:600}
+  .ir-note{display:none;margin:10px auto 0;max-width:340px;font-size:13px;line-height:1.55;color:#fda4af;
+    border:1px dashed rgba(253,164,175,.45);border-radius:12px;padding:9px 12px;background:rgba(244,63,94,.08)}
+  .ir-note.on{display:block}
+  .status{
+    margin-top:16px;display:inline-flex;align-items:center;gap:9px;
+    font-size:15px;font-weight:800;padding:10px 16px;border-radius:999px;
+    border:1px solid var(--line);background:rgba(2,6,23,.45);text-align:left;line-height:1.4;
+  }
+  .status .dot{width:11px;height:11px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 12px var(--ok)}
+  .status.warn{color:#fde68a}.status.warn .dot{background:var(--warn);box-shadow:0 0 12px var(--warn)}
+  .status.danger{color:#fecdd3;border-color:rgba(251,113,133,.55);background:rgba(159,18,57,.28)}
+  .status.danger .dot{background:var(--danger);box-shadow:0 0 14px var(--danger)}
+  .status.off{color:var(--muted)}.status.off .dot{background:#64748b;box-shadow:none}
+  .circuit{margin-top:16px;color:var(--muted);font-size:13px;line-height:1.6}
+  .circuit code{color:#bae6fd;background:rgba(14,165,233,.14);border:1px solid rgba(56,225,255,.25);
+    padding:2px 8px;border-radius:8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;white-space:nowrap}
+
+  /* Controls */
+  .ctl{margin-bottom:18px}
+  .ctl:last-child{margin-bottom:2px}
+  .ctl-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
+  .ctl-head label{font-size:14.5px;font-weight:700}
+  .ctl-head .val{font-size:16px;font-weight:800;color:var(--cyan);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ctl .desc{font-size:12.5px;color:var(--faint);line-height:1.5;margin-top:6px}
+  select{
+    width:100%;min-height:48px;border-radius:13px;padding:0 14px;font-size:15.5px;font-weight:700;
+    color:var(--ink);background:rgba(2,6,23,.55);border:1px solid var(--line);outline:none;appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,#93c5fd 50%),linear-gradient(135deg,#93c5fd 50%,transparent 50%);
+    background-position:calc(100% - 22px) 50%,calc(100% - 15px) 50%;background-size:7px 7px;background-repeat:no-repeat;
+  }
+  select:focus{border-color:var(--cyan)}
+  input[type=range]{width:100%;height:40px;margin:0;background:transparent;accent-color:var(--cyan);cursor:pointer}
+  .scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint);margin-top:-4px}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .seg button{
+    min-height:46px;border-radius:13px;border:1px solid var(--line);cursor:pointer;
+    background:rgba(2,6,23,.4);color:var(--muted);font-size:15px;font-weight:800;font-family:inherit;
+    transition:background .15s,color .15s,border-color .15s;
+  }
+  .seg button[aria-pressed=true]{background:linear-gradient(135deg,rgba(56,225,255,.28),rgba(167,139,250,.30));
+    color:#fff;border-color:rgba(56,225,255,.65)}
+  .preset-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .preset-row button{
+    min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--line);cursor:pointer;
+    background:rgba(255,255,255,.05);color:#c7d7f5;font-size:13px;font-weight:700;font-family:inherit;
+  }
+  .preset-row button:active{background:rgba(56,225,255,.22)}
+
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+  @media(min-width:560px){.stats{grid-template-columns:repeat(3,1fr)}}
+  .stat{background:rgba(2,6,23,.42);border:1px solid rgba(148,197,255,.16);border-radius:15px;padding:13px 14px}
+  .stat .k{font-size:12px;color:var(--faint);font-weight:700;margin-bottom:5px;line-height:1.4}
+  .stat .v{font-size:21px;font-weight:850;letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1.15}
+  .stat .v small{font-size:13px;color:var(--muted);font-weight:700}
+  .stat .s{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+  .stat.hot .v{color:var(--danger)}
+  .stat.warm .v{color:var(--warn)}
+
+  /* Graph */
+  canvas#graph{width:100%;height:300px;display:block;border-radius:14px;background:rgba(2,6,23,.5);
+    border:1px solid rgba(148,197,255,.16)}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:11px;font-size:13px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .sw{width:22px;height:3px;border-radius:2px;display:inline-block}
+  .sw.curve{background:var(--cyan)} .sw.load{background:var(--purple)}
+  .sw.pt{width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid var(--cyan)}
+
+  .formula{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:700px){.formula{grid-template-columns:repeat(3,1fr)}}
+  .fbox{background:rgba(2,6,23,.42);border:1px solid rgba(148,197,255,.16);border-radius:15px;padding:14px}
+  .fbox .eq{font-size:16.5px;font-weight:850;color:#bae6fd;margin-bottom:7px;font-variant-numeric:tabular-nums}
+  .fbox p{margin:0;font-size:13px;color:var(--muted);line-height:1.6}
+  ol.practice{margin:0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.75}
+  ol.practice b{color:var(--ink)}
+  .stack{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+  footer{color:var(--faint);font-size:12.5px;line-height:1.65;margin-top:18px;padding:0 2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kicker">LED DRIVE LAB</p>
+    <h1>LED 구동 시뮬레이터</h1>
+    <p class="sub">LED는 전압이 아니라 <b>전류</b>로 밝기가 정해집니다. 색상마다 다른 순방향 전압 V<sub>f</sub>와
+      전류 제한 저항 R을 조절해, 동작 전류 I<sub>f</sub>가 어떻게 정해지는지 확인해 보세요.</p>
+  </header>
+
+  <div class="grid">
+    <section class="card" aria-label="LED 표시">
+      <h2>LED 상태</h2>
+      <p class="hint">밝기는 순방향 전류 I<sub>f</sub>에 비례해 표시됩니다. 정격은 20mA로 가정합니다.</p>
+      <div class="stage">
+        <div class="led-row" id="ledRow"></div>
+        <div class="ir-note" id="irNote">적외선 LED는 빛을 내보내고 있어도 <b>눈에 보이지 않습니다.</b><br>전류가 흐르는지는 아래 I<sub>f</sub> 값으로 확인하세요.</div>
+        <div><span class="status" id="status"><span class="dot"></span><span id="statusText">—</span></span></div>
+        <p class="circuit" id="circuitLine"></p>
+      </div>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <section class="card" aria-label="조절">
+      <h2>회로 조절</h2>
+      <p class="hint">전원 → 저항 R → LED 직렬 연결 회로입니다. 값을 바꾸면 왼쪽 표시와 아래 그래프가 즉시 바뀝니다.</p>
+
+      <div class="ctl">
+        <div class="ctl-head"><label for="colorSel">LED 색상</label><span class="val" id="colorVal"></span></div>
+        <select id="colorSel">
+          <option value="red" selected>빨강 · 630nm · Vf ≈ 1.9V</option>
+          <option value="green">초록 · 525nm · Vf ≈ 2.4V</option>
+          <option value="blue">파랑 · 470nm · Vf ≈ 3.0V</option>
+          <option value="white">흰색 · Vf ≈ 3.1V (청색 칩 + 형광체)</option>
+          <option value="ir">적외선 · 940nm · Vf ≈ 1.25V</option>
+        </select>
+        <p class="desc">파장이 짧을수록(에너지가 클수록) 필요한 V<sub>f</sub>가 커집니다.</p>
+      </div>
+
+      <div class="ctl">
+        <div class="ctl-head"><label for="vsRange">전원 전압 Vs</label><span class="val" id="vsVal">5.0 V</span></div>
+        <input type="range" id="vsRange" min="0" max="12" step="0.1" value="5" aria-label="전원 전압">
+        <div class="scale"><span>0V</span><span>6V</span><span>12V</span></div>
+      </div>
+
+      <div class="ctl">
+        <div class="ctl-head"><label for="rRange">전류 제한 저항 R</label><span class="val" id="rVal">300 Ω</span></div>
+        <input type="range" id="rRange" min="0" max="1000" step="1" aria-label="전류 제한 저항">
+        <div class="scale"><span>10Ω</span><span>100Ω</span><span>1kΩ</span><span>2.2kΩ</span></div>
+        <div class="preset-row" id="rPresets"></div>
+        <p class="desc">남는 전압(Vs − N·V<sub>f</sub>)을 저항이 받아 전류를 정합니다. 저항이 작을수록 밝지만 정격을 넘기 쉽습니다.</p>
+      </div>
+
+      <div class="ctl">
+        <div class="ctl-head"><label>직렬 LED 개수</label><span class="val" id="nVal">1개</span></div>
+        <div class="seg" id="nSeg" role="group" aria-label="직렬 LED 개수">
+          <button type="button" data-n="1" aria-pressed="true">1개</button>
+          <button type="button" data-n="2" aria-pressed="false">2개</button>
+          <button type="button" data-n="3" aria-pressed="false">3개</button>
+        </div>
+        <p class="desc">직렬로 이으면 필요한 전압이 개수만큼 더해집니다. Vs가 모자라면 켜지지 않습니다.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card" aria-label="I-V 그래프">
+      <h2>I–V 곡선과 부하선</h2>
+      <p class="hint">LED 한 개의 I–V 곡선(지수 특성)과 저항이 정하는 부하선이 만나는 점이 실제 동작점입니다.
+        R을 줄이면 부하선이 가팔라져 동작점이 위로 올라갑니다.</p>
+      <canvas id="graph" role="img" aria-label="LED I-V 곡선, 부하선, 동작점을 보여주는 그래프"></canvas>
+      <div class="legend">
+        <span><i class="sw curve"></i>LED I–V 곡선 (1개)</span>
+        <span><i class="sw load"></i>부하선 I = (Vs − N·Vf) / R</span>
+        <span><i class="sw pt"></i>동작점</span>
+      </div>
+    </section>
+
+    <section class="card" aria-label="핵심 식">
+      <h2>핵심 식 세 가지</h2>
+      <p class="hint">지금 설정값으로 계산한 결과입니다.</p>
+      <div class="formula">
+        <div class="fbox">
+          <div class="eq" id="eqEg">Eg = 1240 / λ</div>
+          <p>광자 에너지(밴드갭)는 파장에 반비례합니다. 파랑(470nm)이 빨강(630nm)보다 큰 V<sub>f</sub>가 필요한 이유입니다.</p>
+        </div>
+        <div class="fbox">
+          <div class="eq" id="eqIf">If ≈ (Vs − N·Vf) / R</div>
+          <p>LED 전압은 거의 고정되므로, 남는 전압을 저항이 받아 전류를 정합니다. R 설계의 기본식입니다.</p>
+        </div>
+        <div class="fbox">
+          <div class="eq" id="eqR">R = (Vs − N·Vf) / If,목표</div>
+          <p id="eqRNote">목표 전류를 정하면 필요한 저항이 나옵니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="실습">
+      <h2>이렇게 실습해 보세요</h2>
+      <ol class="practice">
+        <li><b>색상 비교</b> — Vs=5V, R=300Ω에서 빨강(약 10mA)과 파랑(약 6.7mA)의 I<sub>f</sub> 차이를 확인하세요. V<sub>f</sub>가 큰 쪽이 남는 전압이 적어 전류도 작습니다.</li>
+        <li><b>저항 설계</b> — 파랑 LED를 10mA로 켜려면 R을 얼마로 해야 할까요? 슬라이더로 I<sub>f</sub>=10mA를 맞춰 보고 식 (5−3.0)/0.01=200Ω과 비교하세요.</li>
+        <li><b>정격 초과</b> — 빨강에서 R을 10Ω까지 줄여 보세요. 전류가 폭증해 파괴 위험 경고가 뜹니다. 저항 없이 LED를 전원에 직접 연결하면 안 되는 이유입니다.</li>
+        <li><b>직렬 연결</b> — 파랑 3개를 직렬로 하고 Vs를 올려 보세요. 약 9V를 넘어야 켜지기 시작합니다.</li>
+        <li><b>적외선</b> — 적외선으로 바꾸면 켜져 있어도 보이지 않습니다. 리모컨 LED를 확인하려면 전류 측정이나 카메라가 필요합니다.</li>
+      </ol>
+    </section>
+  </div>
+
+  <footer>
+    모델: I<sub>f</sub> = I<sub>s</sub>·exp(V<sub>f</sub>/(nV<sub>T</sub>)), nV<sub>T</sub>=0.05V, V<sub>f</sub>=V<sub>f0</sub>에서 I<sub>f</sub>=10mA가 되도록 I<sub>s</sub>를 정하고
+    Vs = I<sub>f</sub>·R + N·V<sub>f</sub>를 수치적으로 풀었습니다. 실제 LED의 V<sub>f</sub>는 제품·온도·전류에 따라 달라지므로,
+    설계할 때는 데이터시트의 정격 전류와 V<sub>f</sub> 범위를 확인하세요.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var LEDS = {
+    red:   {name:"빨강",   lambda:630, vf0:1.9,  color:"#ff3b30", glow:"rgba(255,59,48,"},
+    green: {name:"초록",   lambda:525, vf0:2.4,  color:"#22e07a", glow:"rgba(34,224,122,"},
+    blue:  {name:"파랑",   lambda:470, vf0:3.0,  color:"#2f7bff", glow:"rgba(47,123,255,"},
+    white: {name:"흰색",   lambda:null,vf0:3.1,  color:"#fff4d6", glow:"rgba(255,240,200,"},
+    ir:    {name:"적외선", lambda:940, vf0:1.25, color:"#3a1220", glow:"rgba(244,63,94,"}
+  };
+  var NV_T = 0.05, I_REF = 0.010; /* 10mA at Vf0 */
+
+  var colorSel = document.getElementById("colorSel");
+  var vsRange  = document.getElementById("vsRange");
+  var rRange   = document.getElementById("rRange");
+  var nSeg     = document.getElementById("nSeg");
+  var ledRow   = document.getElementById("ledRow");
+  var irNote   = document.getElementById("irNote");
+  var statusEl = document.getElementById("status");
+  var statusText = document.getElementById("statusText");
+  var circuitLine = document.getElementById("circuitLine");
+  var statsEl  = document.getElementById("stats");
+  var canvas   = document.getElementById("graph");
+
+  var N = 1;
+
+  /* R slider: log scale 10Ω .. 2.2kΩ */
+  var R_MIN = 10, R_MAX = 2200;
+  function sliderToR(t){ return R_MIN * Math.pow(R_MAX/R_MIN, t/1000); }
+  function rToSlider(r){ return Math.round(1000 * Math.log(r/R_MIN) / Math.log(R_MAX/R_MIN)); }
+  function snapR(r){
+    if (r < 100) return Math.round(r);
+    if (r < 1000) return Math.round(r/5)*5;
+    return Math.round(r/10)*10;
+  }
+  rRange.value = rToSlider(300);
+
+  var presets = [10,47,100,220,300,470,1000,2200];
+  var presetRow = document.getElementById("rPresets");
+  presets.forEach(function(r){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = fmtR(r);
+    b.addEventListener("click", function(){ rRange.value = rToSlider(r); update(); });
+    presetRow.appendChild(b);
+  });
+
+  function fmtR(r){
+    if (r >= 1000) return (r/1000).toFixed(r % 1000 === 0 ? 0 : 1).replace(/\.0$/,"") + " kΩ";
+    return Math.round(r) + " Ω";
+  }
+  function fmtI(a){
+    var ma = a*1000;
+    if (ma < 0.01) return ma.toFixed(3);
+    if (ma < 1) return ma.toFixed(2);
+    if (ma < 100) return ma.toFixed(1);
+    return Math.round(ma).toString();
+  }
+  function fmtP(w){
+    if (w < 0.001) return (w*1000).toFixed(2) + " mW";
+    if (w < 1) return Math.round(w*1000) + " mW";
+    return w.toFixed(2) + " W";
+  }
+
+  /* Solve Vs = If*R + N*(Vf0 + nVT*ln(If/I_REF)) for If by bisection */
+  function solve(vs, r, n, vf0){
+    if (vs <= 0) return {If:0, Vf:0};
+    function f(i){ return i*r + n*(vf0 + NV_T*Math.log(i/I_REF)) - vs; }
+    var lo = 1e-12, hi = Math.max(vs/r, 1e-9);
+    /* f(hi): hi*r >= vs and log term may be negative; widen until f(hi)>0 */
+    var guard = 0;
+    while (f(hi) < 0 && guard++ < 200) hi *= 2;
+    for (var k=0;k<200;k++){
+      var mid = Math.sqrt(lo*hi); /* geometric mean: If spans decades */
+      if (f(mid) > 0) hi = mid; else lo = mid;
+    }
+    var If = Math.sqrt(lo*hi);
+    var Vf = vf0 + NV_T*Math.log(If/I_REF);
+    if (Vf < 0) Vf = Math.max(vs/n - If*r/n, 0);
+    return {If:If, Vf:Vf};
+  }
+
+  function state(){
+    var led = LEDS[colorSel.value];
+    var vs = parseFloat(vsRange.value);
+    var r = snapR(sliderToR(parseFloat(rRange.value)));
+    var sol = solve(vs, r, N, led.vf0);
+    return {led:led, vs:vs, r:r, n:N, If:sol.If, Vf:sol.Vf};
+  }
+
+  function renderLEDs(s){
+    var isIR = colorSel.value === "ir";
+    /* perceived brightness ~ sqrt of current fraction of 20mA rating */
+    var frac = Math.min(s.If/0.020, 1);
+    var bright = Math.sqrt(frac);
+    ledRow.innerHTML = "";
+    for (var i=0;i<s.n;i++){
+      var unit = document.createElement("div");
+      unit.className = "led-unit";
+      var led = document.createElement("div");
+      led.className = "led";
+      led.style.setProperty("--led", s.led.color);
+      led.style.setProperty("--core", isIR ? "0" : (0.15 + 0.75*bright).toFixed(2));
+      if (isIR){
+        led.style.opacity = "1";
+        led.style.borderStyle = "dashed";
+        led.style.borderColor = "rgba(253,164,175,.55)";
+        led.style.filter = "none";
+        led.style.boxShadow = s.If > 0.001
+          ? "0 0 " + Math.round(10+38*bright) + "px " + s.led.glow + (0.10+0.25*bright).toFixed(2) + ")"
+          : "none";
+      } else {
+        led.style.opacity = (0.28 + 0.72*Math.max(bright, s.If>0.0002?0.12:0)).toFixed(2);
+        led.style.filter = "brightness(" + (0.45 + 0.85*bright).toFixed(2) + ") saturate(" + (0.55+0.55*bright).toFixed(2) + ")";
+        led.style.boxShadow =
+          "0 0 " + Math.round(6+70*bright) + "px " + s.led.glow + (0.08+0.75*bright).toFixed(2) + ")," +
+          "0 0 " + Math.round(14+150*bright) + "px " + s.led.glow + (0.04+0.42*bright).toFixed(2) + ")";
+      }
+      var legs = document.createElement("div");
+      legs.className = "legs";
+      legs.innerHTML = "<i></i><i class='short'></i>";
+      var label = document.createElement("div");
+      label.className = "led-label";
+      label.textContent = s.led.name + (s.n>1 ? " " + (i+1) : "") + " LED";
+      unit.appendChild(led); unit.appendChild(legs); unit.appendChild(label);
+      ledRow.appendChild(unit);
+    }
+    irNote.className = "ir-note" + (isIR ? " on" : "");
+  }
+
+  function renderStatus(s){
+    var ma = s.If*1000;
+    var cls = "", txt = "";
+    if (s.vs <= 0.05 || ma < 0.05){
+      cls = "off";
+      txt = (s.n*s.led.vf0 > s.vs && s.vs > 0.05)
+        ? "꺼짐 — 전압 부족 (LED " + s.n + "개에 약 " + (s.n*s.led.vf0).toFixed(1) + "V 필요)"
+        : "꺼짐 — 전류가 거의 흐르지 않습니다";
+    } else if (ma > 50){
+      cls = "danger";
+      txt = "파괴 위험! 정격 20mA의 " + (ma/20).toFixed(1) + "배 — 저항을 키우세요";
+    } else if (ma > 20){
+      cls = "warn";
+      txt = "정격 초과 — 20mA를 넘어 수명이 줄고 발열합니다";
+    } else if (ma < 1){
+      cls = "warn";
+      txt = "희미하게 켜짐 — 전류가 부족합니다";
+    } else if (ma < 4){
+      txt = "켜짐 — 은은한 밝기 (표시등 용도)";
+    } else {
+      txt = "정상 구동 — 정격 범위 안입니다";
+    }
+    statusEl.className = "status" + (cls ? " " + cls : "");
+    statusText.textContent = txt;
+    circuitLine.innerHTML =
+      "<code>Vs " + s.vs.toFixed(1) + "V</code> → <code>R " + fmtR(s.r) + "</code> → <code>" +
+      s.led.name + " LED × " + s.n + "</code> · 전류 " + fmtI(s.If) + "mA";
+  }
+
+  function renderStats(s){
+    var vr = s.If * s.r;
+    var pr = s.If * s.If * s.r;
+    var ma = s.If*1000;
+    var eg = s.led.lambda ? (1240/s.led.lambda) : null;
+    var cards = [
+      {k:"순방향 전압 Vf (개당)", v:s.Vf.toFixed(2), u:"V",
+       s:"기준 V<sub>f0</sub> " + s.led.vf0.toFixed(2) + "V @10mA", cls:""},
+      {k:"순방향 전류 If", v:fmtI(s.If), u:"mA",
+       s: ma>50 ? "정격의 "+(ma/20).toFixed(1)+"배" : "정격 20mA의 "+Math.round(ma/20*100)+"%",
+       cls: ma>50 ? "hot" : (ma>20 ? "warm" : "")},
+      {k:"저항 전압 VR", v:vr.toFixed(2), u:"V",
+       s:"Vs − N·Vf = " + s.vs.toFixed(1) + " − " + (s.n*s.Vf).toFixed(2), cls:""},
+      {k:"저항 소비전력", v:fmtP(pr).split(" ")[0], u:fmtP(pr).split(" ")[1],
+       s: pr>0.25 ? "일반 1/4W 저항 정격 초과!" : "1/4W 저항으로 충분",
+       cls: pr>0.25 ? "hot" : ""},
+      {k:"밴드갭 Eg = 1240/λ", v: eg ? eg.toFixed(2) : "—", u: eg ? "eV" : "",
+       s: s.led.lambda ? "λ = " + s.led.lambda + "nm" : "청색 칩+형광체라 단일 λ 없음", cls:""},
+      {k:"LED 소비전력 (개당)", v:fmtP(s.Vf*s.If).split(" ")[0], u:fmtP(s.Vf*s.If).split(" ")[1],
+       s:"Vf × If", cls: ma>50 ? "hot" : ""}
+    ];
+    statsEl.innerHTML = cards.map(function(c){
+      return "<div class='stat " + c.cls + "'><div class='k'>" + c.k + "</div>" +
+        "<div class='v'>" + c.v + (c.u ? " <small>" + c.u + "</small>" : "") + "</div>" +
+        "<div class='s'>" + c.s + "</div></div>";
+    }).join("");
+
+    document.getElementById("eqEg").textContent = eg
+      ? "Eg = 1240 / " + s.led.lambda + " ≈ " + eg.toFixed(2) + " eV"
+      : "Eg = 1240 / λ  (흰색은 형광체 변환)";
+    document.getElementById("eqIf").textContent =
+      "If ≈ (" + s.vs.toFixed(1) + " − " + s.n + "×" + s.led.vf0.toFixed(2) + ") / " + Math.round(s.r) +
+      " ≈ " + fmtI(Math.max((s.vs - s.n*s.led.vf0)/s.r, 0)) + " mA";
+    var rFor10 = (s.vs - s.n*s.led.vf0) / 0.010;
+    document.getElementById("eqR").textContent = rFor10 > 0
+      ? "R(10mA 목표) ≈ " + fmtR(Math.round(rFor10))
+      : "R(10mA 목표) — 전압 부족";
+    document.getElementById("eqRNote").textContent = rFor10 > 0
+      ? "지금 Vs에서 10mA로 켜려면 약 " + fmtR(Math.round(rFor10)) + "이 필요합니다. 표준값 중 가까운 큰 값을 고르세요."
+      : "Vs가 N·Vf보다 작아 어떤 저항으로도 10mA를 만들 수 없습니다. Vs를 올리거나 개수를 줄이세요.";
+  }
+
+  function drawGraph(s){
+    var dpr = window.devicePixelRatio || 1;
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w) return;
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,w,h);
+
+    var padL = 46, padR = 14, padT = 16, padB = 34;
+    var pw = w - padL - padR, ph = h - padT - padB;
+
+    var xMax = s.led.vf0 + 0.75;
+    var ma = s.If*1000;
+    var yMax = 25;
+    if (ma > 22) yMax = Math.ceil(ma*1.18/10)*10;
+    if (yMax > 400) yMax = Math.ceil(ma*1.15/50)*50;
+
+    function X(v){ return padL + (v/xMax)*pw; }
+    function Y(maV){ return padT + ph - (maV/yMax)*ph; }
+
+    ctx.font = "11.5px sans-serif";
+    /* grid + y labels */
+    var yStep = yMax <= 25 ? 5 : (yMax <= 100 ? 20 : 50);
+    for (var gy=0; gy<=yMax+0.001; gy+=yStep){
+      ctx.strokeStyle = "rgba(148,197,255,.13)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, Y(gy)); ctx.lineTo(padL+pw, Y(gy)); ctx.stroke();
+      ctx.fillStyle = "#8aa3cc"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(gy + "", padL-7, Y(gy));
+    }
+    /* rating line 20mA */
+    if (yMax >= 20){
+      ctx.strokeStyle = "rgba(251,191,36,.55)";
+      ctx.setLineDash([5,4]);
+      ctx.beginPath(); ctx.moveTo(padL, Y(20)); ctx.lineTo(padL+pw, Y(20)); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#fcd34d"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+      ctx.fillText("정격 20mA", padL+6, Y(20)-3);
+    }
+    /* x labels */
+    ctx.fillStyle = "#8aa3cc"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+    var xStep = xMax > 3.4 ? 1 : 0.5;
+    for (var gx=0; gx<=xMax+0.001; gx+=xStep){
+      ctx.strokeStyle = "rgba(148,197,255,.08)";
+      ctx.beginPath(); ctx.moveTo(X(gx), padT); ctx.lineTo(X(gx), padT+ph); ctx.stroke();
+      ctx.fillText(gx.toFixed(xStep<1?1:0), X(gx), padT+ph+6);
+    }
+    ctx.fillStyle = "#a9bce0";
+    ctx.fillText("Vf (V, LED 1개)", padL+pw/2, h-16);
+    ctx.save();
+    ctx.translate(13, padT+ph/2); ctx.rotate(-Math.PI/2);
+    ctx.fillText("If (mA)", 0, 0);
+    ctx.restore();
+
+    /* load line: If = (Vs - N*Vf)/R  (mA) */
+    ctx.strokeStyle = "#a78bfa"; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    var started = false;
+    for (var px=0; px<=pw; px+=2){
+      var vf = (px/pw)*xMax;
+      var iMa = (s.vs - s.n*vf)/s.r*1000;
+      if (iMa < 0) { if (started) { ctx.lineTo(X(vf), Y(0)); } break; }
+      var yy = Y(Math.min(iMa, yMax));
+      if (!started){ ctx.moveTo(X(vf), yy); started = true; }
+      else ctx.lineTo(X(vf), yy);
+    }
+    ctx.stroke();
+
+    /* LED I-V curve */
+    ctx.strokeStyle = "#38e1ff"; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    started = false;
+    for (var px2=0; px2<=pw; px2+=2){
+      var vf2 = (px2/pw)*xMax;
+      var i2 = I_REF*Math.exp((vf2 - s.led.vf0)/NV_T)*1000;
+      if (i2 > yMax*1.02){ if (started) ctx.lineTo(X(vf2), Y(yMax)); break; }
+      if (!started){ ctx.moveTo(X(vf2), Y(i2)); started = true; }
+      else ctx.lineTo(X(vf2), Y(i2));
+    }
+    ctx.stroke();
+
+    /* operating point */
+    if (s.If > 0 && s.Vf <= xMax){
+      var ox = X(s.Vf), oy = Y(Math.min(ma, yMax));
+      ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1;
+      ctx.setLineDash([3,4]);
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, padT+ph); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(padL, oy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(ox, oy, 6.5, 0, Math.PI*2);
+      ctx.fillStyle = ma>50 ? "#fb7185" : "#ffffff"; ctx.fill();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = ma>20 ? "#fbbf24" : "#38e1ff"; ctx.stroke();
+      var label = fmtI(s.If) + "mA, " + s.Vf.toFixed(2) + "V";
+      ctx.font = "bold 12.5px sans-serif";
+      var tw = ctx.measureText(label).width;
+      var lx = Math.min(Math.max(ox+12, padL+4), padL+pw-tw-4);
+      var ly = Math.max(oy-16, padT+10);
+      ctx.fillStyle = "rgba(2,6,23,.78)";
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(lx-6, ly-11, tw+12, 21, 7); else ctx.rect(lx-6, ly-11, tw+12, 21);
+      ctx.fill();
+      ctx.fillStyle = "#eef4ff"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText(label, lx, ly);
+    }
+  }
+
+  function update(){
+    var s = state();
+    document.getElementById("colorVal").textContent =
+      s.led.lambda ? s.led.lambda + "nm · Vf0 " + s.led.vf0.toFixed(2) + "V"
+                   : "Vf0 " + s.led.vf0.toFixed(2) + "V";
+    document.getElementById("vsVal").textContent = s.vs.toFixed(1) + " V";
+    document.getElementById("rVal").textContent = fmtR(s.r);
+    document.getElementById("nVal").textContent = s.n + "개";
+    renderLEDs(s);
+    renderStatus(s);
+    renderStats(s);
+    drawGraph(s);
+  }
+
+  colorSel.addEventListener("change", update);
+  vsRange.addEventListener("input", update);
+  rRange.addEventListener("input", update);
+  nSeg.addEventListener("click", function(e){
+    var b = e.target.closest("button[data-n]");
+    if (!b) return;
+    N = parseInt(b.getAttribute("data-n"), 10);
+    Array.prototype.forEach.call(nSeg.querySelectorAll("button"), function(x){
+      x.setAttribute("aria-pressed", x === b ? "true" : "false");
+    });
+    update();
+  });
+  window.addEventListener("resize", function(){ drawGraph(state()); });
+
+  update();
+})();
+</script>
+</body>
+</html>

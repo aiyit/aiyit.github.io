@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8주차 — 중간고사 및 실습 중간 점검</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'Segoe UI','Malgun Gothic',sans-serif;background:linear-gradient(160deg,#0b1e3a,#123a6e 55%,#0b1e3a);color:#eaf2ff;line-height:1.7;padding:24px}
+.wrap{max-width:860px;margin:0 auto}
+.card{position:relative;border:1px solid #2b4a7a;border-radius:4px;background:rgba(11,24,48,.55);backdrop-filter:blur(6px);padding:28px 32px}
+.card::before{content:"";position:absolute;top:0;left:0;width:14px;height:14px;border-top:2px solid #22d3ee;border-left:2px solid #22d3ee}
+.card::after{content:"";position:absolute;bottom:0;right:0;width:14px;height:14px;border-bottom:2px solid #c084fc;border-right:2px solid #c084fc}
+h1{font-size:clamp(24px,4.5vw,36px);margin:0 0 6px}h2{color:#7dd3fc;margin-top:34px;border-bottom:1px solid #2b4a7a;padding-bottom:6px}h3{color:#c4b5fd;margin-top:24px}
+a{color:#22d3ee}table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15px}th,td{border:1px solid #2b4a7a;padding:8px 10px;text-align:left}th{background:rgba(34,211,238,.12)}
+.lab{display:inline-block;margin:14px 0;padding:12px 20px;border:1px solid #22d3ee;border-radius:4px;color:#fff;text-decoration:none;font-weight:700;background:rgba(34,211,238,.12)}
+.lab:hover{box-shadow:0 0 18px rgba(0,229,255,.35)}
+</style></head><body><div class="wrap"><div class="card">
+<h1>8주차 — 중간고사 및 실습 중간 점검</h1>
+<h2>학습 목표</h2>
+<ol>
+<li>1~7주차 핵심 개념을 정리하고 스스로 점검할 수 있다.</li>
+<li>측정값으로부터 회로 고장(단선·단락·소자 불량)을 진단할 수 있다.</li>
+<li>실습 보고서의 예측-측정-해석 구조를 점검한다.</li>
+</ol>
+<h2>1. 핵심 개념 정리 (1시간)</h2>
+<table><tr><th>주차</th><th>핵심 개념</th><th>꼭 기억할 식·수치</th></tr><tr><td>1</td><td>밴드갭, 캐리어</td><td>실리콘 Eg=1.12eV</td></tr><tr><td>2</td><td>도핑, 다수/소수 캐리어</td><td>n×p=ni²</td></tr><tr><td>3</td><td>PN 접합, 공핍층</td><td>Vbi=(kT/q)ln(NA·ND/ni²)≈0.72V</td></tr><tr><td>4</td><td>다이오드 I-V</td><td>I=Is(exp(V/VT)−1), 60mV당 10배</td></tr><tr><td>5</td><td>정류, 리플</td><td>Vr≈I/(2fC) (전파)</td></tr><tr><td>6</td><td>제너 정전압</td><td>Rs=(Vin−Vz)/(Iz+IL)</td></tr><tr><td>7</td><td>LED</td><td>E=1240/λ, R=(Vs−Vf)/If</td></tr></table>
+<h3>자주 틀리는 개념</h3>
+<ul>
+<li>도핑을 강하게 하면 소수 캐리어는 늘어난다? → 줄어든다 (n×p=ni²)</li>
+<li>다이오드 문턱전압은 고정된 상수다? → 전류에 따라 변한다. 0.7V는 대략값</li>
+<li>커패시터가 크면 무조건 좋다? → 충전 돌입전류와 크기·비용 문제</li>
+<li>제너는 순방향으로 쓴다? → 역방향 항복 영역에서 쓴다</li>
+</ul>
+<h2>2. 가상 실습 (2시간)</h2>
+<p>실습 도구: 회로 고장 진단 시뮬레이터 (diagnosis.html)</p>
+<h3>실습 1 — 고장 진단</h3>
+<p>정전압 회로(Vin=12V, Rs=220Ω, 제너 5.1V, 부하 1kΩ)에 고장이 숨어 있다. 측정 지점의 전압을 재 보고 고장 원인을 찾는다.</p>
+<p>진단 순서:</p>
+<ol>
+<li>입력 전압 Vin 확인 — 전원 자체가 정상인가</li>
+<li>출력 전압 Vout 확인 — 0V인가, Vin과 같은가, 중간값인가</li>
+<li>Rs 양단 전압으로 전체 전류 추정</li>
+<li>측정값 패턴과 고장 후보 대조</li>
+</ol>
+<table><tr><th>고장</th><th>Vout</th><th>특징</th></tr><tr><td>정상</td><td>약 5.3V</td><td>Iz 약 25mA</td></tr><tr><td>Rs 단선</td><td>0V</td><td>전류 0</td></tr><tr><td>제너 단락</td><td>0V</td><td>Rs에 큰 전류, 발열</td></tr><tr><td>제너 단선</td><td>약 9.8V</td><td>분압 전압, 정전압 안 됨</td></tr><tr><td>부하 단락</td><td>0V</td><td>제너 전류 0, Rs 발열</td></tr><tr><td>부하 단선</td><td>약 5.4V</td><td>Iz 증가, 겉보기 정상에 가까움</td></tr></table>
+<h3>실습 2 — 보고서 중간 점검</h3>
+<p>1~7주차 보고서 중 하나를 골라 예측값과 측정값의 차이 해석이 충분한지 서로 점검한다.</p>
+<h2>3. 평가</h2>
+<ul>
+<li>중간고사: 1~7주차 개념과 계산 문제</li>
+<li>실습 보고서 중간 점검: 제출 여부와 예측-측정-해석 구조</li>
+</ul>
+<h3>다음 주차 예고</h3>
+<p>9주차 — BJT 트랜지스터 기초: 전류 증폭률 β를 측정한다.</p>
+<a class="lab" href="diagnosis.html">회로 고장 진단 시뮬레이터 열기 →</a>
+</div></div></body></html>
