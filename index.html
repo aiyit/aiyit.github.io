@@ -125,7 +125,22 @@ footer a:hover{color:var(--cyan)}
 .tech a.on b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tech a.on span{color:var(--text)}
 .rel a{color:var(--text)}
-      </style>
+      
+    /* 기능 중심 콘텐츠 재분류 (6개 관) */
+    .halls{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:18px}
+    .hall{border:2px solid var(--hc,#22d3ee);border-radius:18px;padding:18px;background:linear-gradient(160deg,rgba(10,30,60,.92),rgba(6,14,34,.96));box-shadow:0 0 18px color-mix(in srgb,var(--hc) 35%,transparent)}
+    .hall h3{margin:0 0 12px;font-size:1.25rem;color:#fff}
+    .hall h3 .no{display:inline-block;background:var(--hc);color:#04121f;border-radius:8px;padding:2px 12px;margin-right:10px;font-weight:800;transform:skewX(-8deg)}
+    .hall ul{list-style:none;margin:0;padding:0}
+    .hall li{margin:7px 0}
+    .hall li a{color:#eaf6ff;text-decoration:none;font-weight:600}
+    .hall li a::before{content:"■ ";color:var(--hc);font-size:.7em;vertical-align:2px}
+    .hall li a:hover{text-decoration:underline}
+    .hall li p{margin:2px 0 0 18px;font-size:.88rem;opacity:.75}
+    .journey{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px;font-weight:700}
+    .journey span{border:1.5px solid #22d3ee;border-radius:12px;padding:8px 14px}
+    .journey i{font-style:normal;color:#22d3ee}
+    </style>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -159,75 +174,98 @@ footer a:hover{color:var(--cyan)}
 
 <section id="experience">
   <div class="wrap">
-    <h2>체험하기</h2>
+    <h2>가상 체험</h2>
     <p class="lead">설치 없이 브라우저에서 바로 실행되는 3D·VR 학습 콘텐츠.</p>
     <div class="grid g4">
-       <a class="card" href="https://ai.yit.ac.kr/3d/semiconductor-8-process.html">
-        <div class="thumb" style="background-image:url('images/thumb-semiconductor.jpg')"><span class="tag">디지털 트윈</span></div>
-        <div class="body"><h3>반도체 8대공정</h3><p>공정 순서를 따라가며 장비와 흐름 3D로보기.</p></div>
-      </a>
       <a class="card" href="https://ai.yit.ac.kr/3d/semiEngineer.html">
-        <div class="thumb" style="background-image:url('images/thumb-fab.jpg')"><span class="tag">FAB</span></div>
+        <div class="thumb" style="background-image:url('https://ai.yit.ac.kr/images/thumb-fab.jpg')"><span class="tag">FAB</span></div>
         <div class="body"><h3>반도체 장비운용 FAB</h3><p>FAB 장비 운용을 3D로 직접 체험.</p></div>
       </a>
       <a class="card" href="https://ai.yit.ac.kr/3d/conveyer.html">
-        <div class="thumb" style="background-image:url('images/thumb-conveyor.jpg')"><span class="tag">Three.js</span></div>
+        <div class="thumb" style="background-image:url('https://ai.yit.ac.kr/images/thumb-conveyor.jpg')"><span class="tag">PLC</span></div>
         <div class="body"><h3>전기· 컨베이어벨트 디지털 트윈</h3><p>전기설비, PLC, 배전반 등 산업 현장을 3D로 경험.</p></div>
       </a>
-           <a class="card" href="https://ai.yit.ac.kr/3d/switchboard-simulator.html">
-        <div class="thumb" style="background-image:url('images/thumb-switchboard.jpg')"><span class="tag">시뮬레이션</span></div>
-        <div class="body"><h3>전기배전반 3D</h3><p>배전반 구성과 동작을 직접 조작.</p></div>
-      </a>
       <a class="card" href="https://ai.yit.ac.kr/3d/Austro.html">
-        <div class="thumb" style="background-image:url('images/thumb-astronomy.jpg')"><span class="tag">X3DOM</span></div>
-        <div class="body"><h3>천문대, 계절별자리</h3><p>한국에서 볼수 있는 별자리.</p></div>
+        <div class="thumb" style="background-image:url('https://ai.yit.ac.kr/images/thumb-astronomy.jpg')"><span class="tag">Austro</span></div>
+        <div class="body"><h3>천문관측소</h3><p>한국에서 볼수 있는 별자리.</p></div>
       </a>
     </div>
-    <h2>콘텐츠 더 보기</h2>
-      <div class="chips">
-         <a href="https://ai.yit.ac.kr/3d/SolarSystem.html">태양계시스템</a>
-         <a href="https://ai.yit.ac.kr/3d/FireWork.html">불꽃놀이</a>
-        <a href="https://ai.yit.ac.kr/3d/11-5aspot_ani.html">서치라이트 · X3DOM</a>
-        <a href="https://ai.yit.ac.kr/3d/11-6pick_changebutter.html">색상 변경 · Picking</a>
-        <a href="https://ai.yit.ac.kr/3d/semi8_process1.html">웨이퍼 제조 · 1공정</a>
-        <a href="https://ai.yit.ac.kr/aiCnct/OSI701.html">OSI 7계층 3D</a>
-        <a href="https://ai.yit.ac.kr/aiCnct/generator.html">직류발전기 원리</a>
-        <a href="https://ai.yit.ac.kr/3d/elec/index_elec_test.html">전기기능사 디지털 트윈</a>
-        <a href="https://ai.yit.ac.kr/device/multimeter.html">멀티미터 3D 실습</a>
-        <a href="https://ai.yit.ac.kr/device/oscilloscope.html">오실로스코프 실습</a>
-        <a href="https://ai.yit.ac.kr/3d/notebook.html">가상 노트북</a>
-        <a href="https://www.instagram.com/reel/DgSeI8pA-eN/?hvrq=MWsxaTZ0bHdtbzkyYQ==">Magic Eye</a>
-        <a href="https://ai.yit.ac.kr/3d/11-2groupbutterFlying_around.html"> 나비 애니메이션</a>
-        <a href="https://ai.yit.ac.kr/glb.html">3D GLB 뷰어</a>
-        <a href="https://ai.yit.ac.kr/genesis/gindex.html">Genesis G80 3D</a>
-         <a href="https://ai.yit.ac.kr/genesis/gindex.html">python game</a>
-      </div>
-   </div>
+  </div>
 </section>
 
 <section id="learning">
   <div class="wrap">
-    <h2>기초부터 XR까지</h2>
-    <p class="lead">실습 중심 학습 콘텐츠를 추천 순서대로 정리했습니다. 어느 단계부터든 시작할 수 있습니다.</p>
-    <ol class="path">
-      <li><h3><a href="https://ai.yit.ac.kr/it/it.html">IT개론</a></h3><p>4차 산업혁명 핵심 기술과 디지털 전환의 개념을 이해합니다.</p></li>
-      <li><h3><a href="https://ai.yit.ac.kr/aiCnct/perceptron.html">AI 개념</a></h3><p>Perceptron과 multiPerceptron으로 AI의 기본 원리를 눈으로 확인합니다.</p></li>
-      <li><h3><a href="https://ai.yit.ac.kr/lesson/indexL.html">AI 웹프로그래밍</a></h3><p>HTML5, CSS3, JavaScript로 직접 웹 서비스를 만듭니다.</p></li>
-      <li><h3><a href="https://ai.yit.ac.kr/python/indexP.html">Python 프로그래밍</a></h3><p>AI와 데이터 분석의 기반이 되는 Python 기초를 실습합니다.</p></li>
-      <li><h3><a href="https://ai.yit.ac.kr/aiCnct/aiContents.html">AI 콘텐츠 활용</a></h3><p>AI 도구로 이미지·영상 등 콘텐츠를 제작하고 실무에 활용합니다.</p></li>
-      <li><h3><a href="https://ai.yit.ac.kr/3d/elec/index_elec_test.html">VR/XR</a></h3><p>3D·VR·XR 콘텐츠로 전기 설비 등을 시뮬레이션합니다.</p></li>
-      
-      <li><h3><a href="https://ai.yit.ac.kr/semiconductor/semiconductor_technical_english.html">반도체 전공영어</a></h3><p>반도체 기초 용어부터 소재·소자·제조공정·장비·측정·품질·안전 분야의 전공영어를 학습합니다.</p></li>
-      <li><h3><a href="https://ai.yit.ac.kr/semiconductor/semiconductor_equipment_textbook.html">반도체 장비운영</a></h3><p>웨이퍼 제조부터 증착·식각·검사·패키징까지 반도체 제조장비의 종류와 운영 원리를 학습합니다.</p></li>
-      <li><h3><a href="semiconductor/device/index.html" aria-label="반도체 소자 웹 교재 열기">반도체 소자</a></h3><p>다이오드, 트랜지스터, MOSFET 등 반도체 소자의 구조와 동작 원리 및 전기적 특성을 학습합니다.</p></li>
-      <li><h3><a href="https://ai.yit.ac.kr/semiconductor/packaging/packaging_w1-3.html">반도체 패키징</a></h3><p>웨이퍼 절단, 다이 어태치, 와이어 본딩, 몰딩, 검사 등 반도체 패키징 공정과 첨단 패키징 기술을 학습합니다.</p></li>
-      <li><h3><a href="https://ai.yit.ac.kr/plc/plcstudy.html">PLC 이해와 원리</a></h3><p>PLC 시스템의 모든것</p></li>
-      <li><h3><a href="https://ai.yit.ac.kr/semiconductor/licence/semiconductor_license.html">반도체설비기능사</a></h3><p>15주 강의안과 주차별 상세 실습 자료</p></li>
-      <li><h3><a href="https://ai.yit.ac.kr/infoProblem/infoPindex.html">정보처리산업기사</a></h3><p>정보처리산업기사 초급 중급 고급 문제 </p></li>
-       <li><h3><a href="https://ai.yit.ac.kr/electest/elecExam.html">전기기능사</a></h3><p>전기기능사 필기시험 </p></li>
-      <li><h3><a href="https://ai.yit.ac.kr/vsCode.html">VS Code</a></h3><p>VS Code</p></li>
-      <li><h3><a href="https://ai.yit.ac.kr/github.html">Github</a></h3><p>깃 허브</p></li>
-    </ol>
+    <h2>기초부터 XR 교육</h2>
+    <div class="halls">
+      <article class="hall" style="--hc:#22d3ee">
+        <h3><span class="no">01</span>반도체 교육관</h3>
+        <ul>
+          <li><a href="https://ai.yit.ac.kr/3d/semi8_process1.html">웨이퍼 제조 · 1공정</a></li>
+          <li><a href="https://ai.yit.ac.kr/semiconductor/device/index.html">반도체 소자</a><p>다이오드·트랜지스터·MOSFET의 구조와 동작 원리</p></li>
+          <li><a href="https://ai.yit.ac.kr/semiconductor/packaging/packaging_w1-3.html">반도체 패키징</a><p>다이 어태치·와이어 본딩·몰딩·검사 공정</p></li>
+          <li><a href="https://ai.yit.ac.kr/semiconductor/semiconductor_equipment_textbook.html">반도체 장비운영</a><p>웨이퍼 제조부터 증착·식각·검사·패키징 장비</p></li>
+          <li><a href="https://ai.yit.ac.kr/semiconductor/semiconductor_technical_english.html">반도체 전공영어</a><p>소재·소자·공정·장비·품질·안전 전공영어</p></li>
+          <li><a href="https://ai.yit.ac.kr/semiconductor/licence/semiconductor_license.html">반도체설비기능사</a><p>15주 강의안과 주차별 실습 자료</p></li>
+        </ul>
+      </article>
+      <article class="hall" style="--hc:#c084fc">
+        <h3><span class="no">02</span>AI · 프로그래밍관</h3>
+        <ul>
+          <li><a href="https://ai.yit.ac.kr/it/it.html">IT개론</a><p>4차 산업혁명 핵심 기술과 디지털 전환</p></li>
+          <li><a href="https://ai.yit.ac.kr/aiCnct/perceptron.html">AI 개념</a><p>Perceptron으로 보는 AI 기본 원리</p></li>
+          <li><a href="https://ai.yit.ac.kr/python/indexP.html">Python 프로그래밍</a><p>AI·데이터 분석의 기반 Python 실습</p></li>
+          <li><a href="https://ai.yit.ac.kr/lesson/indexL.html">AI 웹프로그래밍</a><p>HTML5·CSS3·JavaScript 웹 서비스 제작</p></li>
+          <li><a href="https://ai.yit.ac.kr/aiCnct/aiContents.html">AI 콘텐츠 활용</a><p>AI 도구로 이미지·영상 콘텐츠 제작</p></li>
+          <li><a href="https://ai.yit.ac.kr/aiCnct/OSI701.html">OSI 7계층 3D</a></li>
+          <li><a href="https://ai.yit.ac.kr/infoProblem/infoPindex.html">정보처리산업기사</a><p>초급·중급·고급 문제</p></li>
+        </ul>
+      </article>
+      <article class="hall" style="--hc:#22d3ee">
+        <h3><span class="no">03</span>3D · VR 체험관</h3>
+        <ul>
+          <li><a href="https://ai.yit.ac.kr/3d/elec/index_elec_test.html">VR/XR</a><p>3D·VR·XR로 전기 설비 시뮬레이션</p></li>
+          <li><a href="https://ai.yit.ac.kr/glb.html">3D GLB 뷰어</a></li>
+          <li><a href="https://ai.yit.ac.kr/3d/SolarSystem.html">태양계시스템</a></li>
+          <li><a href="https://ai.yit.ac.kr/genesis/gindex.html">Genesis G80 3D</a></li>
+          <li><a href="https://ai.yit.ac.kr/3d/notebook.html">가상 노트북</a></li>
+          <li><a href="https://ai.yit.ac.kr/3d/11-5aspot_ani.html">서치라이트 · X3DOM</a></li>
+          <li><a href="https://ai.yit.ac.kr/3d/11-6pick_changebutter.html">색상 변경 · Picking</a></li>
+          <li><a href="https://ai.yit.ac.kr/3d/11-2groupbutterFlying_around.html">나비 애니메이션</a></li>
+          <li><a href="https://ai.yit.ac.kr/3d/FireWork.html">불꽃놀이</a></li>
+          <li><a href="https://www.instagram.com/reel/DgSeI8pA-eN/?hvrq=MWsxaTZ0bHdtbzkyYQ==">Magic Eye</a></li>
+        </ul>
+      </article>
+      <article class="hall" style="--hc:#22d3ee">
+        <h3><span class="no">04</span>전기 · 자동화 실습관</h3>
+        <ul>
+          <li><a href="https://ai.yit.ac.kr/plc/plcstudy.html">PLC 이해와 원리</a><p>PLC 시스템의 모든 것</p></li>
+          <li><a href="https://ai.yit.ac.kr/3d/elec/index_elec_test.html">전기기능사 디지털 트윈</a></li>
+          <li><a href="https://ai.yit.ac.kr/device/multimeter.html">멀티미터 3D 실습</a></li>
+          <li><a href="https://ai.yit.ac.kr/device/oscilloscope.html">오실로스코프 실습</a></li>
+          <li><a href="https://ai.yit.ac.kr/aiCnct/generator.html">직류발전기 원리</a></li>
+          <li><a href="https://ai.yit.ac.kr/electest/elecExam.html">전기기능사</a><p>전기기능사 필기시험</p></li>
+        </ul>
+      </article>
+      <article class="hall" style="--hc:#c084fc">
+        <h3><span class="no">05</span>개발 · 프로젝트관</h3>
+        <ul>
+          <li><a href="https://ai.yit.ac.kr/vsCode.html">VS Code</a></li>
+          <li><a href="https://ai.yit.ac.kr/github.html">Github</a></li>
+          <li><a href="https://ai.yit.ac.kr/genesis/gindex.html">python game</a></li>
+        </ul>
+      </article>
+      <article class="hall" style="--hc:#22d3ee">
+        <h3><span class="no">06</span>학과 · 진로 안내관</h3>
+        <ul>
+          <li><a href="#gallery">학과 홍보영상</a></li>
+          <li><a href="#career">취업분야 · 자격증</a></li>
+          <li><a href="#professors">교수진</a></li>
+          <li><a href="#entrance">모집요강 · 입학 안내</a></li>
+          <li><a href="#students">학생 홈페이지</a></li>
+        </ul>
+      </article>
+    </div>
+    <div class="journey"><span>메인 화면</span><i>→</i><span>기능별 카테고리</span><i>→</i><span>세부 콘텐츠</span><i>→</i><span>실습 · 학습 실행</span></div>
   </div>
 </section>
 
@@ -237,7 +275,7 @@ footer a:hover{color:var(--cyan)}
     <p class="lead">영상으로 학과 활동을 확인하세요. 재생 버튼을 누르면 영상이 로드됩니다.</p>
     <div class="grid g2">
        <div class="video">
-        <img src="video/gapyong.gif" alt="AI소프트웨어과 홍보">
+        <img src="https://ai.yit.ac.kr/video/gapyong.gif" alt="AI소프트웨어과 홍보">
       </div>
   <details class="more">
     <summary>콘텐츠더보기</summary>
@@ -246,7 +284,7 @@ footer a:hover{color:var(--cyan)}
       <div class="video"><img  src="https://i.ytimg.com/vi/4gD1UumvV3M/hqdefault.jpg" alt=""></div>
     
     <div class="video">
-    <img src="/images/logoFire.gif" alt="AI 로고 애니메이션">
+    <img src="https://ai.yit.ac.kr/images/logoFire.gif" alt="AI 로고 애니메이션">
     </div>
     </div>
   </details>
@@ -299,7 +337,7 @@ footer a:hover{color:var(--cyan)}
   </div>
 </section>
 
-<section>
+<section id="students">
   <div class="wrap">
     <h2>학생 홈페이지</h2>
     <p class="lead">내 홈페이지를 등록하고, 친구들의 프로젝트와 결과물을 구경하세요.</p>
