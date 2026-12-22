@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>MOSFET 시뮬레이터</title>
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: #071a42; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+    color: #e8f1ff;
+    background:
+      radial-gradient(900px 520px at 12% -8%, rgba(34, 211, 238, .20), transparent 60%),
+      radial-gradient(820px 560px at 105% 8%, rgba(167, 139, 250, .22), transparent 60%),
+      linear-gradient(165deg, #04102e 0%, #071a42 46%, #0b1038 100%);
+    padding: 20px 14px calc(28px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  header { padding: 6px 2px 16px; }
+  .chip {
+    display: inline-block; padding: 5px 11px; border-radius: 999px;
+    border: 1px solid rgba(103, 232, 249, .35); background: rgba(34, 211, 238, .10);
+    color: #a5f3fc; font-size: 12.5px; font-weight: 700; letter-spacing: .02em;
+  }
+  h1 { margin: 12px 0 6px; font-size: clamp(28px, 6vw, 42px); line-height: 1.15; letter-spacing: -.01em; }
+  h1 .accent { color: #22d3ee; }
+  .lead { margin: 0; color: #b9cdf2; font-size: 15px; line-height: 1.6; max-width: 640px; }
+  .card {
+    background: rgba(255, 255, 255, .065);
+    border: 1px solid rgba(147, 197, 253, .20);
+    border-radius: 20px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, .35);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .card h2 { margin: 0 0 4px; font-size: 17px; }
+  .card .sub { margin: 0 0 14px; color: #9db6de; font-size: 13px; line-height: 1.55; }
+
+  /* Controls */
+  .controls { display: grid; gap: 20px; }
+  @media (min-width: 720px) { .controls { grid-template-columns: 1fr 1fr; gap: 28px; } }
+  .ctl-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 2px; }
+  .ctl-head label { font-size: 15px; font-weight: 700; }
+  .ctl-head label .sym { color: #67e8f9; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .ctl-head .desc { display: block; font-size: 12px; font-weight: 400; color: #93aedb; margin-top: 2px; }
+  .val {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums;
+    font-size: 19px; font-weight: 700; color: #fff; white-space: nowrap;
+    background: rgba(34, 211, 238, .13); border: 1px solid rgba(103, 232, 249, .30);
+    padding: 4px 12px; border-radius: 10px;
+  }
+  .val.purple { background: rgba(167, 139, 250, .15); border-color: rgba(196, 181, 253, .35); }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 38px; margin: 0; cursor: pointer;
+    background: linear-gradient(90deg, #22d3ee var(--fill, 50%), rgba(148, 184, 255, .22) var(--fill, 50%));
+    background-size: 100% 8px; background-repeat: no-repeat; background-position: center;
+    border-radius: 999px; outline-offset: 4px;
+  }
+  input[type="range"].purple {
+    background: linear-gradient(90deg, #a78bfa var(--fill, 50%), rgba(148, 184, 255, .22) var(--fill, 50%));
+    background-size: 100% 8px; background-repeat: no-repeat; background-position: center;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 27px; height: 27px; border-radius: 50%;
+    background: #fff; border: 3px solid #0891b2;
+    box-shadow: 0 3px 12px rgba(34, 211, 238, .55);
+  }
+  input[type="range"].purple::-webkit-slider-thumb { border-color: #7c3aed; box-shadow: 0 3px 12px rgba(167, 139, 250, .55); }
+  input[type="range"]::-moz-range-thumb {
+    width: 21px; height: 21px; border-radius: 50%;
+    background: #fff; border: 3px solid #0891b2;
+    box-shadow: 0 3px 12px rgba(34, 211, 238, .55);
+  }
+  input[type="range"].purple::-moz-range-thumb { border-color: #7c3aed; }
+  .scale { position: relative; height: 18px; color: #7f9cc9; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .scale span:first-child { transform: none; }
+  .scale span:last-child { transform: translateX(-100%); }
+  .scale .vth-mark { color: #fbbf24; font-weight: 700; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .presets .p-label { align-self: center; font-size: 12.5px; color: #93aedb; margin-right: 2px; }
+  button {
+    font: inherit; cursor: pointer; min-height: 42px;
+    border-radius: 12px; border: 1px solid rgba(147, 197, 253, .30);
+    background: rgba(255, 255, 255, .07); color: #e8f1ff;
+    padding: 8px 15px; font-size: 13.5px; font-weight: 600;
+  }
+  button:hover { background: rgba(255, 255, 255, .13); }
+  button:active { transform: translateY(1px); }
+  button:focus-visible, input:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
+
+  /* Stat cards */
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  @media (min-width: 720px) { .stats { grid-template-columns: repeat(4, 1fr); gap: 12px; } }
+  .stat {
+    background: rgba(255, 255, 255, .065);
+    border: 1px solid rgba(147, 197, 253, .20);
+    border-radius: 16px; padding: 14px 15px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .30);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  .stat .k { font-size: 12px; color: #93aedb; font-weight: 700; letter-spacing: .03em; }
+  .stat .v {
+    margin-top: 5px; font-size: clamp(21px, 5.4vw, 27px); font-weight: 800; line-height: 1.15;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .stat .v .unit { font-size: 14px; font-weight: 600; color: #9db6de; }
+  .stat .note { margin-top: 4px; font-size: 11.5px; color: #7f9cc9; line-height: 1.45; }
+  #stat-id { color: #22d3ee; }
+  #stat-region.cutoff { color: #fda4af; }
+  #stat-region.linear { color: #fbbf24; }
+  #stat-region.saturation { color: #34d399; }
+  .region-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; vertical-align: 2px; background: currentColor; box-shadow: 0 0 10px currentColor; }
+
+  canvas { display: block; width: 100%; }
+  #device { height: 322px; }
+  @media (max-width: 480px) { #device { height: 300px; } }
+  .caption { margin: 10px 2px 0; color: #93aedb; font-size: 12.5px; line-height: 1.6; }
+  .caption b { color: #c9dcfb; }
+
+  .graphs { display: grid; gap: 14px; }
+  @media (min-width: 820px) { .graphs { grid-template-columns: 1fr 1fr; } }
+  .graphs .card { margin-bottom: 0; }
+  .graphs canvas { height: 272px; }
+  .graphs-wrap { margin-bottom: 14px; }
+
+  .formula {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    background: rgba(4, 16, 46, .55); border: 1px solid rgba(103, 232, 249, .22);
+    border-radius: 12px; padding: 13px 15px; font-size: 14px; line-height: 1.75;
+    overflow-wrap: anywhere;
+  }
+  .formula .hl { color: #67e8f9; font-weight: 700; }
+  #explain { margin: 12px 2px 0; font-size: 14.5px; line-height: 1.7; color: #c9dcfb; }
+  #explain b { color: #fff; }
+
+  .record-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .record-head h2 { margin: 0; }
+  .record-head .count { color: #93aedb; font-size: 13px; }
+  .record-head .spacer { flex: 1; }
+  #btn-record {
+    background: linear-gradient(135deg, #0891b2, #7c3aed); border: none; color: #fff;
+    font-weight: 800; padding: 10px 20px; box-shadow: 0 8px 22px rgba(124, 58, 237, .40);
+  }
+  #btn-record:hover { filter: brightness(1.12); }
+  #btn-clear:disabled { opacity: .38; cursor: default; transform: none; }
+  .table-box { max-height: 308px; overflow-y: auto; border: 1px solid rgba(147, 197, 253, .16); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+  thead th {
+    position: sticky; top: 0; background: rgba(9, 26, 66, .96); color: #a5c4f5;
+    font-size: 12px; letter-spacing: .03em; padding: 10px 8px; text-align: center;
+  }
+  tbody td { padding: 9px 8px; text-align: center; border-top: 1px solid rgba(147, 197, 253, .10); }
+  tbody tr:nth-child(even) td { background: rgba(255, 255, 255, .03); }
+  td.region { font-weight: 700; }
+  td.region.cutoff { color: #fda4af; }
+  td.region.linear { color: #fbbf24; }
+  td.region.saturation { color: #34d399; }
+  .empty td { text-align: center !important; color: #7f9cc9; padding: 22px 10px; line-height: 1.6; }
+  footer { color: #6d87b5; font-size: 12px; line-height: 1.65; padding: 2px 4px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="chip">NMOS · 문턱전압 V<sub>th</sub> = 1.5 V · k = 1 mA/V²</span>
+    <h1><span class="accent">MOSFET</span> 시뮬레이터</h1>
+    <p class="lead">게이트 전압으로 채널을 열고, 드레인 전압을 높이면 채널이 드레인 쪽에서 좁아지다 핀치오프됩니다. 슬라이더를 움직이며 차단·선형·포화 영역을 직접 확인해 보세요.</p>
+  </header>
+
+  <section class="card" aria-label="전압 조절">
+    <div class="controls">
+      <div>
+        <div class="ctl-head">
+          <label for="vgs"><span class="sym">V<sub>GS</sub></span> 게이트-소스 전압
+            <span class="desc">채널을 여는 전압 — V<sub>th</sub>(1.5 V)를 넘으면 채널이 생깁니다</span>
+          </label>
+          <span class="val" id="vgs-val">3.00 V</span>
+        </div>
+        <input type="range" id="vgs" min="0" max="5" step="0.05" value="3" aria-label="게이트-소스 전압 VGS (볼트)" />
+        <div class="scale"><span style="left:0">0 V</span><span class="vth-mark" style="left:30%">V<sub>th</sub> 1.5 V</span><span style="left:100%">5 V</span></div>
+      </div>
+      <div>
+        <div class="ctl-head">
+          <label for="vds"><span class="sym">V<sub>DS</sub></span> 드레인-소스 전압
+            <span class="desc">채널 양단에 걸리는 전압 — V<sub>DS,sat</sub>를 넘으면 포화 영역</span>
+          </label>
+          <span class="val purple" id="vds-val">5.0 V</span>
+        </div>
+        <input type="range" id="vds" class="purple" min="0" max="10" step="0.1" value="5" aria-label="드레인-소스 전압 VDS (볼트)" />
+        <div class="scale"><span style="left:0">0 V</span><span style="left:50%">5 V</span><span style="left:100%">10 V</span></div>
+      </div>
+    </div>
+    <div class="presets">
+      <span class="p-label">영역별 예시</span>
+      <button type="button" data-preset="1,5">차단 · V<sub>GS</sub>=1 V</button>
+      <button type="button" data-preset="5,1">선형 · V<sub>GS</sub>=5 V, V<sub>DS</sub>=1 V</button>
+      <button type="button" data-preset="3,5">포화 · V<sub>GS</sub>=3 V, V<sub>DS</sub>=5 V</button>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="동작 상태">
+    <div class="stat">
+      <div class="k">드레인 전류 I<sub>D</sub></div>
+      <div class="v" id="stat-id">1.125 <span class="unit">mA</span></div>
+      <div class="note" id="stat-id-note">포화 전류 (k/2)·V<sub>ov</sub>²</div>
+    </div>
+    <div class="stat">
+      <div class="k">동작 영역</div>
+      <div class="v" id="stat-region"><span class="region-dot"></span><span id="stat-region-text">포화</span></div>
+      <div class="note" id="stat-region-note">V<sub>DS</sub> ≥ V<sub>DS,sat</sub> — 핀치오프</div>
+    </div>
+    <div class="stat">
+      <div class="k">포화 시작 전압 V<sub>DS,sat</sub></div>
+      <div class="v" id="stat-vdssat">1.50 <span class="unit">V</span></div>
+      <div class="note" id="stat-vdssat-note">= V<sub>GS</sub> − V<sub>th</sub> (오버드라이브 V<sub>ov</sub>)</div>
+    </div>
+    <div class="stat">
+      <div class="k">게이트 전류 I<sub>G</sub></div>
+      <div class="v">≈ 0 <span class="unit">mA</span></div>
+      <div class="note">산화막이 절연해 전류 없이 전압으로만 제어</div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="소자 단면">
+    <h2>소자 단면 — 채널의 모습</h2>
+    <p class="sub">V<sub>GS</sub>가 V<sub>th</sub>를 넘으면 산화막 아래에 전자가 모여 N 채널이 생깁니다. V<sub>DS</sub>가 커질수록 드레인 쪽 채널이 얇아지고, V<sub>DS,sat</sub>에 닿으면 핀치오프됩니다.</p>
+    <canvas id="device" role="img" aria-label="NMOS 단면도: P형 기판 위에 N형 소스와 드레인, 그 사이 산화막과 게이트, 아래에 채널이 그려집니다"></canvas>
+    <p class="caption">움직이는 점은 <b>전자</b>로 소스 → 드레인 방향으로 흐릅니다. 관습 전류 I<sub>D</sub>의 방향은 그 반대(드레인 → 소스)입니다.</p>
+  </section>
+
+  <div class="graphs-wrap">
+    <div class="graphs">
+      <section class="card" aria-label="출력 특성 곡선">
+        <h2>출력 특성 I<sub>D</sub>–V<sub>DS</sub></h2>
+        <p class="sub">V<sub>GS</sub> = 2·3·4·5 V 곡선과 현재 동작점(흰 점). 곡선이 꺾여 평평해지는 지점이 핀치오프입니다.</p>
+        <canvas id="graph-out" role="img" aria-label="VGS별 드레인 전류 대 드레인 전압 곡선과 현재 동작점"></canvas>
+      </section>
+      <section class="card" aria-label="전달 특성 곡선">
+        <h2>전달 특성 I<sub>D</sub>–V<sub>GS</sub></h2>
+        <p class="sub">현재 V<sub>DS</sub>에서의 곡선입니다. V<sub>th</sub> 왼쪽은 차단 영역이라 전류가 흐르지 않습니다.</p>
+        <canvas id="graph-transfer" role="img" aria-label="현재 VDS에서 게이트 전압에 대한 드레인 전류 곡선, 문턱전압 표시 포함"></canvas>
+      </section>
+    </div>
+  </div>
+
+  <section class="card" aria-label="계산 과정">
+    <h2>계산 과정</h2>
+    <p class="sub">오버드라이브 전압 V<sub>ov</sub> = V<sub>GS</sub> − V<sub>th</sub> 가 채널의 굵기와 포화 전류를 결정합니다.</p>
+    <div class="formula" id="formula"></div>
+    <p id="explain" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-label="측정 기록">
+    <div class="record-head">
+      <h2>측정 기록</h2>
+      <span class="count" id="record-count">0개 기록됨</span>
+      <span class="spacer"></span>
+      <button type="button" id="btn-clear" disabled>기록 지우기</button>
+      <button type="button" id="btn-record">＋ 현재 동작점 기록</button>
+    </div>
+    <div class="table-box" id="table-box">
+      <table>
+        <thead>
+          <tr><th>#</th><th>V<sub>GS</sub> (V)</th><th>V<sub>DS</sub> (V)</th><th>I<sub>D</sub> (mA)</th><th>영역</th></tr>
+        </thead>
+        <tbody id="record-body">
+          <tr class="empty" id="record-empty"><td colspan="5">아직 기록이 없습니다.<br />전압을 조절한 뒤 “현재 동작점 기록”을 눌러 표를 채워 보세요.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>모델 가정: k = 1 mA/V², V<sub>th</sub> = 1.5 V인 이상적인 NMOS입니다. 채널길이 변조(λ = 0)를 무시하므로 포화 영역에서 I<sub>D</sub>는 V<sub>DS</sub>와 무관하게 일정합니다.</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var VTH = 1.5, K = 1; // V, mA/V^2
+  var vgsEl = document.getElementById("vgs");
+  var vdsEl = document.getElementById("vds");
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function compute(vgs, vds) {
+    var vov = vgs - VTH;
+    if (vov <= 0) return { vov: vov, id: 0, region: "cutoff", regionKo: "차단" };
+    if (vds < vov) return { vov: vov, id: K * (vov * vds - vds * vds / 2), region: "linear", regionKo: "선형" };
+    return { vov: vov, id: (K / 2) * vov * vov, region: "saturation", regionKo: "포화" };
+  }
+  function state() {
+    var vgs = parseFloat(vgsEl.value), vds = parseFloat(vdsEl.value);
+    var c = compute(vgs, vds);
+    c.vgs = vgs; c.vds = vds;
+    return c;
+  }
+  function fmt(n, d) { return n.toFixed(d); }
+
+  /* ---------- canvas helpers ---------- */
+  function fitCanvas(cv) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    }
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function label(ctx, text, x, y, opts) {
+    opts = opts || {};
+    ctx.font = (opts.weight || 700) + " " + (opts.size || 13) + "px 'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif";
+    ctx.textAlign = opts.align || "center";
+    ctx.textBaseline = opts.baseline || "middle";
+    if (opts.pill) {
+      var tw = ctx.measureText(text).width;
+      var px = opts.align === "left" ? x - 7 : opts.align === "right" ? x - tw - 7 : x - tw / 2 - 7;
+      ctx.fillStyle = opts.pill;
+      roundRect(ctx, px, y - 11, tw + 14, 22, 11); ctx.fill();
+    }
+    ctx.fillStyle = opts.color || "#e8f1ff";
+    ctx.fillText(text, x, y);
+  }
+
+  /* ---------- device cross-section ---------- */
+  var deviceCv = document.getElementById("device");
+  var electrons = [];
+  for (var i = 0; i < 30; i++) {
+    electrons.push({ p: Math.random(), off: 0.15 + Math.random() * 0.7, jitter: Math.random() * Math.PI * 2 });
+  }
+  var lastT = 0;
+
+  function drawDevice(now) {
+    var f = fitCanvas(deviceCv), ctx = f.ctx, w = f.w, h = f.h;
+    var s = state();
+    ctx.clearRect(0, 0, w, h);
+
+    var subX = 16, subY = 120, subW = w - 32, subH = h - subY - 14;
+    var srcX0 = 36, srcX1 = w * 0.315;
+    var drnX0 = w * 0.685, drnX1 = w - 36;
+    var blkY0 = subY, blkY1 = subY + 64;
+    var chX0 = srcX1, chX1 = drnX0, chTop = subY;
+    var oxY0 = subY - 9, gateY0 = subY - 48, gateY1 = oxY0;
+    var small = w < 430;
+
+    // P substrate
+    var gSub = ctx.createLinearGradient(0, subY, 0, subY + subH);
+    gSub.addColorStop(0, "rgba(124,58,237,.34)");
+    gSub.addColorStop(1, "rgba(76,29,149,.20)");
+    ctx.fillStyle = gSub;
+    roundRect(ctx, subX, subY, subW, subH, 12); ctx.fill();
+    ctx.strokeStyle = "rgba(196,181,253,.35)"; ctx.lineWidth = 1; ctx.stroke();
+    label(ctx, "P형 기판", w / 2, subY + subH - 20, { size: 12.5, color: "#c4b5fd", weight: 600 });
+
+    // N+ source / drain
+    function nBlock(x0, x1, name, sym) {
+      var g = ctx.createLinearGradient(0, blkY0, 0, blkY1);
+      g.addColorStop(0, "rgba(34,211,238,.55)");
+      g.addColorStop(1, "rgba(8,145,178,.38)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(x0, blkY0); ctx.lineTo(x1, blkY0); ctx.lineTo(x1, blkY1 - 10);
+      ctx.quadraticCurveTo((x0 + x1) / 2, blkY1 + 8, x0, blkY1 - 10);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(103,232,249,.55)"; ctx.stroke();
+      label(ctx, "N+", (x0 + x1) / 2, blkY0 + 20, { size: 12, color: "#cffafe" });
+      label(ctx, name, (x0 + x1) / 2, blkY0 + 41, { size: small ? 13 : 14.5, color: "#ffffff" });
+      // terminal wire
+      var tx = (x0 + x1) / 2;
+      ctx.strokeStyle = "rgba(165,243,252,.85)"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(tx, blkY0); ctx.lineTo(tx, 46); ctx.stroke();
+      ctx.fillStyle = "#0b1e42"; ctx.beginPath(); ctx.arc(tx, 40, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#67e8f9"; ctx.lineWidth = 2; ctx.stroke();
+      label(ctx, sym, tx, 24, { size: 14, color: "#a5f3fc" });
+    }
+    nBlock(srcX0, srcX1, "소스", "S");
+    nBlock(drnX0, drnX1, "드레인", "D");
+
+    // Channel
+    var hasChannel = s.vov > 0;
+    var tS = 0, tD = 0, chEndX = chX1, pinch = false;
+    if (hasChannel) {
+      tS = 10 + 22 * Math.min(1, s.vov / 3.5);
+      var ratio = Math.min(1, s.vds / s.vov);
+      tD = Math.max(1.6, tS * (1 - 0.9 * ratio));
+      pinch = s.region === "saturation" && s.vds > 0;
+      if (pinch) chEndX = chX0 + (chX1 - chX0) * 0.84;
+
+      var gCh = ctx.createLinearGradient(chX0, 0, chX1, 0);
+      gCh.addColorStop(0, "#22d3ee");
+      gCh.addColorStop(1, "#a78bfa");
+      ctx.save();
+      ctx.shadowColor = "rgba(34,211,238,.75)"; ctx.shadowBlur = 13;
+      ctx.fillStyle = gCh;
+      ctx.beginPath();
+      ctx.moveTo(chX0, chTop);
+      ctx.lineTo(chEndX, chTop);
+      if (pinch) {
+        ctx.quadraticCurveTo(chEndX - 4, chTop + tD + 3, chEndX - 26, chTop + (tS + tD) / 2 + 4);
+        ctx.quadraticCurveTo(chX0 + (chX1 - chX0) * 0.35, chTop + tS, chX0, chTop + tS);
+      } else {
+        ctx.lineTo(chX1, chTop + tD);
+        ctx.quadraticCurveTo((chX0 + chX1) / 2, chTop + (tS + tD) / 2 + 3, chX0, chTop + tS);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      if (pinch) {
+        // depletion gap between pinch point and drain
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "rgba(251,191,36,.65)"; ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.ellipse((chEndX + drnX0) / 2 + 4, chTop + 9, Math.max(13, (drnX0 - chEndX) / 2 + 6), 11, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // electrons (source -> drain)
+      var dt = reducedMotion ? 0 : Math.min(50, now - lastT);
+      var speed = 0.000045 * Math.sqrt(s.id) * (s.id > 0 ? 1 : 0);
+      ctx.fillStyle = "#ffffff";
+      electrons.forEach(function (e) {
+        e.p += speed * dt * (0.8 + 0.4 * Math.sin(e.jitter));
+        if (e.p > 1) e.p -= 1;
+        var ex = chX0 + 5 + e.p * (drnX0 - chX0 - 8);
+        var localT;
+        if (ex <= chEndX) {
+          var u = (ex - chX0) / Math.max(1, chEndX - chX0);
+          localT = tS + (tD - tS) * u;
+        } else localT = 5;
+        var ey = chTop + 2.5 + e.off * Math.max(2, localT - 4);
+        ctx.globalAlpha = ex > chEndX ? 0.55 : 0.95;
+        ctx.beginPath(); ctx.arc(ex, ey, 2.4, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      label(ctx, "채널", chX0 + (chX1 - chX0) * 0.34, chTop + tS + 17,
+        { size: 12.5, color: "#a5f3fc", pill: "rgba(4,16,46,.72)" });
+      if (pinch) {
+        var px = Math.min(w - 52, (chEndX + drnX0) / 2 + 6);
+        ctx.strokeStyle = "rgba(251,191,36,.8)"; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(chEndX, chTop + 4); ctx.lineTo(px, chTop + 38); ctx.stroke();
+        label(ctx, "핀치오프", px, chTop + 50, { size: 12.5, color: "#fde68a", pill: "rgba(69,39,4,.78)" });
+      }
+      // conventional current arrow (drain -> source), below channel
+      if (s.id > 0) {
+        var ay = blkY1 + 22;
+        ctx.strokeStyle = "rgba(52,211,153,.9)"; ctx.fillStyle = "rgba(52,211,153,.95)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(chX1 - 6, ay); ctx.lineTo(chX0 + 16, ay); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(chX0 + 6, ay); ctx.lineTo(chX0 + 18, ay - 5); ctx.lineTo(chX0 + 18, ay + 5);
+        ctx.closePath(); ctx.fill();
+        label(ctx, "ID", (chX0 + chX1) / 2, ay - 13, { size: 12, color: "#6ee7b7" });
+      }
+    } else {
+      // no channel
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = "rgba(253,164,175,.55)"; ctx.lineWidth = 1.4;
+      roundRect(ctx, chX0 + 4, chTop + 5, chX1 - chX0 - 8, 30, 8); ctx.stroke();
+      ctx.restore();
+      label(ctx, "채널 없음", w / 2, chTop + 20, { size: 13, color: "#fda4af" });
+      label(ctx, "VGS ≤ Vth 라서 전자가 모이지 않습니다", w / 2, chTop + 56,
+        { size: small ? 11.5 : 12.5, color: "#fda4af", weight: 600 });
+    }
+
+    // Oxide
+    ctx.fillStyle = "rgba(251,191,36,.85)";
+    ctx.fillRect(chX0 - 12, oxY0, (chX1 - chX0) + 24, subY - oxY0);
+    // Gate
+    var gGate = ctx.createLinearGradient(0, gateY0, 0, gateY1);
+    gGate.addColorStop(0, "#e2e8f0"); gGate.addColorStop(1, "#94a3b8");
+    ctx.fillStyle = gGate;
+    roundRect(ctx, chX0 + 4, gateY0, (chX1 - chX0) - 8, gateY1 - gateY0, 6); ctx.fill();
+    label(ctx, "게이트", w / 2, (gateY0 + gateY1) / 2, { size: small ? 13 : 14.5, color: "#1e293b" });
+    // gate terminal
+    ctx.strokeStyle = "rgba(226,232,240,.9)"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(w / 2, gateY0); ctx.lineTo(w / 2, 46); ctx.stroke();
+    ctx.fillStyle = "#0b1e42"; ctx.beginPath(); ctx.arc(w / 2, 40, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2; ctx.stroke();
+    label(ctx, "G", w / 2, 24, { size: 14, color: "#e2e8f0" });
+
+    // oxide annotation
+    var oxLabelX = Math.min(w - 20, chX1 + 66);
+    ctx.strokeStyle = "rgba(251,191,36,.75)"; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(chX1 + 10, (oxY0 + subY) / 2);
+    ctx.lineTo(oxLabelX - 34, 62);
+    ctx.stroke();
+    label(ctx, "산화막", oxLabelX, 54, { size: 12, color: "#fde68a", align: "right", weight: 600 });
+  }
+
+  /* ---------- graphs ---------- */
+  function axes(ctx, w, h, xMax, yMax, xTicks, yTicks, xTitle) {
+    var m = { l: 40, r: 16, t: 22, b: 38 };
+    var pw = w - m.l - m.r, ph = h - m.t - m.b;
+    function X(v) { return m.l + (v / xMax) * pw; }
+    function Y(v) { return m.t + ph - (v / yMax) * ph; }
+    ctx.font = "11px ui-monospace,Menlo,monospace";
+    yTicks.forEach(function (t) {
+      ctx.strokeStyle = "rgba(147,197,253,.13)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(m.l, Y(t)); ctx.lineTo(m.l + pw, Y(t)); ctx.stroke();
+      ctx.fillStyle = "#7f9cc9"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(String(t), m.l - 6, Y(t));
+    });
+    xTicks.forEach(function (t) {
+      ctx.strokeStyle = "rgba(147,197,253,.08)";
+      ctx.beginPath(); ctx.moveTo(X(t), m.t); ctx.lineTo(X(t), m.t + ph); ctx.stroke();
+      ctx.fillStyle = "#7f9cc9"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText(String(t), X(t), m.t + ph + 6);
+    });
+    ctx.strokeStyle = "rgba(165,196,245,.45)"; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(m.l, m.t); ctx.lineTo(m.l, m.t + ph); ctx.lineTo(m.l + pw, m.t + ph);
+    ctx.stroke();
+    label(ctx, "ID (mA)", m.l - 4, 10, { size: 11.5, color: "#a5c4f5", align: "left", weight: 600 });
+    label(ctx, xTitle, m.l + pw / 2, h - 9, { size: 11.5, color: "#a5c4f5", weight: 600 });
+    return { X: X, Y: Y, m: m, pw: pw, ph: ph };
+  }
+  function opPoint(ctx, x, y, text, alignLeft) {
+    ctx.save();
+    ctx.shadowColor = "rgba(255,255,255,.9)"; ctx.shadowBlur = 12;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = "#0891b2"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.stroke();
+    label(ctx, text, alignLeft ? x + 11 : x - 11, y - 13,
+      { size: 12, color: "#ffffff", align: alignLeft ? "left" : "right", pill: "rgba(4,16,46,.78)" });
+  }
+
+  var outCv = document.getElementById("graph-out");
+  var trCv = document.getElementById("graph-transfer");
+  var YMAX = 7;
+
+  function drawOutput(s) {
+    var f = fitCanvas(outCv), ctx = f.ctx;
+    ctx.clearRect(0, 0, f.w, f.h);
+    var a = axes(ctx, f.w, f.h, 10, YMAX, [0, 2, 4, 6, 8, 10], [0, 2, 4, 6], "VDS (V)");
+    var curves = [
+      { vgs: 2, color: "#38bdf8" }, { vgs: 3, color: "#2dd4bf" },
+      { vgs: 4, color: "#a78bfa" }, { vgs: 5, color: "#f472b6" }
+    ];
+    curves.forEach(function (c) {
+      ctx.strokeStyle = c.color; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (var vds = 0; vds <= 10.001; vds += 0.1) {
+        var id = compute(c.vgs, vds).id;
+        if (vds === 0) ctx.moveTo(a.X(vds), a.Y(id)); else ctx.lineTo(a.X(vds), a.Y(id));
+      }
+      ctx.stroke();
+      var satId = compute(c.vgs, 10).id;
+      label(ctx, c.vgs + "V", a.X(10) - 2, a.Y(satId) - 11,
+        { size: 11.5, color: c.color, align: "right" });
+      // pinch-off knee marker
+      var knee = c.vgs - VTH;
+      ctx.fillStyle = c.color;
+      ctx.beginPath(); ctx.arc(a.X(knee), a.Y(satId), 3, 0, Math.PI * 2); ctx.fill();
+    });
+    // current VGS curve if not one of the family
+    if ([2, 3, 4, 5].indexOf(s.vgs) === -1 && s.vov > 0) {
+      ctx.save();
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (var vds2 = 0; vds2 <= 10.001; vds2 += 0.1) {
+        var id2 = compute(s.vgs, vds2).id;
+        if (vds2 === 0) ctx.moveTo(a.X(vds2), a.Y(id2)); else ctx.lineTo(a.X(vds2), a.Y(id2));
+      }
+      ctx.stroke(); ctx.restore();
+    }
+    // crosshair + operating point
+    ctx.save();
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(a.X(s.vds), a.Y(0)); ctx.lineTo(a.X(s.vds), a.Y(s.id));
+    ctx.lineTo(a.X(0), a.Y(s.id));
+    ctx.stroke(); ctx.restore();
+    opPoint(ctx, a.X(s.vds), a.Y(s.id), fmt(s.id, 3) + " mA", s.vds < 7);
+  }
+
+  function drawTransfer(s) {
+    var f = fitCanvas(trCv), ctx = f.ctx;
+    ctx.clearRect(0, 0, f.w, f.h);
+    var a = axes(ctx, f.w, f.h, 5, YMAX, [0, 1, 2, 3, 4, 5], [0, 2, 4, 6], "VGS (V)");
+    // cutoff shading
+    ctx.fillStyle = "rgba(244,63,94,.09)";
+    ctx.fillRect(a.X(0), a.Y(YMAX), a.X(VTH) - a.X(0), a.Y(0) - a.Y(YMAX));
+    label(ctx, "차단", a.X(VTH / 2), a.Y(YMAX) + 14, { size: 11.5, color: "#fda4af", weight: 600 });
+    // Vth line
+    ctx.save();
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = "rgba(251,191,36,.85)"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(a.X(VTH), a.Y(0)); ctx.lineTo(a.X(VTH), a.Y(YMAX)); ctx.stroke();
+    ctx.restore();
+    label(ctx, "Vth=1.5V", a.X(VTH) + 6, a.Y(YMAX) + 14, { size: 11.5, color: "#fde68a", align: "left" });
+    // curve at current VDS
+    var g = ctx.createLinearGradient(a.X(0), 0, a.X(5), 0);
+    g.addColorStop(0, "#22d3ee"); g.addColorStop(1, "#a78bfa");
+    ctx.strokeStyle = g; ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    for (var vgs = 0; vgs <= 5.001; vgs += 0.05) {
+      var id = compute(vgs, s.vds).id;
+      if (vgs === 0) ctx.moveTo(a.X(vgs), a.Y(id)); else ctx.lineTo(a.X(vgs), a.Y(id));
+    }
+    ctx.stroke();
+    label(ctx, "VDS=" + fmt(s.vds, 1) + "V", a.X(5) - 2, a.Y(compute(5, s.vds).id) - 13,
+      { size: 11.5, color: "#c4b5fd", align: "right" });
+    ctx.save();
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(a.X(s.vgs), a.Y(0)); ctx.lineTo(a.X(s.vgs), a.Y(s.id));
+    ctx.lineTo(a.X(0), a.Y(s.id));
+    ctx.stroke(); ctx.restore();
+    opPoint(ctx, a.X(s.vgs), a.Y(s.id), fmt(s.id, 3) + " mA", s.vgs < 3.4);
+  }
+
+  /* ---------- DOM update ---------- */
+  function setFill(el) {
+    var pct = (parseFloat(el.value) - parseFloat(el.min)) / (parseFloat(el.max) - parseFloat(el.min)) * 100;
+    el.style.setProperty("--fill", pct + "%");
+  }
+  function update() {
+    var s = state();
+    setFill(vgsEl); setFill(vdsEl);
+    document.getElementById("vgs-val").textContent = fmt(s.vgs, 2) + " V";
+    document.getElementById("vds-val").textContent = fmt(s.vds, 1) + " V";
+
+    document.getElementById("stat-id").innerHTML = fmt(s.id, 3) + ' <span class="unit">mA</span>';
+    document.getElementById("stat-id-note").innerHTML =
+      s.region === "cutoff" ? "채널이 없어 전류가 흐르지 않음" :
+      s.region === "linear" ? "V<sub>DS</sub>에 따라 변하는 전류" : "포화 전류 (k/2)·V<sub>ov</sub>²";
+
+    var regionEl = document.getElementById("stat-region");
+    regionEl.className = "v " + s.region;
+    document.getElementById("stat-region-text").textContent = s.regionKo;
+    document.getElementById("stat-region-note").innerHTML =
+      s.region === "cutoff" ? "V<sub>GS</sub> ≤ V<sub>th</sub> — 채널 없음" :
+      s.region === "linear" ? "V<sub>DS</sub> &lt; V<sub>DS,sat</sub> — 채널이 이어져 있음" :
+      "V<sub>DS</sub> ≥ V<sub>DS,sat</sub> — 핀치오프";
+
+    if (s.vov > 0) {
+      document.getElementById("stat-vdssat").innerHTML = fmt(s.vov, 2) + ' <span class="unit">V</span>';
+      document.getElementById("stat-vdssat-note").innerHTML = "= V<sub>GS</sub> − V<sub>th</sub> (오버드라이브 V<sub>ov</sub>)";
+    } else {
+      document.getElementById("stat-vdssat").innerHTML = '— <span class="unit">V</span>';
+      document.getElementById("stat-vdssat-note").textContent = "채널이 없어 포화 전압이 없음";
+    }
+
+    var formula = document.getElementById("formula");
+    var explain = document.getElementById("explain");
+    if (s.region === "cutoff") {
+      formula.innerHTML =
+        "V<sub>ov</sub> = V<sub>GS</sub> − V<sub>th</sub> = " + fmt(s.vgs, 2) + " − 1.50 = " + fmt(s.vov, 2) + " V ≤ 0<br>" +
+        "→ <span class=\"hl\">I<sub>D</sub> = 0 mA</span> (차단 영역)";
+      explain.innerHTML = "<b>차단 영역입니다.</b> 게이트 전압이 문턱전압에 닿지 못해 채널이 형성되지 않았으므로, V<sub>DS</sub>를 아무리 높여도 드레인 전류는 흐르지 않습니다. V<sub>GS</sub>를 1.5 V 위로 올려 보세요.";
+    } else if (s.region === "linear") {
+      formula.innerHTML =
+        "V<sub>ov</sub> = V<sub>GS</sub> − V<sub>th</sub> = " + fmt(s.vgs, 2) + " − 1.50 = " + fmt(s.vov, 2) + " V<br>" +
+        "V<sub>DS</sub> = " + fmt(s.vds, 1) + " V &lt; V<sub>DS,sat</sub> = " + fmt(s.vov, 2) + " V → 선형 영역<br>" +
+        "I<sub>D</sub> = k·[V<sub>ov</sub>·V<sub>DS</sub> − V<sub>DS</sub>²/2] = 1 × [" + fmt(s.vov, 2) + "×" + fmt(s.vds, 1) +
+        " − " + fmt(s.vds, 1) + "²/2] = <span class=\"hl\">" + fmt(s.id, 3) + " mA</span>";
+      explain.innerHTML = "<b>선형 영역입니다.</b> 채널이 소스에서 드레인까지 이어져 있어 MOSFET이 전압으로 조절되는 저항처럼 동작합니다. V<sub>DS</sub>를 " + fmt(s.vov, 2) + " V까지 높이면 드레인 쪽 채널이 닫히며 포화 영역으로 넘어갑니다.";
+    } else {
+      formula.innerHTML =
+        "V<sub>ov</sub> = V<sub>GS</sub> − V<sub>th</sub> = " + fmt(s.vgs, 2) + " − 1.50 = " + fmt(s.vov, 2) + " V<br>" +
+        "V<sub>DS</sub> = " + fmt(s.vds, 1) + " V ≥ V<sub>DS,sat</sub> = " + fmt(s.vov, 2) + " V → 포화 영역<br>" +
+        "I<sub>D</sub> = (k/2)·V<sub>ov</sub>² = 0.5 × " + fmt(s.vov, 2) + "² = <span class=\"hl\">" + fmt(s.id, 3) + " mA</span>";
+      explain.innerHTML = "<b>포화 영역입니다.</b> 드레인 쪽 채널이 핀치오프되어, V<sub>DS</sub>를 더 높여도 I<sub>D</sub>는 거의 변하지 않고 V<sub>GS</sub>만으로 결정됩니다. 이 성질 덕분에 MOSFET을 정전류원·증폭기로 쓸 수 있습니다.";
+    }
+
+    drawOutput(s);
+    drawTransfer(s);
+    if (reducedMotion) drawDevice(performance.now());
+  }
+
+  vgsEl.addEventListener("input", update);
+  vdsEl.addEventListener("input", update);
+
+  document.querySelectorAll("[data-preset]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var parts = btn.getAttribute("data-preset").split(",");
+      vgsEl.value = parts[0]; vdsEl.value = parts[1];
+      update();
+    });
+  });
+
+  /* ---------- record table ---------- */
+  var recordBody = document.getElementById("record-body");
+  var recordCount = 0;
+  document.getElementById("btn-record").addEventListener("click", function () {
+    var s = state();
+    var empty = document.getElementById("record-empty");
+    if (empty) empty.remove();
+    recordCount++;
+    var tr = document.createElement("tr");
+    tr.innerHTML =
+      "<td>" + recordCount + "</td>" +
+      "<td>" + fmt(s.vgs, 2) + "</td>" +
+      "<td>" + fmt(s.vds, 1) + "</td>" +
+      "<td>" + fmt(s.id, 3) + "</td>" +
+      "<td class=\"region " + s.region + "\">" + s.regionKo + "</td>";
+    recordBody.appendChild(tr);
+    document.getElementById("record-count").textContent = recordCount + "개 기록됨";
+    document.getElementById("btn-clear").disabled = false;
+    var box = document.getElementById("table-box");
+    box.scrollTop = box.scrollHeight;
+  });
+  document.getElementById("btn-clear").addEventListener("click", function () {
+    recordCount = 0;
+    recordBody.innerHTML =
+      '<tr class="empty" id="record-empty"><td colspan="5">아직 기록이 없습니다.<br />전압을 조절한 뒤 “현재 동작점 기록”을 눌러 표를 채워 보세요.</td></tr>';
+    document.getElementById("record-count").textContent = "0개 기록됨";
+    this.disabled = true;
+  });
+
+  /* ---------- animation / resize ---------- */
+  function loop(now) {
+    drawDevice(now);
+    lastT = now;
+    requestAnimationFrame(loop);
+  }
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(update, 80);
+  });
+
+  update();
+  if (!reducedMotion) requestAnimationFrame(loop);
+  else drawDevice(performance.now());
+})();
+</script>
+</body>
+</html>
