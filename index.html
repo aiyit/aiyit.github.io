@@ -127,19 +127,20 @@ footer a:hover{color:var(--cyan)}
 .rel a{color:var(--text)}
       
     /* 기능 중심 콘텐츠 재분류 (6개 관) */
-    .halls{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:18px}
-    .hall{position:relative;border:1px solid var(--line);border-radius:4px;padding:18px;background:rgba(11,24,48,.55);backdrop-filter:blur(6px);transition:box-shadow .2s,border-color .2s}
+    .halls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:12px}
+    .hall{--ac:var(--cyan);position:relative;border:1px solid var(--line);border-radius:4px;padding:14px 16px;background:rgba(11,24,48,.55);backdrop-filter:blur(6px);transition:box-shadow .2s,border-color .2s}
+    .hall[style*="c084fc"]{--ac:#a98bff}
     .hall::before{content:"";position:absolute;top:0;left:0;width:12px;height:12px;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan)}
     .hall::after{content:"";position:absolute;bottom:0;right:0;width:12px;height:12px;border-bottom:2px solid var(--violet);border-right:2px solid var(--violet)}
     .hall:hover{border-color:var(--cyan);box-shadow:0 0 18px rgba(0,229,255,.28)}
-    .hall h3{margin:0 0 12px;font-size:1.25rem;color:#fff}
-    .hall h3 .no{display:inline-block;background:var(--hc);color:#04121f;border-radius:8px;padding:2px 12px;margin-right:10px;font-weight:800;transform:skewX(-8deg)}
-    .hall ul{list-style:none;margin:0;padding:0}
-    .hall li{margin:7px 0}
-    .hall li a{color:#eaf6ff;text-decoration:none;font-weight:600}
-    .hall li a::before{content:"■ ";color:var(--hc);font-size:.7em;vertical-align:2px}
-    .hall li a:hover{text-decoration:underline}
-    .hall li p{margin:2px 0 0 18px;font-size:.88rem;opacity:.75}
+    .hall h3{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;color:var(--text);padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+    .hall h3 .no{font:700 12px ui-monospace,monospace;color:var(--ac);border:1px solid var(--ac);border-radius:4px;padding:1px 7px}
+    .hall ul{list-style:none;padding:0}
+    .hall li{position:relative;padding-left:12px;margin-top:8px}
+    .hall li::before{content:"";position:absolute;left:0;top:5px;width:2px;height:11px;background:var(--ac)}
+    .hall li a{font-size:13.5px;font-weight:500;color:var(--text)}
+    .hall li a:hover{color:var(--cyan)}
+    .hall li p{margin-top:1px;font-size:12.5px;line-height:1.45;color:var(--muted)}
     .journey{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px;font-weight:700}
     .journey span{border:1.5px solid #22d3ee;border-radius:12px;padding:8px 14px}
     .journey i{font-style:normal;color:#22d3ee}
