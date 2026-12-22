@@ -228,7 +228,7 @@ const SCEN=[
 ['⑦ 전류 직렬 4.1mA',()=>{setMode('MA');S.jack='mA';S.pw=1;S.jump=0;place('red','G1');place('blk','G2');sync();ev('점퍼를 열고 G1–G2에 직렬 연결: I=12.36V÷3.01kΩ≈4.1mA.')}],
 ['⑧ 퓨즈 단선 체험',()=>{setMode('MA');S.jack='mA';S.pw=1;place('red','G1');place('blk','BN');sync();ev('전류 단자로 전원을 단락하면 퓨즈가 끊어집니다. [퓨즈 교체]로 복구하세요.')}]
 ];
-SCEN.forEach(([n,f])=>{const b=document.createElement('button');b.textContent=n;b.onclick=f;$('scen').appendChild(b)});
+SCEN.forEach(([n,f])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume()}catch(e){}f()};$('scen').appendChild(b)});
 $('helpBtn').onclick=()=>{const h=$('help');h.style.display=h.style.display=='block'?'none':'block'};
 addEventListener('keydown',e=>{const o=['OFF','VDC','VAC','OHM','DIO','CAP','A','MA','MV'];
 if(e.key>='1'&&e.key<='9')setMode(o[+e.key-1]);
