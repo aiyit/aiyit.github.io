@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10주차 — BJT 스위칭과 증폭</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'Segoe UI','Malgun Gothic',sans-serif;background:linear-gradient(160deg,#0b1e3a,#123a6e 55%,#0b1e3a);color:#eaf2ff;line-height:1.7;padding:24px}
+.wrap{max-width:860px;margin:0 auto}
+.card{position:relative;border:1px solid #2b4a7a;border-radius:4px;background:rgba(11,24,48,.55);backdrop-filter:blur(6px);padding:28px 32px}
+.card::before{content:"";position:absolute;top:0;left:0;width:14px;height:14px;border-top:2px solid #22d3ee;border-left:2px solid #22d3ee}
+.card::after{content:"";position:absolute;bottom:0;right:0;width:14px;height:14px;border-bottom:2px solid #c084fc;border-right:2px solid #c084fc}
+h1{font-size:clamp(24px,4.5vw,36px);margin:0 0 6px}h2{color:#7dd3fc;margin-top:34px;border-bottom:1px solid #2b4a7a;padding-bottom:6px}h3{color:#c4b5fd;margin-top:24px}
+a{color:#22d3ee}table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15px}th,td{border:1px solid #2b4a7a;padding:8px 10px;text-align:left}th{background:rgba(34,211,238,.12)}
+.lab{display:inline-block;margin:14px 0;padding:12px 20px;border:1px solid #22d3ee;border-radius:4px;color:#fff;text-decoration:none;font-weight:700;background:rgba(34,211,238,.12)}
+.lab:hover{box-shadow:0 0 18px rgba(0,229,255,.35)}
+</style></head><body><div class="wrap"><div class="card">
+<h1>10주차 — BJT 스위칭과 증폭</h1>
+<h2>학습 목표</h2>
+<ol>
+<li>부하선으로 동작점을 구할 수 있다.</li>
+<li>전압 이득을 측정하고 이론값과 비교할 수 있다.</li>
+<li>파형 왜곡(클리핑)이 생기는 조건을 설명할 수 있다.</li>
+<li>PWM 스위칭 파형을 관찰할 수 있다.</li>
+</ol>
+<h2>1. 이론 강의 (1시간)</h2>
+<h3>1.1 부하선과 동작점</h3>
+<p>컬렉터 회로: VCC = IC·RC + VCE. 이 직선(부하선)과 출력 특성 곡선이 만나는 점이 동작점(Q점)이다. 증폭용으로는 활성 영역 가운데에 Q점을 잡아야 양쪽으로 흔들려도 왜곡이 없다.</p>
+<h3>1.2 소신호 증폭</h3>
+<p>베이스에 작은 교류 신호를 넣으면 IC가 β배로 변하고, RC 양단 전압 변화가 출력이 된다. 이미터 저항 RE가 있는 경우 전압 이득은 대략:</p>
+<p>Av ≈ −RC/RE (마이너스: 입력과 출력 위상 반대)</p>
+<p>예제: RC=2.2kΩ, RE=220Ω → Av≈−10. 입력 0.1V 피크 → 출력 1V 피크, 위상 반전.</p>
+<h3>1.3 왜곡과 클리핑</h3>
+<ul>
+<li>입력이 너무 크면 출력이 전원 전압(VCC)이나 포화 전압(약 0.2V)에 닿아 파형 위아래가 잘린다.</li>
+<li>Q점이 한쪽으로 치우치면 한쪽만 먼저 잘린다.</li>
+</ul>
+<h3>1.4 스위칭과 PWM</h3>
+<p>차단(OFF)과 포화(ON)를 빠르게 오가면 스위치가 된다. 켜진 시간 비율(듀티)을 바꾸는 PWM으로 모터 속도, LED 밝기를 조절한다. 스위칭 중에는 전압과 전류가 동시에 커서 전력 손실이 생기므로, 전이 시간을 짧게 하는 것이 중요하다.</p>
+<h2>2. 가상 실습 (2시간)</h2>
+<p>실습 도구: BJT 증폭 시뮬레이터 (bjtamp.html)</p>
+<h3>실습 1 — 전압 이득 측정</h3>
+<ol>
+<li>VCC=12V, RC=2.2kΩ, RE=220Ω, 입력 0.05V 피크</li>
+<li>출력 피크 전압 측정, 이득 계산, 이론값 −10과 비교</li>
+<li>입력과 출력 위상 관계 확인</li>
+</ol>
+<h3>실습 2 — 클리핑 관찰</h3>
+<p>입력 진폭을 단계별로 올려 파형이 잘리기 시작하는 진폭 찾기. 위쪽과 아래쪽 중 어느 쪽이 먼저 잘리는지 기록.</p>
+<p><strong>확인 질문</strong>: Q점을 활성 영역 가운데에 잡아야 하는 이유는 무엇인가?</p>
+<h3>실습 3 — PWM 스위칭</h3>
+<p>입력에 구형파(PWM)를 넣고 듀티를 20%, 50%, 80%로 바꿔 출력 평균 전압 측정. 듀티와 평균 전압의 관계 확인.</p>
+<h2>3. 정리와 과제</h2>
+<h3>핵심 정리</h3>
+<ul>
+<li>동작점은 부하선과 특성 곡선의 교점이다.</li>
+<li>전압 이득 Av≈−RC/RE, 위상은 반전된다.</li>
+<li>과입력이나 Q점 치우침은 클리핑 왜곡을 만든다.</li>
+<li>PWM 듀티로 평균 출력을 조절한다.</li>
+</ul>
+<h3>과제 (실습 보고서)</h3>
+<ol>
+<li>실습 1 이득 측정값과 이론값 비교</li>
+<li>확인 질문에 답하기</li>
+<li>설계 과제: 이득 −20, VCC=12V 조건으로 RC와 RE 값 제안</li>
+</ol>
+<h3>다음 주차 예고</h3>
+<p>11주차 — MOSFET 구조와 문턱전압: 전압으로 제어하는 트랜지스터를 실습한다.</p>
+<a class="lab" href="bjtamp.html">BJT 증폭 시뮬레이터 열기 →</a>
+</div></div></body></html>

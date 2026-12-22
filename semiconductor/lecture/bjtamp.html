@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>BJT 증폭 시뮬레이터</title>
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    color: #eaf2ff;
+    background:
+      radial-gradient(900px 520px at 85% -10%, rgba(124,58,237,.38), transparent 60%),
+      radial-gradient(800px 520px at -10% 15%, rgba(8,145,178,.32), transparent 60%),
+      linear-gradient(160deg, #071633 0%, #0a1f4d 48%, #0b1030 100%);
+    background-attachment: fixed;
+    padding: 20px 16px calc(28px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  header { margin: 4px 2px 16px; }
+  h1 { margin: 0 0 6px; font-size: clamp(26px, 6vw, 38px); letter-spacing: -0.02em; line-height: 1.15; }
+  h1 .accent { color: #22d3ee; }
+  .sub { margin: 0; color: #a9bde0; font-size: 15px; line-height: 1.55; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip {
+    font-size: 13px; font-weight: 600; color: #c7dbff;
+    background: rgba(56,130,246,.16); border: 1px solid rgba(96,165,250,.35);
+    padding: 6px 11px; border-radius: 999px; white-space: nowrap;
+  }
+  .chip b { color: #fff; font-variant-numeric: tabular-nums; }
+
+  .card {
+    background: linear-gradient(165deg, rgba(255,255,255,.09), rgba(255,255,255,.045));
+    border: 1px solid rgba(148,197,255,.22);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 18px 40px rgba(2,8,30,.45);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .card h2 { margin: 0 0 4px; font-size: 17px; letter-spacing: -0.01em; }
+  .card .hint { margin: 0 0 12px; color: #93a9cf; font-size: 13.5px; line-height: 1.55; }
+
+  /* mode toggle */
+  .modebar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; margin-bottom: 14px;
+    background: rgba(4,12,34,.55); border: 1px solid rgba(148,197,255,.22); border-radius: 16px; }
+  .modebar button {
+    appearance: none; border: 0; cursor: pointer; min-height: 52px; border-radius: 11px;
+    background: transparent; color: #a9bde0; font: inherit; font-size: 15.5px; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 6px 4px;
+  }
+  .modebar button small { font-size: 11.5px; font-weight: 500; color: #7e93ba; }
+  .modebar button[aria-pressed="true"] {
+    background: linear-gradient(135deg, #0891b2, #2563eb 60%, #7c3aed);
+    color: #fff; box-shadow: 0 8px 20px rgba(37,99,235,.45);
+  }
+  .modebar button[aria-pressed="true"] small { color: #cfe6ff; }
+  .modebar button:focus-visible, .preset:focus-visible, .playbtn:focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }
+
+  .grid { display: grid; gap: 14px; }
+  @media (min-width: 880px) {
+    .grid { grid-template-columns: 1.55fr 1fr; align-items: start; }
+    .col-main { display: grid; gap: 14px; }
+    .col-side { display: grid; gap: 14px; }
+  }
+  .stack { display: grid; gap: 14px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 8px; font-size: 13px; color: #a9bde0; }
+  .legend .dot { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  .legend .spacer { flex: 1; }
+  .playbtn {
+    appearance: none; cursor: pointer; font: inherit; font-size: 13px; font-weight: 700;
+    color: #c7dbff; background: rgba(56,130,246,.16); border: 1px solid rgba(96,165,250,.4);
+    border-radius: 999px; min-height: 36px; padding: 6px 14px;
+  }
+  canvas#wave { display: block; width: 100%; height: 330px; border-radius: 12px;
+    background: rgba(3,10,28,.62); border: 1px solid rgba(96,165,250,.18); }
+  @media (max-width: 560px) { canvas#wave { height: 300px; } }
+  .readout { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: 13.5px; color: #a9bde0; font-variant-numeric: tabular-nums; }
+  .readout b { color: #fff; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-width: 560px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+  .stat { background: rgba(4,12,34,.5); border: 1px solid rgba(148,197,255,.16); border-radius: 14px; padding: 12px 13px; min-height: 84px; }
+  .stat .label { font-size: 12.5px; color: #93a9cf; margin-bottom: 5px; line-height: 1.35; }
+  .stat .value { font-size: 23px; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .stat .unit { font-size: 13px; font-weight: 600; color: #a9bde0; }
+  .stat .note { font-size: 12px; color: #7e93ba; margin-top: 3px; line-height: 1.4; }
+  .stat.good .value { color: #34d399; }
+  .stat.warn .value { color: #fbbf24; font-size: 19px; padding-top: 3px; }
+  .stat .value.cyan { color: #22d3ee; }
+  .stat .value.violet { color: #c4b5fd; }
+
+  .ctl { margin: 16px 0 2px; }
+  .ctl:first-of-type { margin-top: 4px; }
+  .ctl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 2px; }
+  .ctl-head label { font-size: 15px; font-weight: 700; }
+  .ctl-head .val { font-size: 17px; font-weight: 800; color: #22d3ee; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ctl .desc { font-size: 13px; color: #93a9cf; line-height: 1.5; margin: 0 0 4px; }
+  input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: #22d3ee; cursor: pointer; background: transparent; }
+  .scale { display: flex; justify-content: space-between; font-size: 11.5px; color: #7188ad; margin-top: -4px; font-variant-numeric: tabular-nums; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .preset {
+    appearance: none; cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 700;
+    color: #dbeafe; background: rgba(124,58,237,.2); border: 1px solid rgba(167,139,250,.45);
+    border-radius: 999px; min-height: 40px; padding: 8px 15px;
+  }
+  .preset:active { background: rgba(124,58,237,.4); }
+  .hidden { display: none !important; }
+
+  .formula {
+    background: rgba(4,12,34,.5); border: 1px solid rgba(148,197,255,.16);
+    border-radius: 14px; padding: 13px 15px; font-size: 15px; line-height: 1.75;
+    font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+  }
+  .formula .f { font-weight: 800; color: #fff; }
+  .formula .dim { color: #93a9cf; font-size: 13.5px; }
+
+  svg.circuit { display: block; width: 100%; max-width: 380px; height: auto; margin: 2px auto 0; }
+  .qpoint { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 14px; margin-top: 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .qpoint div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px dashed rgba(148,197,255,.18); padding-bottom: 6px; }
+  .qpoint span { color: #93a9cf; }
+  .qpoint b { color: #fff; }
+
+  ul.tasks { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  ul.tasks li { display: flex; gap: 11px; font-size: 14.5px; line-height: 1.6; color: #d5e3fa; }
+  ul.tasks .num {
+    flex: 0 0 24px; height: 24px; margin-top: 1px; border-radius: 50%;
+    background: linear-gradient(135deg, #0891b2, #7c3aed); color: #fff;
+    font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+  }
+  ul.tasks b { color: #fff; }
+  .explain p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.7; color: #d5e3fa; }
+  .explain p:last-child { margin-bottom: 0; }
+  .explain b { color: #fff; }
+  .explain .hl { color: #22d3ee; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>BJT <span class="accent">증폭</span> 시뮬레이터</h1>
+    <p class="sub">공통 이미터(common-emitter) 회로에서 작은 입력 신호가 어떻게 커지고 뒤집히는지, 그리고 입력이 너무 크면 왜 파형이 잘리는지(클리핑) 확인해 보세요. PWM 스위칭 모드에서는 트랜지스터를 켰다 껐다 하며 평균 전압을 만드는 원리도 볼 수 있습니다.</p>
+    <div class="chips">
+      <span class="chip">V<sub>CC</sub> <b>12 V</b></span>
+      <span class="chip">R<sub>C</sub> <b>2.2 kΩ</b></span>
+      <span class="chip">R<sub>E</sub> <b>220 Ω</b></span>
+      <span class="chip">포화 전압 V<sub>CE(sat)</sub> <b>≈ 0.2 V</b></span>
+    </div>
+  </header>
+
+  <div class="modebar" role="group" aria-label="동작 모드 선택">
+    <button type="button" id="modeSine" aria-pressed="true">사인파 증폭<small>작은 신호를 크게 · 위상 반전</small></button>
+    <button type="button" id="modePwm" aria-pressed="false">PWM 스위칭<small>켜고 끄며 평균 전압 만들기</small></button>
+  </div>
+
+  <div class="grid">
+    <div class="col-main stack">
+      <section class="card" aria-label="파형">
+        <div class="legend">
+          <span><span class="dot" style="background:#94a3b8"></span>입력 v<sub>in</sub> <span id="inScale">(자동 확대)</span></span>
+          <span><span class="dot" style="background:#22d3ee"></span>출력 v<sub>out</sub> (컬렉터)</span>
+          <span class="spacer"></span>
+          <button type="button" class="playbtn" id="playBtn" aria-pressed="true">⏸ 멈추기</button>
+        </div>
+        <canvas id="wave" aria-label="입력 파형과 출력 파형 그래프"></canvas>
+        <div class="readout" id="readout"></div>
+      </section>
+
+      <section class="card" aria-label="측정값">
+        <div class="stats" id="stats"></div>
+      </section>
+
+      <section class="card" aria-label="조절">
+        <h2>조절하기</h2>
+        <p class="hint" id="ctlHint">슬라이더를 움직이면 파형과 측정값이 바로 바뀝니다.</p>
+
+        <div id="sineControls">
+          <div class="ctl">
+            <div class="ctl-head">
+              <label for="amp">입력 진폭 (피크)</label>
+              <span class="val" id="ampVal">0.05 V</span>
+            </div>
+            <p class="desc">베이스에 넣는 사인파의 크기입니다. <span id="clipHint"></span></p>
+            <input type="range" id="amp" min="0" max="1000" step="1" value="349" aria-describedby="ampVal">
+            <div class="scale"><span>0.01 V</span><span>0.1 V</span><span>1 V</span></div>
+            <div class="presets">
+              <button type="button" class="preset" data-amp="0.05">정상 증폭 0.05 V</button>
+              <button type="button" class="preset" data-amp="0.3">크게 0.30 V</button>
+              <button type="button" class="preset" data-amp="1">클리핑 1.00 V</button>
+            </div>
+          </div>
+
+          <div class="ctl">
+            <div class="ctl-head">
+              <label for="bias">Q점 바이어스 (I<sub>CQ</sub>)</label>
+              <span class="val" id="biasVal">2.2 mA</span>
+            </div>
+            <p class="desc">베이스 바이어스를 바꿔 동작점(Q점)을 옮깁니다. Q점이 한쪽으로 치우치면 클리핑도 한쪽부터 먼저 생깁니다.</p>
+            <input type="range" id="bias" min="0.5" max="4" step="0.1" value="2.2">
+            <div class="scale"><span>0.5 mA (차단 쪽)</span><span>4.0 mA (포화 쪽)</span></div>
+          </div>
+        </div>
+
+        <div id="pwmControls" class="hidden">
+          <div class="ctl">
+            <div class="ctl-head">
+              <label for="duty">PWM 듀티 (입력 High 비율)</label>
+              <span class="val" id="dutyVal">50 %</span>
+            </div>
+            <p class="desc">한 주기 중 입력이 High인 시간의 비율입니다. 입력이 High면 트랜지스터가 켜져 출력은 약 0.2 V로 내려가고, Low면 꺼져 출력은 12 V로 올라갑니다 — 즉 출력은 입력과 <b>반대로</b> 움직입니다.</p>
+            <input type="range" id="duty" min="5" max="95" step="1" value="50">
+            <div class="scale"><span>5 %</span><span>50 %</span><span>95 %</span></div>
+            <div class="presets">
+              <button type="button" class="preset" data-duty="25">듀티 25 %</button>
+              <button type="button" class="preset" data-duty="50">듀티 50 %</button>
+              <button type="button" class="preset" data-duty="75">듀티 75 %</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-side stack">
+      <section class="card" aria-label="회로와 동작점">
+        <h2>회로와 Q점</h2>
+        <p class="hint">신호가 없을 때의 컬렉터 전압이 Q점입니다. 출력 파형은 이 전압을 중심으로 위아래로 흔들립니다.</p>
+        <svg class="circuit" viewBox="0 0 360 296" role="img" aria-label="공통 이미터 BJT 증폭 회로도">
+          <!-- VCC rail -->
+          <line x1="60" y1="34" x2="300" y2="34" stroke="#f59e0b" stroke-width="2.5"/>
+          <text x="180" y="22" text-anchor="middle" fill="#fbbf24" font-size="15" font-weight="700">VCC = +12 V</text>
+          <!-- RC -->
+          <line x1="210" y1="34" x2="210" y2="52" stroke="#c7dbff" stroke-width="2.5"/>
+          <rect x="196" y="52" width="28" height="56" rx="4" fill="rgba(56,130,246,.18)" stroke="#60a5fa" stroke-width="2"/>
+          <text x="232" y="76" fill="#dbeafe" font-size="14" font-weight="700">RC</text>
+          <text x="232" y="95" fill="#93a9cf" font-size="13">2.2 kΩ</text>
+          <line x1="210" y1="108" x2="210" y2="138" stroke="#c7dbff" stroke-width="2.5"/>
+          <!-- collector node + vout -->
+          <circle cx="210" cy="124" r="4.5" fill="#22d3ee"/>
+          <line x1="210" y1="124" x2="292" y2="124" stroke="#22d3ee" stroke-width="2.5"/>
+          <circle cx="298" cy="124" r="5" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+          <text x="298" y="106" text-anchor="middle" fill="#22d3ee" font-size="14" font-weight="700">vout</text>
+          <!-- transistor -->
+          <line x1="176" y1="138" x2="176" y2="202" stroke="#eaf2ff" stroke-width="3.5"/>
+          <line x1="176" y1="150" x2="210" y2="138" stroke="#eaf2ff" stroke-width="2.5"/>
+          <line x1="176" y1="190" x2="210" y2="206" stroke="#eaf2ff" stroke-width="2.5"/>
+          <polygon points="196,197 208,205 192,208" fill="#eaf2ff"/>
+          <text x="222" y="146" fill="#93a9cf" font-size="13">C</text>
+          <text x="222" y="216" fill="#93a9cf" font-size="13">E</text>
+          <text x="150" y="130" fill="#dbeafe" font-size="14" font-weight="700">NPN</text>
+          <!-- base input -->
+          <line x1="72" y1="170" x2="176" y2="170" stroke="#94a3b8" stroke-width="2.5"/>
+          <circle cx="66" cy="170" r="5" fill="none" stroke="#94a3b8" stroke-width="2.5"/>
+          <text x="66" y="150" text-anchor="middle" fill="#cbd5e1" font-size="14" font-weight="700">vin</text>
+          <text x="140" y="160" fill="#93a9cf" font-size="13">B</text>
+          <!-- emitter to RE -->
+          <line x1="210" y1="206" x2="210" y2="222" stroke="#c7dbff" stroke-width="2.5"/>
+          <rect x="196" y="222" width="28" height="42" rx="4" fill="rgba(124,58,237,.2)" stroke="#a78bfa" stroke-width="2"/>
+          <text x="232" y="241" fill="#dbeafe" font-size="14" font-weight="700">RE</text>
+          <text x="232" y="259" fill="#93a9cf" font-size="13">220 Ω</text>
+          <line x1="210" y1="264" x2="210" y2="278" stroke="#c7dbff" stroke-width="2.5"/>
+          <!-- ground -->
+          <line x1="188" y1="278" x2="232" y2="278" stroke="#c7dbff" stroke-width="2.5"/>
+          <line x1="196" y1="284" x2="224" y2="284" stroke="#c7dbff" stroke-width="2.5"/>
+          <line x1="203" y1="290" x2="217" y2="290" stroke="#c7dbff" stroke-width="2.5"/>
+        </svg>
+        <div class="qpoint" id="qpoint"></div>
+      </section>
+
+      <section class="card explain" aria-label="이득 계산">
+        <h2>전압 이득은 어떻게 정해지나</h2>
+        <div class="formula" id="formula"></div>
+        <p style="margin-top:12px">이미터 저항 R<sub>E</sub>가 이득을 안정적으로 정해 줍니다. 이득의 <span class="hl">마이너스(−) 부호</span>는 입력이 올라갈 때 출력이 내려가는 <b>위상 반전(180°)</b>을 뜻합니다. 파형에서 입력과 출력이 반대로 움직이는지 확인해 보세요.</p>
+        <p>출력은 전원 범위 밖으로 나갈 수 없습니다. 위로는 <b>12 V</b>, 아래로는 포화 전압 약 <b>0.2 V</b>가 한계라서, 입력이 너무 크면 파형의 봉우리가 납작하게 잘리는 <b>클리핑</b>이 생깁니다.</p>
+      </section>
+
+      <section class="card" aria-label="실습 과제">
+        <h2>실습 과제</h2>
+        <ul class="tasks">
+          <li><span class="num">1</span><span>입력 <b>0.05 V</b>에서 출력 피크를 읽고, 이득 = 출력 ÷ 입력을 계산해 이론 이득과 비교하세요.</span></li>
+          <li><span class="num">2</span><span>입력 진폭을 천천히 올려 <b>클리핑이 시작되는 진폭</b>을 찾으세요. 위쪽과 아래쪽 중 어느 쪽이 먼저 잘리나요?</span></li>
+          <li><span class="num">3</span><span>입력을 0.3 V로 두고 Q점 바이어스를 <b>0.5 mA</b>와 <b>4.0 mA</b>로 바꿔, 클리핑이 한쪽으로 치우치는 것을 관찰하세요.</span></li>
+          <li><span class="num">4</span><span>PWM 모드에서 듀티를 <b>25 % · 50 % · 75 %</b>로 바꿔 출력 평균 전압을 기록하세요. 듀티가 커질수록 평균은 왜 내려가나요?</span></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var VCC = 12, RC = 2200, RE = 220, VSAT = 0.2;
+  var state = { mode: "sine", amp: 0.05, icq: 2.2, duty: 50, phase: 0, playing: true };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var canvas = $("wave"), ctx = canvas.getContext("2d");
+
+  function model() {
+    var icq = state.icq;                       // mA
+    var re = 25 / icq;                         // ohm
+    var av = -RC / (RE + re);
+    var vcq = VCC - icq * RC / 1000;           // collector DC voltage
+    var veq = icq * RE / 1000;
+    var vceq = vcq - veq;
+    var idealPeak = Math.abs(av) * state.amp;
+    var vMaxIdeal = vcq + idealPeak, vMinIdeal = vcq - idealPeak;
+    var vMax = Math.min(vMaxIdeal, VCC), vMin = Math.max(vMinIdeal, VSAT);
+    var clipTop = vMaxIdeal > VCC + 1e-9, clipBot = vMinIdeal < VSAT - 1e-9;
+    var outPeak = (vMax - vMin) / 2;
+    var measGain = state.amp > 0 ? -outPeak / state.amp : 0;
+    var clipAmp = Math.min(VCC - vcq, vcq - VSAT) / Math.abs(av);
+    var pwmAvg = (state.duty / 100) * VSAT + (1 - state.duty / 100) * VCC;
+    return { icq: icq, re: re, av: av, vcq: vcq, veq: veq, vceq: vceq,
+             vMax: vMax, vMin: vMin, clipTop: clipTop, clipBot: clipBot,
+             outPeak: outPeak, measGain: measGain, clipAmp: clipAmp, pwmAvg: pwmAvg };
+  }
+
+  function fmt(n, d) { return n.toFixed(d); }
+
+  /* ---------- waveform drawing ---------- */
+  function resize() {
+    var r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    draw();
+  }
+
+  function draw() {
+    var m = model();
+    var W = canvas.width, H = canvas.height;
+    if (!W || !H) return;
+    var dpr = window.devicePixelRatio || 1;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var w = W / dpr, h = H / dpr;
+    ctx.clearRect(0, 0, w, h);
+
+    var padL = 44, padR = 12;
+    var plotW = w - padL - padR;
+    var outTop = 26, outH = h * 0.56;
+    var inTop = outTop + outH + 34, inH = h - inTop - 22;
+    var cycles = 2;
+
+    function xAt(t) { return padL + (t / cycles) * plotW; }        // t in cycles 0..2
+    function yOut(v) { return outTop + (1 - v / VCC) * outH; }      // 0..12 V
+    var inFull = state.mode === "sine" ? state.amp * 1.25 : 1;
+    function yIn(v) {
+      if (state.mode === "sine") return inTop + inH / 2 - (v / inFull) * (inH / 2);
+      return inTop + (1 - v) * inH;                                  // logic 0..1
+    }
+
+    ctx.font = "11px -apple-system, 'Malgun Gothic', sans-serif";
+
+    /* output lane grid: 0, 6, 12 V */
+    [0, 6, 12].forEach(function (v) {
+      var y = yOut(v);
+      ctx.strokeStyle = v === 0 ? "rgba(148,197,255,.35)" : "rgba(96,165,250,.14)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+      ctx.fillStyle = "#7e93ba"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(v + " V", padL - 6, y);
+    });
+    /* saturation line */
+    ctx.strokeStyle = "rgba(251,191,36,.45)"; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(padL, yOut(VSAT)); ctx.lineTo(padL + plotW, yOut(VSAT)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(251,191,36,.85)"; ctx.textAlign = "left";
+    ctx.fillText("포화 0.2 V", padL + 4, yOut(VSAT) - 8);
+
+    /* Q point line (sine mode) */
+    if (state.mode === "sine") {
+      ctx.strokeStyle = "rgba(196,181,253,.5)"; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, yOut(m.vcq)); ctx.lineTo(padL + plotW, yOut(m.vcq)); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#c4b5fd"; ctx.textAlign = "right";
+      ctx.fillText("Q점 " + fmt(m.vcq, 1) + " V", padL + plotW - 2, yOut(m.vcq) - 9);
+    } else {
+      ctx.strokeStyle = "rgba(196,181,253,.5)"; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, yOut(m.pwmAvg)); ctx.lineTo(padL + plotW, yOut(m.pwmAvg)); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#c4b5fd"; ctx.textAlign = "right";
+      ctx.fillText("평균 " + fmt(m.pwmAvg, 1) + " V", padL + plotW - 2, yOut(m.pwmAvg) - 9);
+    }
+    ctx.fillStyle = "#93a9cf"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillText("출력 vout", padL + 2, outTop - 9);
+
+    /* input lane frame + labels */
+    ctx.strokeStyle = "rgba(96,165,250,.14)"; ctx.lineWidth = 1;
+    ctx.strokeRect(padL, inTop, plotW, inH);
+    if (state.mode === "sine") {
+      ctx.strokeStyle = "rgba(148,197,255,.25)";
+      ctx.beginPath(); ctx.moveTo(padL, inTop + inH / 2); ctx.lineTo(padL + plotW, inTop + inH / 2); ctx.stroke();
+      ctx.fillStyle = "#7e93ba"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText("+" + fmt(state.amp, 2), padL - 6, yIn(state.amp));
+      ctx.fillText("0", padL - 6, inTop + inH / 2);
+      ctx.fillText("−" + fmt(state.amp, 2), padL - 6, yIn(-state.amp));
+    } else {
+      ctx.fillStyle = "#7e93ba"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText("High", padL - 6, inTop + 2);
+      ctx.fillText("Low", padL - 6, inTop + inH - 2);
+    }
+    ctx.fillStyle = "#93a9cf"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillText(state.mode === "sine" ? "입력 vin (확대 표시)" : "입력 PWM", padL + 2, inTop - 8);
+    ctx.textAlign = "right";
+    ctx.fillText("시간 → (2주기)", padL + plotW, h - 6);
+
+    /* vertical cycle guides */
+    ctx.strokeStyle = "rgba(96,165,250,.1)";
+    [0.5, 1, 1.5].forEach(function (t) {
+      ctx.beginPath(); ctx.moveTo(xAt(t), outTop); ctx.lineTo(xAt(t), inTop + inH); ctx.stroke();
+    });
+
+    var N = 720, i, t, ph;
+    /* input waveform */
+    ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2; ctx.lineJoin = "round";
+    ctx.beginPath();
+    for (i = 0; i <= N; i++) {
+      t = (i / N) * cycles; ph = t + state.phase;
+      var vin = state.mode === "sine"
+        ? state.amp * Math.sin(2 * Math.PI * ph)
+        : ((ph % 1) < state.duty / 100 ? 1 : 0);
+      var xi = xAt(t), yi = yIn(vin);
+      if (i === 0) ctx.moveTo(xi, yi); else ctx.lineTo(xi, yi);
+    }
+    ctx.stroke();
+
+    /* output waveform */
+    ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 2.6;
+    ctx.shadowColor = "rgba(34,211,238,.55)"; ctx.shadowBlur = 7;
+    ctx.beginPath();
+    for (i = 0; i <= N; i++) {
+      t = (i / N) * cycles; ph = t + state.phase;
+      var vout;
+      if (state.mode === "sine") {
+        vout = m.vcq + m.av * state.amp * Math.sin(2 * Math.PI * ph);
+        vout = Math.max(VSAT, Math.min(VCC, vout));
+      } else {
+        vout = ((ph % 1) < state.duty / 100) ? VSAT : VCC;
+      }
+      var xo = xAt(t), yo = yOut(vout);
+      if (i === 0) ctx.moveTo(xo, yo); else ctx.lineTo(xo, yo);
+    }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+
+  /* ---------- panels ---------- */
+  function statCard(label, valueHtml, note, cls) {
+    return '<div class="stat ' + (cls || "") + '"><div class="label">' + label +
+      '</div><div class="value">' + valueHtml + '</div>' +
+      (note ? '<div class="note">' + note + "</div>" : "") + "</div>";
+  }
+
+  function render() {
+    var m = model();
+    $("ampVal").textContent = fmt(state.amp, 2) + " V";
+    $("biasVal").textContent = fmt(state.icq, 1) + " mA";
+    $("dutyVal").textContent = state.duty + " %";
+    $("inScale").textContent = state.mode === "sine" ? "(자동 확대)" : "(High / Low)";
+    $("clipHint").textContent = "지금 Q점에서는 약 " + fmt(m.clipAmp, 2) + " V를 넘으면 클리핑이 시작됩니다.";
+
+    if (state.mode === "sine") {
+      var clipping = m.clipTop || m.clipBot;
+      var status = !clipping ? "정상 증폭"
+        : (m.clipTop && m.clipBot) ? "양쪽 클리핑"
+        : m.clipTop ? "위쪽 클리핑" : "아래쪽 클리핑";
+      $("stats").innerHTML =
+        statCard("전압 이득 (측정)", '<span class="cyan">' + fmt(m.measGain, 1) + "</span>",
+                 "출력 피크 ÷ 입력 피크") +
+        statCard("이론 이득 A<sub>v</sub>", fmt(m.av, 1), "−R<sub>C</sub>/(R<sub>E</sub>+r<sub>e</sub>)") +
+        statCard("출력 진폭 (피크)", fmt(m.outPeak, 2) + ' <span class="unit">V</span>',
+                 "Q점 중심 위아래 흔들림") +
+        statCard("상태", status, clipping ? "파형 봉우리가 잘리고 있어요" : "입력과 반대 위상으로 증폭 중",
+                 clipping ? "warn" : "good");
+      $("readout").innerHTML =
+        "<span>출력 최대 <b>" + fmt(m.vMax, 2) + " V</b></span>" +
+        "<span>출력 최소 <b>" + fmt(m.vMin, 2) + " V</b></span>" +
+        "<span>Q점 컬렉터 전압 <b>" + fmt(m.vcq, 2) + " V</b></span>" +
+        "<span>위상 <b>반전 180°</b></span>";
+    } else {
+      $("stats").innerHTML =
+        statCard("출력 평균 전압", '<span class="cyan">' + fmt(m.pwmAvg, 2) + '</span> <span class="unit">V</span>',
+                 "듀티 " + state.duty + " % 기준") +
+        statCard("출력 High (꺼짐)", "12.0" + ' <span class="unit">V</span>',
+                 "입력 Low일 때 · " + (100 - state.duty) + " % 구간") +
+        statCard("출력 Low (켜짐·포화)", "0.2" + ' <span class="unit">V</span>',
+                 "입력 High일 때 · " + state.duty + " % 구간") +
+        statCard("상태", "스위칭 동작", "출력은 입력과 반대로 움직임", "good");
+      $("readout").innerHTML =
+        "<span>평균 = " + fmt(state.duty / 100, 2) + "×0.2 + " + fmt(1 - state.duty / 100, 2) +
+        "×12 = <b>" + fmt(m.pwmAvg, 2) + " V</b></span>" +
+        "<span>듀티를 키울수록 평균은 <b>내려갑니다</b> (반전)</span>";
+    }
+
+    $("qpoint").innerHTML =
+      "<div><span>I<sub>CQ</sub></span><b>" + fmt(m.icq, 1) + " mA</b></div>" +
+      "<div><span>V<sub>CEQ</sub></span><b>" + fmt(m.vceq, 2) + " V</b></div>" +
+      "<div><span>V<sub>CQ</sub> (출력 중심)</span><b>" + fmt(m.vcq, 2) + " V</b></div>" +
+      "<div><span>V<sub>EQ</sub></span><b>" + fmt(m.veq, 2) + " V</b></div>" +
+      "<div><span>r<sub>e</sub> = 25/I<sub>CQ</sub></span><b>" + fmt(m.re, 1) + " Ω</b></div>" +
+      "<div><span>클리핑 시작 입력</span><b>≈ " + fmt(m.clipAmp, 2) + " V<sub>pk</sub></b></div>";
+
+    $("formula").innerHTML =
+      '<span class="f">A<sub>v</sub> = − R<sub>C</sub> / (R<sub>E</sub> + r<sub>e</sub>)</span><br>' +
+      '<span class="dim">r<sub>e</sub> = 25 mV / I<sub>CQ</sub> = 25 / ' + fmt(m.icq, 1) + " = " + fmt(m.re, 1) + " Ω</span><br>" +
+      "A<sub>v</sub> = −2200 / (220 + " + fmt(m.re, 1) + ") = <span class=\"f\">" + fmt(m.av, 1) + "</span>" +
+      '<br><span class="dim">예) 입력 0.05 V → 출력 약 ' + fmt(Math.abs(m.av) * 0.05, 2) + " V (반전)</span>";
+
+    draw();
+  }
+
+  /* ---------- controls ---------- */
+  function ampFromSlider(v) { return 0.01 * Math.pow(100, v / 1000); }   // log scale 0.01..1 V
+  function sliderFromAmp(a) { return Math.round(1000 * Math.log(a / 0.01) / Math.log(100)); }
+
+  $("amp").addEventListener("input", function (e) {
+    state.amp = ampFromSlider(+e.target.value); render();
+  });
+  $("bias").addEventListener("input", function (e) {
+    state.icq = +e.target.value; render();
+  });
+  $("duty").addEventListener("input", function (e) {
+    state.duty = +e.target.value; render();
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-amp]"), function (b) {
+    b.addEventListener("click", function () {
+      state.amp = +b.getAttribute("data-amp");
+      $("amp").value = sliderFromAmp(state.amp);
+      render();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-duty]"), function (b) {
+    b.addEventListener("click", function () {
+      state.duty = +b.getAttribute("data-duty");
+      $("duty").value = state.duty;
+      render();
+    });
+  });
+
+  function setMode(mode) {
+    state.mode = mode;
+    $("modeSine").setAttribute("aria-pressed", mode === "sine" ? "true" : "false");
+    $("modePwm").setAttribute("aria-pressed", mode === "pwm" ? "true" : "false");
+    $("sineControls").classList.toggle("hidden", mode !== "sine");
+    $("pwmControls").classList.toggle("hidden", mode !== "pwm");
+    $("ctlHint").textContent = mode === "sine"
+      ? "슬라이더를 움직이면 파형과 측정값이 바로 바뀝니다."
+      : "듀티를 바꾸면 출력 평균 전압(보라색 점선)이 어떻게 움직이는지 보세요.";
+    render();
+  }
+  $("modeSine").addEventListener("click", function () { setMode("sine"); });
+  $("modePwm").addEventListener("click", function () { setMode("pwm"); });
+
+  /* animation */
+  var playBtn = $("playBtn"), lastTs = null;
+  function setPlaying(p) {
+    state.playing = p;
+    playBtn.textContent = p ? "⏸ 멈추기" : "▶ 움직이기";
+    playBtn.setAttribute("aria-pressed", p ? "true" : "false");
+    lastTs = null;
+  }
+  playBtn.addEventListener("click", function () { setPlaying(!state.playing); });
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(false);
+
+  function tick(ts) {
+    if (state.playing) {
+      if (lastTs !== null) state.phase = (state.phase + (ts - lastTs) / 2600) % 1;
+      lastTs = ts;
+      draw();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener("resize", resize);
+  render();
+  resize();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>BJT 시뮬레이터</title>
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --ink:#eef4ff; --muted:#a9bde0; --faint:#7e93bd;
+    --cyan:#22d3ee; --purple:#a78bfa; --amber:#fbbf24; --green:#34d399; --red:#fb7185;
+    --card:rgba(255,255,255,.07); --line:rgba(148,184,255,.22);
+  }
+  html{ -webkit-text-size-adjust:100%; background:#0a1c48; }
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+    background:
+      radial-gradient(900px 520px at 85% -10%, rgba(124,58,237,.38), transparent 60%),
+      radial-gradient(800px 500px at -10% 15%, rgba(14,116,233,.35), transparent 60%),
+      linear-gradient(165deg,#071633 0%,#0a2150 45%,#101b4d 100%);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    line-height:1.55;
+  }
+  .wrap{ max-width:1020px; margin:0 auto; padding:26px 16px 44px; }
+  header{ margin-bottom:18px; }
+  h1{ margin:0; font-size:clamp(28px,6vw,42px); letter-spacing:-.02em; line-height:1.15; }
+  h1 .npn{ background:linear-gradient(90deg,var(--cyan),var(--purple)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub{ margin:8px 0 0; color:var(--muted); font-size:15px; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .chip{
+    font-size:13px; color:#dbeafe; padding:6px 12px; border-radius:999px;
+    background:rgba(34,211,238,.10); border:1px solid rgba(34,211,238,.35);
+    font-variant-numeric:tabular-nums;
+  }
+  .chip.p{ background:rgba(167,139,250,.12); border-color:rgba(167,139,250,.4); }
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:20px;
+    padding:18px; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    box-shadow:0 18px 40px rgba(2,8,30,.35);
+  }
+  .card h2{ margin:0 0 4px; font-size:17px; letter-spacing:-.01em; }
+  .card .hint{ margin:0 0 14px; color:var(--muted); font-size:13px; }
+
+  /* stat cards */
+  .stats{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:14px; }
+  .stat{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:13px 14px 11px; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  }
+  .stat .label{ font-size:12px; color:var(--muted); letter-spacing:.02em; }
+  .stat .value{ font-size:26px; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; line-height:1.25; }
+  .stat .value small{ font-size:14px; font-weight:600; color:var(--muted); margin-left:2px; }
+  .stat .note{ font-size:12px; color:var(--faint); font-variant-numeric:tabular-nums; }
+  .stat.region{ grid-column:span 2; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .badge{
+    font-size:20px; font-weight:800; padding:6px 18px; border-radius:999px; white-space:nowrap;
+    border:1px solid; transition:background .2s,color .2s,border-color .2s;
+  }
+  .badge.cutoff{ color:#cbd5e1; background:rgba(148,163,184,.16); border-color:rgba(148,163,184,.5); }
+  .badge.active{ color:#6ee7b7; background:rgba(52,211,153,.14); border-color:rgba(52,211,153,.55); }
+  .badge.sat{ color:#fcd34d; background:rgba(251,191,36,.14); border-color:rgba(251,191,36,.55); }
+  .region-why{ font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
+
+  .grid{ display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+  .grid > *{ min-width:0; }
+  @media (min-width:820px){
+    .stats{ grid-template-columns:repeat(5,1fr); }
+    .stat.region{ grid-column:auto; flex-direction:column; align-items:flex-start; justify-content:center; }
+    .grid{ grid-template-columns:380px 1fr; align-items:start; }
+    .grid2{ grid-template-columns:1fr 1fr; }
+  }
+
+  /* controls */
+  .ctl{ margin-bottom:20px; }
+  .ctl:last-of-type{ margin-bottom:6px; }
+  .ctl-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+  .ctl-head label{ font-size:15px; font-weight:700; }
+  .ctl-head .sym{ color:var(--cyan); font-variant-numeric:tabular-nums; }
+  .ctl-val{
+    font-size:17px; font-weight:800; font-variant-numeric:tabular-nums; color:#fff;
+    background:rgba(34,211,238,.14); border:1px solid rgba(34,211,238,.4);
+    padding:3px 12px; border-radius:10px; min-width:92px; text-align:center;
+  }
+  .ctl-val.p{ background:rgba(167,139,250,.15); border-color:rgba(167,139,250,.45); }
+  input[type="range"]{
+    -webkit-appearance:none; appearance:none; width:100%; height:40px; background:transparent; cursor:pointer; margin:0;
+  }
+  input[type="range"]::-webkit-slider-runnable-track{
+    height:8px; border-radius:999px;
+    background:linear-gradient(90deg,var(--cyan) var(--fill,20%), rgba(148,184,255,.25) var(--fill,20%));
+  }
+  input[type="range"].p::-webkit-slider-runnable-track{
+    background:linear-gradient(90deg,var(--purple) var(--fill,20%), rgba(148,184,255,.25) var(--fill,20%));
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:28px; height:28px; border-radius:50%; margin-top:-10px;
+    background:#fff; border:3px solid var(--cyan); box-shadow:0 4px 14px rgba(34,211,238,.55);
+  }
+  input[type="range"].p::-webkit-slider-thumb{ border-color:var(--purple); box-shadow:0 4px 14px rgba(167,139,250,.55); }
+  input[type="range"]::-moz-range-track{ height:8px; border-radius:999px; background:rgba(148,184,255,.25); }
+  input[type="range"]::-moz-range-progress{ height:8px; border-radius:999px; background:var(--cyan); }
+  input[type="range"].p::-moz-range-progress{ background:var(--purple); }
+  input[type="range"]::-moz-range-thumb{
+    width:22px; height:22px; border-radius:50%; background:#fff; border:3px solid var(--cyan);
+    box-shadow:0 4px 14px rgba(34,211,238,.55);
+  }
+  input[type="range"].p::-moz-range-thumb{ border-color:var(--purple); }
+  .scale{ display:flex; justify-content:space-between; font-size:12px; color:var(--faint); margin-top:-4px; font-variant-numeric:tabular-nums; }
+  select{
+    width:100%; min-height:48px; font-size:16px; font-weight:700; color:var(--ink);
+    background:rgba(10,25,60,.75); border:1px solid var(--line); border-radius:12px; padding:0 14px;
+    font-variant-numeric:tabular-nums;
+  }
+  .calc{
+    margin-top:16px; padding:12px 14px; border-radius:12px; font-size:13.5px;
+    background:rgba(7,20,50,.55); border:1px dashed rgba(148,184,255,.35);
+    font-variant-numeric:tabular-nums; color:#dbeafe;
+  }
+  .calc b{ color:var(--cyan); }
+  .calc .row{ display:flex; justify-content:space-between; gap:10px; padding:2px 0; }
+  .presets{ display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; }
+  button{
+    min-height:44px; padding:0 16px; border-radius:12px; font-size:14px; font-weight:700;
+    font-family:inherit; cursor:pointer; color:var(--ink);
+    background:rgba(148,184,255,.12); border:1px solid var(--line);
+    transition:background .15s, transform .1s;
+  }
+  button:hover{ background:rgba(148,184,255,.22); }
+  button:active{ transform:scale(.97); }
+  button.primary{
+    background:linear-gradient(90deg,#0891b2,#7c3aed); border:none; color:#fff;
+    box-shadow:0 8px 22px rgba(56,120,246,.4);
+  }
+  button.primary:hover{ filter:brightness(1.12); background:linear-gradient(90deg,#0891b2,#7c3aed); }
+
+  canvas{ display:block; width:100%; height:340px; }
+  @media (max-width:480px){ canvas{ height:300px; } }
+  .legend{ display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:10px; font-size:12.5px; color:var(--muted); }
+  .legend span{ display:inline-flex; align-items:center; gap:6px; }
+  .sw{ width:20px; height:0; border-top:3px solid var(--cyan); border-radius:2px; }
+  .sw.cur{ border-top:3px dashed var(--purple); }
+  .sw.curve{ border-top:3px solid rgba(147,197,253,.75); }
+  .dot-sw{ width:11px; height:11px; border-radius:50%; background:var(--amber); border:2px solid #fff3; }
+
+  .circuit{ display:flex; justify-content:center; }
+  .circuit svg{ width:100%; max-width:340px; height:auto; }
+
+  .rec-head{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .table-wrap{ border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  table{ width:100%; border-collapse:collapse; font-size:13.5px; font-variant-numeric:tabular-nums; }
+  th,td{ padding:9px 6px; text-align:right; white-space:nowrap; }
+  th{ background:rgba(10,25,60,.7); color:var(--muted); font-size:11.5px; font-weight:700; white-space:normal; line-height:1.35; }
+  td{ padding:9px 4px; }
+  th:first-child, td:first-child{ text-align:center; }
+  tbody tr:nth-child(even){ background:rgba(148,184,255,.06); }
+  tbody tr{ border-top:1px solid rgba(148,184,255,.12); }
+  td.empty{ text-align:center; color:var(--faint); padding:20px 10px; white-space:normal; }
+  .tag{ font-size:12px; font-weight:800; padding:2px 9px; border-radius:999px; }
+  .tag.cutoff{ color:#cbd5e1; background:rgba(148,163,184,.18); }
+  .tag.active{ color:#6ee7b7; background:rgba(52,211,153,.16); }
+  .tag.sat{ color:#fcd34d; background:rgba(251,191,36,.16); }
+
+  .theory{ margin-top:14px; }
+  .theory ul{ margin:0; padding-left:20px; color:#d7e4fb; font-size:14.5px; }
+  .theory li{ margin:7px 0; }
+  .theory b{ color:var(--cyan); font-variant-numeric:tabular-nums; }
+  .theory .p{ color:var(--purple); font-weight:700; }
+  footer{ margin-top:20px; text-align:center; color:var(--faint); font-size:12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>BJT 시뮬레이터 <span class="npn">NPN</span></h1>
+    <p class="sub">베이스 전류를 바꾸면 컬렉터 전류가 β배로 증폭됩니다. 포화가 되면 더 이상 늘지 않는 것도 확인해 보세요.</p>
+    <div class="chips">
+      <span class="chip">β (h<sub>FE</sub>) = 150</span>
+      <span class="chip p">V<sub>CE(sat)</sub> = 0.2 V 가정</span>
+      <span class="chip">I<sub>C</sub> = β · I<sub>B</sub> (활성 영역)</span>
+    </div>
+  </header>
+
+  <!-- 결과 카드 -->
+  <section class="stats" aria-label="측정 결과">
+    <div class="stat">
+      <div class="label">컬렉터 전류 I<sub>C</sub></div>
+      <div class="value"><span id="stIc">3.00</span><small>mA</small></div>
+      <div class="note" id="stIcNote">β·I<sub>B</sub> = 3.00 mA</div>
+    </div>
+    <div class="stat">
+      <div class="label">컬렉터-이미터 전압 V<sub>CE</sub></div>
+      <div class="value"><span id="stVce">7.00</span><small>V</small></div>
+      <div class="note">V<sub>CC</sub> − I<sub>C</sub>·R<sub>C</sub></div>
+    </div>
+    <div class="stat">
+      <div class="label">전류 증폭률 β</div>
+      <div class="value"><span id="stBeta">150</span></div>
+      <div class="note" id="stBetaNote">강제 β = I<sub>C</sub>/I<sub>B</sub></div>
+    </div>
+    <div class="stat">
+      <div class="label">소비전력 P = V<sub>CE</sub>·I<sub>C</sub></div>
+      <div class="value"><span id="stP">21.0</span><small>mW</small></div>
+      <div class="note">트랜지스터 발열량</div>
+    </div>
+    <div class="stat region">
+      <div>
+        <div class="label">동작 영역</div>
+        <div class="region-why" id="regionWhy">활성 영역에서 증폭 중</div>
+      </div>
+      <div class="badge active" id="regionBadge">활성</div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <!-- 조작 -->
+    <section class="card" aria-label="조작">
+      <h2>조작</h2>
+      <p class="hint">슬라이더를 움직이면 그래프의 동작점이 부하선을 따라 이동합니다.</p>
+
+      <div class="ctl">
+        <div class="ctl-head">
+          <label for="ib">베이스 전류 <span class="sym">I<sub>B</sub></span></label>
+          <span class="ctl-val" id="ibVal">20 µA</span>
+        </div>
+        <input type="range" id="ib" min="0" max="100" step="1" value="20" aria-label="베이스 전류 마이크로암페어" />
+        <div class="scale"><span>0 µA (차단)</span><span>50</span><span>100 µA</span></div>
+      </div>
+
+      <div class="ctl">
+        <div class="ctl-head">
+          <label for="vcc">전원 전압 <span class="sym">V<sub>CC</sub></span></label>
+          <span class="ctl-val p" id="vccVal">10.0 V</span>
+        </div>
+        <input type="range" id="vcc" class="p" min="0" max="15" step="0.1" value="10" aria-label="전원 전압 볼트" />
+        <div class="scale"><span>0 V</span><span>7.5</span><span>15 V</span></div>
+      </div>
+
+      <div class="ctl">
+        <div class="ctl-head">
+          <label for="rc">컬렉터 저항 <span class="sym">R<sub>C</sub></span></label>
+        </div>
+        <select id="rc" aria-label="컬렉터 저항">
+          <option value="470">470 Ω</option>
+          <option value="1000" selected>1 kΩ</option>
+          <option value="2200">2.2 kΩ</option>
+        </select>
+      </div>
+
+      <div class="calc" aria-label="계산 과정">
+        <div class="row"><span>β·I<sub>B</sub> (요구되는 I<sub>C</sub>)</span><b id="calcWant">3.00 mA</b></div>
+        <div class="row"><span>I<sub>C(sat)</sub> = (V<sub>CC</sub>−0.2)/R<sub>C</sub></span><b id="calcSat">9.80 mA</b></div>
+        <div class="row"><span>포화 경계 I<sub>B</sub> = I<sub>C(sat)</sub>/β</span><b id="calcIbSat">65.3 µA</b></div>
+      </div>
+
+      <div class="presets">
+        <button type="button" id="presetCutoff">차단 (I<sub>B</sub>=0)</button>
+        <button type="button" id="presetActive">활성 (I<sub>B</sub>=20µA)</button>
+        <button type="button" id="presetSat">포화 (I<sub>B</sub>=100µA)</button>
+      </div>
+    </section>
+
+    <!-- 출력 특성 -->
+    <section class="card" aria-label="출력 특성 곡선">
+      <h2>출력 특성 곡선 I<sub>C</sub> – V<sub>CE</sub></h2>
+      <p class="hint">I<sub>B</sub>가 일정하면 I<sub>C</sub>도 거의 일정합니다. 동작점은 부하선과 특성 곡선이 만나는 점입니다.</p>
+      <canvas id="chart" role="img" aria-label="컬렉터 전류와 컬렉터-이미터 전압의 출력 특성 그래프"></canvas>
+      <div class="legend">
+        <span><i class="sw curve"></i>I<sub>B</sub> = 10~50 µA 특성</span>
+        <span><i class="sw cur"></i>현재 I<sub>B</sub> 특성</span>
+        <span><i class="sw"></i>부하선</span>
+        <span><i class="dot-sw"></i>동작점 Q</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid grid2" style="margin-top:14px">
+    <!-- 회로도 -->
+    <section class="card" aria-label="회로도">
+      <h2>회로도</h2>
+      <p class="hint">V<sub>CC</sub> → R<sub>C</sub> → 컬렉터, 이미터는 접지, 베이스에는 전류원으로 I<sub>B</sub>를 흘립니다.</p>
+      <div class="circuit">
+        <svg viewBox="0 0 320 330" role="img" aria-label="NPN 트랜지스터 공통 이미터 회로도">
+          <defs>
+            <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#22d3ee"/>
+            </marker>
+            <marker id="arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#a78bfa"/>
+            </marker>
+          </defs>
+          <!-- VCC rail -->
+          <line x1="40" y1="34" x2="270" y2="34" stroke="#e2e8f0" stroke-width="2.5"/>
+          <text x="40" y="22" fill="#a78bfa" font-size="15" font-weight="700">V<tspan baseline-shift="sub" font-size="11">CC</tspan></text>
+          <text id="svgVcc" x="86" y="22" fill="#eef4ff" font-size="14" font-weight="700">10.0 V</text>
+          <!-- RC resistor -->
+          <line x1="205" y1="34" x2="205" y2="52" stroke="#e2e8f0" stroke-width="2.5"/>
+          <polyline points="205,52 193,62 217,74 193,86 217,98 193,110 205,120" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round"/>
+          <line x1="205" y1="120" x2="205" y2="158" stroke="#e2e8f0" stroke-width="2.5"/>
+          <text x="228" y="82" fill="#22d3ee" font-size="15" font-weight="700">R<tspan baseline-shift="sub" font-size="11">C</tspan></text>
+          <text id="svgRc" x="228" y="102" fill="#eef4ff" font-size="13.5">1 kΩ</text>
+          <!-- IC arrow -->
+          <line x1="222" y1="128" x2="222" y2="152" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#arrC)"/>
+          <text id="svgIc" x="230" y="146" fill="#22d3ee" font-size="13.5" font-weight="700">I<tspan baseline-shift="sub" font-size="10">C</tspan> 3.00 mA</text>
+          <!-- transistor body -->
+          <circle cx="205" cy="205" r="47" fill="rgba(148,184,255,.07)" stroke="rgba(190,214,255,.65)" stroke-width="2"/>
+          <line x1="205" y1="158" x2="205" y2="176" stroke="#e2e8f0" stroke-width="2.5"/>
+          <line x1="188" y1="176" x2="188" y2="234" stroke="#e2e8f0" stroke-width="4"/>
+          <line x1="205" y1="176" x2="190" y2="192" stroke="#e2e8f0" stroke-width="2.5"/>
+          <line x1="190" y1="218" x2="205" y2="234" stroke="#e2e8f0" stroke-width="2.5"/>
+          <path d="M196,224 l12,3 l-7,10 z" fill="#e2e8f0"/>
+          <text x="238" y="182" fill="#a9bde0" font-size="14" font-weight="700">C</text>
+          <text x="238" y="240" fill="#a9bde0" font-size="14" font-weight="700">E</text>
+          <text x="150" y="212" fill="#a9bde0" font-size="14" font-weight="700">B</text>
+          <!-- base current source -->
+          <line x1="188" y1="205" x2="118" y2="205" stroke="#e2e8f0" stroke-width="2.5"/>
+          <circle cx="92" cy="205" r="26" fill="rgba(167,139,250,.10)" stroke="#a78bfa" stroke-width="2"/>
+          <line x1="78" y1="205" x2="104" y2="205" stroke="#a78bfa" stroke-width="2.5" marker-end="url(#arrP)"/>
+          <line x1="66" y1="205" x2="40" y2="205" stroke="#e2e8f0" stroke-width="2.5"/>
+          <line x1="40" y1="205" x2="40" y2="292" stroke="#e2e8f0" stroke-width="2.5"/>
+          <text id="svgIb" x="52" y="162" fill="#a78bfa" font-size="13.5" font-weight="700">I<tspan baseline-shift="sub" font-size="10">B</tspan> 20 µA</text>
+          <!-- emitter to ground -->
+          <line x1="205" y1="234" x2="205" y2="292" stroke="#e2e8f0" stroke-width="2.5"/>
+          <line x1="40" y1="292" x2="270" y2="292" stroke="#e2e8f0" stroke-width="2.5"/>
+          <line x1="178" y1="292" x2="232" y2="292" stroke="#e2e8f0" stroke-width="3"/>
+          <line x1="188" y1="300" x2="222" y2="300" stroke="#e2e8f0" stroke-width="3"/>
+          <line x1="198" y1="308" x2="212" y2="308" stroke="#e2e8f0" stroke-width="3"/>
+          <!-- VCE bracket -->
+          <line x1="272" y1="158" x2="272" y2="292" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4 4"/>
+          <line x1="205" y1="158" x2="276" y2="158" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="3 4" opacity=".7"/>
+          <text id="svgVce" x="292" y="225" text-anchor="middle" transform="rotate(-90 292 225)" fill="#fbbf24" font-size="13.5" font-weight="700">V<tspan baseline-shift="sub" font-size="10">CE</tspan> 7.00 V</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 측정 기록 -->
+    <section class="card" aria-label="측정 기록">
+      <h2>측정 기록</h2>
+      <p class="hint">I<sub>B</sub>를 10 µA씩 올려 가며 기록하면, 포화 지점에서 I<sub>C</sub>가 더 늘지 않는 것을 표로 확인할 수 있습니다.</p>
+      <div class="rec-head">
+        <button type="button" class="primary" id="btnRecord">현재 값 기록</button>
+        <button type="button" id="btnClear">기록 지우기</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>I<sub>B</sub> (µA)</th><th>I<sub>C</sub> (mA)</th><th>V<sub>CE</sub> (V)</th><th>β (강제)</th><th>영역</th></tr>
+          </thead>
+          <tbody id="recBody">
+            <tr id="recEmpty"><td class="empty" colspan="6">아직 기록이 없습니다. 값을 정하고 “현재 값 기록”을 눌러 보세요.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="card theory" aria-label="핵심 개념">
+    <h2>핵심 개념</h2>
+    <ul>
+      <li><b>차단</b> — I<sub>B</sub> = 0이면 I<sub>C</sub> ≈ 0, V<sub>CE</sub> = V<sub>CC</sub>. 스위치가 꺼진 상태입니다.</li>
+      <li><b>활성</b> — I<sub>C</sub> = β·I<sub>B</sub>. 작은 베이스 전류로 큰 컬렉터 전류를 제어하는 증폭 영역입니다.</li>
+      <li><b>포화</b> — β·I<sub>B</sub>가 I<sub>C(sat)</sub> = (V<sub>CC</sub> − V<sub>CE(sat)</sub>)/R<sub>C</sub>를 넘으면 I<sub>C</sub>는 I<sub>C(sat)</sub>에서 멈추고 V<sub>CE</sub> ≈ 0.2 V가 됩니다. 이때 실제 증폭률 <span class="p">강제 β = I<sub>C</sub>/I<sub>B</sub></span>는 150보다 작아집니다.</li>
+      <li><b>부하선</b> — V<sub>CE</sub> = V<sub>CC</sub> − I<sub>C</sub>·R<sub>C</sub>. R<sub>C</sub>나 V<sub>CC</sub>를 바꾸면 부하선의 기울기와 절편이 바뀌어 포화 경계도 함께 움직입니다.</li>
+    </ul>
+  </section>
+
+  <footer>이상적인 모델(β 일정, V<sub>CE(sat)</sub>=0.2 V)로 계산한 값입니다. 실제 소자는 온도와 전류에 따라 β가 변합니다.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var BETA = 150, VCE_SAT = 0.2;
+  var ibEl = document.getElementById('ib');
+  var vccEl = document.getElementById('vcc');
+  var rcEl = document.getElementById('rc');
+  var canvas = document.getElementById('chart');
+  var ctx = canvas.getContext('2d');
+
+  function fmt(n, d){ return n.toFixed(d); }
+  function rcLabel(rc){ return rc >= 1000 ? (rc/1000).toString().replace(/\.0$/,'') + ' kΩ' : rc + ' Ω'; }
+
+  function compute(){
+    var ib = parseFloat(ibEl.value);          // µA
+    var vcc = parseFloat(vccEl.value);        // V
+    var rc = parseFloat(rcEl.value);          // Ω
+    var icWant = BETA * ib / 1000;            // mA
+    var icSat = Math.max(0, (vcc - VCE_SAT) / rc * 1000); // mA
+    var ic = Math.min(icWant, icSat);
+    var vce = vcc - ic / 1000 * rc;
+    if (ib > 0 && ic >= icSat && vcc >= VCE_SAT) vce = VCE_SAT;
+    if (vce < 0) vce = 0;
+    var region, regionKey;
+    if (ib === 0) { region = '차단'; regionKey = 'cutoff'; }
+    else if (icWant < icSat) { region = '활성'; regionKey = 'active'; }
+    else { region = '포화'; regionKey = 'sat'; }
+    var forcedBeta = ib > 0 ? ic * 1000 / ib : null;
+    var power = vce * ic; // mW
+    return { ib:ib, vcc:vcc, rc:rc, icWant:icWant, icSat:icSat, ic:ic, vce:vce,
+             region:region, regionKey:regionKey, forcedBeta:forcedBeta, power:power };
+  }
+
+  function setFill(el){
+    var min = parseFloat(el.min), max = parseFloat(el.max), v = parseFloat(el.value);
+    el.style.setProperty('--fill', ((v - min) / (max - min) * 100) + '%');
+  }
+
+  function update(){
+    var s = compute();
+    setFill(ibEl); setFill(vccEl);
+    document.getElementById('ibVal').textContent = s.ib + ' µA';
+    document.getElementById('vccVal').textContent = fmt(s.vcc,1) + ' V';
+
+    document.getElementById('stIc').textContent = fmt(s.ic,2);
+    document.getElementById('stIcNote').innerHTML =
+      s.regionKey === 'sat' ? 'I<sub>C(sat)</sub>에서 제한됨' : 'β·I<sub>B</sub> = ' + fmt(s.icWant,2) + ' mA';
+    document.getElementById('stVce').textContent = fmt(s.vce,2);
+    document.getElementById('stBeta').textContent =
+      s.forcedBeta === null ? '—' : Math.round(s.forcedBeta);
+    document.getElementById('stBetaNote').innerHTML =
+      s.forcedBeta === null ? 'I<sub>B</sub>=0이라 정의되지 않음'
+      : (s.regionKey === 'sat' ? '강제 β < 150 (포화)' : '강제 β = I<sub>C</sub>/I<sub>B</sub>');
+    document.getElementById('stP').textContent = fmt(s.power,1);
+
+    var badge = document.getElementById('regionBadge');
+    badge.textContent = s.region;
+    badge.className = 'badge ' + s.regionKey;
+    document.getElementById('regionWhy').textContent =
+      s.regionKey === 'cutoff' ? 'I_B=0, 전류가 흐르지 않음'
+      : s.regionKey === 'active' ? 'β·I_B < I_C(sat), 증폭 중'
+      : 'β·I_B ≥ I_C(sat), I_C가 제한됨';
+
+    document.getElementById('calcWant').textContent = fmt(s.icWant,2) + ' mA';
+    document.getElementById('calcSat').textContent = fmt(s.icSat,2) + ' mA';
+    document.getElementById('calcIbSat').textContent = fmt(s.icSat*1000/BETA,1) + ' µA';
+
+    document.getElementById('svgVcc').textContent = fmt(s.vcc,1) + ' V';
+    document.getElementById('svgRc').textContent = rcLabel(s.rc);
+    document.getElementById('svgIc').innerHTML =
+      'I<tspan baseline-shift="sub" font-size="10">C</tspan> ' + fmt(s.ic,2) + ' mA';
+    document.getElementById('svgIb').innerHTML =
+      'I<tspan baseline-shift="sub" font-size="10">B</tspan> ' + s.ib + ' µA';
+    document.getElementById('svgVce').innerHTML =
+      'V<tspan baseline-shift="sub" font-size="10">CE</tspan> ' + fmt(s.vce,2) + ' V';
+
+    draw(s);
+    return s;
+  }
+
+  function draw(s){
+    var dpr = window.devicePixelRatio || 1;
+    var W = canvas.clientWidth, H = canvas.clientHeight;
+    if (!W || !H) return;
+    if (canvas.width !== Math.round(W*dpr) || canvas.height !== Math.round(H*dpr)){
+      canvas.width = Math.round(W*dpr); canvas.height = Math.round(H*dpr);
+    }
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+
+    var padL = 46, padR = 58, padT = 30, padB = 38;
+    var pw = W - padL - padR, ph = H - padT - padB;
+    var xMax = 15;
+    var need = Math.max(7.5, s.ic * 1.18, s.icWant > s.icSat ? s.icSat * 1.18 : 0);
+    var steps = [9,12,16,20,25,32,40];
+    var yMax = steps[steps.length-1];
+    for (var i=0;i<steps.length;i++){ if (steps[i] >= need){ yMax = steps[i]; break; } }
+    function X(v){ return padL + v / xMax * pw; }
+    function Y(ma){ return padT + ph - ma / yMax * ph; }
+
+    ctx.font = '11.5px Pretendard, "Malgun Gothic", sans-serif';
+
+    // saturation shading
+    ctx.fillStyle = 'rgba(251,191,36,.07)';
+    ctx.fillRect(X(0), padT, X(VCE_SAT) - X(0), ph);
+
+    // grid + axes labels
+    var yStep = yMax <= 12 ? 3 : (yMax <= 20 ? 4 : 8);
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (var y=0; y<=yMax+0.001; y+=yStep){
+      ctx.strokeStyle = 'rgba(148,184,255,.14)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, Y(y)); ctx.lineTo(padL+pw, Y(y)); ctx.stroke();
+      ctx.fillStyle = '#8fa6cf';
+      ctx.fillText(String(Math.round(y)), padL-7, Y(y));
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (var x=0; x<=15; x+=3){
+      ctx.strokeStyle = 'rgba(148,184,255,.10)';
+      ctx.beginPath(); ctx.moveTo(X(x), padT); ctx.lineTo(X(x), padT+ph); ctx.stroke();
+      ctx.fillStyle = '#8fa6cf';
+      ctx.fillText(String(x), X(x), padT+ph+6);
+    }
+    ctx.fillStyle = '#c7d7f5'; ctx.font = '700 12.5px Pretendard, "Malgun Gothic", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('V_CE (V)', padL+pw, padT+ph+20);
+    ctx.textAlign = 'left';
+    ctx.fillText('I_C (mA)', 2, 12);
+    ctx.font = '11.5px Pretendard, "Malgun Gothic", sans-serif';
+
+    // clip plot area for curves / load line
+    ctx.save();
+    ctx.beginPath(); ctx.rect(padL, padT, pw, ph); ctx.clip();
+
+    function curve(ibUa, style, width, dashed){
+      var icFlat = BETA * ibUa / 1000;
+      ctx.strokeStyle = style; ctx.lineWidth = width;
+      ctx.setLineDash(dashed || []);
+      ctx.beginPath();
+      for (var v=0; v<=xMax+0.001; v+=0.1){
+        var ic = v < VCE_SAT ? icFlat * Math.pow(v / VCE_SAT, 0.65) : icFlat;
+        var px = X(v), py = Y(ic);
+        if (v === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // IB = 10..50 µA family
+    for (var b=10; b<=50; b+=10){
+      curve(b, 'rgba(147,197,253,.55)', 1.6);
+    }
+    // current IB characteristic
+    if (s.ib > 0) curve(s.ib, '#a78bfa', 2.4, [6,4]);
+
+    // load line: (0, VCC/RC) -> (VCC, 0)
+    ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(X(0), Y(s.vcc / s.rc * 1000));
+    ctx.lineTo(X(s.vcc), Y(0));
+    ctx.stroke();
+
+    // crosshair to axes
+    ctx.strokeStyle = 'rgba(251,191,36,.45)'; ctx.lineWidth = 1.2;
+    ctx.setLineDash([4,4]);
+    ctx.beginPath();
+    ctx.moveTo(X(s.vce), Y(s.ic)); ctx.lineTo(X(s.vce), Y(0));
+    ctx.moveTo(X(s.vce), Y(s.ic)); ctx.lineTo(X(0), Y(s.ic));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // curve labels at right
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(191,219,254,.9)';
+    for (var b2=10; b2<=50; b2+=10){
+      var icF = BETA * b2 / 1000;
+      if (icF <= yMax) ctx.fillText(b2 + 'µA', padL+pw+6, Y(icF));
+    }
+    ctx.fillStyle = '#8fa6cf';
+    ctx.fillText('I_B', padL+pw+6, 12);
+
+    // operating point
+    var qx = X(s.vce), qy = Y(s.ic);
+    ctx.beginPath(); ctx.arc(qx, qy, 8, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(251,191,36,.25)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(qx, qy, 5, 0, Math.PI*2);
+    ctx.fillStyle = '#fbbf24'; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#fff7e0'; ctx.stroke();
+
+    var label = 'Q (' + fmt(s.vce,2) + 'V, ' + fmt(s.ic,2) + 'mA)';
+    ctx.font = '700 12px Pretendard, "Malgun Gothic", sans-serif';
+    var tw = ctx.measureText(label).width;
+    var lx = Math.min(Math.max(qx + 12, padL + 4), padL + pw - tw - 4);
+    var ly = qy - 16 < padT + 8 ? qy + 20 : qy - 16;
+    ctx.fillStyle = 'rgba(7,20,50,.82)';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(lx-6, ly-11, tw+12, 22, 7); else ctx.rect(lx-6, ly-11, tw+12, 22);
+    ctx.fill();
+    ctx.fillStyle = '#fde68a'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, lx, ly);
+  }
+
+  // record table
+  var recCount = 0;
+  document.getElementById('btnRecord').addEventListener('click', function(){
+    var s = compute();
+    var empty = document.getElementById('recEmpty');
+    if (empty) empty.remove();
+    recCount++;
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td>' + recCount + '</td>' +
+      '<td>' + s.ib + '</td>' +
+      '<td>' + fmt(s.ic,2) + '</td>' +
+      '<td>' + fmt(s.vce,2) + '</td>' +
+      '<td>' + (s.forcedBeta === null ? '—' : Math.round(s.forcedBeta)) + '</td>' +
+      '<td><span class="tag ' + s.regionKey + '">' + s.region + '</span></td>';
+    document.getElementById('recBody').appendChild(tr);
+  });
+  document.getElementById('btnClear').addEventListener('click', function(){
+    recCount = 0;
+    document.getElementById('recBody').innerHTML =
+      '<tr id="recEmpty"><td class="empty" colspan="6">아직 기록이 없습니다. 값을 정하고 “현재 값 기록”을 눌러 보세요.</td></tr>';
+  });
+
+  function preset(ib){
+    ibEl.value = ib;
+    if (ib === 20){ vccEl.value = 10; rcEl.value = '1000'; }
+    update();
+  }
+  document.getElementById('presetCutoff').addEventListener('click', function(){ preset(0); });
+  document.getElementById('presetActive').addEventListener('click', function(){ preset(20); });
+  document.getElementById('presetSat').addEventListener('click', function(){ preset(100); });
+
+  ibEl.addEventListener('input', update);
+  vccEl.addEventListener('input', update);
+  rcEl.addEventListener('change', update);
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+</body>
+</html>
