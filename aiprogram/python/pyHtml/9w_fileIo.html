@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>파이썬 파일 입출력(File I/O) 강좌</title>
+    <style>
+        :root {
+            --primary-color: #2b5b84;
+            --secondary-color: #3572A5;
+            --accent-color: #d9534f;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --code-bg: #282c34;
+            --code-color: #abb2bf;
+            --border-color: #e9ecef;
+        }
+
+        body {
+            font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            line-height: 1.7;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 12px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: var(--secondary-color);
+            margin-top: 40px;
+            border-left: 5px solid var(--primary-color);
+            padding-left: 12px;
+            font-size: 1.4rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        .concept-box {
+            background-color: #eef6fc;
+            border: 1px solid #b6d4fe;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin: 15px 0;
+        }
+
+        .warn-box {
+            background-color: #fff3cd;
+            border: 1px solid #ffeeba;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin: 15px 0;
+        }
+
+        pre {
+            background-color: var(--code-bg);
+            color: var(--code-color);
+            padding: 18px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        code {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background-color: #f1f3f5;
+            color: var(--accent-color);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        pre code {
+            background-color: transparent;
+            color: inherit;
+            padding: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f1f3f5;
+            color: var(--primary-color);
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .assignment-list {
+            background-color: #fff8e6;
+            border: 1px solid #ffeba2;
+            border-radius: 8px;
+            padding: 20px 30px;
+        }
+
+        .assignment-list ol {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .assignment-list li {
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .diagram {
+            font-family: monospace;
+            white-space: pre;
+            background: #f1f3f5;
+            padding: 15px;
+            border-radius: 6px;
+            display: inline-block;
+            line-height: 1.3;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid var(--border-color);
+            margin: 40px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div style="max-width:1200px; margin:20px auto 28px; padding:0 12px;">
+        <img src="https://ai.yit.ac.kr/images/py_file_io.svg" alt="파이썬 파일 입출력: open 함수, 파일 모드, 주요 메소드, with 문과 코드 예시" style="display:block; width:100%; height:auto; border-radius:14px; box-shadow:0 4px 16px rgba(23,50,77,.15);">
+    </div>
+
+
+<div class="container">
+    <h1>📂 파이썬 파일 입출력 (File Input / Output)</h1>
+
+    <!-- 1. 파일이란? -->
+    <h2>1. 파일(File)이란?</h2>
+    <p>파일(File)이란 데이터를 영구적으로 저장하는 공간입니다. 프로그램이 종료되면 일반 변수는 모두 사라지지만, 파일에 저장한 데이터는 컴퓨터에 계속 남아 있습니다.</p>
+
+    <div class="concept-box">
+        <strong>📌 대표적인 활용 예시</strong>
+        <ul>
+            <li>학생 성적 저장</li>
+            <li>회원 정보 저장</li>
+            <li>시스템 로그 기록</li>
+            <li>환경 설정값 저장</li>
+        </ul>
+    </div>
+
+    <hr>
+
+    <!-- 2. 파일 입출력 과정 -->
+    <h2>2. 파일 입출력 과정</h2>
+    <div class="diagram">
+   파일 열기 (open)
+          │
+          ▼
+읽기 (Read) 또는 쓰기 (Write)
+          │
+          ▼
+   파일 닫기 (close)
+    </div>
+
+    <hr>
+
+    <!-- 3. open() 함수 -->
+    <h2>3. open() 함수</h2>
+    <p>파일을 열 때 사용하는 기본 함수입니다.</p>
+<pre><code># 파일객체 = open(파일명, 모드)
+f = open("student.txt", "r")</code></pre>
+
+    <hr>
+
+    <!-- 4. 파일 모드 -->
+    <h2>4. 주요 파일 모드(Mode)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>모드</th>
+                <th>의미</th>
+                <th>파일이 없을 경우</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>"r"</code></td>
+                <td>읽기 (Read)</td>
+                <td>오류 발생</td>
+            </tr>
+            <tr>
+                <td><code>"w"</code></td>
+                <td>쓰기 (Write)</td>
+                <td>새 파일 생성 (기존 내용 삭제)</td>
+            </tr>
+            <tr>
+                <td><code>"a"</code></td>
+                <td>추가 (Append)</td>
+                <td>새 파일 생성 (기존 내용 뒤에 이어 쓰기)</td>
+            </tr>
+            <tr>
+                <td><code>"x"</code></td>
+                <td>새 파일 생성 (Create)</td>
+                <td>이미 존재하면 오류 발생</td>
+            </tr>
+            <tr>
+                <td><code>"rb"</code></td>
+                <td>바이너리 읽기</td>
+                <td>이미지, 동영상 파일 등</td>
+            </tr>
+            <tr>
+                <td><code>"wb"</code></td>
+                <td>바이너리 쓰기</td>
+                <td>이미지, 동영상 파일 등</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <!-- 5~18. 통합 프로그램 코드 -->
+    <h2>5~18. 파일 입출력 통합 프로그램</h2>
+    <p>아래 코드는 5~18절의 파일 쓰기, 읽기, 추가, 인코딩, CSV, 복사, 예외 처리를 한 프로그램으로 보여줍니다. 각 절의 제목은 코드 안의 주석으로 표시했습니다.</p>
+<pre><code>
+import os
+
+os.makedirs("output", exist_ok=True)
+
+# 5. 파일 쓰기 (write)
+with open("output/hello.txt", "w", encoding="utf-8") as f:
+    f.write("안녕하세요.")
+    f.write("나는 여주대학교 AI 소프트웨어학과에 다니는 홍길동입니다.")
+# 6. 여러 줄 저장
+with open("output/student.txt", "w", encoding="utf-8") as fn:
+    fn.write("홍길동\n")
+    fn.write("김철수\n")
+    fn.write("이영희\n")
+
+# 7. 파일 전체 읽기 (read)
+with open("output/hello.txt", "r", encoding="utf-8") as f:
+    text = f.read()
+with open("output/student.txt", "r", encoding="utf-8") as fn:
+    textn =fn.read()
+    print(text)
+    print(textn)
+
+# 8. 한 줄씩 읽기 (readline)
+with open("output/student.txt", "r", encoding="utf-8") as f:
+    print(f.readline(), end="")
+    print(f.readline(), end="")
+    print(f.readline(), end="")
+
+# 9. 모든 줄을 리스트로 읽기 (readlines)
+with open("output/student.txt", "r", encoding="utf-8") as f:
+    lines = f.readlines()
+    print(lines)
+
+# 10. 반복문으로 읽기
+# for 반복문은 파일에서 한 줄씩 읽어 line 변수에 저장합니다.
+# strip()은 줄 끝의 줄바꿈 문자와 양쪽 공백을 제거한 뒤 해당 줄을 출력합니다.
+with open("output/student.txt", "r", encoding="utf-8") as f:
+    for line in f:
+        print(line.strip())
+
+# 11. 내용 추가하기 ("a" 모드)
+with open("output/student.txt", "a", encoding="utf-8") as f:
+    f.write("박민수\n")
+
+# 12. with 문으로 파일 자동 닫기
+with open("output/student.txt", "r", encoding="utf-8") as f:
+    print(f.read())
+
+# 13. UTF-8 인코딩 처리
+with open("output/student.txt", "w", encoding="utf-8") as f:
+    f.write("안녕하세요.\n")
+with open("output/student.txt", "r", encoding="utf-8") as f:
+    print(f.read())
+
+# 14. 사용자 입력값 저장
+name = input("이름: ")
+score = input("점수: ")
+with open("output/student.txt", "a", encoding="utf-8") as f:
+    f.write(f"{name},{score}\n")
+
+# 15. CSV(Comma-Separated Values) 형태 저장
+with open("output/score.csv", "w", encoding="utf-8") as f:
+    f.write("이름,Python,AI\n")
+    f.write("홍길동,95,90\n")
+    f.write("김철수,88,85\n")
+
+# 16. 파일 복사
+with open("output/student.txt", "r", encoding="utf-8") as source:
+    with open("output/copy.txt", "w", encoding="utf-8") as target:
+        target.write(source.read())
+
+# 17. 학생 성적 데이터 저장 및 읽기
+students = ["홍길동,95", "김철수,88", "이영희,100"]
+with open("output/student.txt", "w", encoding="utf-8") as f:
+    for student in students:
+        f.write(student + "\n")
+with open("output/student.txt", "r", encoding="utf-8") as f:
+    for line in f:
+        name, score = line.strip().split(",")
+        print(name, score)
+
+# 18. 파일 읽기 예외 처리
+try:
+    with open("output/test.txt", "r", encoding="utf-8") as f:
+        print(f.read())
+except FileNotFoundError:
+    print("파일이 없습니다.")</code></pre>
+    <hr>
+
+    <!-- 실제 응용 예제: 학생 성적 관리 -->
+    <h2>실제 응용 예제: 학생 성적 기록 및 평균 확인</h2>
+    <p>학생 이름과 점수를 입력해 파일에 저장하고, 지금까지 저장된 성적 목록과 평균을 출력합니다.</p>
+<pre><code>
+import os
+file_name = "output/grade_book.csv"
+os.makedirs("output", exist_ok=True) #파일 없을 경우 생성
+
+# 파일이 처음 생성될 때만 헤더 추가
+if not os.path.exists(file_name):
+    with open(file_name, "w", encoding="utf-8") as file:
+        file.write("이름,점수\n")
+
+# 1. 학생 정보를 반복해서 입력받기
+while True:
+    name = input("학생 이름 (종료하려면 '종료' 입력): ")
+    # 종료 조건
+    if name == "종료":
+        break
+    score = int(input("학생 점수: "))
+    # 파일에 학생 정보 추가
+    with open(file_name, "a", encoding="utf-8") as file:
+        file.write(f"{name},{score}\n")
+    print(f"{name} 학생 성적 저장 완료!\n")
+
+# 2. 파일에 저장된 모든 학생 정보 읽기
+students = []
+with open(file_name, "r", encoding="utf-8") as file:
+    for line in file:
+        student_name, student_score = line.strip().split(",")
+        students.append((student_name, int(student_score)))
+
+# 3. 학생 성적 출력
+print("\n========== 학생 성적 목록 ==========")
+
+for student_name, student_score in students:
+    print(f"{student_name}: {student_score}점")
+
+# 4. 전체 평균 계산
+if len(students) > 0:
+    average = sum(score for _, score in students) / len(students) #_는 사용하지 않을 값을 표시하는 관례
+    print("===================================")
+    print(f"학생 수: {len(students)}명")
+    print(f"평균 점수: {average:.1f}점")
+else:
+    print("저장된 학생 정보가 없습니다.")
+</code></pre>
+
+    <hr>
+
+    <!-- 19. 자주 발생하는 오류 -->
+    <h2>19. 자주 발생하는 오류 체크</h2>
+    <div class="warn-box">
+        <ul>
+            <li><strong>파일을 닫지 않음:</strong> <code>close()</code>를 누락하여 리소스가 낭비되는 경우. → <code>with open()</code> 사용 권장.</li>
+            <li><strong>잘못된 경로:</strong> 존재하지 않는 폴더 경로 지정 시 오류 발생 (예: <code>open("abc/test.txt")</code>).</li>
+            <li><strong>인코딩 오류 (UnicodeDecodeError):</strong> 한글 깨짐 및 오류 방지를 위해 <code>encoding="utf-8"</code> 지정.</li>
+        </ul>
+    </div>
+
+    <hr>
+
+    <!-- 20 & 21. open() 주요 메서드 요약 -->
+    <h2>20. open() 주요 메서드 요약</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>함수 / 메서드</th>
+                <th>설명</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>open()</code></td>
+                <td>파일 열기</td>
+            </tr>
+            <tr>
+                <td><code>read()</code></td>
+                <td>파일 내용 전체를 문자열로 읽기</td>
+            </tr>
+            <tr>
+                <td><code>readline()</code></td>
+                <td>파일에서 한 줄씩 읽기</td>
+            </tr>
+            <tr>
+                <td><code>readlines()</code></td>
+                <td>파일의 모든 줄을 읽어 리스트로 반환</td>
+            </tr>
+            <tr>
+                <td><code>write()</code></td>
+                <td>파일에 내용 쓰기</td>
+            </tr>
+            <tr>
+                <td><code>writelines()</code></td>
+                <td>문자열 리스트를 파일에 쓰기</td>
+            </tr>
+            <tr>
+                <td><code>close()</code></td>
+                <td>열린 파일 닫기</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <!-- 실습 과제 -->
+    <h2>✏️ 실습 과제</h2>
+    <div class="assignment-list">
+        <ol>
+            <li><code>hello.txt</code> 파일을 생성하고 다음 두 줄을 저장하세요:
+                <br><code>Hello Python</code> / <code>I am AI Software</code>
+            </li>
+            <li>학생 이름 5명을 입력받아 <code>student.txt</code>에 저장하세요.</li>
+            <li><code>student.txt</code>의 내용을 읽어 화면에 모두 출력하세요.</li>
+            <li>사용자의 이름과 나이를 입력받아 <code>member.txt</code>에 <code>홍길동,20</code> 형태로 저장하세요.</li>
+            <li><code>fruit.txt</code>(사과, 배, 포도, 복숭아)를 생성하고 반복문으로 출력하세요.</li>
+            <li>학생 점수 5개를 입력받아 파일에 저장한 후, 평균을 계산하여 출력하세요.</li>
+            <li>CSV 파일(<code>이름,Python,AI,Web</code> 헤더 포함)을 생성하세요.</li>
+            <li><code>source.txt</code>의 내용을 <code>backup.txt</code>로 복사하는 프로그램을 작성하세요.</li>
+            <li>존재하지 않는 파일을 읽을 때 예외 처리를 적용하여 <code>"파일이 존재하지 않습니다."</code>를 출력하세요.</li>
+            <li>학생 정보를 입력받아 저장하고, 저장된 내용을 다시 읽어 아래와 같은 표 형태로 출력하세요:
+<pre><code>========================================
+이름        점수
+========================================
+홍길동      95
+김철수      88
+이영희      100
+========================================</code></pre>
+            </li>
+        </ol>
+    </div>
+</div>
+
+</body>
+</html>

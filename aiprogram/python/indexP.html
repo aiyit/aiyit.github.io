@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>파이썬 강의 자료 메인 인덱스</title>
+    <style>
+        :root {
+            --primary-color: #2b5b84;
+            --secondary-color: #3572A5;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --border-color: #e9ecef;
+            --hover-bg: #eef6fc;
+        }
+
+        body {
+            font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 12px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        .download-button {
+            display: block;
+            width: fit-content;
+            margin: 0 auto 30px;
+            padding: 10px 18px;
+            border-radius: 8px;
+            background-color: var(--primary-color);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .download-button:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .nav-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .nav-item {
+            margin-bottom: 12px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover {
+            background-color: var(--hover-bg);
+            border-color: var(--secondary-color);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .tag {
+            font-size: 0.85rem;
+            padding: 4px 10px;
+            background-color: #e9ecef;
+            color: #495057;
+            border-radius: 20px;
+            font-weight: normal;
+        }
+
+        .nav-link:hover .tag {
+            background-color: var(--secondary-color);
+            color: #ffffff;
+        }
+
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #888;
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🐍 파이썬 프로그래밍 강의 자료</h1>
+    <p class="subtitle">pyHtml 폴더 내 주차별 HTML 학습 가이드 바로가기</p>
+    <a href="downpy.html" class="download-button">파이썬 코드 다운로드</a>
+
+    <ul class="nav-list">
+        <li class="nav-item">
+            <a href="pyHtml/1w_print.html" class="nav-link">
+                <span>1 - 파이썬 기초 (Basic)</span>
+                <span class="tag">1w_basic.html</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="pyHtml/2w_dataType.html" class="nav-link">
+                <span>2 - 데이터 타입 (Data Type)</span>
+                <span class="tag">2w_dataType.html</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="pyHtml/3w_if.html" class="nav-link">
+                <span>3 - 조건문 (if)</span>
+                <span class="tag">3w_if.html</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="pyHtml/4w_for.html" class="nav-link">
+                <span>4 - 반복문 (for)</span>
+                <span class="tag">4w_for.html</span>
+            </a>
+        </li>
+         <li class="nav-item">
+            <a href="pyHtml/5w_function.html" class="nav-link">
+                <span>5 - 함수 (Function)</span>
+                <span class="tag">5w_function.html</span>
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a href="pyHtml/6w_LTD.html" class="nav-link">
+                <span>6 - 리스트/튜플/딕셔너리 (LTD)</span>
+                <span class="tag">6w_LTD.html</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="pyHtml/5w_method.html" class="nav-link">
+                <span>7 - 메소드(Method)</span>
+                <span class="tag">5-1w_mothod.html</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="pyHtml/7w_class.html" class="nav-link">
+                <span>8 - 클래스 & OOP (Class)</span>
+                <span class="tag">7w_class.html</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="pyHtml/9w_fileIo.html" class="nav-link">
+                <span>9 - 파일 입출력 (File I/O)</span>
+                <span class="tag">9w_fileIo.html</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="pyHtml/dataStructure.html" class="nav-link">
+                <span>10 - 자료구조</span>
+                <span class="tag">dataStructure.html</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="pyHtml/10w_module.html" class="nav-link">
+                <span>11 - 파이썬 모듈 (Module)</span>
+                <span class="tag">10w_module.html</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="pyHtml/turtle.html" class="nav-link">
+                <span>11-1 - Turtle 그래픽 실습 예제 10선</span>
+                <span class="tag">turtle.html</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="pyHtml/project.html" class="nav-link">
+                <span>보충 예제 - 학생 성적 모듈 (Student)</span>
+                <span class="tag">project.html</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="pyHtml/numpy_basics.html" class="nav-link">
+                <span>Numpy 기초</span>
+                <span class="tag">numpy_basics.html</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="pyHtml/numpy_visualization.html" class="nav-link">
+                <span>시각화도구</span>
+                <span class="tag">numpy_visualization.html</span>
+            </a>
+        </li>
+    </ul>
+
+    <footer>
+        <p>AI Software Department | Interactive Learning Material</p>
+    </footer>
+</div>
+
+</body>
+</html>
