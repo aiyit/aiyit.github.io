@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>제너 정전압 시뮬레이터</title>
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --ink:#eaf2ff; --muted:#a9bde0; --cyan:#22d3ee; --purple:#a78bfa;
+    --green:#34d399; --amber:#fbbf24; --red:#fb7185;
+    --card:rgba(255,255,255,.07); --line:rgba(148,197,255,.22);
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:
+      radial-gradient(720px 420px at 8% -6%, rgba(34,211,238,.22), transparent 60%),
+      radial-gradient(760px 460px at 96% 4%, rgba(167,139,250,.22), transparent 60%),
+      linear-gradient(160deg,#0b1e3a 0%,#123a6e 100%);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{ max-width:1120px; margin:0 auto; padding:22px 16px 40px; }
+  header{ margin:4px 2px 18px; }
+  .week{ display:inline-block; font-size:12.5px; font-weight:700; letter-spacing:.06em;
+    color:#06283d; background:linear-gradient(90deg,var(--cyan),#7dd3fc);
+    padding:4px 11px; border-radius:999px; }
+  h1{ font-size:clamp(26px,5.4vw,40px); margin:10px 0 6px; letter-spacing:-.02em; }
+  .sub{ color:var(--muted); margin:0; font-size:15px; line-height:1.6; max-width:46em; }
+  .sub b{ color:var(--ink); }
+
+  .glass{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0 18px 44px rgba(2,10,28,.38);
+  }
+  .stage{ padding:14px; }
+  .canvases{ display:grid; grid-template-columns:1.15fr 1fr; gap:14px; }
+  .panel{ background:rgba(4,18,40,.55); border:1px solid var(--line); border-radius:14px; padding:10px 10px 6px; }
+  .panel h2{ font-size:13.5px; margin:2px 4px 6px; color:var(--muted); font-weight:700; letter-spacing:.02em; }
+  canvas{ display:block; width:100%; }
+  #circuit{ height:300px; }
+  #graph{ height:300px; }
+
+  .stats{ display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-top:14px; }
+  .stat{ padding:14px 14px 12px; border-radius:14px; background:rgba(4,18,40,.5); border:1px solid var(--line); }
+  .stat .label{ font-size:12.5px; color:var(--muted); font-weight:700; }
+  .stat .value{ font-size:clamp(21px,3.4vw,28px); font-weight:800; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .stat .value small{ font-size:13px; color:var(--muted); font-weight:700; margin-left:2px; }
+  .stat.hero .value{ color:var(--cyan); }
+  .stat.warn{ border-color:rgba(251,113,133,.65); }
+  .stat.warn .value{ color:var(--red); }
+
+  .status{ margin-top:12px; padding:14px 16px; border-radius:14px; display:flex; gap:12px; align-items:flex-start;
+    border:1px solid var(--line); background:rgba(4,18,40,.5); }
+  .dot{ flex:none; width:14px; height:14px; border-radius:50%; margin-top:4px; background:var(--green);
+    box-shadow:0 0 0 5px rgba(52,211,153,.16); }
+  .status[data-kind="off"] .dot{ background:var(--amber); box-shadow:0 0 0 5px rgba(251,191,36,.16); }
+  .status[data-kind="collapse"] .dot{ background:#fb923c; box-shadow:0 0 0 5px rgba(251,146,60,.16); }
+  .status[data-kind="danger"]{ border-color:rgba(251,113,133,.7); }
+  .status[data-kind="danger"] .dot{ background:var(--red); box-shadow:0 0 0 5px rgba(251,113,133,.18); }
+  .status .title{ font-size:17px; font-weight:800; }
+  .status .desc{ color:var(--muted); font-size:13.5px; line-height:1.55; margin-top:2px; }
+  .formula{ margin-top:12px; color:var(--muted); font-size:13.5px; text-align:center; line-height:1.7; }
+  .formula b{ color:var(--ink); font-variant-numeric:tabular-nums; }
+
+  .controls{ margin-top:16px; padding:18px; display:grid; grid-template-columns:1fr 1fr; gap:20px 30px; }
+  .ctl label{ display:flex; justify-content:space-between; align-items:baseline; gap:10px;
+    font-size:14.5px; font-weight:700; margin-bottom:4px; }
+  .ctl .val{ color:var(--cyan); font-size:17px; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .ctl .hint{ color:var(--muted); font-size:12.5px; margin-top:2px; line-height:1.5; }
+  input[type="range"]{ width:100%; min-height:36px; accent-color:var(--cyan); cursor:pointer; margin:0; }
+  .seg{ display:flex; gap:8px; margin-top:8px; }
+  .seg button{
+    flex:1; min-height:44px; border-radius:11px; border:1px solid var(--line);
+    background:rgba(4,18,40,.5); color:var(--muted); font:inherit; font-size:15px; font-weight:700;
+    cursor:pointer; font-variant-numeric:tabular-nums;
+  }
+  .seg button[aria-pressed="true"]{
+    color:#06283d; border-color:transparent;
+    background:linear-gradient(90deg,var(--cyan),#7dd3fc);
+  }
+  .presets{ margin-top:16px; padding:16px 18px; }
+  .presets h2{ font-size:15px; margin:0 0 4px; }
+  .presets p{ color:var(--muted); font-size:13.5px; margin:0 0 12px; line-height:1.55; }
+  .preset-row{ display:flex; flex-wrap:wrap; gap:9px; }
+  .preset-row button{
+    min-height:44px; padding:9px 15px; border-radius:999px; cursor:pointer; font:inherit;
+    font-size:14px; font-weight:700; color:var(--ink);
+    border:1px solid rgba(167,139,250,.55); background:rgba(167,139,250,.14);
+  }
+  .preset-row button:active{ background:rgba(167,139,250,.3); }
+
+  .learn{ margin-top:16px; padding:18px; }
+  .learn h2{ font-size:16px; margin:0 0 10px; }
+  .learn ol{ margin:0; padding-left:20px; color:var(--muted); font-size:14px; line-height:1.75; }
+  .learn b{ color:var(--ink); }
+  footer{ color:var(--muted); font-size:12.5px; text-align:center; margin-top:20px; line-height:1.6; }
+
+  @media (max-width:820px){
+    .canvases{ grid-template-columns:1fr; }
+    #circuit{ height:270px; } #graph{ height:260px; }
+    .stats{ grid-template-columns:repeat(2,1fr); }
+    .stat.hero{ grid-column:span 2; }
+    .controls{ grid-template-columns:1fr; }
+  }
+  @media (prefers-reduced-motion:reduce){ *{ transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="week">6주차 · 반도체 소자 실험</span>
+    <h1>제너 정전압 시뮬레이터</h1>
+    <p class="sub">정류 회로 뒤에 제너 다이오드를 역방향으로 병렬 연결하면, 입력 전압이나 부하가 변해도
+      출력 전압이 <b>Vz 부근으로 일정하게</b> 유지됩니다. 슬라이더를 움직여 정전압이 유지되는 조건과 무너지는 조건을 확인해 보세요.</p>
+  </header>
+
+  <section class="glass stage" aria-label="회로와 측정값">
+    <div class="canvases">
+      <div class="panel">
+        <h2>회로도 — Vin → Rs → 출력 노드 (제너 ∥ RL)</h2>
+        <canvas id="circuit" role="img" aria-label="제너 정전압 회로도"></canvas>
+      </div>
+      <div class="panel">
+        <h2>출력 특성 — Vout 대 Vin</h2>
+        <canvas id="graph" role="img" aria-label="입력 전압에 대한 출력 전압 그래프"></canvas>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat hero"><div class="label">출력 전압 Vout</div><div class="value" id="sVout">–</div></div>
+      <div class="stat"><div class="label">제너 전류 Iz</div><div class="value" id="sIz">–</div></div>
+      <div class="stat"><div class="label">부하 전류 IL</div><div class="value" id="sIl">–</div></div>
+      <div class="stat"><div class="label">전체 전류 I</div><div class="value" id="sI">–</div></div>
+      <div class="stat" id="cardPz"><div class="label">제너 소비전력 Pz</div><div class="value" id="sPz">–</div></div>
+    </div>
+
+    <div class="status" id="status" data-kind="ok" role="status">
+      <div class="dot" aria-hidden="true"></div>
+      <div>
+        <div class="title" id="statusTitle">정전압 유지</div>
+        <div class="desc" id="statusDesc"></div>
+      </div>
+    </div>
+    <p class="formula" id="formula"></p>
+  </section>
+
+  <section class="glass controls" aria-label="조절">
+    <div class="ctl">
+      <label for="vin">입력 전압 Vin <span class="val" id="vinVal"></span></label>
+      <input type="range" id="vin" min="0" max="20" step="0.1" value="12">
+      <div class="hint">0–20 V · 정류·평활 뒤의 직류 입력이라고 생각하세요.</div>
+    </div>
+    <div class="ctl">
+      <label>제너 전압 Vz <span class="val" id="vzVal"></span></label>
+      <div class="seg" id="vzSeg" role="group" aria-label="제너 전압 선택">
+        <button type="button" data-vz="3.3" aria-pressed="false">3.3 V</button>
+        <button type="button" data-vz="5.1" aria-pressed="true">5.1 V</button>
+        <button type="button" data-vz="6.2" aria-pressed="false">6.2 V</button>
+        <button type="button" data-vz="9.1" aria-pressed="false">9.1 V</button>
+      </div>
+      <div class="hint">시판 제너 다이오드의 규격값입니다. 동저항 rz = 7 Ω 으로 모델링합니다.</div>
+    </div>
+    <div class="ctl">
+      <label for="rs">직렬 저항 Rs <span class="val" id="rsVal"></span></label>
+      <input type="range" id="rs" min="0" max="1000" step="1">
+      <div class="hint">47 Ω–2.2 kΩ (로그 눈금) · 남는 전압을 받아 제너 전류를 제한합니다.</div>
+    </div>
+    <div class="ctl">
+      <label for="rl">부하 저항 RL <span class="val" id="rlVal"></span></label>
+      <input type="range" id="rl" min="0" max="1000" step="1">
+      <div class="hint">100 Ω–10 kΩ (로그 눈금) · 작을수록 부하가 무겁습니다(전류를 많이 끌어갑니다).</div>
+    </div>
+  </section>
+
+  <section class="glass presets" aria-label="실습 프리셋">
+    <h2>실습 프리셋</h2>
+    <p>버튼을 누르면 조건이 한 번에 설정됩니다. 각 경우에 Vout과 Iz가 어떻게 되는지 기록해 보세요.</p>
+    <div class="preset-row">
+      <button type="button" data-preset="base">① 기본 정전압 (12 V · 220 Ω · 1 kΩ)</button>
+      <button type="button" data-preset="heavy">② 부하 과다 (RL = 100 Ω)</button>
+      <button type="button" data-preset="low">③ 입력 부족 (Vin = 4 V)</button>
+      <button type="button" data-preset="hot">④ 전력 초과 (Vin = 20 V · Rs = 100 Ω)</button>
+    </div>
+  </section>
+
+  <section class="glass learn" aria-label="원리 정리">
+    <h2>원리 정리</h2>
+    <ol>
+      <li><b>항복 영역 사용</b> — 제너 다이오드는 역방향 항복 전압 Vz에서 전류가 급격히 늘어도 전압이 거의 일정합니다. 이 성질로 정전압을 만듭니다.</li>
+      <li><b>전류 분배</b> — Rs를 지난 전체 전류 I는 부하 IL과 제너 Iz로 나뉩니다(I = IL + Iz). 부하가 변하면 Iz가 반대 방향으로 변해 Vout을 붙잡습니다.</li>
+      <li><b>유지 조건</b> — Iz가 0보다 커야(항복 유지) 정전압이 됩니다. Vin이 낮거나 부하가 너무 무거우면 Iz가 0이 되어 Vout은 저항 분압값으로 무너집니다.</li>
+      <li><b>전력 정격</b> — Pz = Vout × Iz 가 정격(여기서는 500 mW)을 넘으면 소자가 과열·파손됩니다. Rs를 키워 Iz를 제한해야 합니다.</li>
+    </ol>
+  </section>
+
+  <footer>모델: Vout = Vz + rz·Iz (rz = 7 Ω), 항복 미진입 시 Rs–RL 저항 분압 · 제너 전력 정격 500 mW 기준</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var RZ = 7;            // zener dynamic resistance (ohm)
+  var P_MAX = 0.5;       // 500 mW rating
+  var state = { vin: 12, vz: 5.1, rs: 220, rl: 1000 };
+
+  function solve(vin, vz, rs, rl){
+    // Try zener-on solution: Vout = Vz + rz*Iz, Iz = (Vin-Vout)/Rs - Vout/RL
+    var vout = (vz + RZ * vin / rs) / (1 + RZ / rs + RZ / rl);
+    var i  = (vin - vout) / rs;
+    var il = vout / rl;
+    var iz = i - il;
+    if (vin <= vz || iz < 0){
+      // Zener off: plain Rs-RL divider
+      vout = vin * rl / (rs + rl);
+      i = (vin - vout) / rs;
+      il = vout / rl;
+      iz = 0;
+      return { vout:vout, i:i, il:il, iz:iz, pz:0, on:false };
+    }
+    return { vout:vout, i:i, il:il, iz:iz, pz:vout * iz, on:true };
+  }
+
+  function fmtR(r){
+    if (r >= 1000){
+      var k = r / 1000;
+      return (Math.round(k * 100) / 100).toString().replace(/\.?0+$/, "") + " kΩ";
+    }
+    return Math.round(r) + " Ω";
+  }
+  function fmtV(v){ return v.toFixed(2) + "<small>V</small>"; }
+  function fmtMA(a){ return (a * 1000).toFixed(1) + "<small>mA</small>"; }
+
+  var $ = function(id){ return document.getElementById(id); };
+  var vinEl = $("vin"), rsEl = $("rs"), rlEl = $("rl");
+
+  // log slider mapping
+  function logPos(v, lo, hi){ return Math.round(1000 * Math.log(v / lo) / Math.log(hi / lo)); }
+  function logVal(p, lo, hi){ return lo * Math.pow(hi / lo, p / 1000); }
+
+  function syncControls(){
+    vinEl.value = state.vin;
+    rsEl.value = logPos(state.rs, 47, 2200);
+    rlEl.value = logPos(state.rl, 100, 10000);
+    var btns = $("vzSeg").querySelectorAll("button");
+    for (var k = 0; k < btns.length; k++){
+      btns[k].setAttribute("aria-pressed", String(parseFloat(btns[k].dataset.vz) === state.vz));
+    }
+  }
+
+  var result = solve(state.vin, state.vz, state.rs, state.rl);
+
+  function render(){
+    result = solve(state.vin, state.vz, state.rs, state.rl);
+    $("vinVal").textContent = state.vin.toFixed(1) + " V";
+    $("vzVal").textContent = state.vz.toFixed(1) + " V";
+    $("rsVal").textContent = fmtR(state.rs);
+    $("rlVal").textContent = fmtR(state.rl);
+
+    $("sVout").innerHTML = fmtV(result.vout);
+    $("sIz").innerHTML = fmtMA(result.iz);
+    $("sIl").innerHTML = fmtMA(result.il);
+    $("sI").innerHTML = fmtMA(result.i);
+    $("sPz").innerHTML = (result.pz * 1000).toFixed(0) + "<small>mW</small>";
+    $("cardPz").classList.toggle("warn", result.pz > P_MAX);
+
+    var box = $("status"), title = $("statusTitle"), desc = $("statusDesc");
+    if (result.on && result.pz > P_MAX){
+      box.dataset.kind = "danger";
+      title.textContent = "⚠ 전력 정격 500 mW 초과";
+      desc.textContent = "정전압은 유지되지만 Pz = " + Math.round(result.pz * 1000) +
+        " mW 로 정격을 넘었습니다. Rs를 키우거나 Vin을 낮춰 Iz를 줄여야 소자가 타지 않습니다.";
+    } else if (result.on){
+      box.dataset.kind = "ok";
+      title.textContent = "정전압 유지";
+      desc.textContent = "제너가 항복 영역에서 Iz = " + (result.iz * 1000).toFixed(1) +
+        " mA 를 흘리며 Vout을 Vz(" + state.vz.toFixed(1) + " V) 부근에 붙잡고 있습니다. Vin이나 RL을 조금 바꿔도 Vout은 거의 그대로입니다.";
+    } else if (state.vin <= state.vz){
+      box.dataset.kind = "off";
+      title.textContent = "항복 미진입 — 입력 전압 부족";
+      desc.textContent = "Vin(" + state.vin.toFixed(1) + " V)이 Vz(" + state.vz.toFixed(1) +
+        " V) 이하라 제너에 전류가 흐르지 않습니다(Iz = 0). Vout은 Rs와 RL의 저항 분압값입니다.";
+    } else {
+      box.dataset.kind = "collapse";
+      title.textContent = "부하 과다로 정전압 무너짐";
+      desc.textContent = "부하가 전류를 너무 많이 끌어가 제너 전류가 0이 됐습니다. Vout이 Vz 아래로 떨어졌으니 RL을 키우거나 Rs를 줄여야 합니다.";
+    }
+
+    if (result.on){
+      $("formula").innerHTML =
+        "I = Iz + IL → <b>" + (result.i*1000).toFixed(1) + " = " + (result.iz*1000).toFixed(1) +
+        " + " + (result.il*1000).toFixed(1) + " mA</b> &nbsp;·&nbsp; Vout = Vz + rz·Iz = " +
+        state.vz.toFixed(1) + " + 7 × " + (result.iz*1000).toFixed(1) + " mA = <b>" +
+        result.vout.toFixed(2) + " V</b> &nbsp;·&nbsp; Rs 양단 전압 " + (state.vin - result.vout).toFixed(2) + " V";
+    } else {
+      $("formula").innerHTML =
+        "Iz = 0 → Vout = Vin × RL/(Rs+RL) = " + state.vin.toFixed(1) + " × " + fmtR(state.rl) +
+        "/(" + fmtR(state.rs) + "+" + fmtR(state.rl) + ") = <b>" + result.vout.toFixed(2) + " V</b>";
+    }
+    drawGraph();
+  }
+
+  /* ---------- canvas helpers ---------- */
+  function fit(cv){
+    var dpr = window.devicePixelRatio || 1;
+    var w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)){
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    }
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  /* ---------- circuit ---------- */
+  var phase = 0;
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function drawCircuit(){
+    var cv = $("circuit"), f = fit(cv), ctx = f.ctx, W = f.w, H = f.h;
+    var ink = "#dbeafe", wire = "#7dd3fc", cyan = "#22d3ee", purple = "#a78bfa", mut = "#93a9cf";
+    ctx.lineWidth = 2; ctx.strokeStyle = wire; ctx.lineCap = "round";
+    ctx.font = "600 13px system-ui, sans-serif"; ctx.textAlign = "center";
+
+    var xSrc = Math.max(52, W * 0.13), xNode = W * 0.62, xLoad = W * 0.86;
+    var yTop = H * 0.22, yBot = H * 0.82, yMid = (yTop + yBot) / 2;
+
+    function line(x1,y1,x2,y2){ ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }
+    function dot(x,y,c){ ctx.fillStyle = c || wire; ctx.beginPath(); ctx.arc(x,y,3.4,0,7); ctx.fill(); }
+    function label(t,x,y,c,align){ ctx.fillStyle = c || ink; ctx.textAlign = align || "center"; ctx.fillText(t,x,y); ctx.textAlign = "center"; }
+
+    // rails
+    line(xSrc, yTop, xLoad, yTop);           // top rail (through Rs below)
+    line(xSrc, yBot, xLoad, yBot);           // bottom rail
+    line(xSrc, yTop, xSrc, yMid - 26);       // source leads
+    line(xSrc, yMid + 26, xSrc, yBot);
+    line(xNode, yTop, xNode, yMid - 12);     // zener branch
+    line(xNode, yMid + 10, xNode, yBot);
+    line(xLoad, yTop, xLoad, yMid - 30);     // load branch
+    line(xLoad, yMid + 30, xLoad, yBot);
+
+    // voltage source
+    ctx.strokeStyle = ink; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(xSrc, yMid, 26, 0, 7); ctx.stroke();
+    label("+", xSrc, yMid - 4, cyan); label("−", xSrc, yMid + 15, mut);
+    label("Vin", xSrc, yMid + 48, ink);
+    label(state.vin.toFixed(1) + " V", xSrc, yMid + 65, cyan);
+
+    // Rs box on top rail
+    var rsW = Math.min(86, (xNode - xSrc) * 0.42), rsX = (xSrc + xNode) / 2;
+    ctx.fillStyle = "rgba(11,30,58,1)";
+    ctx.fillRect(rsX - rsW/2, yTop - 2, rsW, 4);
+    ctx.strokeStyle = ink;
+    ctx.strokeRect(rsX - rsW/2, yTop - 13, rsW, 26);
+    label("Rs", rsX, yTop - 22, ink);
+    label(fmtR(state.rs), rsX, yTop + 32, cyan);
+    label("I " + (result.i*1000).toFixed(1) + " mA →", rsX, yTop + 50, mut);
+
+    // zener symbol (cathode up: bar with bent ends, triangle below pointing up)
+    var zy = yMid;
+    ctx.strokeStyle = result.on ? cyan : mut; ctx.lineWidth = 2.4;
+    ctx.beginPath();                       // bar
+    ctx.moveTo(xNode - 15, zy - 12); ctx.lineTo(xNode + 15, zy - 12); ctx.stroke();
+    ctx.beginPath();                       // bent ends
+    ctx.moveTo(xNode - 15, zy - 12); ctx.lineTo(xNode - 15, zy - 20);
+    ctx.moveTo(xNode + 15, zy - 12); ctx.lineTo(xNode + 15, zy - 4); ctx.stroke();
+    ctx.beginPath();                       // triangle
+    ctx.moveTo(xNode, zy - 12); ctx.lineTo(xNode - 13, zy + 10); ctx.lineTo(xNode + 13, zy + 10);
+    ctx.closePath();
+    ctx.fillStyle = result.on ? "rgba(34,211,238,.35)" : "rgba(147,169,207,.18)";
+    ctx.fill(); ctx.stroke();
+    label("제너", xNode - 34, zy - 6, ink, "right");
+    label("Vz " + state.vz.toFixed(1) + " V", xNode - 34, zy + 12, result.on ? cyan : mut, "right");
+    label("Iz " + (result.iz*1000).toFixed(1) + " mA", xNode - 34, zy + 30, mut, "right");
+
+    // RL box (vertical)
+    ctx.fillStyle = "rgba(11,30,58,1)";
+    ctx.fillRect(xLoad - 2, yMid - 30, 4, 60);
+    ctx.strokeStyle = ink; ctx.lineWidth = 2;
+    ctx.strokeRect(xLoad - 14, yMid - 30, 28, 60);
+    label("RL", xLoad, yMid - 42, ink);
+    label(fmtR(state.rl), xLoad, yMid + 52, purple);
+    label("IL " + (result.il*1000).toFixed(1) + " mA", xLoad, yMid + 70, mut);
+
+    // output node + Vout
+    dot(xNode, yTop); dot(xLoad, yTop); dot(xNode, yBot); dot(xLoad, yBot);
+    label("Vout", (xNode + xLoad) / 2, yTop - 24, ink);
+    ctx.font = "800 16px system-ui, sans-serif";
+    label(result.vout.toFixed(2) + " V", (xNode + xLoad) / 2, yTop - 5, cyan);
+    ctx.font = "600 13px system-ui, sans-serif";
+
+    // ground
+    var gx = xSrc;
+    line(gx, yBot, gx, yBot + 10);
+    line(gx - 13, yBot + 10, gx + 13, yBot + 10);
+    line(gx - 8, yBot + 15, gx + 8, yBot + 15);
+    line(gx - 3, yBot + 20, gx + 3, yBot + 20);
+
+    // flowing charge dots (speed ∝ current)
+    if (!reduced){
+      function flow(x1,y1,x2,y2,amps,color){
+        if (amps <= 0.0002) return;
+        var len = Math.hypot(x2-x1, y2-y1);
+        var n = Math.max(2, Math.round(len / 46));
+        var speed = Math.min(0.9, amps * 14);   // cycles per second-ish
+        for (var k = 0; k < n; k++){
+          var t = (phase * speed + k / n) % 1;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(x1 + (x2-x1)*t, y1 + (y2-y1)*t, 2.6, 0, 7);
+          ctx.fill();
+        }
+      }
+      flow(xSrc, yTop, xNode, yTop, result.i, "#fef08a");
+      flow(xNode, yTop, xNode, yBot, result.iz, cyan);
+      flow(xNode, yTop, xLoad, yTop, result.il, purple);
+      flow(xLoad, yTop, xLoad, yBot, result.il, purple);
+    }
+  }
+
+  /* ---------- graph ---------- */
+  function drawGraph(){
+    var cv = $("graph"), f = fit(cv), ctx = f.ctx, W = f.w, H = f.h;
+    var mut = "#93a9cf", cyan = "#22d3ee", purple = "#a78bfa";
+    var padL = 40, padR = 14, padT = 16, padB = 34;
+    var pw = W - padL - padR, ph = H - padT - padB;
+    var yMax = Math.max(6, Math.ceil(state.vz * 1.4));
+    function X(v){ return padL + pw * v / 20; }
+    function Y(v){ return padT + ph * (1 - v / yMax); }
+
+    ctx.font = "11.5px system-ui, sans-serif";
+    // grid + axes
+    for (var gy = 0; gy <= yMax; gy += 2){
+      ctx.strokeStyle = "rgba(148,197,255,.14)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, Y(gy)); ctx.lineTo(padL + pw, Y(gy)); ctx.stroke();
+      ctx.fillStyle = mut; ctx.textAlign = "right";
+      ctx.fillText(gy + "", padL - 6, Y(gy) + 4);
+    }
+    ctx.textAlign = "center";
+    for (var gx = 0; gx <= 20; gx += 5){
+      ctx.fillStyle = mut;
+      ctx.fillText(gx + "", X(gx), padT + ph + 18);
+    }
+    ctx.fillText("Vin (V)", padL + pw / 2, H - 4);
+    ctx.save();
+    ctx.translate(12, padT + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Vout (V)", 0, 0);
+    ctx.restore();
+    ctx.strokeStyle = "rgba(219,234,254,.55)"; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph);
+    ctx.stroke();
+
+    // Vz dashed line
+    ctx.strokeStyle = purple; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(padL, Y(state.vz)); ctx.lineTo(padL + pw, Y(state.vz)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = purple; ctx.textAlign = "left";
+    ctx.font = "700 12px system-ui, sans-serif";
+    ctx.fillText("Vz = " + state.vz.toFixed(1) + " V", padL + 6, Y(state.vz) - 6);
+
+    // curve
+    ctx.strokeStyle = cyan; ctx.lineWidth = 2.6; ctx.beginPath();
+    for (var v = 0; v <= 20.001; v += 0.1){
+      var r = solve(v, state.vz, state.rs, state.rl);
+      var px = X(v), py = Y(Math.min(r.vout, yMax));
+      if (v === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // current point
+    var cx = X(state.vin), cy = Y(Math.min(result.vout, yMax));
+    ctx.strokeStyle = "rgba(254,240,138,.5)"; ctx.lineWidth = 1; ctx.setLineDash([3,4]);
+    ctx.beginPath(); ctx.moveTo(cx, padT + ph); ctx.lineTo(cx, cy); ctx.lineTo(padL, cy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#0b1e3a"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#fef9c3"; ctx.font = "700 12.5px system-ui, sans-serif";
+    ctx.textAlign = cx > padL + pw * 0.72 ? "right" : "left";
+    ctx.fillText("(" + state.vin.toFixed(1) + ", " + result.vout.toFixed(2) + ")",
+      cx + (cx > padL + pw * 0.72 ? -10 : 10), Math.max(padT + 12, cy - 10));
+  }
+
+  /* ---------- events ---------- */
+  vinEl.addEventListener("input", function(){ state.vin = parseFloat(vinEl.value); render(); });
+  rsEl.addEventListener("input", function(){
+    state.rs = Math.round(logVal(parseFloat(rsEl.value), 47, 2200)); render();
+  });
+  rlEl.addEventListener("input", function(){
+    state.rl = Math.round(logVal(parseFloat(rlEl.value), 100, 10000)); render();
+  });
+  $("vzSeg").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    state.vz = parseFloat(b.dataset.vz); syncControls(); render();
+  });
+  var presets = {
+    base:  { vin:12, vz:5.1, rs:220, rl:1000 },
+    heavy: { vin:12, vz:5.1, rs:220, rl:100 },
+    low:   { vin:4,  vz:5.1, rs:220, rl:1000 },
+    hot:   { vin:20, vz:5.1, rs:100, rl:1000 }
+  };
+  document.querySelector(".preset-row").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    var p = presets[b.dataset.preset]; if (!p) return;
+    state = { vin:p.vin, vz:p.vz, rs:p.rs, rl:p.rl };
+    syncControls(); render();
+  });
+
+  var last = performance.now();
+  function tick(now){
+    phase += (now - last) / 1000; last = now;
+    drawCircuit();
+    if (!reduced) requestAnimationFrame(tick);
+  }
+  window.addEventListener("resize", function(){ render(); if (reduced) drawCircuit(); });
+
+  syncControls();
+  render();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
