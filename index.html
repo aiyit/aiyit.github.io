@@ -128,7 +128,10 @@ footer a:hover{color:var(--cyan)}
       
     /* 기능 중심 콘텐츠 재분류 (6개 관) */
     .halls{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:18px}
-    .hall{border:2px solid var(--hc,#22d3ee);border-radius:18px;padding:18px;background:linear-gradient(160deg,rgba(10,30,60,.92),rgba(6,14,34,.96));box-shadow:0 0 18px color-mix(in srgb,var(--hc) 35%,transparent)}
+    .hall{position:relative;border:1px solid var(--line);border-radius:4px;padding:18px;background:rgba(11,24,48,.55);backdrop-filter:blur(6px);transition:box-shadow .2s,border-color .2s}
+    .hall::before{content:"";position:absolute;top:0;left:0;width:12px;height:12px;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan)}
+    .hall::after{content:"";position:absolute;bottom:0;right:0;width:12px;height:12px;border-bottom:2px solid var(--violet);border-right:2px solid var(--violet)}
+    .hall:hover{border-color:var(--cyan);box-shadow:0 0 18px rgba(0,229,255,.28)}
     .hall h3{margin:0 0 12px;font-size:1.25rem;color:#fff}
     .hall h3 .no{display:inline-block;background:var(--hc);color:#04121f;border-radius:8px;padding:2px 12px;margin-right:10px;font-weight:800;transform:skewX(-8deg)}
     .hall ul{list-style:none;margin:0;padding:0}
@@ -354,7 +357,7 @@ footer a:hover{color:var(--cyan)}
     <h2>교수진</h2>
     <p class="lead">웹·서버·알고리즘·XR·AI 콘텐츠·AI 에이전트를 교육.</p>
     <div class="grid g3">
-      <div class="card prof"><div class="avatar">박경배<video src="https://ai.yit.ac.kr/video/gbpark.mp4" muted loop autoplay playsinline aria-label="박경배 교수"></video></div><div><h3>박경배 교수</h3><p>AI웹프로그래밍, 가상현실 XR, AI콘텐츠</p></div></div>
+      <div class="card prof"><div class="avatar">박경배<video src="https://ai.yit.ac.kr/video/gbpark.mp4" muted loop autoplay playsinline aria-label="박경배 교수"></video></div><div><h3>박경배 교수</h3><p>반도체 운영, AI웹프로그래밍, 가상현실 XR, AI콘텐츠</p></div></div>
     </div>
   </div>
 </section>
