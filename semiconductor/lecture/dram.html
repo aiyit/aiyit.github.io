@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>DRAM 셀 시뮬레이터</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#050b24; --ink:#eef4ff; --muted:#a9bde0; --cyan:#22d3ee; --purple:#a78bfa;
+    --pink:#f472b6; --amber:#fbbf24; --red:#fb7185; --green:#34d399;
+    --glass:rgba(255,255,255,.07); --line:rgba(148,197,255,.22);
+  }
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(900px 520px at 85% -10%, rgba(124,58,237,.45), transparent 60%),
+      radial-gradient(800px 500px at -10% 20%, rgba(8,145,178,.40), transparent 60%),
+      linear-gradient(160deg,#071233 0%,#050b24 55%,#0a0620 100%);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1020px;margin:0 auto;padding:22px 16px 40px}
+  header{margin:4px 2px 18px}
+  h1{font-size:clamp(28px,6vw,44px);line-height:1.12;margin:0 0 8px;letter-spacing:-.02em}
+  h1 .grad{background:linear-gradient(90deg,var(--cyan),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:15.5px;line-height:1.65;margin:0;max-width:44em}
+  .sub b{color:var(--ink)}
+
+  /* mode toggle */
+  .modebar{display:flex;gap:6px;padding:6px;border:1px solid var(--line);border-radius:16px;background:rgba(3,8,30,.55);margin-bottom:16px}
+  .modebar button{flex:1;min-height:48px;border:0;border-radius:11px;background:transparent;color:var(--muted);
+    font:inherit;font-weight:700;font-size:16px;cursor:pointer;padding:10px 6px}
+  .modebar button[aria-pressed="true"]{background:linear-gradient(90deg,rgba(34,211,238,.28),rgba(167,139,250,.28));color:#fff;box-shadow:inset 0 0 0 1px rgba(148,197,255,.35)}
+  .modebar button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+  .card{background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:18px;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 18px 44px rgba(0,0,0,.35)}
+  .grid{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:860px){.grid{grid-template-columns:1.05fr .95fr}}
+  h2{font-size:18px;margin:0 0 4px}
+  .hint{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 12px}
+
+  /* diagram + gauge */
+  .diagrow{display:flex;gap:14px;align-items:stretch}
+  .diag{flex:1;min-width:0}
+  .diag svg{width:100%;height:auto;display:block}
+  .gaugebox{display:flex;flex-direction:column;align-items:center;gap:6px;width:74px;flex:none}
+  .gaugebox .glabel{font-size:12px;color:var(--muted);text-align:center;line-height:1.35}
+  .gauge{position:relative;flex:1;width:38px;min-height:190px;border:1px solid var(--line);border-radius:10px;
+    background:rgba(3,8,30,.6);overflow:hidden}
+  .gfill{position:absolute;left:0;right:0;bottom:0;height:100%;
+    background:linear-gradient(180deg,var(--cyan),#2563eb);transition:height .12s linear}
+  .gfill.warn{background:linear-gradient(180deg,var(--amber),#d97706)}
+  .gfill.danger{background:linear-gradient(180deg,var(--red),#be123c)}
+  .gthresh{position:absolute;left:0;right:0;bottom:50%;border-top:2px dashed var(--amber)}
+  .gval{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+  .gthresh-label{font-size:11px;color:var(--amber);text-align:center;line-height:1.3}
+
+  /* svg parts */
+  .wire{stroke:#7dd3fc;stroke-width:3;fill:none;stroke-linecap:round}
+  .wire.dim{stroke:#33507e}
+  .lbl{fill:#cfe4ff;font-size:15px;font-weight:700}
+  .lbl-sm{fill:#8fb0dd;font-size:12.5px}
+  .plate{stroke:#a78bfa;stroke-width:5;stroke-linecap:round}
+  .capfill{fill:rgba(34,211,238,.35)}
+  .charge{fill:#67e8f9}
+  .gatebox{fill:rgba(167,139,250,.18);stroke:#a78bfa;stroke-width:2}
+  .wl-on .gatebox{fill:rgba(34,211,238,.45);stroke:#22d3ee}
+  .wl-on .channel{stroke:#22d3ee}
+  .channel{stroke:#33507e;stroke-width:6;stroke-linecap:round}
+  .pulse-dot{fill:#fff;opacity:0}
+  .wl-on .pulse-dot{opacity:1}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+  @media(min-width:560px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .stat{background:rgba(3,8,30,.5);border:1px solid var(--line);border-radius:14px;padding:12px 13px;min-height:86px}
+  .stat .k{font-size:12.5px;color:var(--muted);margin-bottom:5px}
+  .stat .v{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+  .stat .v small{font-size:13px;color:var(--muted);font-weight:600}
+  .stat .note{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4}
+  .stat.alert{border-color:rgba(251,191,36,.65);background:rgba(120,72,0,.28)}
+  .stat.alert .v{color:var(--amber)}
+  .stat.lost{border-color:rgba(251,113,133,.7);background:rgba(110,10,35,.32)}
+  .stat.lost .v{color:var(--red)}
+  .stat.ok .v{color:var(--green)}
+
+  /* controls */
+  .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .btnrow.three{grid-template-columns:1fr 1fr 1fr}
+  button.act{min-height:52px;border-radius:14px;border:1px solid var(--line);cursor:pointer;
+    font:inherit;font-weight:800;font-size:16px;color:#fff;padding:10px 8px;
+    background:rgba(255,255,255,.08);transition:transform .08s ease,filter .15s ease}
+  button.act:hover{filter:brightness(1.18)}
+  button.act:active{transform:scale(.98)}
+  button.act:disabled{opacity:.42;cursor:not-allowed;transform:none}
+  button.act small{display:block;font-size:12px;font-weight:600;color:rgba(255,255,255,.78);margin-top:2px}
+  .b-write1{background:linear-gradient(135deg,#0891b2,#2563eb)}
+  .b-write0{background:linear-gradient(135deg,#475569,#1e293b)}
+  .b-read{background:linear-gradient(135deg,#7c3aed,#a855f7)}
+  .b-refresh{background:linear-gradient(135deg,#059669,#0d9488)}
+  .b-prog{background:linear-gradient(135deg,#7c3aed,#db2777)}
+  .b-erase{background:linear-gradient(135deg,#0891b2,#2563eb)}
+  .b-power{background:linear-gradient(135deg,#b45309,#92400e)}
+  .b-power.off{background:linear-gradient(135deg,#334155,#0f172a)}
+
+  .ctl{margin-top:14px}
+  .ctl label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;font-size:14.5px;margin-bottom:7px}
+  .ctl label output{color:var(--cyan);font-variant-numeric:tabular-nums;font-weight:800}
+  input[type=range]{width:100%;min-height:36px;accent-color:var(--cyan);cursor:pointer;margin:0}
+  .scale{display:flex;justify-content:space-between;color:var(--muted);font-size:11.5px;margin-top:-2px}
+  .selrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .selrow label{display:block;font-weight:700;font-size:14.5px;margin-bottom:7px}
+  select{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);
+    background:#0a173d;color:var(--ink);font:inherit;font-size:15px;padding:10px 12px;cursor:pointer}
+  .formula{margin-top:14px;background:rgba(3,8,30,.5);border:1px solid var(--line);border-radius:12px;
+    padding:11px 13px;font-size:14px;line-height:1.7;color:var(--muted)}
+  .formula b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .formula .eq{color:var(--cyan);font-weight:800}
+
+  .msg{margin-top:14px;border-radius:14px;padding:13px 15px;font-size:15px;line-height:1.65;
+    background:rgba(8,145,178,.16);border:1px solid rgba(34,211,238,.4)}
+  .msg.warn{background:rgba(120,72,0,.3);border-color:rgba(251,191,36,.6)}
+  .msg.bad{background:rgba(110,10,35,.35);border-color:rgba(251,113,133,.65)}
+  .msg.good{background:rgba(4,80,55,.35);border-color:rgba(52,211,153,.55)}
+
+  canvas#graph{width:100%;height:250px;display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--muted);font-size:12.5px;margin-top:8px}
+  .legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--cyan);vertical-align:middle;margin-right:6px;border-radius:2px}
+  .legend i.dash{border-top:2px dashed var(--amber)}
+
+  ol.steps{margin:6px 0 0;padding-left:22px;line-height:1.85;font-size:15px;color:#dbeafe}
+  ol.steps b{color:#fff}
+  .concept{display:grid;grid-template-columns:1fr;gap:10px;margin-top:4px}
+  @media(min-width:700px){.concept{grid-template-columns:repeat(3,1fr)}}
+  .concept div{background:rgba(3,8,30,.5);border:1px solid var(--line);border-radius:14px;padding:13px 14px}
+  .concept h3{margin:0 0 5px;font-size:15px}
+  .concept p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.65}
+
+  /* flash */
+  .flash-off .diag svg{opacity:.38;filter:grayscale(.7)}
+  .badge{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13.5px;font-weight:800;
+    background:rgba(52,211,153,.18);border:1px solid rgba(52,211,153,.55);color:#a7f3d0}
+  .badge.off{background:rgba(251,191,36,.16);border-color:rgba(251,191,36,.6);color:#fde68a}
+  table.cmp{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
+  table.cmp th,table.cmp td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.55}
+  table.cmp th{color:var(--muted);font-size:13px}
+  table.cmp td:first-child{color:var(--muted);font-weight:700;white-space:nowrap}
+  .hidden{display:none!important}
+  section{margin-bottom:16px}
+  @media(max-width:480px){
+    .wrap{padding:16px 12px 34px}
+    .card{padding:15px 14px}
+    .btnrow.three{grid-template-columns:1fr 1fr}
+    .btnrow.three .b-refresh{grid-column:1/-1}
+    .gaugebox{width:62px}
+    canvas#graph{height:220px}
+    table.cmp td:first-child{white-space:normal}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>DRAM 셀 <span class="grad">시뮬레이터</span></h1>
+    <p class="sub">DRAM 셀 하나는 <b>트랜지스터 1개(1T)</b>와 <b>커패시터 1개(1C)</b>로 이루어집니다.
+    커패시터에 전하가 차 있으면 <b>1</b>, 비어 있으면 <b>0</b>. 그런데 전하는 조금씩 새어 나가므로,
+    사라지기 전에 다시 채워 주는 <b>리프레시</b>가 필요합니다. 직접 쓰고, 기다리고, 읽어 보세요.</p>
+  </header>
+
+  <div class="modebar" role="group" aria-label="셀 종류 선택">
+    <button id="tabDram" aria-pressed="true">DRAM 셀 (휘발성)</button>
+    <button id="tabFlash" aria-pressed="false">플래시 셀 (비휘발성)</button>
+  </div>
+
+  <!-- ================= DRAM ================= -->
+  <div id="dramPanel">
+    <div class="grid">
+      <section class="card" aria-label="DRAM 셀 구조">
+        <h2>1T1C 셀 구조</h2>
+        <p class="hint">워드라인(WL)이 트랜지스터를 열면 비트라인(BL)과 저장 커패시터(C<sub>s</sub>)가 연결됩니다.</p>
+        <div class="diagrow">
+          <div class="diag" id="cellDiag">
+            <svg viewBox="0 0 330 300" role="img" aria-label="워드라인 트랜지스터와 저장 커패시터, 비트라인으로 이루어진 DRAM 셀 회로도">
+              <!-- bitline -->
+              <path class="wire" d="M52 18 V282"/>
+              <text class="lbl" x="20" y="16">BL</text>
+              <text class="lbl-sm" x="8" y="300">비트라인</text>
+              <!-- wordline -->
+              <path class="wire dim" d="M52 78 H318"/>
+              <text class="lbl" x="268" y="66">WL</text>
+              <text class="lbl-sm" x="252" y="100">워드라인</text>
+              <!-- transistor -->
+              <path class="wire" d="M52 120 H118"/>
+              <rect class="gatebox" x="118" y="66" width="34" height="24" rx="5"/>
+              <path class="wire dim" d="M135 78 V90"/>
+              <path class="channel" d="M122 120 H166"/>
+              <circle class="pulse-dot" cx="144" cy="120" r="6"/>
+              <text class="lbl-sm" x="104" y="52">접근 트랜지스터</text>
+              <!-- storage node -->
+              <path class="wire" d="M166 120 H232 V168"/>
+              <circle cx="232" cy="140" r="5" fill="#67e8f9"/>
+              <text class="lbl-sm" x="196" y="112">저장 노드</text>
+              <!-- capacitor -->
+              <rect class="capfill" id="capFill" x="196" y="172" width="72" height="26"/>
+              <path class="plate" d="M192 172 H272"/>
+              <path class="plate" d="M192 202 H272"/>
+              <g id="charges"></g>
+              <text class="lbl" x="280" y="182">C<tspan baseline-shift="sub" font-size="11">s</tspan></text>
+              <path class="wire dim" d="M232 202 V244"/>
+              <path class="wire dim" d="M204 244 H260 M214 254 H250 M224 264 H240"/>
+              <text class="lbl-sm" x="196" y="288">플레이트 (GND)</text>
+              <!-- leakage -->
+              <path d="M266 206 q30 2 36 26" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="5 5"/>
+              <text x="272" y="244" fill="#fbbf24" font-size="12.5" font-weight="700">누설</text>
+            </svg>
+          </div>
+          <div class="gaugebox" aria-hidden="true">
+            <div class="glabel">셀 전압</div>
+            <div class="gauge">
+              <div class="gfill" id="gfill"></div>
+              <div class="gthresh"></div>
+            </div>
+            <div class="gthresh-label">판정 기준 2.5V</div>
+            <div class="gval" id="gval">5.00V</div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="k">셀 전압</div><div class="v" id="stV">5.00<small> V</small></div><div class="note" id="stVnote">완전히 충전됨</div></div>
+          <div class="stat"><div class="k">저장 상태 판정</div><div class="v" id="stBit">1</div><div class="note">2.5V 초과면 1, 이하면 0</div></div>
+          <div class="stat"><div class="k">시정수 τ = R·C</div><div class="v" id="stTau">10<small> s</small></div><div class="note">전압이 37%로 주는 시간</div></div>
+          <div class="stat ok" id="stRefCard"><div class="k">리프레시 필요 여부</div><div class="v" id="stRef" style="font-size:19px;padding-top:3px">아직 안전</div><div class="note" id="stRefNote">3.0V 아래로 떨어지면 경고</div></div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="DRAM 셀 조작">
+        <h2>셀 조작</h2>
+        <p class="hint">쓰기·읽기·리프레시를 누르면 워드라인이 열리고, 그 사이에도 전하는 계속 새어 나갑니다.</p>
+        <div class="btnrow">
+          <button class="act b-write1" id="btnWrite1">1 쓰기<small>커패시터 충전 → 5.0V</small></button>
+          <button class="act b-write0" id="btnWrite0">0 쓰기<small>커패시터 방전 → 0V</small></button>
+        </div>
+        <div class="btnrow">
+          <button class="act b-read" id="btnRead">읽기<small>판정 후 자동 재기록</small></button>
+          <button class="act b-refresh" id="btnRefresh">리프레시<small>판정값으로 다시 충전</small></button>
+        </div>
+
+        <div class="ctl">
+          <label for="speed">시간 가속 <output id="speedOut">×1</output></label>
+          <input type="range" id="speed" min="0" max="10" step="1" value="1">
+          <div class="scale"><span>×0 정지</span><span>×5</span><span>×10</span></div>
+        </div>
+
+        <div class="selrow">
+          <div>
+            <label for="capSel">커패시턴스 C (상대값)</label>
+            <select id="capSel">
+              <option value="0.5">0.5 × (작은 셀)</option>
+              <option value="1" selected>1 × (기본)</option>
+              <option value="2">2 ×</option>
+              <option value="4">4 × (큰 셀)</option>
+            </select>
+          </div>
+          <div>
+            <label for="resSel">누설 저항 R (상대값)</label>
+            <select id="resSel">
+              <option value="0.5">0.5 × (잘 샘)</option>
+              <option value="1" selected>1 × (기본)</option>
+              <option value="2">2 ×</option>
+              <option value="4">4 × (잘 막음)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="formula">
+          <span class="eq">V(t) = V₀ · e<sup>−t/τ</sup></span>,&nbsp; τ = R·C<br>
+          경과 시간 <b id="elapsed">0.0초</b> · 현재 τ <b id="tauInline">10초</b>
+          (C·R 상대값 1/1일 때 τ=10초인 축소 시간 모형입니다. 실제 DRAM 셀은 수십 ms 안에 리프레시합니다.)
+        </div>
+
+        <div class="msg" id="msg" aria-live="polite">1이 저장되어 있습니다. 시간 가속을 올려 전압이 지수적으로 떨어지는 모습을 관찰해 보세요.</div>
+      </section>
+    </div>
+
+    <section class="card" aria-label="전압 그래프">
+      <h2>셀 전압의 시간 변화</h2>
+      <p class="hint">전압은 직선이 아니라 지수 곡선으로 떨어집니다. 판정 기준선(2.5V) 아래로 내려가면 1이 0으로 잘못 읽힙니다.</p>
+      <canvas id="graph" aria-label="시간에 따른 셀 전압 그래프"></canvas>
+      <div class="legend">
+        <span><i></i>셀 전압 V(t)</span>
+        <span><i class="dash"></i>판정 기준 2.5V</span>
+      </div>
+    </section>
+
+    <section class="card" aria-label="실습 순서">
+      <h2>실습 순서</h2>
+      <ol class="steps">
+        <li><b>1 쓰기</b>를 누른 뒤 시간 가속을 <b>×5</b>로 올리고, 전압이 지수 곡선으로 떨어지는지 그래프에서 확인하세요.</li>
+        <li>전압이 <b>3.0V 아래</b>로 떨어져 경고가 뜨면 <b>리프레시</b>를 눌러 5.0V로 회복되는지 확인하세요.</li>
+        <li>이번에는 리프레시하지 말고 <b>2.5V 아래</b>까지 기다린 뒤 <b>읽기</b>를 누르세요. 판정이 0이 되어 데이터가 손실됩니다. 리프레시로도 되살릴 수 없습니다.</li>
+        <li>커패시턴스를 <b>4×</b>로, 누설 저항을 <b>0.5×</b>로 바꿔 τ가 어떻게 달라지는지 비교하세요. 어느 쪽이 셀을 오래 버티게 하나요?</li>
+        <li>2.5V 위에서 <b>읽기</b>를 눌러 보세요. 읽는 순간 전압이 일부 떨어졌다가(파괴적 읽기) 자동으로 재기록되는 것을 확인하세요.</li>
+      </ol>
+    </section>
+
+    <section class="card" aria-label="핵심 개념">
+      <h2>핵심 개념</h2>
+      <div class="concept">
+        <div><h3>왜 리프레시가 필요한가</h3><p>저장 커패시터의 전하는 트랜지스터의 누설 전류로 조금씩 빠져나갑니다. 판정 기준 아래로 떨어지기 전에 주기적으로 다시 충전해야 데이터가 유지됩니다.</p></div>
+        <div><h3>파괴적 읽기와 재기록</h3><p>읽을 때 셀 전하가 비트라인과 나눠져 셀 전압이 흐트러집니다. 감지 증폭기가 값을 판정한 뒤 셀에 그대로 다시 써 주는 복원(restore)이 함께 일어납니다.</p></div>
+        <div><h3>휘발성 메모리</h3><p>전원이 꺼지면 리프레시가 멈추고 모든 셀의 전하가 사라집니다. 그래서 DRAM은 전원이 켜져 있을 때만 데이터를 보관하는 휘발성 메모리입니다.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= FLASH ================= -->
+  <div id="flashPanel" class="hidden">
+    <div class="grid">
+      <section class="card" aria-label="플래시 셀 구조">
+        <h2>플래시 셀 (플로팅 게이트)</h2>
+        <p class="hint">전하를 커패시터가 아니라 절연막으로 둘러싸인 <b>플로팅 게이트</b>에 가둡니다. 빠져나갈 길이 없어 전원이 꺼져도 남습니다.</p>
+        <div class="diag" id="flashDiag">
+          <svg viewBox="0 0 330 280" role="img" aria-label="컨트롤 게이트와 플로팅 게이트를 가진 플래시 셀 단면도">
+            <rect x="95" y="34" width="140" height="30" rx="6" fill="rgba(167,139,250,.35)" stroke="#a78bfa" stroke-width="2"/>
+            <text class="lbl" x="118" y="55">컨트롤 게이트</text>
+            <rect x="95" y="74" width="140" height="12" fill="rgba(125,211,252,.25)"/>
+            <text class="lbl-sm" x="244" y="85">절연막</text>
+            <rect x="95" y="92" width="140" height="34" rx="6" fill="rgba(34,211,238,.14)" stroke="#22d3ee" stroke-width="2"/>
+            <text class="lbl" x="122" y="114">플로팅 게이트</text>
+            <g id="flashElectrons"></g>
+            <rect x="95" y="132" width="140" height="12" fill="rgba(125,211,252,.25)"/>
+            <text class="lbl-sm" x="244" y="143">터널 산화막</text>
+            <rect x="40" y="152" width="250" height="58" rx="8" fill="rgba(71,85,105,.35)" stroke="#64748b" stroke-width="1.5"/>
+            <rect x="58" y="164" width="52" height="34" rx="5" fill="rgba(52,211,153,.3)"/>
+            <rect x="220" y="164" width="52" height="34" rx="5" fill="rgba(52,211,153,.3)"/>
+            <text class="lbl" x="72" y="187">S</text>
+            <text class="lbl" x="234" y="187">D</text>
+            <text class="lbl-sm" x="140" y="187">채널</text>
+            <text class="lbl-sm" x="128" y="234">실리콘 기판</text>
+            <text class="lbl-sm" x="52" y="262">전자(−)가 갇히면 문턱전압이 높아져</text>
+            <text class="lbl-sm" x="52" y="278">같은 게이트 전압에서도 전류가 흐르지 않습니다.</text>
+          </svg>
+        </div>
+        <p style="margin:12px 0 0"><span class="badge" id="flashBadge">전원 ON · 저장 데이터: 1 (지워진 상태)</span></p>
+      </section>
+
+      <section class="card" aria-label="플래시 셀 조작">
+        <h2>플래시 셀 조작</h2>
+        <p class="hint">프로그램은 플로팅 게이트에 전자를 주입해 <b>0</b>을, 지우기는 전자를 빼내 <b>1</b>을 만듭니다. (NAND 플래시 기준)</p>
+        <div class="btnrow">
+          <button class="act b-prog" id="btnProg">프로그램<small>전자 주입 → 데이터 0</small></button>
+          <button class="act b-erase" id="btnErase">지우기<small>전자 제거 → 데이터 1</small></button>
+        </div>
+        <div class="btnrow" style="grid-template-columns:1fr">
+          <button class="act b-power" id="btnPower">전원 OFF<small>꺼도 데이터가 남는지 확인</small></button>
+        </div>
+        <div class="msg" id="flashMsg" aria-live="polite">지워진 상태(1)입니다. 프로그램으로 0을 쓴 뒤 전원을 꺼 보세요.</div>
+
+        <h2 style="margin-top:20px">DRAM과 비교</h2>
+        <table class="cmp">
+          <tr><th></th><th>DRAM 셀</th><th>플래시 셀</th></tr>
+          <tr><td>전하 저장 위치</td><td>저장 커패시터</td><td>플로팅 게이트</td></tr>
+          <tr><td>전원 OFF 시</td><td>데이터 소실 (휘발성)</td><td>데이터 유지 (비휘발성)</td></tr>
+          <tr><td>리프레시</td><td>주기적으로 필요</td><td>필요 없음</td></tr>
+          <tr><td>읽기/쓰기 속도</td><td>빠름 (주기억장치)</td><td>상대적으로 느림 (저장장치)</td></tr>
+        </table>
+        <p class="hint" style="margin-top:12px">플래시는 전하가 절연막에 갇혀 있어 누설이 극히 적습니다. 그래서 리프레시 없이도 오래 보관되지만,
+        전자를 넣고 빼는 동작이 느리고 반복 횟수에도 한계가 있어, 빠른 주기억장치는 여전히 DRAM이 맡습니다.</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- DRAM state ---------- */
+  var V = 5.0;            // cell voltage
+  var stored = 1;         // intended bit (last written / restored)
+  var elapsed = 0;        // simulated seconds since write
+  var speed = 1;          // time acceleration
+  var history = [{t:0, v:5}];
+  var reading = false;
+
+  function tau(){
+    return 10 * parseFloat($("capSel").value) * parseFloat($("resSel").value);
+  }
+  function judged(){ return V > 2.5 ? 1 : 0; }
+
+  function setMsg(text, kind){
+    var m = $("msg");
+    m.textContent = text;
+    m.className = "msg" + (kind ? " " + kind : "");
+  }
+  function flashWL(){
+    var d = $("cellDiag");
+    d.classList.add("wl-on");
+    setTimeout(function(){ d.classList.remove("wl-on"); }, 750);
+  }
+  function resetClock(){
+    elapsed = 0;
+    history = [{t:0, v:V}];
+  }
+
+  /* ---------- charge dots in capacitor ---------- */
+  var chargePos = [[212,187],[232,187],[252,187],[222,196],[242,196],[212,196],[252,196],[232,178]];
+  (function buildCharges(){
+    var g = $("charges"), ns = "http://www.w3.org/2000/svg";
+    chargePos.forEach(function(p){
+      var c = document.createElementNS(ns,"circle");
+      c.setAttribute("cx",p[0]); c.setAttribute("cy",p[1]); c.setAttribute("r",4.5);
+      c.setAttribute("class","charge");
+      g.appendChild(c);
+    });
+  })();
+
+  /* ---------- rendering ---------- */
+  function render(){
+    var t = tau(), bit = judged();
+    // gauge
+    var fill = $("gfill");
+    fill.style.height = (V/5*100).toFixed(1) + "%";
+    fill.className = "gfill" + (stored===1 && V<=2.5 ? " danger" : (stored===1 && V<3 ? " warn" : ""));
+    $("gval").textContent = V.toFixed(2) + "V";
+    // capacitor fill + charge dots
+    $("capFill").setAttribute("height", (26*V/5).toFixed(1));
+    $("capFill").setAttribute("y", (198-26*V/5).toFixed(1));
+    var dots = $("charges").children, shown = Math.round(V/5*chargePos.length);
+    for (var i=0;i<dots.length;i++) dots[i].style.opacity = i<shown ? "1" : "0.08";
+    // stats
+    $("stV").innerHTML = V.toFixed(2) + "<small> V</small>";
+    $("stVnote").textContent =
+      stored===0 ? "0이 저장된 상태" :
+      V>4.9 ? "완전히 충전됨" :
+      V>=3 ? "전하가 새는 중" :
+      V>2.5 ? "판정 기준에 근접" : "판정 기준 아래 — 손실";
+    $("stBit").textContent = bit;
+    $("stTau").innerHTML = (t % 1 === 0 ? t.toFixed(0) : t.toFixed(1)) + "<small> s</small>";
+    $("tauInline").textContent = (t % 1 === 0 ? t.toFixed(0) : t.toFixed(1)) + "초";
+    $("elapsed").textContent = elapsed.toFixed(1) + "초";
+    var card = $("stRefCard");
+    if (stored===0){
+      card.className = "stat ok";
+      $("stRef").textContent = "불필요";
+      $("stRefNote").textContent = "0은 충전할 전하가 없음";
+    } else if (V > 3){
+      card.className = "stat ok";
+      $("stRef").textContent = "아직 안전";
+      $("stRefNote").textContent = "3.0V 아래로 떨어지면 경고";
+    } else if (V > 2.5){
+      card.className = "stat alert";
+      $("stRef").textContent = "⚠ 지금 필요";
+      $("stRefNote").textContent = "2.5V 아래로 가면 복구 불가";
+    } else {
+      card.className = "stat lost";
+      $("stRef").textContent = "✕ 데이터 손실";
+      $("stRefNote").textContent = "이미 0으로 판정되는 상태";
+    }
+    drawGraph();
+  }
+
+  /* ---------- graph ---------- */
+  var canvas = $("graph"), ctx = canvas.getContext("2d");
+  function drawGraph(){
+    var dpr = window.devicePixelRatio || 1;
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    if (canvas.width !== Math.round(w*dpr) || canvas.height !== Math.round(h*dpr)){
+      canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    }
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,w,h);
+    var padL=42, padR=14, padT=14, padB=30;
+    var pw=w-padL-padR, ph=h-padT-padB;
+    var tMax = Math.max(20, Math.ceil((elapsed*1.15)/10)*10);
+    function X(t){ return padL + pw*t/tMax; }
+    function Y(v){ return padT + ph*(1-v/5.5); }
+    ctx.font = "11.5px system-ui, sans-serif";
+    // grid + y labels
+    [0,2.5,5].forEach(function(v){
+      ctx.strokeStyle = "rgba(148,197,255,.16)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL,Y(v)); ctx.lineTo(padL+pw,Y(v)); ctx.stroke();
+      ctx.fillStyle = "#8fb0dd"; ctx.textAlign = "right";
+      ctx.fillText(v.toFixed(1)+"V", padL-6, Y(v)+4);
+    });
+    // x labels
+    ctx.textAlign = "center";
+    for (var t=0; t<=tMax; t+=tMax/4){
+      ctx.fillStyle = "#8fb0dd";
+      ctx.fillText(t.toFixed(0)+"초", X(t), h-10);
+    }
+    // threshold
+    ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2; ctx.setLineDash([6,5]);
+    ctx.beginPath(); ctx.moveTo(padL,Y(2.5)); ctx.lineTo(padL+pw,Y(2.5)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#fbbf24"; ctx.textAlign = "right";
+    ctx.fillText("판정 기준 2.5V", padL+pw-2, Y(2.5)-7);
+    // curve
+    if (history.length > 1){
+      ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 3; ctx.lineJoin = "round";
+      ctx.shadowColor = "rgba(34,211,238,.55)"; ctx.shadowBlur = 8;
+      ctx.beginPath();
+      history.forEach(function(p,i){
+        var x=X(Math.min(p.t,tMax)), y=Y(p.v);
+        if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+    // current point
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(X(Math.min(elapsed,tMax)), Y(V), 5.5, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 2.5; ctx.stroke();
+  }
+  window.addEventListener("resize", drawGraph);
+
+  /* ---------- simulation loop ---------- */
+  var last = performance.now(), uiTick = 0;
+  function loop(now){
+    var dt = Math.min((now-last)/1000, 0.1);
+    last = now;
+    if (speed > 0 && !reading){
+      var simDt = dt * speed;
+      elapsed += simDt;
+      if (V > 0.001) V *= Math.exp(-simDt / tau());
+      else V = 0;
+      var lastP = history[history.length-1];
+      if (!lastP || elapsed - lastP.t >= 0.1){
+        history.push({t:elapsed, v:V});
+        if (history.length > 4000) history.splice(0, history.length-4000);
+      }
+    }
+    if (now - uiTick > 90){ uiTick = now; render(); }
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- DRAM actions ---------- */
+  function write(bit){
+    if (reading) return;
+    flashWL();
+    stored = bit;
+    V = bit === 1 ? 5.0 : 0;
+    resetClock();
+    setMsg(bit === 1
+      ? "1을 썼습니다. 커패시터가 5.0V로 충전됐지만, 지금부터 전하가 새어 나가기 시작합니다."
+      : "0을 썼습니다. 커패시터가 비워져 0V가 됐습니다. 0은 새어 나갈 전하가 없어 그대로 유지됩니다.", "good");
+    render();
+  }
+  $("btnWrite1").addEventListener("click", function(){ write(1); });
+  $("btnWrite0").addEventListener("click", function(){ write(0); });
+
+  $("btnRefresh").addEventListener("click", function(){
+    if (reading) return;
+    flashWL();
+    var bit = judged();
+    if (bit === 1){
+      V = 5.0; stored = 1;
+      history.push({t:elapsed, v:V});
+      setMsg("리프레시 완료: 판정값 1을 확인하고 커패시터를 5.0V로 다시 충전했습니다. 데이터가 회복됐습니다.", "good");
+    } else if (stored === 1){
+      V = 0; stored = 0;
+      history.push({t:elapsed, v:V});
+      setMsg("리프레시 실패: 전압이 이미 2.5V 아래라 0으로 판정됩니다. 원래의 1은 되살릴 수 없습니다 — 데이터 손실입니다.", "bad");
+    } else {
+      setMsg("저장된 값이 0이라 리프레시할 전하가 없습니다. 0은 그대로 유지됩니다.", "");
+    }
+    render();
+  });
+
+  $("btnRead").addEventListener("click", function(){
+    if (reading) return;
+    reading = true;
+    flashWL();
+    var before = V, bit = judged();
+    // destructive read: charge sharing with the bitline pulls the cell down
+    V = V * 0.7;
+    history.push({t:elapsed, v:V});
+    setMsg("읽는 중… 셀 전하가 비트라인과 나눠져 전압이 " + before.toFixed(2) + "V → " + V.toFixed(2) +
+           "V로 떨어졌습니다(파괴적 읽기). 감지 증폭기가 판정 중입니다.", "warn");
+    render();
+    setTimeout(function(){
+      V = bit === 1 ? 5.0 : 0;
+      var wasStored = stored;
+      stored = bit;
+      history.push({t:elapsed, v:V});
+      reading = false;
+      if (bit === 1){
+        setMsg("읽기 결과: 판정 1 (" + before.toFixed(2) + "V > 2.5V). 흐트러진 셀은 판정값 1로 자동 재기록(복원)되어 5.0V가 됐습니다.", "good");
+      } else if (wasStored === 1){
+        setMsg("읽기 결과: 판정 0 (" + before.toFixed(2) + "V ≤ 2.5V). 원래 저장했던 1이 전하 누설로 사라졌습니다 — 데이터 손실. 재기록도 0으로 이뤄집니다.", "bad");
+      } else {
+        setMsg("읽기 결과: 판정 0 (" + before.toFixed(2) + "V ≤ 2.5V). 저장된 0이 그대로 재기록됐습니다.", "");
+      }
+      render();
+    }, 1100);
+  });
+
+  $("speed").addEventListener("input", function(e){
+    speed = parseFloat(e.target.value);
+    $("speedOut").textContent = "×" + speed + (speed === 0 ? " (정지)" : "");
+  });
+  $("capSel").addEventListener("change", function(){
+    setMsg("커패시턴스를 " + $("capSel").value + "×로 바꿨습니다. τ = " + tau() + "초 — " +
+      (parseFloat($("capSel").value) > 1 ? "전하를 더 많이 담아 오래 버팁니다." :
+       parseFloat($("capSel").value) < 1 ? "담을 수 있는 전하가 적어 빨리 떨어집니다." : "기본 크기입니다."), "");
+    render();
+  });
+  $("resSel").addEventListener("change", function(){
+    setMsg("누설 저항을 " + $("resSel").value + "×로 바꿨습니다. τ = " + tau() + "초 — " +
+      (parseFloat($("resSel").value) > 1 ? "누설 경로가 막혀 전하가 천천히 샙니다." :
+       parseFloat($("resSel").value) < 1 ? "누설이 심해 전하가 빨리 빠져나갑니다." : "기본 누설 수준입니다."), "");
+    render();
+  });
+
+  /* ---------- mode toggle ---------- */
+  function setMode(flash){
+    $("tabDram").setAttribute("aria-pressed", String(!flash));
+    $("tabFlash").setAttribute("aria-pressed", String(flash));
+    $("dramPanel").classList.toggle("hidden", flash);
+    $("flashPanel").classList.toggle("hidden", !flash);
+    if (!flash) render();
+  }
+  $("tabDram").addEventListener("click", function(){ setMode(false); });
+  $("tabFlash").addEventListener("click", function(){ setMode(true); });
+
+  /* ---------- flash cell ---------- */
+  var flashBit = 1, powerOn = true;
+  var ePos = [[122,109],[146,109],[170,109],[194,109],[134,118],[158,118],[182,118],[206,118]];
+  (function buildElectrons(){
+    var g = $("flashElectrons"), ns = "http://www.w3.org/2000/svg";
+    ePos.forEach(function(p){
+      var t = document.createElementNS(ns,"text");
+      t.setAttribute("x",p[0]); t.setAttribute("y",p[1]);
+      t.setAttribute("fill","#67e8f9"); t.setAttribute("font-size","15");
+      t.setAttribute("font-weight","800"); t.textContent = "−";
+      g.appendChild(t);
+    });
+  })();
+  function renderFlash(){
+    var dots = $("flashElectrons").children;
+    for (var i=0;i<dots.length;i++) dots[i].style.opacity = flashBit===0 ? "1" : "0.06";
+    var badge = $("flashBadge");
+    badge.textContent = (powerOn ? "전원 ON" : "전원 OFF") + " · 저장 데이터: " + flashBit +
+      (flashBit===0 ? " (프로그램 상태)" : " (지워진 상태)") +
+      (powerOn ? "" : " — 그대로 유지됨");
+    badge.className = "badge" + (powerOn ? "" : " off");
+    $("flashDiag").parentElement.classList.toggle("flash-off", !powerOn);
+    $("btnProg").disabled = !powerOn;
+    $("btnErase").disabled = !powerOn;
+    var bp = $("btnPower");
+    bp.innerHTML = powerOn
+      ? "전원 OFF<small>꺼도 데이터가 남는지 확인</small>"
+      : "전원 ON<small>다시 켜서 데이터 확인</small>";
+    bp.className = "act b-power" + (powerOn ? "" : " off");
+  }
+  function setFlashMsg(text, kind){
+    var m = $("flashMsg");
+    m.textContent = text;
+    m.className = "msg" + (kind ? " " + kind : "");
+  }
+  $("btnProg").addEventListener("click", function(){
+    flashBit = 0; renderFlash();
+    setFlashMsg("프로그램 완료: 플로팅 게이트에 전자가 주입되어 데이터 0이 됐습니다. 이제 전원을 꺼 보세요.", "good");
+  });
+  $("btnErase").addEventListener("click", function(){
+    flashBit = 1; renderFlash();
+    setFlashMsg("지우기 완료: 플로팅 게이트의 전자가 빠져나가 데이터 1이 됐습니다.", "good");
+  });
+  $("btnPower").addEventListener("click", function(){
+    powerOn = !powerOn; renderFlash();
+    if (!powerOn){
+      setFlashMsg("전원을 껐습니다. 그런데도 플로팅 게이트의 전하는 절연막에 갇혀 있어 데이터 " + flashBit +
+        "이(가) 그대로 유지됩니다. DRAM이었다면 리프레시가 멈춰 데이터가 사라졌을 것입니다.", "warn");
+    } else {
+      setFlashMsg("전원을 다시 켰습니다. 저장 데이터는 여전히 " + flashBit + "입니다. 리프레시 없이 유지된 것입니다.", "good");
+    }
+  });
+
+  render();
+  renderFlash();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
