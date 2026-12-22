@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>정류 회로 시뮬레이터</title>
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --ink:#eaf2ff; --muted:#a9bedd; --faint:#7e95ba;
+    --cyan:#22d3ee; --purple:#a78bfa; --amber:#fbbf24;
+    --card:rgba(255,255,255,.065); --card2:rgba(255,255,255,.045);
+    --line:rgba(148,190,255,.22);
+  }
+  html{ -webkit-text-size-adjust:100%; background:#0b1e3a; }
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:
+      radial-gradient(560px 380px at -8% -6%, rgba(34,211,238,.20), transparent 62%),
+      radial-gradient(620px 420px at 108% 4%, rgba(167,139,250,.20), transparent 62%),
+      radial-gradient(700px 500px at 50% 115%, rgba(34,211,238,.10), transparent 65%),
+      linear-gradient(160deg,#0b1e3a 0%,#0e2a52 55%,#123a6e 100%);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  main{ max-width:1060px; margin:0 auto; padding:22px 16px 40px; }
+  h1{ font-size:clamp(24px,4.5vw,34px); line-height:1.25; margin:2px 0 8px; letter-spacing:-.02em; }
+  h1 .hl{ color:var(--cyan); }
+  .lede{ color:var(--muted); font-size:15px; line-height:1.65; margin:0 0 18px; max-width:44em; }
+  .lede b{ color:var(--ink); }
+
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:18px; margin-bottom:16px;
+    box-shadow:0 18px 40px rgba(2,10,28,.35);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  }
+  .panel h2{ font-size:16px; margin:0 0 12px; letter-spacing:-.01em; }
+  .panel h2 .sub{ color:var(--faint); font-size:12.5px; font-weight:500; margin-left:8px; }
+
+  /* schematic */
+  .schem-wrap{ overflow:hidden; max-width:780px; margin:0 auto; }
+  svg.schem{ display:block; width:100%; height:auto; }
+  svg.schem[hidden]{ display:none; }
+  .schem .wire{ stroke:#cfe2ff; stroke-width:2; fill:none; stroke-linecap:round; }
+  .schem .comp{ stroke:var(--cyan); stroke-width:2.2; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .schem .diode{ fill:rgba(34,211,238,.25); stroke:var(--cyan); stroke-width:2; stroke-linejoin:round; }
+  .schem .src{ fill:rgba(167,139,250,.14); stroke:var(--purple); stroke-width:2.2; }
+  .schem text{ fill:var(--muted); font-size:14px; font-family:inherit; }
+  .schem text.strong{ fill:var(--ink); font-weight:700; }
+  .schem text.plus{ fill:var(--amber); font-weight:800; font-size:17px; }
+  .schem .cap-off{ opacity:.22; }
+  .schem-note{ color:var(--faint); font-size:13px; margin:6px 2px 0; line-height:1.55; }
+  .schem-note b{ color:var(--muted); }
+
+  /* controls */
+  .grid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+  .grid > *, .cols > *, .stats > *{ min-width:0; }
+  @media (max-width:760px){ .grid{ grid-template-columns:minmax(0,1fr); } }
+  .ctl{ background:var(--card2); border:1px solid var(--line); border-radius:14px; padding:14px 16px 12px; }
+  .ctl-head{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:8px; }
+  .ctl-head label, .ctl-head .lab{ font-size:14px; font-weight:700; }
+  .ctl-head .val{ font-size:17px; font-weight:800; color:var(--cyan); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .ctl-head .val small{ font-size:12px; color:var(--muted); font-weight:600; }
+  .ctl .hint{ color:var(--faint); font-size:12.5px; line-height:1.5; margin:6px 0 2px; }
+  .ticks{ display:flex; justify-content:space-between; color:var(--faint); font-size:11.5px; margin-top:2px; font-variant-numeric:tabular-nums; }
+
+  .seg{ display:flex; background:rgba(4,16,38,.55); border:1px solid var(--line); border-radius:12px; padding:4px; gap:4px; }
+  .seg button{
+    flex:1; min-height:44px; border:0; border-radius:9px; cursor:pointer;
+    background:transparent; color:var(--muted); font:inherit; font-size:15px; font-weight:700;
+    padding:8px 6px; line-height:1.3;
+  }
+  .seg button small{ display:block; font-size:11.5px; font-weight:600; color:var(--faint); }
+  .seg button[aria-pressed="true"]{
+    background:linear-gradient(135deg, rgba(34,211,238,.85), rgba(56,130,246,.85));
+    color:#04182e; box-shadow:0 4px 14px rgba(34,211,238,.35);
+  }
+  .seg button[aria-pressed="true"] small{ color:rgba(4,24,46,.72); }
+  .seg button:focus-visible, input[type=range]:focus-visible{ outline:2px solid var(--amber); outline-offset:2px; }
+
+  input[type=range]{
+    -webkit-appearance:none; appearance:none; width:100%; height:36px; background:transparent; margin:0; cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:6px; border-radius:3px;
+    background:linear-gradient(90deg, rgba(34,211,238,.75), rgba(167,139,250,.75));
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; appearance:none; width:26px; height:26px; margin-top:-10px;
+    border-radius:50%; background:#eaf6ff; border:3px solid var(--cyan);
+    box-shadow:0 2px 10px rgba(0,0,0,.45);
+  }
+  input[type=range]::-moz-range-track{
+    height:6px; border-radius:3px;
+    background:linear-gradient(90deg, rgba(34,211,238,.75), rgba(167,139,250,.75));
+  }
+  input[type=range]::-moz-range-thumb{
+    width:20px; height:20px; border-radius:50%; background:#eaf6ff; border:3px solid var(--cyan);
+    box-shadow:0 2px 10px rgba(0,0,0,.45);
+  }
+
+  /* waveform */
+  .legend{ display:flex; flex-wrap:wrap; gap:8px 18px; color:var(--muted); font-size:13px; margin-bottom:8px; }
+  .legend .sw{ display:inline-block; width:22px; height:0; vertical-align:middle; margin-right:7px; border-top:3px solid var(--cyan); border-radius:2px; }
+  .legend .sw.in{ border-top:3px dashed #94a9c9; }
+  .legend .sw.avg{ border-top:3px dashed var(--amber); }
+  canvas#wave{ display:block; width:100%; height:300px; background:rgba(3,13,32,.55); border:1px solid var(--line); border-radius:12px; }
+  @media (max-width:560px){ canvas#wave{ height:252px; } }
+
+  .msg{
+    margin-top:14px; border-radius:12px; padding:13px 16px; font-size:14.5px; line-height:1.65;
+    background:rgba(34,211,238,.10); border:1px solid rgba(34,211,238,.35); color:#d9f4fd;
+  }
+  .msg.warn{ background:rgba(251,191,36,.10); border-color:rgba(251,191,36,.45); color:#fdeecb; }
+  .msg b{ font-weight:800; }
+
+  /* stats */
+  .stats{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
+  @media (max-width:760px){ .stats{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
+  .stat{
+    background:var(--card); border:1px solid var(--line); border-radius:16px; padding:15px 16px 13px;
+    box-shadow:0 14px 30px rgba(2,10,28,.30);
+  }
+  .stat .k{ color:var(--muted); font-size:13px; font-weight:700; margin-bottom:6px; }
+  .stat .v{ font-size:clamp(24px,4.6vw,32px); font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; line-height:1.1; }
+  .stat .v small{ font-size:15px; color:var(--muted); font-weight:700; margin-left:3px; }
+  .stat .d{ color:var(--faint); font-size:12.5px; line-height:1.5; margin-top:6px; }
+  .stat.c1 .v{ color:var(--cyan); } .stat.c2 .v{ color:var(--purple); }
+  .stat.c3 .v{ color:#7dd3fc; } .stat.c4 .v{ color:var(--amber); }
+
+  /* theory / practice */
+  .cols{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+  @media (max-width:760px){ .cols{ grid-template-columns:minmax(0,1fr); } }
+  .formula{
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-size:14px; line-height:1.5;
+    background:rgba(3,13,32,.55); border:1px solid var(--line); border-radius:10px;
+    padding:10px 14px; margin:0 0 10px; overflow-wrap:break-word;
+  }
+  .formula .cm{ color:var(--faint); font-family:inherit; }
+  .panel p.body{ color:var(--muted); font-size:14px; line-height:1.7; margin:0 0 10px; }
+  .panel p.body b{ color:var(--ink); }
+  ol.tasks{ margin:0; padding-left:22px; color:var(--muted); font-size:14px; line-height:1.75; }
+  ol.tasks li{ margin-bottom:8px; }
+  ol.tasks b{ color:var(--ink); }
+  .foot{ color:var(--faint); font-size:12.5px; line-height:1.65; margin:4px 2px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>반파·전파 정류와 <span class="hl">평활 커패시터</span></h1>
+  <p class="lede">교류 입력이 다이오드를 지나 맥동하는 직류가 되고, 평활 커패시터가 그 골을 메워
+  거의 일정한 직류로 바꾸는 과정을 직접 조절해 보세요. <b>정류 방식, 입력 전압, 커패시터 용량, 부하</b>를
+  바꾸면 파형과 평균 전압·리플이 실시간으로 다시 계산됩니다.</p>
+
+  <section class="panel" aria-label="회로도">
+    <h2>회로도 <span class="sub" id="schemTitle">전파(브리지) 정류</span></h2>
+    <div class="schem-wrap">
+      <!-- 반파 -->
+      <svg class="schem" id="schemHalf" viewBox="0 0 640 190" role="img" aria-label="반파 정류 회로도: 교류 전원, 다이오드 1개, 평활 커패시터와 부하 저항" hidden>
+        <path class="wire" d="M110 35 V62 M110 118 V145 M110 35 H243 M278 35 H560 M110 145 H560"/>
+        <circle class="src" cx="110" cy="90" r="28"/>
+        <path class="comp" d="M94 90 q8 -14 16 0 q8 14 16 0" style="stroke:var(--purple)"/>
+        <polygon class="diode" points="245,21 245,49 270,35"/>
+        <path class="comp" d="M275 21 V49"/>
+        <g class="capg">
+          <path class="wire" d="M420 35 V80 M420 102 V145"/>
+          <path class="comp" d="M394 84 H446 M394 98 H446"/>
+        </g>
+        <path class="wire" d="M525 35 V52 M525 128 V145"/>
+        <path class="comp" d="M525 52 l11 9 l-22 13 l22 13 l-22 13 l22 13 l-11 15"/>
+        <text x="110" y="178" text-anchor="middle">입력 AC</text>
+        <text x="260" y="14" text-anchor="middle" class="strong">D</text>
+        <text x="420" y="178" text-anchor="middle" class="caplab">C 평활</text>
+        <text x="552" y="96">R 부하</text>
+        <text x="566" y="42" class="plus">+</text>
+        <text x="566" y="150" class="plus">−</text>
+      </svg>
+      <!-- 전파 브리지 -->
+      <svg class="schem" id="schemFull" viewBox="0 0 640 190" role="img" aria-label="전파 브리지 정류 회로도: 다이오드 4개 브리지, 평활 커패시터와 부하 저항">
+        <path class="wire" d="M118 90 H212 M62 90 H42 V172 H398 V90 H368"/>
+        <path class="wire" d="M290 35 H545 M290 145 H545"/>
+        <path class="wire" d="M215 90 L290 35 L365 90 L290 145 Z"/>
+        <circle class="src" cx="90" cy="90" r="28"/>
+        <path class="comp" d="M74 90 q8 -14 16 0 q8 14 16 0" style="stroke:var(--purple)"/>
+        <g transform="translate(252.5 62.5) rotate(-36.3)">
+          <polygon class="diode" points="-11,-9 -11,9 7,0"/><path class="comp" d="M11 -9 V9"/>
+        </g>
+        <g transform="translate(327.5 62.5) rotate(-143.7)">
+          <polygon class="diode" points="-11,-9 -11,9 7,0"/><path class="comp" d="M11 -9 V9"/>
+        </g>
+        <g transform="translate(252.5 117.5) rotate(-143.7)">
+          <polygon class="diode" points="-11,-9 -11,9 7,0"/><path class="comp" d="M11 -9 V9"/>
+        </g>
+        <g transform="translate(327.5 117.5) rotate(-36.3)">
+          <polygon class="diode" points="-11,-9 -11,9 7,0"/><path class="comp" d="M11 -9 V9"/>
+        </g>
+        <g class="capg">
+          <path class="wire" d="M450 35 V80 M450 102 V145"/>
+          <path class="comp" d="M424 84 H476 M424 98 H476"/>
+        </g>
+        <path class="wire" d="M545 35 V52 M545 128 V145"/>
+        <path class="comp" d="M545 52 l11 9 l-22 13 l22 13 l-22 13 l22 13 l-11 15"/>
+        <text x="90" y="140" text-anchor="middle">입력 AC</text>
+        <text x="290" y="20" text-anchor="middle" class="strong">브리지 (다이오드 4개)</text>
+        <text x="450" y="178" text-anchor="middle" class="caplab">C 평활</text>
+        <text x="572" y="96">R</text>
+        <text x="556" y="42" class="plus">+</text>
+        <text x="556" y="150" class="plus">−</text>
+      </svg>
+    </div>
+    <p class="schem-note" id="schemNote">전파 브리지는 전류가 다이오드 <b>2개</b>를 지나므로 전압 강하가 약 <b>1.4V</b>입니다.
+    출력 피크는 입력 피크에서 1.4V를 뺀 값 근처가 됩니다.</p>
+  </section>
+
+  <section class="panel" aria-label="조절">
+    <h2>조건 조절</h2>
+    <div class="grid">
+      <div class="ctl">
+        <div class="ctl-head"><span class="lab" id="labMode">정류 방식</span></div>
+        <div class="seg" role="group" aria-labelledby="labMode">
+          <button type="button" id="btnHalf" aria-pressed="false">반파<small>다이오드 1개 · 강하 0.7V</small></button>
+          <button type="button" id="btnFull" aria-pressed="true">전파 (브리지)<small>다이오드 4개 · 강하 1.4V</small></button>
+        </div>
+        <p class="hint">반파는 입력의 양의 반주기만, 전파는 음의 반주기도 뒤집어 사용합니다.</p>
+      </div>
+
+      <div class="ctl">
+        <div class="ctl-head"><span class="lab" id="labFreq">입력 주파수</span></div>
+        <div class="seg" role="group" aria-labelledby="labFreq">
+          <button type="button" id="btn50" aria-pressed="false">50 Hz</button>
+          <button type="button" id="btn60" aria-pressed="true">60 Hz</button>
+        </div>
+        <p class="hint">주파수가 높을수록 커패시터가 방전할 시간이 짧아 리플이 줄어듭니다.</p>
+      </div>
+
+      <div class="ctl">
+        <div class="ctl-head">
+          <label for="vp">입력 피크 전압</label>
+          <span class="val"><span id="vpVal">12.0</span> <small>V (피크)</small></span>
+        </div>
+        <input type="range" id="vp" min="3" max="24" step="0.5" value="12" aria-describedby="vpHint">
+        <div class="ticks"><span>3V</span><span>24V</span></div>
+        <p class="hint" id="vpHint">실효값이 아닌 피크값입니다. 12V 피크 ≈ 실효 8.5V.</p>
+      </div>
+
+      <div class="ctl">
+        <div class="ctl-head">
+          <label for="cap">평활 커패시터</label>
+          <span class="val"><span id="capVal">470</span> <small>µF</small></span>
+        </div>
+        <input type="range" id="cap" min="0" max="8" step="1" value="5">
+        <div class="ticks"><span>0 (없음)</span><span>100</span><span>1000</span><span>4700 µF</span></div>
+        <p class="hint">다이오드가 꺼진 동안 부하에 전류를 공급해 출력 골을 메웁니다.</p>
+      </div>
+
+      <div class="ctl">
+        <div class="ctl-head">
+          <label for="load">부하 저항</label>
+          <span class="val" id="loadVal">1.00 kΩ</span>
+        </div>
+        <input type="range" id="load" min="0" max="1000" step="1" value="500">
+        <div class="ticks"><span>100 Ω (무거운 부하)</span><span>10 kΩ (가벼운 부하)</span></div>
+        <p class="hint">부하가 무거울수록(저항이 작을수록) 방전이 빨라 리플이 커집니다.</p>
+      </div>
+
+      <div class="ctl">
+        <div class="ctl-head"><span class="lab">지금 상태</span></div>
+        <p class="hint" id="stateSummary" style="font-size:14px;color:var(--muted);line-height:1.7;margin-top:2px"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="파형">
+    <h2>입력·출력 파형 <span class="sub" id="waveSub">2주기</span></h2>
+    <div class="legend">
+      <span><span class="sw in"></span>입력 AC</span>
+      <span><span class="sw"></span>출력 (부하 양단)</span>
+      <span><span class="sw avg"></span>출력 평균값</span>
+    </div>
+    <canvas id="wave" role="img" aria-label="입력 교류와 정류·평활된 출력 전압 파형 그래프"></canvas>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </section>
+
+  <section class="stats" aria-label="측정 결과">
+    <div class="stat c1">
+      <div class="k">출력 평균 전압</div>
+      <div class="v"><span id="stAvg">–</span><small>V</small></div>
+      <div class="d" id="stAvgD">멀티미터 DC 모드가 읽는 값</div>
+    </div>
+    <div class="stat c2">
+      <div class="k">리플 전압 (peak-to-peak)</div>
+      <div class="v"><span id="stRip">–</span><small>V</small></div>
+      <div class="d" id="stRipD">출력 최대 − 최소</div>
+    </div>
+    <div class="stat c3">
+      <div class="k">리플 주파수</div>
+      <div class="v"><span id="stFreq">–</span><small>Hz</small></div>
+      <div class="d" id="stFreqD">전파는 입력의 2배</div>
+    </div>
+    <div class="stat c4">
+      <div class="k">이론 리플 근사</div>
+      <div class="v"><span id="stTheo">–</span><small>V</small></div>
+      <div class="d" id="stTheoD">I / (2fC)</div>
+    </div>
+  </section>
+
+  <div class="cols">
+    <section class="panel" aria-label="이론">
+      <h2>이론 정리</h2>
+      <p class="formula">반파 평균&nbsp; V<sub>dc</sub> ≈ 0.318 × (V<sub>p</sub> − 0.7) <span class="cm">— 커패시터 없을 때</span></p>
+      <p class="formula">전파 평균&nbsp; V<sub>dc</sub> ≈ 0.636 × (V<sub>p</sub> − 1.4) <span class="cm">— 커패시터 없을 때</span></p>
+      <p class="formula">리플&nbsp; V<sub>r</sub> ≈ I / (fC) <span class="cm">반파</span> · I / (2fC) <span class="cm">전파</span></p>
+      <p class="body">커패시터를 붙이면 출력은 피크 근처까지 충전된 뒤 부하를 통해 천천히 방전하다가,
+      다음 피크에서 다시 충전됩니다. 그래서 평균 전압은 <b>피크값 쪽으로 올라가고</b>, 남은 흔들림이
+      <b>리플</b>입니다. 리플을 줄이려면 용량을 키우거나, 부하 전류를 줄이거나, 전파 정류로
+      충전 간격을 절반으로 줄이면 됩니다.</p>
+      <p class="body">전파 정류의 리플 주파수는 입력의 <b>2배(120Hz)</b>라서, 같은 커패시터로도
+      반파보다 리플이 약 절반이 됩니다.</p>
+    </section>
+
+    <section class="panel" aria-label="실습">
+      <h2>실습해 보기</h2>
+      <ol class="tasks">
+        <li><b>커패시터 0µF</b>에서 반파와 전파를 번갈아 눌러 평균 전압을 비교하세요.
+          전파가 약 2배인지, 위 공식 0.318·0.636과 맞는지 확인합니다.</li>
+        <li>전파에서 커패시터를 <b>10 → 100 → 1000µF</b>로 올리며 리플이 대략 용량에
+          반비례해 줄어드는지, 평균 전압이 피크(10.6V) 쪽으로 오르는지 보세요.</li>
+        <li>커패시터 470µF 고정, 부하를 <b>10kΩ → 100Ω</b>으로 줄여 보세요.
+          부하 전류가 늘면 리플이 커지고 평균이 처지는 것을 확인합니다.</li>
+        <li>반파와 전파에서 <b>같은 리플</b>을 만들려면 커패시터 용량이 얼마나 달라야
+          하는지 찾아보세요. (힌트: 리플 주파수)</li>
+      </ol>
+    </section>
+  </div>
+
+  <p class="foot">시뮬레이션 가정: 실리콘 다이오드 전압 강하 0.7V/개, 충전 경로 저항 1Ω.
+  파형은 정상 상태에 도달한 뒤의 2주기를 표시합니다. 실제 회로에서는 변압기 권선 저항과
+  커패시터 ESR 때문에 리플이 조금 더 클 수 있습니다.</p>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var CAPS = [0, 10, 47, 100, 220, 470, 1000, 2200, 4700]; // µF
+  var state = { mode:"full", vp:12, freq:60, capIdx:5, loadRaw:500 };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var btnHalf=$("btnHalf"), btnFull=$("btnFull"), btn50=$("btn50"), btn60=$("btn60");
+  var vpEl=$("vp"), capEl=$("cap"), loadEl=$("load");
+  var canvas=$("wave"), ctx=canvas.getContext("2d");
+  var last = null; // {vin:[], vout:[], avg, ripple, peak, durMs}
+
+  function loadOhms(){
+    var r = 100 * Math.pow(10, state.loadRaw/500); // 100Ω..10kΩ log
+    // round to 3 significant figures so display == simulated value
+    var p = Math.pow(10, Math.floor(Math.log10(r)) - 2);
+    return Math.round(r/p)*p;
+  }
+  function fmtR(r){
+    if (r < 1000) return Math.round(r) + " Ω";
+    return (r/1000).toFixed(r>=10000?1:2) + " kΩ";
+  }
+  function fmtV(v){
+    if (v >= 10) return v.toFixed(2);
+    if (v >= 1)  return v.toFixed(2);
+    if (v >= 0.1) return v.toFixed(3);
+    return v.toFixed(3);
+  }
+
+  /* ---- simulation: time-domain integration over many cycles ---- */
+  function simulate(){
+    var Vp = state.vp, f = state.freq;
+    var drop = state.mode === "half" ? 0.7 : 1.4;
+    var C = CAPS[state.capIdx] * 1e-6;
+    var R = loadOhms();
+    var Rs = 1.0;                       // charging-path resistance (Ω)
+    var cycles = 30, stepsPer = 4000;   // settle to steady state
+    var T = 1/f, dt = T/stepsPer;
+    var v = 0;
+    var vin = [], vout = [];
+    var keepFrom = (cycles-2)*stepsPer; // keep last 2 cycles
+    var sum = 0, n = 0, vmax = -Infinity, vmin = Infinity;
+
+    for (var i=0; i<cycles*stepsPer; i++){
+      var t = i*dt;
+      var s = Vp * Math.sin(2*Math.PI*f*t);
+      var rect = state.mode === "half" ? s : Math.abs(s);
+      // available voltage after diode drop(s); peak = Vp - drop
+      var vavail = rect > 0 ? (rect/Vp)*(Vp-drop) : 0;
+      if (C === 0){
+        v = vavail;
+      } else if (vavail > v){
+        // diode conducts: capacitor charges through Rs, load draws current
+        v += (((vavail - v)/Rs) - v/R) / C * dt;
+      } else {
+        // diode off: capacitor discharges through the load
+        v += (-(v/R)) / C * dt;
+      }
+      if (v < 0) v = 0;
+      if (i >= keepFrom){
+        vin.push(s); vout.push(v);
+        sum += v; n++;
+        if (v > vmax) vmax = v;
+        if (v < vmin) vmin = v;
+      }
+    }
+    var avg = sum/n;
+    return {
+      vin:vin, vout:vout, avg:avg, ripple:vmax-vmin, peak:vmax, vmin:vmin,
+      durMs: 2*T*1000, drop:drop, C:C, R:R,
+      current: avg/R
+    };
+  }
+
+  /* ---- canvas waveform ---- */
+  function draw(){
+    if (!last) return;
+    var dpr = window.devicePixelRatio || 1;
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    if (canvas.width !== Math.round(w*dpr) || canvas.height !== Math.round(h*dpr)){
+      canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    }
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,w,h);
+
+    var padL = 44, padR = 14, padT = 16, padB = 30;
+    var pw = w - padL - padR, ph = h - padT - padB;
+    var Vp = state.vp;
+    var ymax = Vp*1.18, ymin = -Vp*1.18;
+    function X(i,total){ return padL + pw * i/(total-1); }
+    function Y(v){ return padT + ph * (ymax - v)/(ymax - ymin); }
+
+    // y grid + labels: nice step
+    var step = Vp > 16 ? 10 : (Vp > 8 ? 5 : (Vp > 4 ? 2 : 1));
+    ctx.font = "11.5px system-ui, sans-serif";
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (var gv = -Math.floor(ymax/step)*step; gv <= ymax; gv += step){
+      var y = Y(gv);
+      ctx.strokeStyle = gv === 0 ? "rgba(207,226,255,.45)" : "rgba(148,190,255,.14)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(padL+pw,y); ctx.stroke();
+      ctx.fillStyle = "#8fa9cf";
+      ctx.fillText(gv + "V", padL-7, y);
+    }
+    // x grid: every half cycle
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    for (var k=0;k<=4;k++){
+      var x = padL + pw*k/4;
+      ctx.strokeStyle = "rgba(148,190,255,.10)";
+      ctx.beginPath(); ctx.moveTo(x,padT); ctx.lineTo(x,padT+ph); ctx.stroke();
+      ctx.fillStyle = "#8fa9cf";
+      var ms = last.durMs*k/4;
+      ctx.textAlign = k===0 ? "left" : (k===4 ? "right" : "center");
+      ctx.fillText((Math.round(ms*10)/10) + (k===4 ? " ms" : ""), x, padT+ph+7);
+    }
+
+    var total = last.vin.length, stride = 4, i;
+    // input AC (gray dashed)
+    ctx.strokeStyle = "rgba(168,188,219,.85)";
+    ctx.lineWidth = 1.8; ctx.setLineDash([6,5]);
+    ctx.beginPath();
+    for (i=0;i<total;i+=stride){
+      var xi=X(i,total), yi=Y(last.vin[i]);
+      if (i===0) ctx.moveTo(xi,yi); else ctx.lineTo(xi,yi);
+    }
+    ctx.stroke();
+    // average line (amber dashed)
+    ctx.strokeStyle = "rgba(251,191,36,.9)";
+    ctx.lineWidth = 1.8; ctx.setLineDash([3,5]);
+    ctx.beginPath(); ctx.moveTo(padL, Y(last.avg)); ctx.lineTo(padL+pw, Y(last.avg)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#fbbf24"; ctx.textAlign="left"; ctx.textBaseline="bottom";
+    ctx.font = "700 12px system-ui, sans-serif";
+    ctx.fillText("평균 " + fmtV(last.avg) + "V", padL+6, Y(last.avg)-4);
+    // output (cyan)
+    ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 2.6; ctx.lineJoin="round";
+    ctx.shadowColor = "rgba(34,211,238,.45)"; ctx.shadowBlur = 7;
+    ctx.beginPath();
+    for (i=0;i<total;i+=stride){
+      var xo=X(i,total), yo=Y(last.vout[i]);
+      if (i===0) ctx.moveTo(xo,yo); else ctx.lineTo(xo,yo);
+    }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+
+  /* ---- readouts + message ---- */
+  function render(){
+    last = simulate();
+    var capUF = CAPS[state.capIdx];
+    var rippleFreq = state.mode === "half" ? state.freq : state.freq*2;
+    var theo = null;
+    if (last.C > 0){
+      theo = state.mode === "half"
+        ? last.current/(state.freq*last.C)
+        : last.current/(2*state.freq*last.C);
+    }
+
+    $("vpVal").textContent = state.vp.toFixed(1);
+    $("capVal").textContent = capUF.toLocaleString("ko-KR");
+    $("loadVal").textContent = fmtR(last.R);
+
+    $("stAvg").textContent = fmtV(last.avg);
+    $("stAvgD").textContent = "출력 피크 " + fmtV(last.peak) + "V · 부하 전류 약 " +
+      (last.current*1000).toFixed(1) + "mA";
+    $("stRip").textContent = fmtV(last.ripple);
+    $("stRipD").textContent = capUF === 0
+      ? "커패시터가 없어 0V까지 떨어짐"
+      : "평균 대비 " + (last.avg>0 ? (last.ripple/last.avg*100).toFixed(1) : "0") + "% 흔들림";
+    $("stFreq").textContent = rippleFreq;
+    $("stFreqD").textContent = state.mode === "half"
+      ? "반파: 입력 주파수와 같음" : "전파: 입력 주파수의 2배";
+    $("stTheo").textContent = theo === null ? "—" : fmtV(theo);
+    $("stTheoD").textContent = theo === null
+      ? "커패시터가 없으면 적용 안 됨"
+      : (state.mode === "half" ? "I / (fC)" : "I / (2fC)") + " · I = " +
+        (last.current*1000).toFixed(1) + "mA";
+
+    $("waveSub").textContent = "2주기 · " + (Math.round(last.durMs*10)/10) + "ms";
+    $("stateSummary").innerHTML =
+      (state.mode === "half" ? "반파" : "전파(브리지)") + " 정류 · 입력 피크 " +
+      state.vp.toFixed(1) + "V · " + state.freq + "Hz<br>커패시터 " +
+      (capUF === 0 ? "없음" : capUF.toLocaleString("ko-KR") + "µF") +
+      " · 부하 " + fmtR(last.R);
+
+    // schematic toggle + capacitor dimming
+    var half = state.mode === "half";
+    // SVG elements: set the attribute directly (the .hidden property is unreliable on SVG)
+    if (half){ $("schemHalf").removeAttribute("hidden"); $("schemFull").setAttribute("hidden",""); }
+    else { $("schemFull").removeAttribute("hidden"); $("schemHalf").setAttribute("hidden",""); }
+    $("schemTitle").textContent = half ? "반파 정류" : "전파(브리지) 정류";
+    $("schemNote").innerHTML = half
+      ? "반파는 다이오드 <b>1개</b>를 지나므로 전압 강하가 약 <b>0.7V</b>입니다. 입력의 음의 반주기에는 출력이 0이 됩니다."
+      : "전파 브리지는 전류가 다이오드 <b>2개</b>를 지나므로 전압 강하가 약 <b>1.4V</b>입니다. 출력 피크는 입력 피크에서 1.4V를 뺀 값 근처가 됩니다.";
+    var caps = document.querySelectorAll(".capg");
+    for (var i=0;i<caps.length;i++) caps[i].classList.toggle("cap-off", capUF===0);
+    var labs = document.querySelectorAll(".caplab");
+    for (var j=0;j<labs.length;j++) labs[j].textContent = capUF===0 ? "C 없음" : "C 평활";
+
+    // state message
+    var msg = $("msg"), ratio = last.avg > 0 ? last.ripple/last.avg : 0;
+    if (capUF === 0){
+      msg.className = "msg warn";
+      msg.innerHTML = "<b>커패시터 없음 — 맥동 직류입니다.</b> 출력이 매 주기 0V까지 떨어져서 " +
+        "평균은 " + fmtV(last.avg) + "V에 그칩니다. 평활 커패시터를 올려 골을 메워 보세요.";
+    } else if (ratio > 0.08){
+      msg.className = "msg warn";
+      msg.innerHTML = "<b>리플이 큽니다 (" + fmtV(last.ripple) + "V).</b> 커패시터가 다음 충전 전에 " +
+        "많이 방전되고 있어요. 용량을 키우거나 부하 저항을 키워(전류를 줄여) 보세요." +
+        (half ? " 전파로 바꾸면 충전 간격이 절반이 됩니다." : "");
+    } else if (ratio > 0.02){
+      msg.className = "msg";
+      msg.innerHTML = "<b>평활이 되고 있습니다.</b> 출력이 평균 " + fmtV(last.avg) + "V 근처에서 " +
+        fmtV(last.ripple) + "V 흔들립니다. 용량을 한 단계 더 올리면 리플이 얼마나 주는지도 확인해 보세요.";
+    } else {
+      msg.className = "msg";
+      msg.innerHTML = "<b>평활 양호 — 거의 일정한 직류입니다.</b> 평균 " + fmtV(last.avg) +
+        "V, 리플은 " + fmtV(last.ripple) + "V로 평균의 " + (ratio*100).toFixed(1) +
+        "%뿐입니다. 실제 전원에서는 뒤에 레귤레이터를 붙여 남은 리플까지 없앱니다.";
+    }
+
+    draw();
+  }
+
+  function setMode(m){
+    state.mode = m;
+    btnHalf.setAttribute("aria-pressed", m==="half" ? "true" : "false");
+    btnFull.setAttribute("aria-pressed", m==="full" ? "true" : "false");
+    render();
+  }
+  function setFreq(f){
+    state.freq = f;
+    btn50.setAttribute("aria-pressed", f===50 ? "true" : "false");
+    btn60.setAttribute("aria-pressed", f===60 ? "true" : "false");
+    render();
+  }
+  btnHalf.addEventListener("click", function(){ setMode("half"); });
+  btnFull.addEventListener("click", function(){ setMode("full"); });
+  btn50.addEventListener("click", function(){ setFreq(50); });
+  btn60.addEventListener("click", function(){ setFreq(60); });
+  vpEl.addEventListener("input", function(){ state.vp = parseFloat(vpEl.value); render(); });
+  capEl.addEventListener("input", function(){ state.capIdx = parseInt(capEl.value,10); render(); });
+  loadEl.addEventListener("input", function(){ state.loadRaw = parseInt(loadEl.value,10); render(); });
+
+  var resizeTimer = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(draw, 60);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
