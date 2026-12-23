@@ -154,7 +154,11 @@ footer a:hover{color:var(--cyan)}
 .skhynix .sk-bg{position:absolute;inset:0;background:url('https://ai.yit.ac.kr/images/skhynix.jpg') center/cover no-repeat;opacity:.5;pointer-events:none}
 .skhynix .sk-bg b{color:#e31837}
 .skhynix .wrap{position:relative;z-index:1}
-.sk-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sk-btns{list-style:none;padding:0;margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 28px;max-width:760px}
+.sk-btns li{position:relative;padding-left:12px;margin-top:8px}
+.sk-btns li::before{content:"";position:absolute;left:0;top:5px;width:2px;height:11px;background:#e31837}
+.sk-btns li a{font-size:14.5px;font-weight:600;color:var(--text)}
+.sk-btns li a:hover{color:var(--cyan)}
 </style>
 </head>
 <body>
@@ -214,15 +218,15 @@ footer a:hover{color:var(--cyan)}
   <div class="wrap">
     <h2>SK hynix</h2>
     <p class="lead">SK hynix 반도체 직무와 연결되는 전공 학습 콘텐츠.</p>
-    <div class="sk-btns">
-      <a class="btn" href="https://ai.yit.ac.kr/semiconductor/semiconductor_technical_english.html">반도체 전공영어</a>
-      <a class="btn" href="https://ai.yit.ac.kr/3d/semiconductor-8-process.html">반도체 8대공정</a>
-      <a class="btn" href="https://ai.yit.ac.kr/semiconductor/semiconductor_equipment_textbook.html">반도체 운영장비</a>
-      <a class="btn" href="https://ai.yit.ac.kr/semiconductor/semiconductor_equipment_textbook.html">반도체 장비 유지보수</a>
-      <a class="btn" href="https://ai.yit.ac.kr/semiconductor/packaging/packaging_w1-3.html">반도체 패키징</a>
-      <a class="btn" href="https://ai.yit.ac.kr/semiconductor/device/index.html">반도체 소자</a>
-      <a class="btn" href="https://ai.yit.ac.kr/semiconductor/licence/semiconductor_license.html">반도체설비기능사</a>
-    </div>
+    <ul class="sk-btns">
+      <li><a href="https://ai.yit.ac.kr/semiconductor/semiconductor_technical_english.html">반도체 전공영어</a></li>
+      <li><a href="https://ai.yit.ac.kr/3d/semiconductor-8-process.html">반도체 8대공정</a></li>
+      <li><a href="https://ai.yit.ac.kr/semiconductor/semiconductor_equipment_textbook.html">반도체 운영장비</a></li>
+      <li><a href="https://ai.yit.ac.kr/semiconductor/semiconductor_equipment_textbook.html">반도체 장비 유지보수</a></li>
+      <li><a href="https://ai.yit.ac.kr/semiconductor/packaging/packaging_w1-3.html">반도체 패키징</a></li>
+      <li><a href="https://ai.yit.ac.kr/semiconductor/device/index.html">반도체 소자</a></li>
+      <li><a href="https://ai.yit.ac.kr/semiconductor/licence/semiconductor_license.html">반도체설비기능사</a></li>
+    </ul>
   </div>
 </section>
 
