@@ -150,7 +150,12 @@ footer a:hover{color:var(--cyan)}
     .journey{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px;font-weight:700}
     .journey span{border:1.5px solid #22d3ee;border-radius:12px;padding:8px 14px}
     .journey i{font-style:normal;color:#22d3ee}
-    </style>
+    .skhynix{position:relative;overflow:hidden}
+.skhynix .sk-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(56px,12vw,150px);font-weight:800;letter-spacing:.02em;color:#fff;opacity:.5;pointer-events:none;white-space:nowrap}
+.skhynix .sk-bg b{color:#e31837}
+.skhynix .wrap{position:relative;z-index:1}
+.sk-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -199,6 +204,24 @@ footer a:hover{color:var(--cyan)}
         <div class="thumb" style="background-image:url('https://ai.yit.ac.kr/images/thumb-astronomy.jpg')"><span class="tag">Austro</span></div>
         <div class="body"><h3>천문관측소</h3><p>한국에서 볼수 있는 별자리.</p></div>
       </a>
+    </div>
+  </div>
+</section>
+
+
+<section class="skhynix" id="skhynix">
+  <div class="sk-bg" aria-hidden="true"><span>SK&nbsp;<b>hynix</b></span></div>
+  <div class="wrap">
+    <h2>SK hynix</h2>
+    <p class="lead">SK hynix 반도체 직무와 연결되는 전공 학습 콘텐츠.</p>
+    <div class="sk-btns">
+      <a class="btn" href="https://ai.yit.ac.kr/semiconductor/semiconductor_technical_english.html">반도체 전공영어</a>
+      <a class="btn" href="https://ai.yit.ac.kr/3d/semiconductor-8-process.html">반도체 8대공정</a>
+      <a class="btn" href="https://ai.yit.ac.kr/semiconductor/semiconductor_equipment_textbook.html">반도체 운영장비</a>
+      <a class="btn" href="https://ai.yit.ac.kr/semiconductor/semiconductor_equipment_textbook.html">반도체 장비 유지보수</a>
+      <a class="btn" href="https://ai.yit.ac.kr/semiconductor/packaging/packaging_w1-3.html">반도체 패키징</a>
+      <a class="btn" href="https://ai.yit.ac.kr/semiconductor/device/index.html">반도체 소자</a>
+      <a class="btn" href="https://ai.yit.ac.kr/semiconductor/licence/semiconductor_license.html">반도체설비기능사</a>
     </div>
   </div>
 </section>
