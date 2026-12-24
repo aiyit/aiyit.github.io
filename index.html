@@ -99,9 +99,7 @@ details.more summary{cursor:pointer;color:var(--cyan);font-size:13px;padding:2px
 .certs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .certs a{border:1px solid var(--line);border-radius:3px;padding:4px 10px;font-size:12.5px;color:var(--muted)}
 .certs a:hover{border-color:var(--violet);color:var(--text)}
-.skhynix,.admit{min-height:300px;display:flex;align-items:center}
-.skhynix .wrap,.admit .wrap{width:100%}
-.admit{background:linear-gradient(100deg,rgba(0,229,255,.1),rgba(139,92,255,.16))}
+.admit .wrap{border:1px solid var(--line);border-radius:4px;padding:22px;background:linear-gradient(100deg,rgba(0,229,255,.1),rgba(139,92,255,.16))}
 .admit .cta{margin-top:10px}
 .sub{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;color:var(--muted);font-size:12.5px}
 .sub a:hover{color:var(--cyan)}
@@ -155,9 +153,9 @@ footer a:hover{color:var(--cyan)}
     .skhynix{position:relative;overflow:hidden}
 .skhynix h2{margin:0}
 .skhynix .lead{margin-top:4px}
-.skhynix .sk-bg{position:absolute;inset:0;background:url('https://ai.yit.ac.kr/images/skhynix.jpg') center/cover no-repeat;opacity:.7;pointer-events:none}
+.skhynix .sk-bg{display:none}
 .skhynix .sk-bg b{color:#e31837}
-.skhynix .wrap{position:relative;z-index:1}
+.skhynix .wrap{position:relative;z-index:1;border:1px solid var(--line);border-radius:4px;padding:22px;background:linear-gradient(rgba(5,12,28,.45),rgba(5,12,28,.45)),url('https://ai.yit.ac.kr/images/skhynix.jpg') center/cover no-repeat}
 .sk-btns{list-style:none;padding:0;margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 28px;max-width:760px}
 .sk-btns li{position:relative;padding-left:12px;margin-top:8px}
 .sk-btns li::before{content:"";position:absolute;left:0;top:5px;width:2px;height:11px;background:#e31837}
