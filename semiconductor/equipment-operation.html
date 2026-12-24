@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="반도체 운영장비: 레시피 설정, 로트 투입·배출, 생산 모니터링과 알람 1차 조치">
+<title>반도체 운영장비</title>
+<style>
+:root{--navy:#10243a;--blue:#1769aa;--cyan:#16a6b6;--ink:#203040;--muted:#627386;--bg:#f3f6fa;--line:#dce4ed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Malgun Gothic",Arial,sans-serif;line-height:1.7}
+header{background:linear-gradient(125deg,#10243a,#145b86 65%,#16a6b6);color:#fff;padding:40px 22px}
+.hero,main,footer{max-width:980px;margin:auto}.hero h1{font-size:clamp(1.8rem,4vw,2.8rem);margin:8px 0}.hero p{color:#e6f4fa;max-width:800px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid #ffffff55;background:#ffffff16;border-radius:30px;padding:4px 12px;font-size:.85rem}
+main{padding:22px 16px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;margin-bottom:18px}
+h2{color:var(--navy);margin-top:0}table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:10px;text-align:left}th{background:#edf6fb;color:#164b70}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.mini{background:#f7fafc;border:1px solid var(--line);border-radius:11px;padding:14px}.mini strong{display:block;color:var(--blue)}
+.step{display:flex;gap:10px;align-items:flex-start;margin:10px 0}.num{background:var(--cyan);color:#fff;border-radius:50%;width:28px;height:28px;flex:0 0 28px;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.warn{background:#fff7e8;border:1px solid #f0d9a8;border-radius:11px;padding:14px}
+label{display:block;padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin:8px 0;background:#fbfdff;cursor:pointer}
+.btn{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;padding:10px 18px;border-radius:9px;margin:4px 6px 4px 0}
+footer{padding:10px 16px 34px;color:var(--muted);font-size:.9rem}
+</style></head><body>
+<header><div class="hero"><div class="chips"><span class="chip">반도체 장비</span><span class="chip">장비 운영</span><span class="chip">생산</span></div>
+<h1>반도체 운영장비</h1>
+<p>장비를 고치는 유지보수와 달리, 운영은 장비를 가동해 웨이퍼를 생산하는 일이다. 레시피 설정부터 로트 투입, 모니터링, 알람 조치까지 장비 오퍼레이터의 핵심 업무를 배운다.</p></div></header>
+<main>
+<section class="panel"><h2>유지보수와 운영, 무엇이 다른가</h2>
+<table><tr><th>구분</th><th>장비 운영</th><th>장비 유지보수</th></tr>
+<tr><td>핵심 업무</td><td>레시피 설정, 로트 투입·배출, 생산 모니터링</td><td>정기 점검(PM), 부품 교체, 고장 수리</td></tr>
+<tr><td>목표</td><td>계획된 물량을 품질대로 생산</td><td>장비 가동률(Uptime) 유지·향상</td></tr>
+<tr><td>필요 지식</td><td>공정 조건과 장비 조작</td><td>진공·가스·전기·기계 등 장비 내부 구조</td></tr>
+<tr><td>비유</td><td>운전</td><td>정비</td></tr></table>
+<p>운영을 알아야 유지보수도 잘할 수 있어, 운영 경력 후 유지보수 엔지니어로 성장하는 경우가 많다.</p></section>
+<section class="panel"><h2>장비 운영의 하루</h2>
+<div class="step"><span class="num">1</span><div><strong>인수인계</strong> — 이전 근무조의 생산 현황, 장비 상태, 특이사항 확인</div></div>
+<div class="step"><span class="num">2</span><div><strong>장비 점검</strong> — 압력·온도·가스 등 핵심 파라미터와 소모품 잔량 확인</div></div>
+<div class="step"><span class="num">3</span><div><strong>레시피 확인</strong> — 제품별 공정 조건(온도, 시간, 가스 유량)이 맞는지 대조</div></div>
+<div class="step"><span class="num">4</span><div><strong>로트 투입</strong> — 웨이퍼 카세트(FOUP)를 로드포트에 올리고 공정 시작</div></div>
+<div class="step"><span class="num">5</span><div><strong>모니터링</strong> — 공정 진행과 파라미터 추이를 지켜보며 이상 징후 감지</div></div>
+<div class="step"><span class="num">6</span><div><strong>배출·기록</strong> — 완료 로트 배출, 생산 수량과 품질 데이터 기록</div></div></section>
+<section class="panel"><h2>핵심 개념</h2>
+<div class="grid">
+<div class="mini"><strong>레시피(Recipe)</strong>공정 조건의 집합. 온도·시간·압력·가스 유량 등을 단계별로 정한다</div>
+<div class="mini"><strong>로트(Lot)</strong>함께 처리되는 웨이퍼 묶음. 보통 25장 단위로 이동한다</div>
+<div class="mini"><strong>FOUP</strong>웨이퍼를 담아 옮기는 밀폐 용기. 오염을 막는 핵심 도구다</div>
+<div class="mini"><strong>인터록(Interlock)</strong>조건이 맞지 않으면 장비가 동작하지 않게 막는 안전 연동</div>
+<div class="mini"><strong>SPC</strong>통계적 공정 관리. 파라미터 추이로 품질 이상을 미리 잡는다</div>
+<div class="mini"><strong>수율(Yield)</strong>양품 비율. 운영 품질이 수율로 바로 드러난다</div>
+</div></section>
+<section class="panel"><h2>알람 발생 시 1차 조치</h2>
+<div class="step"><span class="num">1</span><div><strong>안전 확인</strong> — 가스 누출·화재 등 위험 알람이면 즉시 대피·신고</div></div>
+<div class="step"><span class="num">2</span><div><strong>알람 코드 기록</strong> — 코드와 발생 시각, 진행 중이던 로트 확인</div></div>
+<div class="step"><span class="num">3</span><div><strong>표준 조치</strong> — 매뉴얼에 정해진 1차 조치 범위 안에서만 대응</div></div>
+<div class="step"><span class="num">4</span><div><strong>인계</strong> — 해결되지 않으면 유지보수 엔지니어에게 상황 인계</div></div>
+<div class="warn"><strong>주의</strong> — 운영자는 매뉴얼 밖의 수리를 하지 않는다. 임의 조작은 장비 손상과 안전사고로 이어진다.</div></section>
+<section class="panel"><h2>실습 체크리스트</h2>
+<p>장비 운영 순서를 스스로 점검해 보자.</p>
+<label><input type="checkbox"> 인수인계로 장비 상태와 특이사항을 확인했다</label>
+<label><input type="checkbox"> 레시피가 제품 조건과 맞는지 대조했다</label>
+<label><input type="checkbox"> 로트 투입 전 FOUP와 웨이퍼 매수를 확인했다</label>
+<label><input type="checkbox"> 공정 중 파라미터 추이를 모니터링했다</label>
+<label><input type="checkbox"> 생산 수량과 품질 데이터를 기록했다</label>
+<p id="msg" style="font-weight:bold;color:var(--blue)"></p></section>
+<section class="panel"><h2>진로와 자격</h2>
+<p>장비 운영은 반도체 FAB 입문의 대표 직무이며, 경력을 쌓아 유지보수 엔지니어나 공정 기술직으로 성장할 수 있다. 관련 자격으로 <strong>반도체설비기능사</strong>, 전기기능사가 도움이 된다.</p>
+<a class="btn" href="https://ai.yit.ac.kr/semiconductor/semiconductor_equipment_textbook.html">장비 운영 교재 보기</a>
+<a class="btn" href="https://ai.yit.ac.kr/semiconductor/equipment-maintenance.html">장비 유지보수 페이지</a>
+<a class="btn" href="https://ai.yit.ac.kr/">학과 홈페이지</a></section>
+</main>
+<footer>여주대학교 AI•반도체시스템과</footer>
+<script>
+const boxes=document.querySelectorAll('input[type=checkbox]'),msg=document.getElementById('msg');
+boxes.forEach(b=>b.addEventListener('change',()=>{const n=[...boxes].filter(x=>x.checked).length;
+msg.textContent=n===boxes.length?'전부 완료! 장비 운영 기본 절차를 익혔다.':n+' / '+boxes.length+' 완료';}));
+</script></body></html>

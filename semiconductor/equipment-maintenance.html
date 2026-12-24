@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="반도체 장비 유지보수: 예방정비(PM), 고장 대응, 진공·가스·RF·로봇 시스템과 안전관리">
+<title>반도체 장비 유지보수</title>
+<style>
+:root{--navy:#10243a;--blue:#1769aa;--cyan:#16a6b6;--ink:#203040;--muted:#627386;--bg:#f3f6fa;--line:#dce4ed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Malgun Gothic",Arial,sans-serif;line-height:1.7}
+header{background:linear-gradient(125deg,#10243a,#145b86 65%,#16a6b6);color:#fff;padding:40px 22px}
+.hero,main,footer{max-width:980px;margin:auto}.hero h1{font-size:clamp(1.8rem,4vw,2.8rem);margin:8px 0}.hero p{color:#e6f4fa;max-width:800px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid #ffffff55;background:#ffffff16;border-radius:30px;padding:4px 12px;font-size:.85rem}
+main{padding:22px 16px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;margin-bottom:18px}
+h2{color:var(--navy);margin-top:0}table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:10px;text-align:left}th{background:#edf6fb;color:#164b70}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.mini{background:#f7fafc;border:1px solid var(--line);border-radius:11px;padding:14px}.mini strong{display:block;color:var(--blue)}
+.step{display:flex;gap:10px;align-items:flex-start;margin:10px 0}.num{background:var(--cyan);color:#fff;border-radius:50%;width:28px;height:28px;flex:0 0 28px;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.warn{background:#fff7e8;border:1px solid #f0d9a8;border-radius:11px;padding:14px}
+label{display:block;padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin:8px 0;background:#fbfdff;cursor:pointer}
+.btn{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;padding:10px 18px;border-radius:9px;margin:4px 6px 4px 0}
+footer{padding:10px 16px 34px;color:var(--muted);font-size:.9rem}
+</style></head><body>
+<header><div class="hero"><div class="chips"><span class="chip">반도체 장비</span><span class="chip">유지보수</span><span class="chip">예방정비 PM</span></div>
+<h1>반도체 장비 유지보수</h1>
+<p>장비를 "돌리는" 운영과 달리, 유지보수는 장비가 계속 정상 작동하도록 점검하고 고치는 일이다. 예방정비부터 고장 대응, 안전관리까지 장비 엔지니어의 핵심 업무를 배운다.</p></div></header>
+<main>
+<section class="panel"><h2>운영과 유지보수, 무엇이 다른가</h2>
+<table><tr><th>구분</th><th>장비 운영</th><th>장비 유지보수</th></tr>
+<tr><td>핵심 업무</td><td>레시피 설정, 로트 투입·배출, 생산 모니터링</td><td>정기 점검(PM), 부품 교체, 고장 수리</td></tr>
+<tr><td>목표</td><td>계획된 물량을 품질대로 생산</td><td>장비 가동률(Uptime) 유지·향상</td></tr>
+<tr><td>필요 지식</td><td>공정 조건과 장비 조작</td><td>진공·가스·전기·기계 등 장비 내부 구조</td></tr>
+<tr><td>비유</td><td>운전</td><td>정비</td></tr></table>
+<p>운영을 알아야 유지보수도 잘할 수 있어, 운영 경력 후 유지보수 엔지니어로 성장하는 경우가 많다.</p></section>
+<section class="panel"><h2>예방정비(PM, Preventive Maintenance)</h2>
+<p>고장이 나기 전에 주기적으로 점검·교체해 장비 정지를 예방한다.</p>
+<div class="grid">
+<div class="mini"><strong>일일 점검</strong>압력·온도·가스 유량 등 핵심 파라미터와 알람 이력 확인</div>
+<div class="mini"><strong>주간·월간 PM</strong>챔버 클리닝, 소모품(씰, 필터) 교체, 누설 점검</div>
+<div class="mini"><strong>분기·연간 PM</strong>펌프 오일 교체, 로봇 티칭 점검, 주요 부품 수명 관리</div>
+<div class="mini"><strong>기록 관리</strong>PM 이력과 부품 교체 주기를 기록해 다음 정비를 예측</div>
+</div></section>
+<section class="panel"><h2>고장 대응 절차</h2>
+<div class="step"><span class="num">1</span><div><strong>안전 확보</strong> — 전원·가스 차단, LOTO(잠금·표지) 적용</div></div>
+<div class="step"><span class="num">2</span><div><strong>증상 확인</strong> — 알람 코드, 로그, 발생 시점과 조건 파악</div></div>
+<div class="step"><span class="num">3</span><div><strong>원인 분석</strong> — 진공·가스·전기·기계 중 어느 계통인지 좁혀 나가기</div></div>
+<div class="step"><span class="num">4</span><div><strong>수리·교체</strong> — 부품 교체 또는 조정 후 체결·배선 재확인</div></div>
+<div class="step"><span class="num">5</span><div><strong>복구 검증</strong> — 테스트 웨이퍼로 공정 재현, 품질 확인 후 생산 재개</div></div>
+<div class="step"><span class="num">6</span><div><strong>이력 기록</strong> — 원인·조치·교체 부품을 기록해 재발 방지</div></div></section>
+<section class="panel"><h2>장비의 주요 시스템</h2>
+<div class="grid">
+<div class="mini"><strong>진공 시스템</strong>터보·드라이 펌프, 게이지, 밸브. 누설과 펌프 성능이 핵심</div>
+<div class="mini"><strong>가스 공급</strong>MFC(유량 제어), 가스 박스, 배관. 유독·가연성 가스 안전이 최우선</div>
+<div class="mini"><strong>RF·전원</strong>플라즈마 발생용 RF 제너레이터와 매칭, 전원 공급 장치</div>
+<div class="mini"><strong>웨이퍼 이송</strong>로봇 암, 얼라이너, 로드락. 위치 정밀도(티칭) 관리</div>
+<div class="mini"><strong>온도 제어</strong>히터, 칠러, 온도 센서. 공정 재현성의 기본</div>
+<div class="mini"><strong>제어·소프트웨어</strong>PLC·컨트롤러, 센서, 인터록(안전 연동)</div>
+</div></section>
+<section class="panel"><h2>안전관리</h2>
+<div class="warn"><strong>유지보수 안전 수칙</strong><br>
+• 작업 전 전원·가스 차단과 LOTO를 반드시 적용한다<br>
+• 유독 가스 배관은 퍼지(질소 치환) 후 개방한다<br>
+• 고온·고전압 부위는 냉각·방전 확인 후 작업한다<br>
+• 보호구(장갑, 보안경, 방독면)를 작업 종류에 맞게 착용한다</div></section>
+<section class="panel"><h2>실습 체크리스트</h2>
+<p>유지보수 작업 순서를 스스로 점검해 보자.</p>
+<label><input type="checkbox"> 작업 전 LOTO와 가스 차단을 확인했다</label>
+<label><input type="checkbox"> 알람 코드와 로그로 증상을 파악했다</label>
+<label><input type="checkbox"> 원인 계통(진공·가스·전기·기계)을 좁혔다</label>
+<label><input type="checkbox"> 수리 후 테스트 웨이퍼로 복구를 검증했다</label>
+<label><input type="checkbox"> 원인과 조치를 이력에 기록했다</label>
+<p id="msg" style="font-weight:bold;color:var(--blue)"></p></section>
+<section class="panel"><h2>진로와 자격</h2>
+<p>장비 유지보수 엔지니어는 반도체 제조사와 장비사에서 수요가 꾸준하고, 기술 난이도만큼 대우도 좋은 직무다. 관련 자격으로 <strong>반도체설비기능사</strong>, 전기기능사가 도움이 된다.</p>
+<a class="btn" href="https://ai.yit.ac.kr/semiconductor/semiconductor_equipment_textbook.html">장비 운영 교재 보기</a>
+<a class="btn" href="https://ai.yit.ac.kr/">학과 홈페이지</a></section>
+</main>
+<footer>여주대학교 AI•반도체시스템과</footer>
+<script>
+const boxes=document.querySelectorAll('input[type=checkbox]'),msg=document.getElementById('msg');
+boxes.forEach(b=>b.addEventListener('change',()=>{const n=[...boxes].filter(x=>x.checked).length;
+msg.textContent=n===boxes.length?'전부 완료! 유지보수 기본 절차를 익혔다.':n+' / '+boxes.length+' 완료';}));
+</script></body></html>
