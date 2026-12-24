@@ -18,6 +18,16 @@ th,td{border:1px solid var(--line);padding:10px;text-align:left}th{background:#e
 label{display:block;padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin:8px 0;background:#fbfdff;cursor:pointer}
 .btn{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;padding:10px 18px;border-radius:9px;margin:4px 6px 4px 0}
 footer{padding:10px 16px 34px;color:var(--muted);font-size:.9rem}
+
+details.unit{border:1px solid var(--line);border-radius:11px;margin:10px 0;overflow:hidden}
+details.unit summary{cursor:pointer;padding:13px 15px;font-weight:bold;background:#fbfdff;color:#24445e;list-style:none}
+details.unit summary:before{content:"＋";color:var(--cyan);margin-right:9px}
+details.unit[open] summary:before{content:"－"}
+.unit-body{padding:6px 16px 16px;border-top:1px solid #edf1f5}
+.unit-body h4{margin:13px 0 4px;color:#175c86}
+.quiz{background:#eef7fb;border:1px solid #cfe4f1;border-radius:10px;padding:12px;margin-top:12px}
+.quiz button{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;margin-top:8px}
+.ans{display:none;margin-top:8px;font-weight:bold;color:var(--blue)}
 </style></head><body>
 <header><div class="hero"><div class="chips"><span class="chip">반도체 장비</span><span class="chip">장비 운영</span><span class="chip">생산</span></div>
 <h1>반도체 운영장비</h1>
@@ -52,6 +62,69 @@ footer{padding:10px 16px 34px;color:var(--muted);font-size:.9rem}
 <div class="step"><span class="num">3</span><div><strong>표준 조치</strong> — 매뉴얼에 정해진 1차 조치 범위 안에서만 대응</div></div>
 <div class="step"><span class="num">4</span><div><strong>인계</strong> — 해결되지 않으면 유지보수 엔지니어에게 상황 인계</div></div>
 <div class="warn"><strong>주의</strong> — 운영자는 매뉴얼 밖의 수리를 하지 않는다. 임의 조작은 장비 손상과 안전사고로 이어진다.</div></section>
+<section class="panel"><h2>학습 단원 (15주차)</h2>
+<p>주차를 눌러 학습 목표, 핵심 내용, 실습, 확인 문제를 차례로 공부한다.</p>
+<details class="unit"><summary>1주차. 장비 운영의 이해</summary><div class="unit-body">
+<h4>학습 목표</h4><p>운영과 유지보수의 차이, 오퍼레이터의 역할과 책임 범위를 설명할 수 있다.</p><h4>핵심 내용</h4><p>운영은 레시피대로 웨이퍼를 생산하는 일, 유지보수는 장비를 점검·수리하는 일이다. 운영자는 매뉴얼 범위 안에서만 조치한다.</p><h4>실습</h4><p>업무 목록을 운영 업무와 유지보수 업무로 분류해 보자.</p>
+<div class="quiz"><strong>확인 문제</strong><br>장비에서 이상 소음이 날 때 운영자의 올바른 행동은?<br><button onclick="toggleAns(this)">정답 보기</button><div class="ans">알람·증상을 기록하고 1차 조치 후 유지보수에 인계한다.</div></div>
+</div></details>
+<details class="unit"><summary>2주차. 클린룸과 오염 관리</summary><div class="unit-body">
+<h4>학습 목표</h4><p>클린룸 등급, 방진복 착용, 오염원이 수율에 미치는 영향을 안다.</p><h4>핵심 내용</h4><p>입자 하나가 칩 불량을 만든다. 방진복·장갑 착용 순서와 에어샤워를 지킨다.</p><h4>실습</h4><p>방진복 착용 순서를 배열해 보자.</p>
+<div class="quiz"><strong>확인 문제</strong><br>클린룸에서 화장·향수를 금지하는 이유는?<br><button onclick="toggleAns(this)">정답 보기</button><div class="ans">입자와 화학 오염을 막기 위해서다.</div></div>
+</div></details>
+<details class="unit"><summary>3주차. 레시피와 공정 조건</summary><div class="unit-body">
+<h4>학습 목표</h4><p>레시피 구성 요소와 조건 대조의 중요성을 안다.</p><h4>핵심 내용</h4><p>레시피는 온도·시간·압력·가스 유량·RF 파워를 단계별로 정한 조건 집합이다.</p><h4>실습</h4><p>두 레시피 표를 비교해 달라진 조건을 찾아 보자.</p>
+<div class="quiz"><strong>확인 문제</strong><br>레시피를 투입 전에 확인하는 이유는?<br><button onclick="toggleAns(this)">정답 보기</button><div class="ans">잘못된 조건으로 로트 전체가 불량 되는 것을 막기 위해서다.</div></div>
+</div></details>
+<details class="unit"><summary>4주차. 로트와 FOUP</summary><div class="unit-body">
+<h4>학습 목표</h4><p>로트 단위, FOUP의 역할, 로트 정보 대조 절차를 익힌다.</p><h4>핵심 내용</h4><p>로트는 보통 25장 단위이며 FOUP에 담겨 이동한다. 제품명·로트 번호·매수를 대조한다.</p><h4>실습</h4><p>투입 체크리스트로 모의 대조를 연습한다.</p>
+<div class="quiz"><strong>확인 문제</strong><br>FOUP를 쓰는 가장 큰 이유는?<br><button onclick="toggleAns(this)">정답 보기</button><div class="ans">웨이퍼를 밀폐해 입자 오염을 막기 위해서다.</div></div>
+</div></details>
+<details class="unit"><summary>5주차. 장비 점검과 인수인계</summary><div class="unit-body">
+<h4>학습 목표</h4><p>근무 교대 인수인계와 일상 점검 항목을 수행할 수 있다.</p><h4>핵심 내용</h4><p>이전 근무조의 생산 현황, 장비 상태, 특이사항을 확인하고 핵심 파라미터를 점검한다.</p><h4>실습</h4><p>인수인계 양식을 작성해 보자.</p>
+<div class="quiz"><strong>확인 문제</strong><br>인수인계에서 가장 중요한 정보는?<br><button onclick="toggleAns(this)">정답 보기</button><div class="ans">장비 상태와 특이사항, 진행 중 로트다.</div></div>
+</div></details>
+<details class="unit"><summary>6주차. 로트 투입 절차</summary><div class="unit-body">
+<h4>학습 목표</h4><p>로드포트 조작과 투입 순서를 순서대로 수행할 수 있다.</p><h4>핵심 내용</h4><p>FOUP를 로드포트에 올리고 제품·레시피를 대조한 뒤 공정을 시작한다.</p><h4>실습</h4><p>모의 투입 절차를 단계별로 연습한다.</p>
+<div class="quiz"><strong>확인 문제</strong><br>투입 직전 마지막 확인은?<br><button onclick="toggleAns(this)">정답 보기</button><div class="ans">제품명과 레시피가 일치하는지다.</div></div>
+</div></details>
+<details class="unit"><summary>7주차. 공정 모니터링</summary><div class="unit-body">
+<h4>학습 목표</h4><p>파라미터 추이를 읽고 이상 징후를 발견할 수 있다.</p><h4>핵심 내용</h4><p>압력·온도·유량의 추이를 지켜보며 급변과 치우침을 감지한다.</p><h4>실습</h4><p>추이 그래프에서 이상 패턴을 표시해 보자.</p>
+<div class="quiz"><strong>확인 문제</strong><br>값이 한계 안에 있어도 주의할 경우는?<br><button onclick="toggleAns(this)">정답 보기</button><div class="ans">한쪽으로 계속 치우치는 추세가 보일 때다.</div></div>
+</div></details>
+<details class="unit"><summary>8주차. SPC와 품질 관리</summary><div class="unit-body">
+<h4>학습 목표</h4><p>SPC의 개념과 관리도 해석을 안다.</p><h4>핵심 내용</h4><p>SPC는 통계로 공정 변동을 관리한다. 관리 한계 이탈과 추세는 품질 이상 신호다.</p><h4>실습</h4><p>관리도 사례를 정상·이상으로 판정해 보자.</p>
+<div class="quiz"><strong>확인 문제</strong><br>SPC의 목적은?<br><button onclick="toggleAns(this)">정답 보기</button><div class="ans">불량이 나오기 전에 공정 이상을 미리 잡는 것이다.</div></div>
+</div></details>
+<details class="unit"><summary>9주차. 알람 대응 1: 안전 알람</summary><div class="unit-body">
+<h4>학습 목표</h4><p>가스 누출·화재 등 위험 알람 대응을 익힌다.</p><h4>핵심 내용</h4><p>위험 알람은 대피와 신고가 먼저다. 장비보다 사람이 우선이다.</p><h4>실습</h4><p>상황 카드별 행동 순서를 배열해 보자.</p>
+<div class="quiz"><strong>확인 문제</strong><br>가스 누출 알람 시 첫 행동은?<br><button onclick="toggleAns(this)">정답 보기</button><div class="ans">즉시 대피하고 신고하는 것이다.</div></div>
+</div></details>
+<details class="unit"><summary>10주차. 알람 대응 2: 공정 알람</summary><div class="unit-body">
+<h4>학습 목표</h4><p>공정 알람의 기록·1차 조치·인계 절차를 익힌다.</p><h4>핵심 내용</h4><p>알람 코드와 시각, 진행 로트를 기록하고 매뉴얼 조치 후 인계한다.</p><h4>실습</h4><p>알람 인계 기록을 작성해 보자.</p>
+<div class="quiz"><strong>확인 문제</strong><br>인계 시 반드시 전할 정보는?<br><button onclick="toggleAns(this)">정답 보기</button><div class="ans">알람 코드, 발생 시각, 진행 로트, 취한 조치다.</div></div>
+</div></details>
+<details class="unit"><summary>11주차. 중간 점검</summary><div class="unit-body">
+<h4>학습 목표</h4><p>1~10주차 내용을 복습하고 이해도를 확인한다.</p><h4>핵심 내용</h4><p>운영 절차 전체 흐름을 한 번에 설명할 수 있어야 한다.</p><h4>실습</h4><p>투입부터 배출까지 흐름도를 그려 보자.</p>
+<div class="quiz"><strong>확인 문제</strong><br>운영 절차의 큰 흐름은?<br><button onclick="toggleAns(this)">정답 보기</button><div class="ans">인수인계→점검→레시피 확인→투입→모니터링→배출·기록이다.</div></div>
+</div></details>
+<details class="unit"><summary>12주차. 웨이퍼 검사와 측정</summary><div class="unit-body">
+<h4>학습 목표</h4><p>검사 장비로 두께·선폭·결함을 확인하는 방법을 안다.</p><h4>핵심 내용</h4><p>측정 결과로 공정 조건이 맞았는지 판단하고 이상 시 인계한다.</p><h4>실습</h4><p>측정 데이터에서 규격 이탈을 찾아 보자.</p>
+<div class="quiz"><strong>확인 문제</strong><br>측정을 하는 이유는?<br><button onclick="toggleAns(this)">정답 보기</button><div class="ans">공정이 규격대로 됐는지 확인하기 위해서다.</div></div>
+</div></details>
+<details class="unit"><summary>13주차. 수율과 불량 분석</summary><div class="unit-body">
+<h4>학습 목표</h4><p>수율의 의미와 불량 원인 분류를 이해한다.</p><h4>핵심 내용</h4><p>수율은 양품 비율이다. 불량을 입자·조건·장비 등 원인별로 나눠 본다.</p><h4>실습</h4><p>불량 사례를 원인별로 분류해 보자.</p>
+<div class="quiz"><strong>확인 문제</strong><br>수율을 지키는 운영 습관은?<br><button onclick="toggleAns(this)">정답 보기</button><div class="ans">조건 대조, 오염 관리, 정확한 기록이다.</div></div>
+</div></details>
+<details class="unit"><summary>14주차. 생산 계획과 물류</summary><div class="unit-body">
+<h4>학습 목표</h4><p>생산 우선순위와 로트 이동, 병목 공정을 이해한다.</p><h4>핵심 내용</h4><p>급한 로트부터 처리하고, 병목 장비 앞 대기를 관리한다.</p><h4>실습</h4><p>로트 우선순위를 정해 보자.</p>
+<div class="quiz"><strong>확인 문제</strong><br>병목 공정 관리가 중요한 이유는?<br><button onclick="toggleAns(this)">정답 보기</button><div class="ans">전체 생산 속도가 병목에서 결정되기 때문이다.</div></div>
+</div></details>
+<details class="unit"><summary>15주차. 종합 실습과 평가</summary><div class="unit-body">
+<h4>학습 목표</h4><p>운영 전 과정을 모의로 수행하고 평가받는다.</p><h4>핵심 내용</h4><p>인수인계부터 기록까지 전 과정을 실습한다.</p><h4>실습</h4><p>종합 모의 운영을 수행한다.</p>
+<div class="quiz"><strong>확인 문제</strong><br>운영자의 핵심 역량은?<br><button onclick="toggleAns(this)">정답 보기</button><div class="ans">정확한 대조, 꼼꼼한 모니터링, 정확한 기록이다.</div></div>
+</div></details>
+</section>
 <section class="panel"><h2>실습 체크리스트</h2>
 <p>장비 운영 순서를 스스로 점검해 보자.</p>
 <label><input type="checkbox"> 인수인계로 장비 상태와 특이사항을 확인했다</label>
