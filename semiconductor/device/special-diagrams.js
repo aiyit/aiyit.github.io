@@ -9,6 +9,19 @@ const frame = (lesson, body) => `<svg class="diagram" viewBox="0 0 740 260" role
 const diode = (x,y,angle,label,color='#71e0cc') => `<g transform="translate(${x} ${y}) rotate(${angle})"><path d="M-24 0H-10M10 0H24" fill="none" stroke="#7894a5" stroke-width="1.5"/><path d="M-10 -8L8 0L-10 8Z" fill="#19b5a5" stroke="#9be7dc" stroke-width="1"/><path d="M8 -10V10" stroke="#f1c56b" stroke-width="2"/></g>${txt(x,y-15,label,8,color)}`;
 
 const diagrams = {
+  'm1-l5': lesson => frame(lesson, `
+    ${txt(370,28,'도핑에 따른 페르미 준위의 위치',13,'#71e0cc')}
+    ${[95,295,495].map((x,i)=>`<rect x="${x}" y="48" width="150" height="164" rx="3" fill="#10283b" stroke="#35566d"/>
+      ${txt(x+75,66,i===0?'고유 반도체':i===1?'n형 반도체':'p형 반도체',10,'#d9e8ed')}
+      <path d="M${x+16} 91H${x+134}" stroke="#85cbe8" stroke-width="2.5"/>
+      <path d="M${x+16} 183H${x+134}" stroke="#71e0cc" stroke-width="2.5"/>
+      <path d="M${x+16} ${i===0?137:i===1?105:169}H${x+134}" stroke="#f1c56b" stroke-width="2.5" stroke-dasharray="5 3"/>
+      ${txt(x+75,86,'EC',8,'#85cbe8')}
+      ${txt(x+75,201,'EV',8,'#71e0cc')}
+      ${txt(x+75,i===0?130:i===1?99:163,'EF',8,'#f1c56b')}
+      ${txt(x+75,229,i===0?'중간 부근':i===1?'전도대 가까이':'가전자대 가까이',8,'#a8bfcb')}`).join('')}
+    ${txt(370,250,'페르미 준위의 위치가 평형 운반자 농도를 결정',9,'#8eaab9')}`),
+
   'm1-l1': lesson => frame(lesson, `
     ${txt(185,42,'규칙적인 실리콘 결합',13,'#71e0cc')}${txt(185,65,'결합을 이루는 전자들',9,'#94adbb')}
     <path d="M110 112H260M110 173H260M145 86V199M220 86V199" stroke="#58788e" stroke-width="2"/>
