@@ -247,7 +247,29 @@ const diagrams = {
     <rect x="493" y="83" width="52" height="16" fill="#10283b" stroke="#d28be7"/><text x="519" y="95" fill="#ead9ef" font-size="9" text-anchor="middle">Rf</text>
     <path d="M430 190H416M423 195H416M420 200H416" stroke="#8baab9" stroke-width="1.3"/>
     ${txt(632,129,'Vout',9,'#d9afe7','start')}${txt(425,116,'광전류',8,'#71e0cc','end')}
-    ${txt(370,239,'빛이 많을수록 생성되는 전하와 광전류가 커집니다.',9,'#8eaab9')}`)
+    ${txt(370,239,'빛이 많을수록 생성되는 전하와 광전류가 커집니다.',9,'#8eaab9')}`),
+  'm5-l1': lesson => frame(lesson, `
+    ${txt(370,30,'MOS 커패시터 적층과 표면 전하',13,'#71e0cc')}
+    <rect x="197" y="62" width="346" height="34" fill="#6f8192" stroke="#a9c4d0"/>${txt(370,84,'금속 게이트 (+)',11,'#f0f5f6')}
+    <rect x="197" y="96" width="346" height="20" fill="#75547e" stroke="#b891c2"/>${txt(370,110,'게이트 절연막 (산화막)',9,'#f3e9f5')}
+    <rect x="197" y="116" width="346" height="88" fill="#1d536c" stroke="#477d94"/>
+    ${[240,300,360,420,480].map(x=>`<circle cx="${x}" cy="128" r="8" fill="#85cbe8"/><text x="${x}" y="132" fill="#0b2032" font-size="10" text-anchor="middle">−</text>`).join('')}
+    ${txt(370,152,'표면 반전층: 전자(−) 모임',9,'#a8e6f5')}
+    ${txt(370,186,'p형 반도체 기판',10,'#dcecef')}
+    ${txt(370,232,'게이트 양전압이 표면에 음전하를 끌어모은다',9,'#8eaab9')}`),
+
+  'm5-l4': lesson => frame(lesson, `
+    ${txt(370,28,'n채널 MOSFET 단면과 채널 형성',13,'#71e0cc')}
+    <rect x="150" y="140" width="440" height="72" fill="#1b4963" stroke="#3e6c82"/>${txt(370,196,'p형 바디 / 기판',10,'#b8ced8')}
+    <rect x="190" y="112" width="80" height="28" fill="#35728a"/>${txt(230,130,'Source n⁺',8,'#eff7f6')}
+    <rect x="470" y="112" width="80" height="28" fill="#35728a"/>${txt(510,130,'Drain n⁺',8,'#eff7f6')}
+    <rect x="270" y="104" width="200" height="8" fill="#75547e" stroke="#b891c2"/>${txt(370,100,'산화막',8,'#d9b8e4')}
+    <rect x="270" y="72" width="200" height="28" fill="#6f8192" stroke="#a9c4d0"/>${txt(370,90,'Gate 전극 (+)',10,'#f0f5f6')}
+    <path d="M273 121H467" stroke="#71e0cc" stroke-width="6"/>${txt(370,136,'반전 채널 (전자)',9,'#e4f7f4')}
+    ${arrow(300,158,440,158,'#19b5a5',2.5)}${txt(370,176,'전자 이동: 소스 → 드레인',9,'#71e0cc')}
+    ${txt(230,62,'V_S = 0 (기준)',8,'#9bb7c5')}${txt(510,62,'V_DS > 0 (+)',8,'#f1c56b')}
+    ${txt(370,238,'게이트가 채널 전하를 만들고 드레인 전계가 전자를 움직인다',9,'#8eaab9')}`)
+
 };
 
 export const specialDiagrams = diagrams;

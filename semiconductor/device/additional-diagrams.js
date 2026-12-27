@@ -2,34 +2,46 @@ import { frame, txt, arrow } from './special-diagrams.js';
 
 export const additionalDiagrams = {
   'm5-l2': lesson => frame(lesson, `
-    ${txt(150,34,'축적',12,'#d9afe7')}${txt(370,34,'공핍',12,'#c9dce3')}${txt(590,34,'반전',12,'#71e0cc')}
-    ${[53,275,497].map(x=>`<rect x="${x}" y="48" width="190" height="163" fill="#10283b" stroke="#31536b"/>`).join('')}
-    ${[53,275,497].map((x,i)=>`${txt(x+95,70,'게이트 전압',8,'#9bb7c5')}
-      <path d="M${x+16} 172H${x+174}" stroke="#7294a7"/><path d="M${x+16} 108C${x+76} 108 ${x+102} ${i===0?83:i===2?136:105} ${x+174} ${i===0?83:i===2?136:105}" fill="none" stroke="#85cbe8" stroke-width="2.5"/>
+    ${txt(150,30,'축적 (V_G < 0)',12,'#d9afe7')}${txt(370,30,'공핍 (약한 V_G > 0)',12,'#c9dce3')}${txt(590,30,'반전 (강한 V_G > 0)',12,'#71e0cc')}
+    ${[53,275,497].map(x=>`<rect x="${x}" y="44" width="190" height="168" fill="#10283b" stroke="#31536b"/>`).join('')}
+    ${[53,275,497].map((x,i)=>`
+      <path d="M${x+16} 108C${x+76} 108 ${x+102} ${i===0?83:i===2?136:105} ${x+174} ${i===0?83:i===2?136:105}" fill="none" stroke="#85cbe8" stroke-width="2.5"/>
       <path d="M${x+16} 157C${x+76} 157 ${x+102} ${i===0?132:i===2?185:154} ${x+174} ${i===0?132:i===2?185:154}" fill="none" stroke="#71e0cc" stroke-width="2.5"/>
-      ${txt(x+95,199,i===0?'정공이 모임':i===1?'전하가 줄어듦':'전자 채널 생성',8,i===2?'#71e0cc':'#d9afe7')}`).join('')}
-    ${txt(370,239,'게이트 전압이 표면 밴드를 휩니다',9,'#8eaab9')}`),
+      <path d="M${x+16} 132H${x+174}" stroke="#f1c56b" stroke-width="1.8" stroke-dasharray="5 3"/>
+      ${txt(x+28,100,'EC',8,'#85cbe8','start')}${txt(x+28,126,'EF',8,'#f1c56b','start')}${txt(x+28,152,'EV',8,'#71e0cc','start')}
+      ${i===0?[150,168,186].map(dx=>`<circle cx="${x+dx}" cy="140" r="7" fill="#d9afe7"/><text x="${x+dx}" y="144" fill="#0b2032" font-size="9" text-anchor="middle">+</text>`).join(''):''}
+      ${i===2?[150,168,186].map(dx=>`<circle cx="${x+dx}" cy="128" r="7" fill="#85cbe8"/><text x="${x+dx}" y="132" fill="#0b2032" font-size="10" text-anchor="middle">−</text>`).join(''):''}
+      ${txt(x+95,199,i===0?'정공(+)이 표면에 모임':i===1?'표면 전하가 줄어듦':'전자(−) 채널 생성',8,i===2?'#71e0cc':'#d9afe7')}`).join('')}
+    ${arrow(120,228,620,228,'#7894a5',1.8)}${txt(370,246,'벌크 → 표면 (게이트 아래) 방향',9,'#8eaab9')}`),
 
   'm5-l3': lesson => frame(lesson, `
-    ${txt(370,34,'게이트 전압에 따른 표면 전하',12,'#71e0cc')}
-    <path d="M85 65V203H655" fill="none" stroke="#7894a5" stroke-width="1.5"/>
-    ${txt(98,75,'전하',9,'#9bb7c5','start')}${txt(652,221,'게이트 전압 Vg →',9,'#9bb7c5','end')}
-    <path d="M100 102C175 105 226 115 290 142S370 173 416 173H635" fill="none" stroke="#d28be7" stroke-width="2.5"/>
-    <path d="M100 178H384C414 178 430 174 449 162S493 127 540 101S601 80 635 75" fill="none" stroke="#19b5a5" stroke-width="3"/>
-    <path d="M420 63V204" stroke="#f1c56b" stroke-dasharray="4 4"/><circle cx="420" cy="177" r="5" fill="#f1c56b"/>
-    ${txt(420,56,'문턱 Vt',9,'#f1c56b')}${txt(210,193,'축적·공핍',9,'#d9afe7')}${txt(536,94,'반전 전하 증가',9,'#71e0cc')}
-    ${txt(370,241,'문턱 이후 전자 채널이 자랍니다',9,'#8eaab9')}`),
+    ${txt(370,30,'게이트 전압에 따른 표면 전하',12,'#71e0cc')}
+    <path d="M85 60V203H655" fill="none" stroke="#7894a5" stroke-width="1.5"/>
+    ${txt(98,72,'전하 크기',9,'#9bb7c5','start')}${txt(652,221,'게이트 전압 V_G →',9,'#9bb7c5','end')}
+    <path d="M100 96C170 100 225 112 285 140S355 172 400 176H635" fill="none" stroke="#d28be7" stroke-width="2.5"/>
+    <path d="M250 188C320 186 375 168 420 150S500 138 635 138" fill="none" stroke="#f1c56b" stroke-width="2.5"/>
+    <path d="M100 190H400C420 190 432 188 446 182S492 132 545 104S605 80 635 74" fill="none" stroke="#19b5a5" stroke-width="3"/>
+    <path d="M300 58V204" stroke="#8eaab9" stroke-dasharray="3 4"/>${txt(300,52,'평탄대 V_FB',8,'#8eaab9')}
+    <path d="M446 58V204" stroke="#f1c56b" stroke-dasharray="4 4"/><circle cx="446" cy="182" r="5" fill="#f1c56b"/>
+    ${txt(446,52,'문턱 V_T',9,'#f1c56b')}
+    ${txt(170,86,'축적 정공 전하',9,'#d9afe7')}${txt(560,128,'공핍 전하 (포화)',9,'#f1c56b')}${txt(560,92,'반전 전자 전하',9,'#71e0cc')}
+    ${txt(400,170,'약한 반전',8,'#71e0cc')}
+    ${txt(370,241,'문턱 이후 반전 전하가 빠르게 늘어나 채널이 된다',9,'#8eaab9')}`),
 
   'm5-l5': lesson => frame(lesson, `
-    ${txt(190,34,'출력: Vd에 따른 Id',11,'#71e0cc')}${txt(552,34,'전달: Vg에 따른 Id',11,'#d9afe7')}
-    <path d="M60 60V198H351M399 60V198H682" fill="none" stroke="#536f82"/>
-    <path d="M77 184C108 151 145 125 333 125M77 184C109 130 150 92 333 92M77 184C112 106 154 64 333 64" fill="none" stroke="#19b5a5" stroke-width="2.5"/>
-    ${txt(120,212,'드레인 전압 Vd →',8,'#9bb7c5')}${txt(72,74,'Id',8,'#9bb7c5','start')}
-    ${txt(226,72,'Vg 높을수록 전류 큼',8,'#71e0cc')}
-    <path d="M421 188C480 188 508 184 532 167S570 117 590 86S627 65 661 64" fill="none" stroke="#d28be7" stroke-width="3"/>
-    <path d="M538 60V198" stroke="#f1c56b" stroke-dasharray="4 4"/>${txt(538,55,'Vt',8,'#f1c56b')}
-    ${txt(540,212,'게이트 전압 Vg →',8,'#9bb7c5')}${txt(410,74,'Id',8,'#9bb7c5','start')}
-    ${txt(370,240,'출력 곡선과 켜짐 문턱을 비교',9,'#8eaab9')}`),
+    ${txt(190,30,'출력: V_DS에 따른 I_D',11,'#71e0cc')}${txt(552,30,'전달: V_GS에 따른 I_D (V_DS 고정)',11,'#d9afe7')}
+    <path d="M60 58V198H351M399 58V198H682" fill="none" stroke="#536f82"/>
+    <path d="M77 190C108 158 145 132 333 130M77 190C109 138 150 100 333 96M77 190C112 116 156 76 333 70" fill="none" stroke="#19b5a5" stroke-width="2.5"/>
+    <path d="M150 58C185 95 235 140 333 178" fill="none" stroke="#f1c56b" stroke-width="1.6" stroke-dasharray="4 4"/>
+    ${txt(215,82,'핀치오프 경계',8,'#f1c56b')}
+    ${txt(105,150,'선형 영역',8,'#71e0cc')}${txt(290,118,'포화 영역',8,'#71e0cc')}
+    ${txt(190,214,'드레인 전압 V_DS →',8,'#9bb7c5')}${txt(66,70,'I_D',8,'#9bb7c5','start')}
+    ${txt(250,64,'V_GS 높을수록 전류 큼',8,'#71e0cc')}
+    <path d="M421 192H520C545 192 556 188 568 176S600 120 625 92S655 72 672 70" fill="none" stroke="#d28be7" stroke-width="3"/>
+    <path d="M545 58V198" stroke="#f1c56b" stroke-dasharray="4 4"/>${txt(545,52,'V_T',8,'#f1c56b')}
+    ${txt(478,182,'약한 전류',8,'#d9afe7')}
+    ${txt(552,214,'게이트 전압 V_GS →',8,'#9bb7c5')}${txt(405,70,'I_D',8,'#9bb7c5','start')}
+    ${txt(370,240,'출력 곡선의 영역과 전달 곡선의 문턱을 비교한다',9,'#8eaab9')}`),
 
   'm6-l1': lesson => frame(lesson, `
     ${txt(180,34,'바디 역바이어스가 공핍층을 넓힘',10,'#71e0cc')}${txt(548,34,'문턱전압 상승',11,'#d9afe7')}
