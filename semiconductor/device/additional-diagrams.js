@@ -382,63 +382,86 @@ export const additionalDiagrams = {
   'm10-l1': lesson => frame(lesson, `
     ${txt(370,34,'빛을 받으면 전자와 정공 한 쌍이 생김',12,'#71e0cc')}
     <path d="M95 91H650M95 178H650" stroke="#668ba0" stroke-width="3"/>
-    ${txt(110,81,'전도대',10,'#85cbe8','start')}${txt(110,199,'가전자대',10,'#71e0cc','start')}
-    <circle cx="188" cy="166" r="6" fill="#d9afe7"/><text x="188" y="170" fill="#0b2032" font-size="9" text-anchor="middle">h⁺</text>
-    <circle cx="188" cy="104" r="7" fill="#85cbe8"/><text x="188" y="108" fill="#0b2032" font-size="9" text-anchor="middle">e⁻</text>
-    ${arrow(188,157,188,115,'#f1c56b',2)}${arrow(390,205,390,158,'#f1c56b',2)}${txt(390,220,'광자 hν',9,'#f1c56b')}
-    <path d="M205 128V154" stroke="#19b5a5" stroke-dasharray="3 3"/>
-    ${txt(473,115,'전자',9,'#85cbe8')}${txt(473,162,'정공',9,'#d9afe7')}
-    ${txt(370,242,'광자 에너지가 충분할 때 흡수됩니다',9,'#8eaab9')}`),
+    ${txt(110,81,'전도대 E_C',10,'#85cbe8','start')}${txt(110,199,'가전자대 E_V',10,'#71e0cc','start')}
+    <circle cx="188" cy="91" r="7" fill="#85cbe8"/><text x="188" y="95" fill="#0b2032" font-size="9" text-anchor="middle">e⁻</text>
+    <circle cx="188" cy="178" r="7" fill="#d9afe7"/><text x="188" y="182" fill="#0b2032" font-size="9" text-anchor="middle">h⁺</text>
+    ${txt(210,86,'전자',9,'#85cbe8','start')}${txt(210,193,'정공',9,'#d9afe7','start')}
+    ${arrow(188,168,188,102,'#f1c56b',2)}
+    ${arrow(330,222,215,190,'#f1c56b',2)}${txt(345,228,'광자 hν ≥ E_g',10,'#f1c56b','start')}
+    ${arrow(470,178,470,91,'#19b5a5',1.6)}${arrow(470,91,470,178,'#19b5a5',1.6)}
+    ${txt(488,140,'E_g (금지대)',10,'#71e0cc','start')}
+    ${txt(370,242,'광자 에너지가 밴드갭 이상일 때 흡수되어 전자-정공 쌍이 생긴다',9,'#8eaab9')}`),
 
   'm10-l2': lesson => frame(lesson, `
     ${txt(183,34,'빛이 전하를 갈라 외부로 보냄',10,'#71e0cc')}${txt(552,34,'태양전지 전류-전압 곡선',10,'#d9afe7')}
     <rect x="49" y="57" width="286" height="143" fill="#10283b" stroke="#31536b"/><rect x="64" y="98" width="112" height="70" fill="#315e78"/><rect x="176" y="98" width="68" height="70" fill="#76537d"/><rect x="244" y="98" width="76" height="70" fill="#1d536c"/>
-    ${txt(119,135,'p형',9,'#eef5f5')}${txt(210,135,'접합',9,'#f2e8f3')}${txt(282,135,'n형',9,'#eef5f5')}
+    ${txt(119,135,'p형 (+)',9,'#eef5f5')}${txt(210,135,'접합',9,'#f2e8f3')}${txt(282,135,'n형 (−)',9,'#eef5f5')}
     ${arrow(208,85,208,101,'#f1c56b')}${txt(208,81,'빛',8,'#f1c56b')}
     ${arrow(195,143,122,143,'#d9afe7')}${arrow(222,155,285,155,'#85cbe8')}
+    ${txt(122,160,'정공',7,'#d9afe7')}${txt(285,160,'전자',7,'#85cbe8')}
     <path d="M122 168V188H287V168" fill="none" stroke="#19b5a5"/><rect x="184" y="179" width="42" height="18" fill="#153a52" stroke="#f1c56b"/>${txt(205,192,'부하',7,'#f1c56b')}
     <path d="M397 61V199H683" stroke="#7894a5" fill="none"/>
-    <path d="M414 78C491 78 546 78 565 84S583 118 588 166S597 188 655 190" fill="none" stroke="#19b5a5" stroke-width="2.5"/>
+    <path d="M414 78C491 78 546 78 565 84S583 118 588 166S594 194 600 199" fill="none" stroke="#19b5a5" stroke-width="2.5"/>
+    <circle cx="414" cy="78" r="5" fill="#85cbe8"/>${txt(424,72,'I_SC 단락전류',8,'#85cbe8','start')}
+    <circle cx="600" cy="199" r="5" fill="#d9afe7"/>${txt(600,218,'V_OC 개방전압',8,'#d9afe7')}
     <circle cx="575" cy="110" r="5" fill="#f1c56b"/>${txt(579,105,'최대 전력점',8,'#f1c56b','start')}
     ${txt(677,218,'전압 →',8,'#9bb7c5','end')}${txt(404,70,'전류',8,'#9bb7c5','start')}`),
 
   'm10-l3': lesson => frame(lesson, `
-    ${txt(370,34,'활성층의 빛을 거울 사이에서 키웁니다',11,'#71e0cc')}
-    <rect x="92" y="83" width="556" height="92" fill="#173b54" stroke="#416b82"/>
-    <rect x="92" y="108" width="556" height="40" fill="#8b5d36" stroke="#f1c56b"/>
-    <rect x="92" y="83" width="19" height="92" fill="#d9afe7"/><rect x="629" y="83" width="19" height="92" fill="#d9afe7" opacity=".75"/>
-    ${txt(370,104,'활성층',10,'#f2dfc7')}${txt(101,72,'반사면',8,'#d9afe7')}${txt(638,72,'반사면',8,'#d9afe7')}
-    ${arrow(125,128,605,128,'#f1c56b',2)}${arrow(605,139,125,139,'#f1c56b',1.5)}
-    ${arrow(638,128,692,128,'#19b5a5',2.5)}${txt(694,119,'출력빛',8,'#71e0cc','end')}
-    ${txt(370,205,'유도방출 + 공진기',9,'#dcecf0')}
-    ${txt(370,242,'양 끝 반사면이 같은 방향의 빛을 만듭니다',9,'#8eaab9')}`),
+    ${txt(370,30,'활성층의 빛을 거울 사이에서 키움',11,'#71e0cc')}
+    <rect x="140" y="58" width="460" height="12" fill="#f1c56b"/>${txt(370,52,'p 전극 (+)',8,'#f1c56b')}
+    <rect x="92" y="70" width="556" height="105" fill="#173b54" stroke="#416b82"/>
+    ${txt(370,90,'p 클래딩',9,'#85cbe8')}
+    <rect x="92" y="98" width="556" height="40" fill="#8b5d36" stroke="#f1c56b"/>
+    ${txt(370,123,'활성층',11,'#f2dfc7')}
+    ${txt(370,163,'n 클래딩',9,'#71e0cc')}
+    <rect x="140" y="175" width="460" height="12" fill="#85cbe8"/>${txt(370,200,'n 전극 (−)',8,'#85cbe8')}
+    <rect x="92" y="70" width="19" height="105" fill="#d9afe7"/><rect x="629" y="70" width="19" height="105" fill="#d9afe7" opacity=".55"/>
+    ${txt(101,64,'반사면',8,'#d9afe7')}${txt(638,64,'부분 반사',8,'#d9afe7')}
+    ${arrow(250,58,250,95,'#f1c56b',1.8)}${arrow(490,58,490,95,'#f1c56b',1.8)}${txt(370,84,'주입 전류',8,'#f1c56b')}
+    ${arrow(125,112,605,112,'#f1c56b',2)}${arrow(605,128,125,128,'#f1c56b',1.5)}
+    ${arrow(648,118,695,118,'#19b5a5',2.5)}${txt(695,108,'출력빛',8,'#71e0cc','end')}
+    ${txt(370,242,'유도방출과 공진이 위상이 맞는 빛을 골라 키운다',9,'#8eaab9')}`),
 
   'm10-l4': lesson => frame(lesson, `
-    ${txt(183,34,'역전계에서 빛이 전하를 만듦',10,'#71e0cc')}${txt(552,34,'APD 내부에서 전하 증배',10,'#d9afe7')}
+    ${txt(183,34,'역전계에서 빛이 전하를 만듦',10,'#71e0cc')}${txt(552,34,'충격 이온화 연쇄 (전하 증배)',10,'#d9afe7')}
     <rect x="48" y="58" width="284" height="145" fill="#10283b" stroke="#31536b"/>
     <rect x="62" y="104" width="69" height="57" fill="#315e78"/><rect x="131" y="104" width="133" height="57" fill="#76537d"/><rect x="264" y="104" width="54" height="57" fill="#1d536c"/>
-    ${txt(96,137,'p',10,'#e8f0f3')}${txt(197,125,'증배 영역',8,'#f2e8f3')}${txt(197,148,'e⁻ e⁻ e⁻',8,'#f1c56b')}${txt(290,137,'n',10,'#e8f0f3')}
-    ${arrow(197,78,197,101,'#f1c56b')}${txt(197,74,'광자',8,'#f1c56b')}${arrow(237,157,281,157,'#85cbe8')}
-    ${txt(187,188,'큰 역바이어스',8,'#d9afe7')}
-    <path d="M396 60V199H683" stroke="#7894a5" fill="none"/>
-    <path d="M426 186V78M426 78H478M478 78V130M478 130H549M549 130V183M549 183H646" stroke="#7894a5" fill="none" stroke-width="1.5"/>
-    <path d="M508 111L549 130L508 149Z" fill="#142f43" stroke="#19b5a5" stroke-width="1.5"/><path d="M552 112V148" stroke="#f1c56b" stroke-width="2"/>
-    ${txt(426,69,'역전압',8,'#d9afe7')}${txt(564,124,'전류',8,'#71e0cc')}${txt(646,177,'출력',8,'#9bb7c5','end')}
-    ${txt(370,241,'역전계가 전하를 가속해 신호를 키웁니다',9,'#8eaab9')}`),
+    ${txt(96,137,'p (−)',10,'#e8f0f3')}${txt(197,125,'증배 영역',8,'#f2e8f3')}${txt(197,148,'e⁻ e⁻ e⁻',8,'#f1c56b')}${txt(290,137,'n (+)',10,'#e8f0f3')}
+    ${arrow(197,78,197,101,'#f1c56b')}${txt(197,74,'광자',8,'#f1c56b')}
+    ${arrow(237,157,281,157,'#85cbe8')}${txt(259,172,'전자',7,'#85cbe8')}
+    ${arrow(160,157,110,157,'#d9afe7')}${txt(135,172,'정공',7,'#d9afe7')}
+    ${txt(187,192,'큰 역바이어스 (항복 직전)',8,'#d9afe7')}
+    <circle cx="430" cy="128" r="9" fill="#85cbe8"/><text x="430" y="132" fill="#0b2032" font-size="9" text-anchor="middle">e⁻</text>
+    ${txt(430,152,'1차 전자',8,'#85cbe8')}
+    ${arrow(442,118,500,88,'#f1c56b',1.8)}${arrow(442,138,500,168,'#f1c56b',1.8)}
+    ${[88,168].map(y=>`<circle cx="512" cy="${y}" r="8" fill="#85cbe8"/><text x="512" y="${y+3}" fill="#0b2032" font-size="8" text-anchor="middle">e⁻</text><circle cx="512" cy="${y+(y<128?-22:22)}" r="8" fill="#d9afe7"/><text x="512" y="${y+(y<128?-19:25)}" fill="#0b2032" font-size="8" text-anchor="middle">h⁺</text>`).join('')}
+    ${txt(512,128,'충격 이온화',8,'#f1c56b')}
+    ${arrow(524,80,585,62,'#71e0cc',1.6)}${arrow(524,96,585,108,'#71e0cc',1.6)}${arrow(524,160,585,150,'#71e0cc',1.6)}${arrow(524,176,585,196,'#71e0cc',1.6)}
+    ${[62,108,150,196].map(y=>`<circle cx="598" cy="${y}" r="7" fill="#71e0cc"/><text x="598" y="${y+3}" fill="#0b2032" font-size="8" text-anchor="middle">e⁻</text>`).join('')}
+    ${txt(640,128,'증배',9,'#71e0cc')}${txt(640,144,'이득 M',8,'#71e0cc')}
+    ${txt(370,241,'역전계가 전하를 가속해 새 쌍을 만들며 신호를 키운다',9,'#8eaab9')}`),
 
   'm10-l5': lesson => frame(lesson, `
-    ${txt(370,34,'픽셀에서 빛 → 전하 → 영상 신호',12,'#71e0cc')}
-    <rect x="71" y="59" width="274" height="147" fill="#10283b" stroke="#31536b"/>
-    <rect x="99" y="70" width="218" height="20" fill="#45596e"/>${txt(208,84,'마이크로렌즈',8,'#e2edf1')}
-    <rect x="121" y="97" width="174" height="45" fill="#1d536c"/>${txt(208,125,'포토다이오드',9,'#e2edf1')}
-    <rect x="121" y="147" width="174" height="17" fill="#d28be7"/>${txt(208,160,'전하 전달 게이트',8,'#fff0ff')}
-    <rect x="121" y="169" width="83" height="27" fill="#315e78"/>${txt(162,187,'읽기 트랜지스터',7,'#e2edf1')}
-    ${arrow(208,45,208,67,'#f1c56b')}${txt(208,41,'빛',8,'#f1c56b')}
-    ${arrow(209,132,209,169,'#85cbe8')}
-    <path d="M364 132H430M430 132V97H508M430 132V172H508" stroke="#7894a5" fill="none" stroke-width="1.6"/>
-    <rect x="508" y="80" width="152" height="36" fill="#153a52" stroke="#19b5a5"/>${txt(584,103,'행 선택',9,'#dcecf0')}
-    <rect x="508" y="153" width="152" height="36" fill="#153a52" stroke="#d28be7"/>${txt(584,176,'열 읽기 회로',9,'#dcecf0')}
-    ${arrow(295,177,360,177,'#71e0cc')}${txt(370,241,'픽셀 전하를 차례로 읽어 냅니다',9,'#8eaab9')}`),
+    ${txt(185,30,'CMOS 픽셀 적층',11,'#71e0cc')}${txt(540,30,'CCD 전하 이동',11,'#d9afe7')}
+    <rect x="48" y="44" width="274" height="170" fill="#10283b" stroke="#31536b"/>
+    <rect x="76" y="54" width="218" height="18" fill="#45596e"/>${txt(185,67,'마이크로렌즈',8,'#e2edf1')}
+    <rect x="76" y="74" width="218" height="16" fill="#7a4a6e"/>${txt(185,86,'컬러필터 (R/G/B)',8,'#f2e8f3')}
+    <rect x="98" y="93" width="174" height="42" fill="#1d536c"/>${txt(185,118,'포토다이오드',9,'#e2edf1')}
+    <rect x="98" y="139" width="174" height="16" fill="#d28be7"/>${txt(185,151,'전하 전달 게이트',8,'#fff0ff')}
+    <rect x="98" y="159" width="83" height="24" fill="#315e78"/>${txt(139,175,'부동 확산 FD',7,'#e2edf1')}
+    <rect x="189" y="159" width="83" height="24" fill="#315e78"/>${txt(230,175,'읽기 트랜지스터',7,'#e2edf1')}
+    ${arrow(185,38,185,52,'#f1c56b')}${txt(200,42,'빛',8,'#f1c56b','start')}
+    ${arrow(185,128,150,157,'#85cbe8')}
+    ${[372,452,532].map((x,i)=>`<rect x="${x}" y="66" width="66" height="34" fill="#153a52" stroke="#31536b"/><rect x="${x+10}" y="78" width="46" height="14" fill="#f1c56b" opacity="${0.35+i*0.25}"/>${txt(x+33,60,'게이트 '+(i+1),7,'#9bb7c5')}`).join('')}
+    ${arrow(442,83,448,83,'#71e0cc',2)}${arrow(522,83,528,83,'#71e0cc',2)}${arrow(602,83,640,83,'#71e0cc',2)}
+    ${txt(655,87,'출력단',8,'#71e0cc','start')}
+    ${txt(540,122,'전하 패킷을 게이트마다 옮겨 공통 출력단에서 읽음',8,'#8eaab9')}
+    <rect x="372" y="142" width="130" height="34" fill="#153a52" stroke="#19b5a5"/>${txt(437,163,'행 선택 (입력)',8,'#dcecf0')}
+    ${arrow(368,159,326,159,'#19b5a5',2)}
+    <rect x="542" y="142" width="130" height="34" fill="#153a52" stroke="#d28be7"/>${txt(607,163,'열 읽기 회로',8,'#dcecf0')}
+    ${arrow(326,196,538,196,'#71e0cc',2)}${txt(432,210,'픽셀 출력 신호',8,'#71e0cc')}
+    ${txt(370,242,'CCD는 전하를 옮겨 읽고, CMOS는 픽셀 안에서 신호로 바꿔 읽는다',9,'#8eaab9')}`),
 
   'm11-l2': lesson => frame(lesson, `
     ${txt(370,32,'6T SRAM: 두 인버터 + 두 접근 스위치',11,'#71e0cc')}
