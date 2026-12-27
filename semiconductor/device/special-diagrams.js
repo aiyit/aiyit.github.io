@@ -183,16 +183,48 @@ const diagrams = {
     <path d="M395 211Q408 211 416 218Q426 226 440 216Q452 210 464 217Q476 224 490 215Q502 210 514 217Q526 223 540 215Q552 210 564 216Q576 222 590 215Q606 210 640 214" fill="none" stroke="#19b5a5" stroke-width="2"/>
     ${txt(210,251,'커패시터 전: 전파 정류',8,'#f1c56b')}${txt(518,251,'커패시터 후: 잔물결',8,'#71e0cc')}`),
 
+'m4-l2': lesson => frame(lesson, `
+    ${txt(370,29,'제너 다이오드: 역방향 항복으로 전압을 유지',12,'#71e0cc')}
+    <circle cx="150" cy="136" r="22" fill="#10283b" stroke="#f1c56b" stroke-width="1.5"/>${txt(150,141,'입력',9,'#f5d78b')}
+    <path d="M150 114V67H236M150 158V205H620M318 67H620M620 67V205" fill="none" stroke="#8ba9ba" stroke-width="1.5"/>
+    <path d="M237 67L246 56L258 78L270 56L282 78L294 56L306 78L317 67" fill="none" stroke="#19b5a5" stroke-width="1.8"/>
+    ${txt(277,46,'직렬 저항 (전류 제한)',9,'#71e0cc')}
+    <path d="M450 67V118" stroke="#8ba9ba" stroke-width="1.5"/>
+    <path d="M436 122H464M436 122L430 112M464 122L470 112" stroke="#f1c56b" stroke-width="2.2" fill="none"/>
+    <path d="M438 148L450 128L462 148Z" fill="#19b5a5" stroke="#9be7dc" stroke-width="1"/>
+    <path d="M450 148V205" stroke="#8ba9ba" stroke-width="1.5"/>
+    ${txt(450,106,'제너 (역방향)',9,'#d8e9ed')}${txt(492,126,'캐소드',8,'#f1c56b','start')}${txt(492,146,'애노드',8,'#71e0cc','start')}
+    <path d="M560 67V92M560 92L549 103L571 115L549 127L571 139L549 151L560 162V205" fill="none" stroke="#19b5a5" stroke-width="1.8"/>
+    ${txt(560,52,'부하',9,'#71e0cc')}
+    ${txt(632,72,'출력 +',9,'#71e0cc','start')}${txt(632,209,'접지 −',9,'#8eaab9','start')}
+    ${txt(370,238,'캐소드가 출력 노드 쪽을 향하는 역방향 연결에서 항복 전압을 유지',9,'#8eaab9')}`),
+
+  'm4-l4': lesson => frame(lesson, `
+    ${txt(370,29,'LED: 전자와 정공이 활성층에서 만나 빛을 낸다',12,'#71e0cc')}
+    <rect x="220" y="52" width="300" height="52" fill="#315e78" stroke="#4b8297"/>
+    <rect x="220" y="104" width="300" height="44" fill="#8b5d36" stroke="#e3ae61" stroke-width="1.5"/>
+    <rect x="220" y="148" width="300" height="52" fill="#1d536c" stroke="#4b8297"/>
+    ${txt(370,82,'p형 영역',11,'#e6f0f3')}${txt(370,130,'활성층 · 재결합',11,'#fff0d8')}${txt(370,178,'n형 영역',11,'#e6f0f3')}
+    <circle cx="320" cy="72" r="10" fill="#d9afe7"/><text x="320" y="76" fill="#0b2032" font-size="9" text-anchor="middle">h⁺</text>
+    ${arrow(320,84,320,112,'#d9afe7',2.5)}${txt(300,102,'정공 주입',8,'#d9afe7','end')}
+    <circle cx="420" cy="182" r="10" fill="#85cbe8"/><text x="420" y="186" fill="#0b2032" font-size="9" text-anchor="middle">e⁻</text>
+    ${arrow(420,170,420,142,'#85cbe8',2.5)}${txt(440,160,'전자 주입',8,'#85cbe8','start')}
+    ${arrow(520,126,610,86,'#f1c56b',2.5)}${arrow(520,126,625,126,'#f1c56b',2.5)}${arrow(520,126,610,166,'#f1c56b',2.5)}
+    ${txt(640,82,'빛 hν',10,'#f1c56b')}${txt(645,130,'hν',10,'#f1c56b')}${txt(640,176,'hν',10,'#f1c56b')}
+    ${txt(150,82,'순방향 +',9,'#d9afe7')}${txt(150,178,'순방향 −',9,'#85cbe8')}
+    ${txt(370,238,'광자 에너지는 밴드갭에 가까워 재료가 빛의 색을 정한다',9,'#8eaab9')}`),
+
   'm4-l3' : lesson => frame(lesson, `
     ${txt(370,34,'쇼트키 접촉: 금속과 n형 반도체 사이의 장벽',12,'#71e0cc')}
     <rect x="82" y="67" width="224" height="118" fill="#45596e" stroke="#8199aa"/><rect x="306" y="67" width="352" height="118" fill="#1c4a63" stroke="#4b8297"/>
     ${txt(194,130,'금속',14,'#e4edf1')}${txt(477,130,'n형 반도체',14,'#d8eef2')}
     <path d="M306 60V194" stroke="#f1c56b" stroke-width="2" stroke-dasharray="4 4"/>${txt(306,211,'계면',9,'#f1c56b')}
+    <path d="M92 128H306" stroke="#f1c56b" stroke-width="2" stroke-dasharray="6 4"/>${txt(120,120,'EF (금속)',9,'#f1c56b','start')}
     <path d="M306 95H370C404 95 410 118 440 118H631" fill="none" stroke="#85cbe8" stroke-width="3"/>
     <path d="M306 163H370C404 163 410 186 440 186H631" fill="none" stroke="#71e0cc" stroke-width="2.5"/>
-    <path d="M396 78V112" stroke="#f1c56b" stroke-width="1.5" marker-start="url(#sd-gold)" marker-end="url(#sd-gold)"/>
-    ${txt(434,84,'장벽 ΦB',9,'#f1c56b')}
-    ${arrow(553,145,358,145,'#19b5a5',2.5)}${txt(492,157,'다수 전자가 장벽을 넘어 이동',9,'#71e0cc')}
+    <path d="M322 95V128" stroke="#f1c56b" stroke-width="1.5" marker-start="url(#sd-gold)" marker-end="url(#sd-gold)"/>
+    ${txt(360,106,'장벽 ΦB',9,'#f1c56b','start')}
+    ${arrow(553,145,358,145,'#19b5a5',2.5)}${txt(492,157,'순방향 바이어스: 다수 전자가 장벽을 넘어 이동',9,'#71e0cc')}
     ${txt(370,239,'금속-반도체 경계의 장벽이 전류 흐름을 좌우합니다.',9,'#8eaab9')}`),
 
   'm4-l5': lesson => frame(lesson, `
@@ -205,7 +237,9 @@ const diagrams = {
     <circle cx="198" cy="154" r="7" fill="#d9afe7"/><text x="198" y="158" fill="#0b2032" font-size="8" text-anchor="middle">h⁺</text>
     ${arrow(178,137,253,137,'#85cbe8')}${arrow(198,157,118,157,'#d9afe7')}
     ${txt(101,193,'정공 수집',8,'#d9afe7')}${txt(272,193,'전자 수집',8,'#85cbe8')}
-    <path d="M345 135H394" stroke="#7894a5" stroke-width="1.5"/>
+    <path d="M104 174V196H397V126" fill="none" stroke="#7894a5" stroke-width="1.5"/>
+    <path d="M275 174V196H345" fill="none" stroke="#7894a5" stroke-width="1.5"/>
+    ${txt(104,210,'p측 단자 − (역바이어스)',8,'#d9afe7')}${txt(300,210,'n측 단자',8,'#85cbe8')}
     <path d="M456 78L456 194L566 136Z" fill="#142f43" stroke="#19b5a5" stroke-width="2"/>
     ${txt(475,126,'−',12,'#d9afe7')}${txt(475,163,'+',12,'#71e0cc')}
     <path d="M397 126H456M456 163H430V190" fill="none" stroke="#7894a5" stroke-width="1.5"/>
