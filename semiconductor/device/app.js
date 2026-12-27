@@ -1,8 +1,8 @@
-import { modules, lessons as sourceLessons } from './data.js';
-import { beginnerLessons } from './beginner.js';
-import { module1Lessons } from './module1.js';
-import { specialDiagrams } from './special-diagrams.js';
-import { additionalDiagrams } from './additional-diagrams.js';
+import { modules, lessons as sourceLessons } from './data.js?v=20261227-2';
+import { beginnerLessons } from './beginner.js?v=20261227-2';
+import { module1Lessons } from './module1.js?v=20261227-2';
+import { specialDiagrams } from './special-diagrams.js?v=20261227-2';
+import { additionalDiagrams } from './additional-diagrams.js?v=20261227-2';
 const lessonDiagrams = {...specialDiagrams,...additionalDiagrams};
 const lessons = sourceLessons.map(l=>({...l,advanced:{c:l.c,t:l.t,p:l.p,s:l.s},...(beginnerLessons[l.id]||{}),...(module1Lessons[l.id]||{})}));
 
