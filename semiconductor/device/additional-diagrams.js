@@ -46,58 +46,71 @@ export const additionalDiagrams = {
   'm6-l1': lesson => frame(lesson, `
     ${txt(180,34,'바디 역바이어스가 공핍층을 넓힘',10,'#71e0cc')}${txt(548,34,'문턱전압 상승',11,'#d9afe7')}
     <rect x="48" y="55" width="270" height="148" fill="#10283b" stroke="#31536b"/>
-    <rect x="126" y="68" width="112" height="20" fill="#d28be7"/>${txt(182,82,'게이트',9,'#f3e7f5')}
-    <rect x="75" y="112" width="75" height="27" fill="#35728a"/>${txt(112,130,'소스 n⁺',8,'#eef7f7')}
-    <rect x="219" y="112" width="75" height="27" fill="#35728a"/>${txt(256,130,'드레인 n⁺',8,'#eef7f7')}
-    <rect x="75" y="139" width="219" height="48" fill="#1b4963"/>${txt(183,174,'p형 바디',9,'#d5e6ec')}
-    <path d="M151 141Q183 107 219 141M151 146Q183 119 219 146" fill="none" stroke="#f1c56b" stroke-dasharray="4 3"/>
+    <rect x="126" y="62" width="112" height="16" fill="#d28be7"/>${txt(182,74,'게이트',8,'#f3e7f5')}
+    <rect x="126" y="78" width="112" height="7" fill="#f1c56b"/>${txt(244,85,'산화막',7,'#f1c56b','start')}
+    <rect x="126" y="85" width="112" height="7" fill="#19b5a5"/>${txt(244,92,'채널',7,'#71e0cc','start')}
+    <rect x="75" y="92" width="75" height="27" fill="#35728a"/>${txt(112,110,'소스 n⁺',8,'#eef7f7')}
+    <rect x="219" y="92" width="75" height="27" fill="#35728a"/>${txt(256,110,'드레인 n⁺',8,'#eef7f7')}
+    <rect x="75" y="119" width="219" height="68" fill="#1b4963"/>${txt(183,178,'p형 바디',9,'#d5e6ec')}
+    <path d="M151 121Q183 99 219 121M151 128Q183 109 219 128" fill="none" stroke="#f1c56b" stroke-dasharray="4 3"/>
     ${txt(182,198,'VSB 증가 → 공핍층 확대',8,'#f1c56b')}
     <path d="M397 58V202H680" fill="none" stroke="#536f82"/>
-    <path d="M424 184C485 175 546 142 654 76" fill="none" stroke="#d28be7" stroke-width="3"/>
+    <path d="M424 184C460 150 510 118 570 102S640 88 662 84" fill="none" stroke="#d28be7" stroke-width="3"/>
+    <circle cx="424" cy="184" r="4" fill="#f1c56b"/>${txt(424,199,'V_T0 (V_SB=0)',7,'#f1c56b')}
     ${txt(408,70,'Vt',8,'#d9afe7','start')}${txt(659,220,'바디 전압 VSB →',8,'#9bb7c5','end')}`),
 
   'm6-l2': lesson => frame(lesson, `
     ${txt(184,34,'CMOS 인버터 회로',12,'#71e0cc')}${txt(552,34,'입력과 반대인 출력',12,'#d9afe7')}
-    <path d="M178 60V82M178 168V197M178 126H120M222 126H278M178 197V211" stroke="#7894a5" fill="none" stroke-width="1.5"/>
-    <path d="M153 84H203V122H153ZM153 130H203V166H153Z" fill="#153a52" stroke="#19b5a5"/>
-    ${txt(178,108,'PMOS',8,'#dcecf0')}${txt(178,153,'NMOS',8,'#dcecf0')}${txt(178,56,'VDD',8,'#71e0cc')}${txt(116,121,'IN',8,'#f1c56b')}${txt(285,130,'OUT',8,'#71e0cc')}${txt(178,225,'GND',8,'#9bb7c5')}
+    <path d="M200 60V82M200 168V197M200 197V211" stroke="#7894a5" fill="none" stroke-width="1.5"/>
+    <path d="M120 126H150M150 100V152M150 100H172M150 152H172" stroke="#f1c56b" fill="none" stroke-width="1.5"/>
+    <path d="M172 84H222V122H172ZM172 130H222V166H172Z" fill="#153a52" stroke="#19b5a5"/>
+    <path d="M222 126H282" stroke="#71e0cc" fill="none" stroke-width="1.5"/><circle cx="222" cy="126" r="3" fill="#71e0cc"/>
+    ${txt(197,108,'PMOS',8,'#dcecf0')}${txt(197,153,'NMOS',8,'#dcecf0')}${txt(200,56,'VDD',8,'#71e0cc')}${txt(112,121,'IN',8,'#f1c56b','end')}${txt(150,92,'공통 게이트',7,'#f1c56b')}${txt(290,130,'OUT',8,'#71e0cc','start')}${txt(200,225,'GND',8,'#9bb7c5')}
     <path d="M399 60V204H686M399 128H686" stroke="#536f82" fill="none"/>
     <path d="M421 66C477 67 498 70 519 82S542 123 556 147S589 190 660 195" fill="none" stroke="#d28be7" stroke-width="3"/>
     ${txt(413,75,'Vout',8,'#d9afe7','start')}${txt(678,221,'Vin →',8,'#9bb7c5','end')}${txt(556,119,'전환',8,'#f1c56b')}
-    ${txt(370,242,'입력이 높으면 NMOS가 출력을 낮춥니다',9,'#8eaab9')}`),
+    ${txt(370,242,'입력이 높으면 NMOS가 출력을 낮춘다',9,'#8eaab9')}`),
 
   'm6-l3': lesson => frame(lesson, `
-    ${txt(370,34,'문턱 아래에도 작은 전류가 흐릅니다',12,'#71e0cc')}
+    ${txt(370,34,'문턱 아래에도 작은 전류가 흐른다',12,'#71e0cc')}
     <path d="M100 61V205H658" stroke="#7894a5" fill="none" stroke-width="1.5"/>
     ${txt(109,72,'로그 전류',9,'#9bb7c5','start')}${txt(650,221,'게이트 전압 Vg →',9,'#9bb7c5','end')}
-    <path d="M123 186L485 65C507 59 521 59 647 59" fill="none" stroke="#19b5a5" stroke-width="3"/>
-    <path d="M492 58V204" stroke="#f1c56b" stroke-dasharray="4 4"/>
-    ${txt(492,52,'Vt',9,'#f1c56b')}${txt(282,114,'약한 반전 · 작은 전류',9,'#71e0cc')}${txt(579,81,'강한 반전',9,'#d9afe7')}
     <path d="M123 164H647M123 123H647M123 82H647" stroke="#244257" stroke-dasharray="2 5"/>
-    ${txt(370,242,'로그 축에서는 약한 전류도 보입니다',9,'#8eaab9')}`),
+    ${txt(96,167,'10⁻⁹',7,'#7894a5','end')}${txt(96,126,'10⁻⁸',7,'#7894a5','end')}${txt(96,85,'10⁻⁷',7,'#7894a5','end')}${txt(96,204,'10⁻¹⁰',7,'#7894a5','end')}
+    <path d="M123 186L485 65C545 58 600 52 647 44" fill="none" stroke="#19b5a5" stroke-width="3"/>
+    <path d="M492 58V204" stroke="#f1c56b" stroke-dasharray="4 4"/>
+    <path d="M282 164H323M282 158V170M323 158V170" stroke="#f1c56b" stroke-width="1.5"/>
+    ${txt(302,152,'S: 전류 10배 구간',8,'#f1c56b')}
+    ${txt(492,52,'Vt',9,'#f1c56b')}${txt(360,114,'약한 반전 · 작은 전류',9,'#71e0cc')}${txt(579,81,'강한 반전',9,'#d9afe7')}
+    ${txt(370,242,'로그 축에서는 약한 전류도 보인다',9,'#8eaab9')}`),
 
   'm6-l4': lesson => frame(lesson, `
     ${txt(370,34,'드레인 전계가 소스 장벽을 낮춤 (DIBL)',11,'#71e0cc')}
     <path d="M90 197H654M90 62V197" stroke="#7894a5" fill="none"/>
-    ${txt(96,75,'에너지',8,'#9bb7c5','start')}${txt(650,215,'소스 → 채널 → 드레인',8,'#9bb7c5','end')}
+    ${txt(96,75,'에너지 E_C',8,'#9bb7c5','start')}${txt(650,215,'소스 → 채널 → 드레인',8,'#9bb7c5','end')}
+    <rect x="213" y="52" width="219" height="12" fill="#d28be7"/>${txt(322,61,'게이트',7,'#f3e7f5')}
+    <path d="M213 197V70M432 197V70" stroke="#31536b" stroke-dasharray="3 4"/>
+    ${txt(322,210,'채널 구간',8,'#8eaab9')}
     <path d="M110 166H213C249 166 253 91 308 91S365 166 432 166H637" fill="none" stroke="#85cbe8" stroke-width="3"/>
-    <path d="M110 166H213C249 166 253 121 308 121S365 166 432 166H637" fill="none" stroke="#f1c56b" stroke-width="3"/>
-    <rect x="115" y="115" width="83" height="42" fill="#24516a"/>${txt(156,141,'소스',8,'#e0eef2')}
-    <rect x="455" y="115" width="171" height="42" fill="#24516a"/>${txt(540,141,'드레인',8,'#e0eef2')}
+    <path d="M110 166H213C249 166 253 121 308 121S380 150 432 152C500 154 580 158 637 160" fill="none" stroke="#f1c56b" stroke-width="3"/>
+    <rect x="115" y="115" width="83" height="42" fill="#24516a" opacity="0.55"/>${txt(156,141,'소스',8,'#e0eef2')}
+    <rect x="455" y="115" width="171" height="42" fill="#24516a" opacity="0.55"/>${txt(540,141,'드레인',8,'#e0eef2')}
     ${txt(308,81,'작은 Vd · 장벽 높음',8,'#85cbe8')}${txt(308,113,'큰 Vd · 장벽 낮음',8,'#f1c56b')}
-    ${txt(370,242,'드레인이 게이트의 제어를 약하게 합니다',9,'#8eaab9')}`),
+    ${txt(560,150,'드레인 쪽 하강',7,'#f1c56b')}
+    ${txt(370,242,'드레인이 게이트의 제어를 약하게 한다',9,'#8eaab9')}`),
 
   'm6-l5': lesson => frame(lesson, `
-    ${txt(180,34,'부하 커패시터를 충전·방전',11,'#71e0cc')}${txt(552,34,'스위칭이 잦으면 전력·지연 증가',10,'#d9afe7')}
-    <path d="M155 59V81M155 170V197M155 126H246M246 126V174M246 174V198" fill="none" stroke="#7894a5" stroke-width="1.5"/>
+    ${txt(180,34,'부하 커패시터를 충전·방전',11,'#71e0cc')}${txt(552,34,'스위칭이 잦으면 전력 증가',10,'#d9afe7')}
+    <path d="M155 59V81M155 170V197M155 197V211M100 126H132M155 126H246M246 126V161M246 168V198M232 198H260M238 204H254" fill="none" stroke="#7894a5" stroke-width="1.5"/>
     <rect x="132" y="82" width="46" height="36" fill="#153a52" stroke="#19b5a5"/>${txt(155,105,'PMOS',8,'#dcecf0')}
     <rect x="132" y="132" width="46" height="36" fill="#153a52" stroke="#19b5a5"/>${txt(155,155,'NMOS',8,'#dcecf0')}
-    <path d="M239 161H253M239 168H253" stroke="#f1c56b" stroke-width="2"/>${txt(265,169,'C부하',8,'#f1c56b','start')}${txt(155,55,'VDD',8,'#71e0cc')}${txt(246,118,'출력',8,'#71e0cc')}
+    <path d="M239 161H253M239 168H253" stroke="#f1c56b" stroke-width="2"/>${txt(265,169,'C부하',8,'#f1c56b','start')}${txt(155,55,'VDD',8,'#71e0cc')}${txt(246,118,'출력',8,'#71e0cc')}${txt(92,121,'IN',8,'#f1c56b','end')}${txt(155,225,'GND',8,'#9bb7c5')}
     <path d="M389 61V200H679M389 130H679" stroke="#536f82" fill="none"/>
-    <path d="M410 82H466V168H521V82H578V168H650" fill="none" stroke="#d28be7" stroke-width="2.5"/>
-    <path d="M410 177H466V76H521V177H578V76H650" fill="none" stroke="#19b5a5" stroke-width="2.5"/>
+    <path d="M410 82H466V168H521V82H578V168H650" fill="none" stroke="#19b5a5" stroke-width="2.5"/>
+    <path d="M410 177H482C492 177 496 168 498 150S500 92 504 82L512 76H537V177H594C604 177 608 168 610 150S612 92 616 82L624 76H650" fill="none" stroke="#d28be7" stroke-width="2.5"/>
+    <path d="M466 60V200M498 60V200" stroke="#f1c56b" stroke-dasharray="3 4"/>${txt(482,54,'지연',8,'#f1c56b')}
     ${txt(405,72,'Vin',8,'#19b5a5','start')}${txt(405,192,'Vout',8,'#d9afe7','start')}${txt(660,220,'시간 →',8,'#9bb7c5','end')}
-    ${txt(370,241,'충전과 방전이 반복될수록 에너지를 씁니다',9,'#8eaab9')}`),
+    ${txt(370,241,'충전과 방전이 반복될수록 에너지를 쓴다',9,'#8eaab9')}`),
 
   'm7-l2': lesson => frame(lesson, `
     ${txt(370,34,'베이스-이미터 전압이 커지면 컬렉터 전류 급증',11,'#71e0cc')}
