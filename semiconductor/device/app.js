@@ -1,9 +1,10 @@
 import { modules, lessons as sourceLessons } from './data.js';
 import { beginnerLessons } from './beginner.js';
+import { module1Lessons } from './module1.js';
 import { specialDiagrams } from './special-diagrams.js';
 import { additionalDiagrams } from './additional-diagrams.js';
 const lessonDiagrams = {...specialDiagrams,...additionalDiagrams};
-const lessons = sourceLessons.map(l=>({...l,advanced:{c:l.c,t:l.t,p:l.p,s:l.s},...(beginnerLessons[l.id]||{})}));
+const lessons = sourceLessons.map(l=>({...l,advanced:{c:l.c,t:l.t,p:l.p,s:l.s},...(beginnerLessons[l.id]||{}),...(module1Lessons[l.id]||{})}));
 
 const $ = (selector, root=document) => root.querySelector(selector);
 const esc = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
