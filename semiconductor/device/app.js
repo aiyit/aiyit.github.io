@@ -1,4 +1,4 @@
-import { modules, lessons as sourceLessons } from './data.js?v=20261227-3';
+import { modules, lessons as sourceLessons } from './data.js?v=20261227-4';
 import { beginnerLessons } from './beginner.js?v=20261227-3';
 import { module1Lessons } from './module1.js?v=20261227-3';
 import { module2Lessons } from './module2.js?v=20261227-3';
@@ -124,7 +124,7 @@ function diagramProcess(lesson) {
 function diagram(lesson) {
   const svg=lessonDiagrams[lesson.id] ? lessonDiagrams[lesson.id](lesson) : ({band:diagramBand,curve:diagramCurve,cross:diagramCross,circuit:diagramCircuit,process:diagramProcess}[lesson.kind]||diagramCross)(lesson);
   const tag={band:'에너지 띠 그림',curve:'특성 곡선',cross:'소자 단면',circuit:'회로 그림',process:'만드는 과정'}[lesson.kind]||'소자 그림';
-  return `<figure class="visual-card visual-card-first"><div class="visual-top"><span>먼저 그림으로 볼까요?</span><span class="visual-tag">${tag}</span></div>${svg}<figcaption class="visual-caption"><strong>그림 설명</strong> <span>${esc(lesson.visualDescription || '그림은 소자의 구조와 각 부분의 역할을 나타낸다.')}</span>${lesson.visualKey ? `<span class="visual-key">${esc(lesson.visualKey)}</span>` : ''}</figcaption></figure>`;
+  return `<figure class="visual-card visual-card-first"><div class="visual-top"><span>먼저 그림으로 볼까요?</span><span class="visual-tag">${tag}</span></div>${svg}<figcaption class="visual-caption"><strong>그림 설명</strong> <span>${esc(lesson.visualDescription || lesson.caption || '이 그림은 해당 단원의 핵심 개념을 나타낸다.')}</span>${lesson.visualKey ? `<span class="visual-key">${esc(lesson.visualKey)}</span>` : ''}</figcaption></figure>`;
 }
 function renderNav() {
   $('#module-list').innerHTML=modules.map((m,mi)=>{
