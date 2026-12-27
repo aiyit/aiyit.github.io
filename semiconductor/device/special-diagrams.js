@@ -9,6 +9,26 @@ const frame = (lesson, body) => `<svg class="diagram" viewBox="0 0 740 260" role
 const diode = (x,y,angle,label,color='#71e0cc') => `<g transform="translate(${x} ${y}) rotate(${angle})"><path d="M-24 0H-10M10 0H24" fill="none" stroke="#7894a5" stroke-width="1.5"/><path d="M-10 -8L8 0L-10 8Z" fill="#19b5a5" stroke="#9be7dc" stroke-width="1"/><path d="M8 -10V10" stroke="#f1c56b" stroke-width="2"/></g>${txt(x,y-15,label,8,color)}`;
 
 const diagrams = {
+  'm2-l4': lesson => frame(lesson, `
+    ${txt(370,28,'과잉 운반자 농도와 시간',13,'#71e0cc')}
+    <path d="M92 52V207H665" fill="none" stroke="#7894a5" stroke-width="1.5"/>
+    ${txt(85,60,'과잉 운반자 농도',9,'#d9e8ed','start')}${txt(665,225,'시간 t →',9,'#d9e8ed','end')}
+    <path d="M105 77C145 145 190 180 285 191S475 195 650 195" fill="none" stroke="#d28be7" stroke-width="3"/>
+    <path d="M105 77C180 104 250 145 340 169S510 190 650 195" fill="none" stroke="#71e0cc" stroke-width="3"/>
+    ${txt(205,172,'짧은 수명 τ',9,'#d28be7')}${txt(480,151,'긴 수명 τ',9,'#71e0cc')}
+    ${txt(370,250,'생성 중단 후 재결합으로 과잉 운반자가 감소',9,'#8eaab9')}`),
+
+  'm2-l1': lesson => frame(lesson, `
+    ${txt(370,28,'전기장에 따른 전자와 정공의 이동',13,'#71e0cc')}
+    <rect x="75" y="53" width="590" height="144" rx="5" fill="#10283b" stroke="#35566d"/>
+    ${txt(370,76,'전기장 E',10,'#f1c56b')}${arrow(270,89,470,89,'#f1c56b',2.5)}
+    <circle cx="220" cy="132" r="17" fill="#85cbe8"/>${txt(220,136,'e⁻',10,'#092032')}
+    ${arrow(205,163,105,163,'#85cbe8',2.5)}${txt(155,184,'전자 이동: 왼쪽',9,'#85cbe8')}
+    <circle cx="520" cy="132" r="17" fill="#71e0cc"/>${txt(520,136,'h⁺',10,'#092032')}
+    ${arrow(540,163,640,163,'#71e0cc',2.5)}${txt(590,184,'정공 이동: 오른쪽',9,'#71e0cc')}
+    ${arrow(275,222,465,222,'#f1c56b',2.5)}
+    ${txt(370,247,'관습적 전류는 전기장 E와 같은 방향',9,'#d9e8ed')}`),
+
   'm1-l5': lesson => frame(lesson, `
     ${txt(370,28,'도핑에 따른 페르미 준위의 위치',13,'#71e0cc')}
     ${[95,295,495].map((x,i)=>`<rect x="${x}" y="48" width="150" height="164" rx="3" fill="#10283b" stroke="#35566d"/>
@@ -50,38 +70,34 @@ const diagrams = {
     ${txt(190,225,'다수 운반자: 전자',10,'#85cbe8')}${txt(548,225,'다수 운반자: 정공',10,'#d9afe7')}`),
 
   'm2-l2': lesson => frame(lesson, `
-    ${txt(370,35,'농도 차이가 운반자를 퍼뜨립니다',13,'#71e0cc')}
-    <rect x="100" y="65" width="540" height="47" rx="4" fill="#173b54" stroke="#355c74"/>
-    <rect x="101" y="66" width="285" height="45" rx="4" fill="#256078"/><rect x="386" y="66" width="253" height="45" rx="4" fill="#162f46"/>
-    ${txt(210,95,'운반자 많음',11,'#e7f2f4')}${txt(520,95,'운반자 적음',11,'#a8c1ce')}
-    ${[150,205,260,315,370,425,480,535,590].map((x,i)=>`<circle cx="${x}" cy="${130+(i%2)*19}" r="5" fill="${i<4?'#f1c56b':'#829dad'}"/>`).join('')}
-    ${arrow(210,160,520,160,'#f1c56b')}${txt(370,151,'확산: 많은 곳 → 적은 곳',10,'#f1c56b')}
-    <path d="M500 198H240" fill="none" stroke="#d28be7" stroke-width="2" marker-end="url(#sd-arrow)"/>
-    ${txt(370,194,'접합 안의 전계가 생기면 드리프트는 반대쪽으로 작용',9,'#d9afe7')}
-    ${txt(370,237,'농도 구배가 클수록 확산하려는 경향이 커집니다.',9,'#8eaab9')}`),
-
+    ${txt(370,30,'농도 차이에 의한 확산',13,'#71e0cc')}
+    <rect x="92" y="62" width="556" height="62" rx="4" fill="#173b54" stroke="#355c74"/>
+    <rect x="93" y="63" width="285" height="60" rx="4" fill="#256078"/><rect x="378" y="63" width="269" height="60" fill="#162f46"/>
+    ${txt(230,86,'고농도 영역',11,'#e7f2f4')}${txt(510,86,'저농도 영역',11,'#a8c1ce')}
+    ${[125,165,205,245,285,325,365,405,445,485,525,565,605].map((x,i)=>`<circle cx="${x}" cy="${105+(i%2)*8}" r="4.5" fill="${i<7?'#f1c56b':'#829dad'}"/>`).join('')}
+    ${arrow(205,157,535,157,'#f1c56b',2.5)}
+    ${txt(370,148,'확산: 운반자가 많은 곳에서 적은 곳으로',10,'#f1c56b')}
+    ${arrow(535,202,205,202,'#d28be7',2)}
+    ${txt(370,222,'드리프트 방향은 전기장과 운반자 부호에 따라 결정',9,'#d9afe7')}
+    ${txt(370,250,'확산과 드리프트는 동시에 일어날 수 있다',9,'#8eaab9')}`),
   'm2-l3': lesson => frame(lesson, `
-    ${txt(370,36,'작은 영역을 기준으로 전하 수를 셉니다',13,'#71e0cc')}
-    <rect x="263" y="85" width="214" height="106" rx="3" fill="#153b54" stroke="#5c8298" stroke-width="1.5"/>
-    ${txt(370,130,'관찰하는 작은 영역',12,'#d9e8ed')}${txt(370,152,'전자·정공의 수',10,'#9fc0ce')}
-    <path d="M80 138H245" fill="none" stroke="#19b5a5" stroke-width="2.5" marker-end="url(#sd-arrow)"/>
-    ${txt(153,125,'들어옴',10,'#71e0cc')}
-    <path d="M495 138H660" fill="none" stroke="#f1c56b" stroke-width="2.5" marker-end="url(#sd-gold)"/>
-    ${txt(576,125,'나감',10,'#f1c56b')}
-    <path d="M370 72V42" fill="none" stroke="#19b5a5" stroke-width="2.5" marker-end="url(#sd-arrow)"/>${txt(370,60,'생성 G · 수가 늘어남',9,'#71e0cc')}
-    <path d="M370 202V229" fill="none" stroke="#d28be7" stroke-width="2.5" marker-end="url(#sd-arrow)"/>${txt(370,247,'재결합 R · 전자와 정공이 사라짐',9,'#d9afe7')}
-    ${txt(370,218,'변화 = 유입 − 유출 + 생성 − 재결합',10,'#dcecf0')}`),
-
+    ${txt(370,28,'관찰 영역의 운반자 수 변화',13,'#71e0cc')}
+    <rect x="265" y="82" width="210" height="108" rx="4" fill="#153b54" stroke="#5c8298" stroke-width="1.5"/>
+    ${txt(370,126,'관찰 영역',12,'#d9e8ed')}${txt(370,149,'전자·정공의 수',10,'#9fc0ce')}
+    ${arrow(70,135,245,135,'#19b5a5',2.5)}${txt(155,121,'유입 (+)',10,'#71e0cc')}
+    ${arrow(495,135,670,135,'#f1c56b',2.5)}${txt(585,121,'유출 (−)',10,'#f1c56b')}
+    ${arrow(370,68,370,40,'#19b5a5',2.5)}${txt(370,57,'생성 G (+)',9,'#71e0cc')}
+    ${arrow(370,203,370,231,'#d28be7',2.5)}${txt(370,249,'재결합 R (−)',9,'#d9afe7')}
+    ${txt(370,178,'ΔN = 유입 − 유출 + G − R',10,'#dcecf0')}`),
   'm2-l5': lesson => frame(lesson, `
-    ${txt(186,37,'산란이 잦아지면 이동도는 낮아짐',11,'#d9afe7')}${txt(553,37,'도핑은 운반자 수를 늘려 전도도를 높임',11,'#71e0cc')}
-    <path d="M67 58V202H345M397 58V202H675" fill="none" stroke="#536f82"/>
-    ${txt(74,67,'이동도 μ',9,'#d9afe7','start')}${txt(334,220,'산란 증가 →',9,'#8eaab9','end')}
-    <path d="M87 82C151 89 184 112 221 142S288 180 327 188" fill="none" stroke="#d28be7" stroke-width="3"/>
-    ${txt(536,67,'전도도 σ',9,'#71e0cc')}${txt(664,220,'도핑 농도 →',9,'#8eaab9','end')}
-    <path d="M418 184C465 176 496 145 533 119S602 83 653 77" fill="none" stroke="#19b5a5" stroke-width="3"/>
-    <circle cx="445" cy="182" r="4" fill="#f1c56b"/><circle cx="483" cy="174" r="4" fill="#f1c56b"/><circle cx="520" cy="150" r="4" fill="#f1c56b"/>
-    ${txt(370,246,'저항률은 전도도의 반대 관계이며, 도핑·온도에 따라 두 효과가 함께 달라집니다.',9,'#8eaab9')}`),
-
+    ${txt(185,28,'산란과 이동도',12,'#d9afe7')}${txt(555,28,'운반자 농도와 전도도',12,'#71e0cc')}
+    <path d="M67 55V195H345M397 55V195H675" fill="none" stroke="#536f82"/>
+    ${txt(75,67,'이동도 μ',9,'#d9afe7','start')}${txt(335,213,'산란 증가 →',9,'#8eaab9','end')}
+    <path d="M87 78C151 85 184 108 221 138S288 173 327 182" fill="none" stroke="#d28be7" stroke-width="3"/>
+    ${txt(535,67,'전도도 σ',9,'#71e0cc')}${txt(665,213,'농도 증가 →',9,'#8eaab9','end')}
+    <path d="M418 180C465 153 496 125 533 103S602 76 653 68" fill="none" stroke="#19b5a5" stroke-width="3"/>
+    ${txt(370,239,'σ = q(nμₙ + pμₚ)',12,'#f1c56b')}
+    ${txt(370,257,'실제 전도도는 운반자 농도와 이동도를 함께 고려',8,'#8eaab9')}`),
   'm3-l1': lesson => frame(lesson, `
     ${txt(184,36,'① 접합의 전하와 내부 전계',12,'#71e0cc')}${txt(551,36,'② 평형 에너지 밴드',12,'#d9afe7')}
     <rect x="45" y="55" width="284" height="156" fill="#10283b" stroke="#31536b"/><rect x="62" y="83" width="101" height="87" fill="#315e78"/><rect x="163" y="83" width="79" height="87" fill="#76537d"/><rect x="242" y="83" width="70" height="87" fill="#1d536c"/>
