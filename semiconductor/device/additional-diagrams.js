@@ -213,15 +213,83 @@ export const additionalDiagrams = {
     ${txt(389,46,'C_μ (밀러 효과)',9,'#85cbe8')}
     ${txt(370,232,'동작점을 선형화한 소신호 모델 · C_π·C_μ가 고주파 응답을 정한다',9,'#8eaab9')}`),
 
+  'm8-l1': lesson => frame(lesson, `
+    ${txt(370,30,'JFET: 공핍층이 n채널을 좁힌다',12,'#71e0cc')}
+    <rect x="180" y="105" width="380" height="62" fill="#245b73" stroke="#4b879c"/>
+    <rect x="300" y="72" width="140" height="33" fill="#664a72" stroke="#bc88c7"/>
+    <rect x="300" y="167" width="140" height="33" fill="#664a72" stroke="#bc88c7"/>
+    ${txt(370,93,'p⁺ 게이트',10,'#f1ddf4')}${txt(370,188,'p⁺ 게이트',10,'#f1ddf4')}
+    <path d="M300 105H440L408 128H332Z" fill="#d28be7" opacity=".45"/>
+    <path d="M300 167H440L408 144H332Z" fill="#d28be7" opacity=".45"/>
+    ${txt(370,139,'좁아진 채널',9,'#e5fbf6')}
+    ${txt(486,120,'공핍층',9,'#d9afe7','start')}
+    <path d="M440 116H482" stroke="#d28be7" stroke-dasharray="3 3"/>
+    <rect x="150" y="118" width="30" height="36" fill="#f1c56b"/><rect x="560" y="118" width="30" height="36" fill="#f1c56b"/>
+    ${txt(165,102,'소스 S',10,'#f1c56b')}${txt(575,102,'드레인 D (+)',10,'#f1c56b')}
+    ${arrow(196,136,544,136,'#f1c56b',2.5)}
+    ${txt(370,60,'게이트 전압 V_GS < 0 (역바이어스)',10,'#d9afe7')}
+    ${txt(370,232,'게이트를 더 음으로 걸수록 공핍층이 넓어져 전류가 줄어든다',9,'#8eaab9')}`),
+
+  'm8-l2': lesson => frame(lesson, `
+    ${txt(370,30,'FinFET 횡단면: 게이트가 핀 세 면을 감싼다',12,'#71e0cc')}
+    <rect x="200" y="190" width="340" height="30" fill="#173b55" stroke="#42677d"/>
+    ${txt(370,210,'실리콘 바디 (기판)',10,'#c4d8df')}
+    <rect x="344" y="92" width="52" height="98" fill="#2b7183" stroke="#7de0d0"/>
+    ${txt(370,146,'핀',11,'#eff8f7')}${txt(370,162,'채널',9,'#eff8f7')}
+    <path d="M318 190V106Q318 78 346 78H394Q422 78 422 106V190" fill="none" stroke="#d28be7" stroke-width="13"/>
+    ${txt(370,62,'3면 게이트',11,'#d9a8ea')}
+    <path d="M344 68H396M344 63V73M396 63V73" stroke="#f1c56b" stroke-width="1.5"/>
+    ${txt(452,72,'W_fin',9,'#f1c56b','start')}
+    <path d="M448 92V190M443 92H453M443 190H453" stroke="#f1c56b" stroke-width="1.5"/>
+    ${txt(462,146,'H_fin',9,'#f1c56b','start')}
+    ${txt(370,242,'전류 방향은 지면 수직 (소스·드레인은 단면 앞뒤) · 유효 폭 W_eff≈2H_fin+W_fin',9,'#8eaab9')}`),
+
+  'm8-l3': lesson => frame(lesson, `
+    ${txt(370,30,'GAA: 게이트가 나노시트 전체를 둘러싼다',12,'#71e0cc')}
+    <rect x="264" y="66" width="212" height="140" rx="20" fill="#392c50" stroke="#d28be7" stroke-width="4"/>
+    ${[92,132,172].map((y,i)=>`<rect x="296" y="${y}" width="148" height="18" rx="8" fill="#26768a" stroke="#71e0cc"/>${txt(370,y+13,'나노시트 '+(i+1),8,'#e5f3f3')}`).join('')}
+    <path d="M476 100L540 84" stroke="#d9a8ea" stroke-dasharray="3 3"/>
+    ${txt(546,88,'게이트 (모든 면)',10,'#d9a8ea','start')}
+    ${txt(370,232,'적층 시트마다 채널이 형성된다 · 전류 방향은 지면 수직 (소스·드레인은 단면 앞뒤)',9,'#8eaab9')}`),
+
+
   'm8-l4': lesson => frame(lesson, `
-    ${txt(185,34,'AlGaN 장벽층',12,'#d9afe7')}${txt(552,34,'GaN 채널',12,'#71e0cc')}
-    <rect x="80" y="57" width="268" height="151" fill="#392c50" stroke="#865d91"/><rect x="348" y="57" width="310" height="151" fill="#153b54" stroke="#3a748a"/>
-    ${txt(210,75,'AlGaN',10,'#eadcf0')}${txt(516,75,'GaN',10,'#dff3f5')}
-    <path d="M95 121H312C332 121 336 157 362 157H641" fill="none" stroke="#85cbe8" stroke-width="3"/>
-    <path d="M95 184H641" stroke="#71e0cc" stroke-width="2"/>
-    ${[376,396,416,436,456,476,496].map(x=>`<circle cx="${x}" cy="150" r="4" fill="#f1c56b"/>`).join('')}
-    ${txt(416,139,'2차원 전자 가스',9,'#f1c56b')}${arrow(338,104,338,145,'#d9afe7',1.8)}${txt(316,98,'밴드 오프셋',8,'#d9afe7')}
-    ${txt(370,239,'계면에 얇은 전자 통로가 생깁니다',9,'#8eaab9')}`),
+    ${txt(195,30,'적층 단면',12,'#71e0cc')}${txt(545,30,'깊이 방향 밴드도',12,'#71e0cc')}
+    <rect x="90" y="58" width="52" height="16" fill="#f1c56b"/><rect x="169" y="58" width="52" height="16" fill="#d28be7"/><rect x="248" y="58" width="52" height="16" fill="#f1c56b"/>
+    ${txt(116,50,'소스',9,'#f1c56b')}${txt(195,50,'게이트',9,'#d9a8ea')}${txt(274,50,'드레인',9,'#f1c56b')}
+    <rect x="80" y="74" width="230" height="42" fill="#392c50" stroke="#865d91"/>
+    ${txt(195,100,'AlGaN 장벽층',10,'#eadcf0')}
+    <path d="M80 122H310" stroke="#f1c56b" stroke-width="3" stroke-dasharray="6 3"/>
+    ${txt(195,140,'2DEG (계면 전자층)',9,'#f1c56b')}
+    <rect x="80" y="148" width="230" height="58" fill="#153b54" stroke="#3a748a"/>
+    ${txt(195,182,'GaN 채널·버퍼',10,'#dff3f5')}
+    <path d="M400 60V206M400 206H690" stroke="#7894a5" fill="none"/>
+    ${txt(688,222,'깊이 →',8,'#9bb7c5','end')}${txt(392,72,'에너지',8,'#9bb7c5','end')}
+    <path d="M408 84H520L548 128L576 116H682" fill="none" stroke="#85cbe8" stroke-width="2.5"/>
+    <path d="M408 150H520L548 196H682" fill="none" stroke="#71e0cc" stroke-width="2.5"/>
+    <path d="M408 122H682" stroke="#f1c56b" stroke-width="1.8" stroke-dasharray="5 3"/>
+    ${txt(420,78,'E_C',9,'#85cbe8','start')}${txt(420,144,'E_V',9,'#71e0cc','start')}${txt(420,116,'E_F',9,'#f1c56b','start')}
+    ${txt(466,100,'AlGaN',9,'#d9afe7')}${txt(628,100,'GaN',9,'#71e0cc')}
+    <circle cx="548" cy="122" r="4" fill="#f1c56b"/><circle cx="562" cy="120" r="4" fill="#f1c56b"/>
+    ${txt(580,140,'삼각형 우물에 전자 모임',8,'#f1c56b','start')}
+    ${txt(370,242,'계면에 얇은 전자 통로가 생긴다 · 가전자대도 밴드갭 차이만큼 아래에 있다',9,'#8eaab9')}`),
+
+  'm8-l5': lesson => frame(lesson, `
+    ${txt(370,28,'SOI: 절연층 위의 얇은 실리콘 소자층',12,'#71e0cc')}
+    <rect x="330" y="52" width="80" height="34" fill="#664a72" stroke="#bc88c7"/>
+    ${txt(370,73,'게이트',10,'#f1ddf4')}
+    <rect x="145" y="92" width="450" height="40" fill="#24617a" stroke="#5ba9bb"/>
+    <rect x="175" y="92" width="90" height="40" fill="#2b7183"/><rect x="475" y="92" width="90" height="40" fill="#2b7183"/>
+    ${txt(220,117,'소스 n⁺',10,'#e3f2f4')}${txt(520,117,'드레인 n⁺',10,'#e3f2f4')}
+    ${txt(370,117,'채널',9,'#e5fbf6')}
+    <rect x="145" y="132" width="450" height="34" fill="#664a72" stroke="#bc88c7"/>
+    ${txt(370,154,'매립 산화막 (BOX)',10,'#f1ddf4')}
+    <rect x="145" y="166" width="450" height="44" fill="#173b55" stroke="#42677d"/>
+    ${txt(370,193,'핸들 웨이퍼',11,'#c4d8df')}
+    ${arrow(370,124,370,146,'#e07a5f',2.5)}
+    <path d="M358 150L382 162M382 150L358 162" stroke="#e07a5f" stroke-width="2.5"/>
+    ${txt(396,146,'열이 BOX에 막힘 (자기발열)',9,'#e8a08a','start')}
+    ${txt(370,234,'기생 용량은 절연층 덕분에 작아진다',9,'#8eaab9')}`),
 
   'm9-l1': lesson => frame(lesson, `
     ${txt(370,34,'PIN 다이오드: 넓은 i층이 전압을 나눠 견딤',11,'#71e0cc')}
