@@ -1,10 +1,11 @@
-import { modules, lessons as sourceLessons } from './data.js?v=20261227-2';
-import { beginnerLessons } from './beginner.js?v=20261227-2';
-import { module1Lessons } from './module1.js?v=20261227-2';
-import { specialDiagrams } from './special-diagrams.js?v=20261227-2';
-import { additionalDiagrams } from './additional-diagrams.js?v=20261227-2';
+import { modules, lessons as sourceLessons } from './data.js?v=20261227-3';
+import { beginnerLessons } from './beginner.js?v=20261227-3';
+import { module1Lessons } from './module1.js?v=20261227-3';
+import { module2Lessons } from './module2.js?v=20261227-3';
+import { specialDiagrams } from './special-diagrams.js?v=20261227-3';
+import { additionalDiagrams } from './additional-diagrams.js?v=20261227-3';
 const lessonDiagrams = {...specialDiagrams,...additionalDiagrams};
-const lessons = sourceLessons.map(l=>({...l,advanced:{c:l.c,t:l.t,p:l.p,s:l.s},...(beginnerLessons[l.id]||{}),...(module1Lessons[l.id]||{})}));
+const lessons = sourceLessons.map(l=>({...l,advanced:{c:l.c,t:l.t,p:l.p,s:l.s},...(beginnerLessons[l.id]||{}),...(module1Lessons[l.id]||{}),...(module2Lessons[l.id]||{})}));
 
 const $ = (selector, root=document) => root.querySelector(selector);
 const esc = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
