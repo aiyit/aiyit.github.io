@@ -1,4 +1,4 @@
-import { modules, lessons as sourceLessons } from './data.js?v=20261227-8';
+import { modules, lessons as sourceLessons } from './data.js?v=20261227-9';
 import { beginnerLessons } from './beginner.js?v=20261227-3';
 import { module1Lessons } from './module1.js?v=20261227-6';
 import { module2Lessons } from './module2.js?v=20261227-8';
@@ -8,10 +8,11 @@ import { module5Lessons } from './module5.js?v=20261227-1';
 import { module6Lessons } from './module6.js?v=20261227-1';
 import { module7Lessons } from './module7.js?v=20261227-1';
 import { module8Lessons } from './module8.js?v=20261227-1';
+import { module9Lessons } from './module9.js?v=20261227-1';
 import { specialDiagrams } from './special-diagrams.js?v=20261227-11';
-import { additionalDiagrams } from './additional-diagrams.js?v=20261227-7';
+import { additionalDiagrams } from './additional-diagrams.js?v=20261227-8';
 const lessonDiagrams = {...specialDiagrams,...additionalDiagrams};
-const lessons = sourceLessons.map(l=>({...l,advanced:{c:l.c,t:l.t,p:l.p,s:l.s},...(beginnerLessons[l.id]||{}),...(module1Lessons[l.id]||{}),...(module2Lessons[l.id]||{}),...(module3Lessons[l.id]||{}),...(module4Lessons[l.id]||{}),...(module5Lessons[l.id]||{}),...(module6Lessons[l.id]||{}),...(module7Lessons[l.id]||{}),...(module8Lessons[l.id]||{})}));
+const lessons = sourceLessons.map(l=>({...l,advanced:{c:l.c,t:l.t,p:l.p,s:l.s},...(beginnerLessons[l.id]||{}),...(module1Lessons[l.id]||{}),...(module2Lessons[l.id]||{}),...(module3Lessons[l.id]||{}),...(module4Lessons[l.id]||{}),...(module5Lessons[l.id]||{}),...(module6Lessons[l.id]||{}),...(module7Lessons[l.id]||{}),...(module8Lessons[l.id]||{}),...(module9Lessons[l.id]||{})}));
 
 const $ = (selector, root=document) => root.querySelector(selector);
 const esc = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
