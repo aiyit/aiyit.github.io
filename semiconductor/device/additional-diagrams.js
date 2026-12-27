@@ -463,28 +463,117 @@ export const additionalDiagrams = {
     ${arrow(326,196,538,196,'#71e0cc',2)}${txt(432,210,'픽셀 출력 신호',8,'#71e0cc')}
     ${txt(370,242,'CCD는 전하를 옮겨 읽고, CMOS는 픽셀 안에서 신호로 바꿔 읽는다',9,'#8eaab9')}`),
 
+  'm11-l1': lesson => frame(lesson, `
+    ${txt(370,28,'1T1C DRAM 셀: 전하 공유와 감지',12,'#71e0cc')}
+    <rect x="62" y="42" width="126" height="26" fill="#153a52" stroke="#19b5a5"/>${txt(125,59,'프리차지 V_DD/2',8,'#dcecf0')}
+    <path d="M125 68V202" stroke="#71e0cc" stroke-width="2"/>${txt(108,140,'BL',9,'#71e0cc','end')}
+    <path d="M125 128H248" stroke="#7894a5" stroke-width="1.5"/>${arrow(150,118,225,118,'#f1c56b',1.8)}${txt(188,110,'전하 공유',8,'#f1c56b')}
+    <path d="M180 95H285" stroke="#d28be7" stroke-width="2"/>${txt(172,99,'WL',9,'#d9afe7','end')}
+    <path d="M285 95V110" stroke="#d28be7" stroke-width="2"/>
+    <rect x="248" y="110" width="74" height="36" fill="#153a52" stroke="#f1c56b"/>${txt(285,132,'접근 T',8,'#f1c56b')}
+    <path d="M322 128H428" stroke="#7894a5" stroke-width="1.5"/>
+    <path d="M428 104V152M444 104V152" stroke="#85cbe8" stroke-width="3"/>
+    ${txt(436,92,'저장 축전기',8,'#85cbe8')}
+    <path d="M444 128H545V178" stroke="#7894a5" stroke-width="1.5" fill="none"/>
+    <path d="M525 178H565M533 186H557M541 194H549" stroke="#9bb7c5" stroke-width="2"/>
+    ${txt(545,212,'접지 (플레이트)',8,'#9bb7c5')}
+    <rect x="185" y="186" width="150" height="34" fill="#153a52" stroke="#19b5a5"/>${txt(260,207,'센스 증폭기',9,'#dcecf0')}
+    <path d="M125 202H185" stroke="#7894a5" stroke-width="1.5"/>
+    ${arrow(335,203,430,203,'#71e0cc',2)}${txt(442,207,'데이터 출력',8,'#71e0cc','start')}
+    ${txt(370,248,'읽은 뒤 셀 전하를 복원하고, 주기적으로 리프레시한다',9,'#8eaab9')}`),
+
   'm11-l2': lesson => frame(lesson, `
-    ${txt(370,32,'6T SRAM: 두 인버터 + 두 접근 스위치',11,'#71e0cc')}
-    ${txt(280,55,'BL',9,'#71e0cc')}${txt(380,55,'BL̅',9,'#d9afe7')}
-    <path d="M280 60V88M380 60V88M280 112V140M380 112V140" stroke="#7894a5" fill="none" stroke-width="1.5"/>
-    <rect x="258" y="88" width="44" height="24" fill="#153a52" stroke="#f1c56b"/><rect x="358" y="88" width="44" height="24" fill="#153a52" stroke="#f1c56b"/>
-    ${txt(280,104,'M5',8,'#f1c56b')}${txt(380,104,'M6',8,'#f1c56b')}
-    <path d="M240 100H258M302 100H358M402 100H420" stroke="#d28be7" stroke-width="1.5"/>${txt(430,104,'WL',9,'#d9afe7','start')}
-    <rect x="305" y="125" width="60" height="34" fill="#153a52" stroke="#19b5a5"/><rect x="395" y="125" width="70" height="34" fill="#153a52" stroke="#19b5a5"/>
-    ${txt(335,146,'INV1',8,'#dcecf0')}${txt(430,146,'INV2',8,'#dcecf0')}
-    <path d="M280 140H305M365 140H380M380 140H395M465 140V185H280V140" stroke="#7894a5" fill="none" stroke-width="1.5"/>
-    ${txt(280,132,'Q̅',9,'#d9afe7')}${txt(380,132,'Q',9,'#71e0cc')}
-    ${txt(370,212,'2개 접근 트랜지스터 + 4개 인버터 트랜지스터',9,'#cbdde4')}
-    ${txt(370,240,'워드선이 열릴 때 두 비트선과 셀이 연결됩니다',9,'#8eaab9')}`),
+    ${txt(370,28,'6T SRAM: 교차 결합 인버터와 접근 스위치',11,'#71e0cc')}
+    <path d="M255 58H485" stroke="#f1c56b" stroke-width="2"/>${txt(370,50,'V_DD',9,'#f1c56b')}
+    <path d="M300 58V125M440 58V125" stroke="#f1c56b" stroke-width="1.2"/>
+    <path d="M255 222H485" stroke="#9bb7c5" stroke-width="2"/>${txt(370,240,'GND',9,'#9bb7c5')}
+    <path d="M300 165V222M440 165V222" stroke="#9bb7c5" stroke-width="1.2"/>
+    <path d="M120 62V228M620 62V228" stroke="#71e0cc" stroke-width="1.5"/>
+    ${txt(120,54,'BL',9,'#71e0cc')}${txt(620,54,'BL̅',9,'#d9afe7')}
+    <path d="M120 92H620" stroke="#d28be7" stroke-width="1.5"/>${txt(632,96,'WL',9,'#d9afe7','start')}
+    <rect x="98" y="125" width="44" height="40" fill="#153a52" stroke="#f1c56b"/>${txt(120,149,'M5',8,'#f1c56b')}
+    <rect x="598" y="125" width="44" height="40" fill="#153a52" stroke="#f1c56b"/>${txt(620,149,'M6',8,'#f1c56b')}
+    <path d="M120 92V125M620 92V125" stroke="#d28be7" stroke-width="1.5"/>
+    <rect x="255" y="125" width="90" height="40" fill="#153a52" stroke="#19b5a5"/>${txt(300,142,'INV1',8,'#dcecf0')}${txt(300,157,'입력→출력',7,'#9bb7c5')}
+    <rect x="395" y="125" width="90" height="40" fill="#153a52" stroke="#19b5a5"/>${txt(440,142,'INV2',8,'#dcecf0')}${txt(440,157,'입력→출력',7,'#9bb7c5')}
+    <path d="M142 145H230M230 145H255M485 145H510M510 145H598" stroke="#7894a5" stroke-width="1.5"/>
+    <circle cx="230" cy="145" r="4" fill="#71e0cc"/><circle cx="510" cy="145" r="4" fill="#d9afe7"/>
+    ${txt(230,132,'Q',10,'#71e0cc')}${txt(510,132,'Q̅',10,'#d9afe7')}
+    <path d="M510 145V105H300V125" stroke="#d9afe7" stroke-width="1.2" fill="none"/>
+    <path d="M230 145V192H440V165" stroke="#71e0cc" stroke-width="1.2" fill="none"/>
+    ${txt(370,205,'전원이 유지되는 동안 두 상태 중 하나를 지킨다',9,'#8eaab9')}`),
+
+
+  'm11-l3': lesson => frame(lesson, `
+    ${txt(215,28,'플래시 셀 단면',11,'#71e0cc')}${txt(585,28,'문턱전압 이동',11,'#f1c56b')}
+    <rect x="70" y="48" width="290" height="28" fill="#6f8192" stroke="#a9c4d0"/>${txt(215,66,'제어 게이트',9,'#f0f5f6')}
+    <rect x="70" y="76" width="290" height="10" fill="#31536b"/>
+    <rect x="70" y="86" width="290" height="24" fill="#75547e" stroke="#b891c2"/>${txt(215,102,'전하 저장층',8,'#f3e9f5')}
+    ${[110,150,190,230,270,310].map(x=>`<circle cx="${x}" cy="98" r="3" fill="#f1c56b"/>`).join('')}
+    <rect x="70" y="110" width="290" height="10" fill="#d28be7"/>${txt(215,118,'터널 절연막',7,'#fff0ff')}
+    <rect x="70" y="120" width="290" height="78" fill="#1d536c" stroke="#477d94"/>
+    <rect x="82" y="140" width="78" height="58" fill="#19b5a5"/>${txt(121,166,'소스 n⁺',8,'#092032')}
+    <rect x="270" y="140" width="78" height="58" fill="#19b5a5"/>${txt(309,166,'드레인 n⁺',8,'#092032')}
+    ${txt(215,152,'채널',8,'#dcecef')}
+    ${arrow(185,140,185,114,'#f1c56b',2)}${txt(178,132,'프로그램: 전자 주입',7,'#f1c56b','end')}
+    ${arrow(245,114,245,140,'#85cbe8',2)}${txt(252,132,'소거: 전자 제거',7,'#85cbe8','start')}
+    <path d="M470 58V198H700" stroke="#7894a5" fill="none" stroke-width="1.5"/>
+    ${txt(462,66,'전류',8,'#9bb7c5','end')}${txt(700,216,'게이트 전압 →',8,'#9bb7c5','end')}
+    <path d="M492 196C530 196 545 190 558 150S575 82 600 78" fill="none" stroke="#71e0cc" stroke-width="2.5"/>
+    <path d="M562 196C600 196 615 190 628 150S645 82 670 78" fill="none" stroke="#f1c56b" stroke-width="2.5"/>
+    ${txt(548,214,'V_T 낮음',8,'#71e0cc')}${txt(638,214,'V_T 높음',8,'#f1c56b')}
+    ${arrow(565,120,625,120,'#f1c56b',1.8)}${txt(595,110,'전하 많음',7,'#f1c56b')}
+    ${txt(370,244,'가둔 전하가 문턱전압을 이동시키고, 전원이 꺼져도 남는다',9,'#8eaab9')}`),
 
   'm11-l4': lesson => frame(lesson, `
-    ${txt(150,34,'ReRAM',11,'#71e0cc')}${txt(370,34,'PCM',11,'#f1c56b')}${txt(590,34,'MRAM',11,'#d9afe7')}
-    ${[52,275,498].map(x=>`<rect x="${x}" y="50" width="190" height="160" fill="#10283b" stroke="#31536b"/>`).join('')}
-    <rect x="91" y="79" width="111" height="19" fill="#526c7e"/><rect x="91" y="161" width="111" height="19" fill="#526c7e"/><path d="M140 98V160" stroke="#f1c56b" stroke-width="5"/>${txt(147,132,'필라멘트',8,'#f1c56b')}
-    <rect x="317" y="79" width="107" height="19" fill="#526c7e"/><rect x="317" y="161" width="107" height="19" fill="#526c7e"/><rect x="317" y="98" width="107" height="63" fill="#703f61"/>${txt(370,125,'비정질',8,'#f2e8f3')}${txt(370,145,'↔ 결정질',8,'#f1c56b')}
-    <rect x="540" y="79" width="101" height="82" fill="#173b54" stroke="#536f82"/><path d="M563 142L583 105M619 142L599 105" stroke="#d9afe7" stroke-width="2" marker-end="url(#sd-arrow)"/>${txt(590,180,'자화 방향 저장',8,'#d9afe7')}
-    ${txt(147,198,'저항 상태',8,'#9bb7c5')}${txt(370,198,'상 변화',8,'#9bb7c5')}
-    ${txt(370,239,'저장 방식은 달라도 상태를 읽습니다',9,'#8eaab9')}`),
+    ${txt(140,30,'ReRAM',11,'#71e0cc')}${txt(370,30,'PCM',11,'#f1c56b')}${txt(600,30,'MRAM',11,'#d9afe7')}
+    ${[30,260,490].map(x=>`<rect x="${x}" y="42" width="220" height="172" fill="#10283b" stroke="#31536b"/>`).join('')}
+    <rect x="58" y="62" width="72" height="14" fill="#526c7e"/><rect x="58" y="140" width="72" height="14" fill="#526c7e"/>
+    <path d="M94 76V100M94 122V140" stroke="#f1c56b" stroke-width="4" stroke-dasharray="3 3"/>
+    ${txt(94,172,'HRS · 끊김',8,'#9bb7c5')}
+    <rect x="150" y="62" width="72" height="14" fill="#526c7e"/><rect x="150" y="140" width="72" height="14" fill="#526c7e"/>
+    <path d="M186 76V140" stroke="#f1c56b" stroke-width="5"/>
+    ${txt(186,172,'LRS · 이어짐',8,'#f1c56b')}
+    ${arrow(132,108,146,108,'#71e0cc',1.8)}${txt(140,98,'set',7,'#71e0cc')}${arrow(146,124,132,124,'#d9afe7',1.8)}${txt(140,138,'reset',7,'#d9afe7')}
+    ${txt(140,196,'필라멘트 형성·파괴',8,'#8eaab9')}
+    <rect x="288" y="62" width="72" height="14" fill="#526c7e"/><rect x="288" y="140" width="72" height="14" fill="#526c7e"/>
+    <rect x="288" y="76" width="72" height="64" fill="#703f61"/>
+    ${[[305,92],[330,86],[348,104],[312,120],[340,128]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#f2e8f3"/>`).join('')}
+    ${txt(324,172,'비정질 · 높은 R',8,'#9bb7c5')}
+    <rect x="380" y="62" width="72" height="14" fill="#526c7e"/><rect x="380" y="140" width="72" height="14" fill="#526c7e"/>
+    <rect x="380" y="76" width="72" height="64" fill="#1d536c"/>
+    ${[392,410,428].map(x=>[90,108,126].map(y=>`<circle cx="${x}" cy="${y}" r="3" fill="#71e0cc"/>`).join('')).join('')}
+    ${txt(416,172,'결정질 · 낮은 R',8,'#71e0cc')}
+    ${txt(370,196,'상변화에 따른 저항 차이',8,'#8eaab9')}
+    <path d="M545 56H575M545 150H575" stroke="#526c7e" stroke-width="5"/>
+    <rect x="522" y="62" width="76" height="26" fill="#173b54" stroke="#536f82"/>${arrow(560,84,560,66,'#d9afe7',2)}
+    <rect x="522" y="88" width="76" height="10" fill="#d28be7"/>
+    <rect x="522" y="98" width="76" height="26" fill="#173b54" stroke="#536f82"/>${arrow(560,120,560,102,'#d9afe7',2)}
+    ${txt(560,140,'평행 · 낮은 R',8,'#71e0cc')}
+    <path d="M650 56H680M650 150H680" stroke="#526c7e" stroke-width="5"/>
+    <rect x="627" y="62" width="76" height="26" fill="#173b54" stroke="#536f82"/>${arrow(665,66,665,84,'#d9afe7',2)}
+    <rect x="627" y="88" width="76" height="10" fill="#d28be7"/>
+    <rect x="627" y="98" width="76" height="26" fill="#173b54" stroke="#536f82"/>${arrow(665,120,665,102,'#d9afe7',2)}
+    ${txt(665,140,'반평행 · 높은 R',8,'#f1c56b')}
+    ${txt(613,172,'자유층 · 터널 장벽 · 기준층',7,'#9bb7c5')}
+    ${txt(600,196,'자화 방향에 따른 저항 차이',8,'#8eaab9')}
+    ${txt(370,242,'세 소자 모두 두 저항 상태를 기준값과 비교해 읽는다',9,'#8eaab9')}`),
+
+
+  'm11-l5': lesson => frame(lesson, `
+    ${txt(370,28,'메모리 어레이: 행·열 선택과 감지',12,'#71e0cc')}
+    <rect x="42" y="66" width="92" height="112" fill="#153a52" stroke="#19b5a5"/>
+    ${txt(88,116,'행',9,'#dcecf0')}${txt(88,132,'디코더',9,'#dcecf0')}
+    ${[80,110,140,170].map((y,i)=>`<path d="M134 ${y}H520" stroke="${i===1?'#f1c56b':'#47677d'}" stroke-width="${i===1?2.5:1.2}"/>${txt(528,y+3,'WL'+(i+1),7,i===1?'#f1c56b':'#9bb7c5','start')}`).join('')}
+    ${[200,270,340,410,480].map((x,i)=>`<path d="M${x} 58V196" stroke="#71e0cc" stroke-width="1.2"/>${txt(x,50,'BL'+(i+1),7,'#71e0cc')}`).join('')}
+    ${[80,110,140,170].map(y=>[200,270,340,410,480].map(x=>`<circle cx="${x}" cy="${y}" r="4" fill="${y===110?'#f1c56b':'#85cbe8'}"/>`).join('')).join('')}
+    ${txt(340,192,'교차점마다 셀',8,'#8eaab9')}
+    <rect x="170" y="198" width="350" height="24" fill="#153a52" stroke="#19b5a5"/>${txt(345,214,'센스 증폭기',9,'#dcecf0')}
+    <rect x="560" y="150" width="118" height="42" fill="#153a52" stroke="#d28be7"/>${txt(619,175,'열 선택기',9,'#dcecf0')}
+    <path d="M520 210H590V192" stroke="#7894a5" stroke-width="1.5" fill="none"/>
+    ${arrow(619,116,619,146,'#d9afe7',1.8)}${txt(619,108,'열 주소',8,'#d9afe7')}
+    ${arrow(619,192,619,224,'#71e0cc',2)}${txt(619,240,'데이터 출력',8,'#71e0cc')}
+    ${txt(280,244,'선택된 워드라인의 셀을 감지해 원하는 열만 내보낸다',9,'#8eaab9')}`),
 
   'm12-l1': lesson => frame(lesson, `
     ${txt(370,34,'게이트 스택의 얇은 층들',12,'#71e0cc')}
