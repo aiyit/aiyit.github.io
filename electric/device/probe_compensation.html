@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>오실로스코프 3D 실습 — oscilloscope_device</title>
+<title>오실로스코프 가상체험 — 프로브 보정 실습 | 3D 오실로스코프 프로브</title>
 <style>
   :root{
     --bg:#10151d; --card:#1c2534; --card2:#23201a; --ink:#eef2f8; --muted:#9aa7b8; --line:#334155;
@@ -121,7 +121,7 @@
 <body>
 <main>
   <div class="toprow">
-    <div class="dept"><b>여주대학교 AI•반도체시스템과</b> · 오실로스코프 3D 실습</div>
+    <div class="dept"><b>여주대학교 AI•반도체시스템과</b> · 오실로스코프 가상체험 — 프로브 보정 실습</div>
     <span class="pill green">Three.js 3D 장비</span>
     <span class="pill sky">단일 파일 버전</span> <a class="pill sky" href="probe_compensation_slides.pptx" download style="text-decoration:none">📘 보정 실습 슬라이드 내려받기</a>
   </div>
@@ -687,6 +687,8 @@ cable([v(-4.25,0.6,1.15),v(-4.9,0.7,2.6),v(-2.2,0.22,3.8),v(0.9,0.45,4.0),v(3.2,
 const probeTip=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.09,0.7,16),
   new THREE.MeshStandardMaterial({color:0xd8b400,roughness:0.4}));
 probeTip.position.set(4.78,0.42,1.9); probeTip.rotation.set(0.5,0,-0.5); probeTip.castShadow=true; scene.add(probeTip);
+labelAt(scene,"오실로스코프 프로브 (PROBE)",4.72,1.05,2.15,2.6,"#ffd84d",54);
+labelAt(scene,"10X · 1kHz 보정",4.72,0.78,2.15,1.7,"#ffffff",46);
 
 /* 화면 그리기 */
 let phase0=0, frozenPhase0=0, triggered=false, wasRunning=true;
