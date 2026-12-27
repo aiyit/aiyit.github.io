@@ -116,30 +116,38 @@ const diagrams = {
     ${txt(370,36,'접합을 사이에 둔 고정 전하',13,'#71e0cc')}
     <rect x="92" y="66" width="188" height="133" fill="#315e78"/><rect x="280" y="66" width="180" height="133" fill="#76537d"/><rect x="460" y="66" width="188" height="133" fill="#1d536c"/>
     ${txt(184,104,'p형',13,'#e8f0f3')}${txt(370,104,'공핍층',12,'#f1e7f2')}${txt(554,104,'n형',13,'#e8f0f3')}
-    ${txt(184,137,'−  −  −  −',11,'#d5b7e2')}${txt(554,137,'+  +  +  +',11,'#b5d9e4')}
-    <path d="M518 165H222" fill="none" stroke="#f1c56b" stroke-width="2.5" marker-end="url(#sd-gold)"/>
+    ${txt(325,137,'−  −  −',11,'#d5b7e2')}${txt(415,137,'+  +  +',11,'#b5d9e4')}
+    <path d="M370 66V199" stroke="#f1e7f2" stroke-width="1" stroke-dasharray="3 4"/>
+    <path d="M440 165H300" fill="none" stroke="#f1c56b" stroke-width="2.5" marker-end="url(#sd-gold)"/>
     ${txt(370,185,'전기장: 양전하(n측) → 음전하(p측)',9,'#f1c56b')}
-    ${txt(185,220,'공핍폭 xₚ',9,'#dcecf0')}${txt(554,220,'공핍폭 xₙ',9,'#dcecf0')}
+    <path d="M280 214H370M280 208V220M370 208V220" fill="none" stroke="#dcecf0" stroke-width="1.2"/>
+    <path d="M370 214H460M460 208V220" fill="none" stroke="#dcecf0" stroke-width="1.2"/>
+    ${txt(325,232,'공핍폭 xₚ',9,'#dcecf0')}${txt(415,232,'공핍폭 xₙ',9,'#dcecf0')}
     ${txt(370,245,'양쪽의 전체 고정 전하량이 서로 균형을 이룹니다.',9,'#8eaab9')}`),
 
   'm3-l3': lesson => frame(lesson, `
     ${txt(146,36,'열평형',12,'#c9dce3')}${txt(370,36,'순방향',12,'#71e0cc')}${txt(594,36,'역방향',12,'#d9afe7')}
     ${[53,276,499].map(x=>`<rect x="${x}" y="50" width="188" height="165" fill="#10283b" stroke="#31536b"/>`).join('')}
-    ${[53,276,499].map((x,i)=>`${txt(x+18,74,'p',9,'#d9afe7','start')}${txt(x+170,74,'n',9,'#85cbe8','end')}
-      <path d="M${x+20} ${i===1?134:151}H${x+73}C${x+92} ${i===1?134:151} ${x+97} ${i===1?96:83} ${x+119} ${i===1?96:83}H${x+169}" fill="none" stroke="#85cbe8" stroke-width="2.5"/>
-      <path d="M${x+20} ${i===1?184:201}H${x+73}C${x+92} ${i===1?184:201} ${x+97} ${i===1?146:133} ${x+119} ${i===1?146:133}H${x+169}" fill="none" stroke="#71e0cc" stroke-width="2.5"/>
-      <path d="M${x+84} 85V${i===1?122:174}" stroke="#f1c56b" stroke-width="1.5" stroke-dasharray="4 3"/>
-      ${txt(x+136,i===1?113:98,i===1?'장벽 낮음':'장벽 높음',8,'#f1c56b')}
-      ${i===1?arrow(x+70,162,x+129,162,'#f1c56b',1.8):''}`).join('')}
+    ${[53,276,499].map((x,i)=>{
+      const depW=i===1?26:i===2?64:44, depX=x+94-depW/2;
+      const pY=i===1?134:151, nY=i===1?96:i===2?66:83;
+      return `<rect x="${depX}" y="50" width="${depW}" height="165" fill="#76537d" opacity="0.45"/>
+      ${txt(x+18,74,'p',9,'#d9afe7','start')}${txt(x+170,74,'n',9,'#85cbe8','end')}
+      ${i===1?txt(x+18,92,'+ 단자',8,'#f1c56b','start')+txt(x+170,92,'− 단자',8,'#f1c56b','end'):i===2?txt(x+18,92,'− 단자',8,'#f1c56b','start')+txt(x+170,92,'+ 단자',8,'#f1c56b','end'):''}
+      <path d="M${x+20} ${pY}H${x+73}C${x+92} ${pY} ${x+97} ${nY} ${x+119} ${nY}H${x+169}" fill="none" stroke="#85cbe8" stroke-width="2.5"/>
+      <path d="M${x+20} ${pY+50}H${x+73}C${x+92} ${pY+50} ${x+97} ${nY+50} ${x+119} ${nY+50}H${x+169}" fill="none" stroke="#71e0cc" stroke-width="2.5"/>
+      <path d="M${x+84} ${nY}V${i===1?122:174}" stroke="#f1c56b" stroke-width="1.5" stroke-dasharray="4 3"/>
+      ${txt(x+136,i===1?113:i===2?84:98,i===1?'장벽 낮음':i===2?'장벽 더 높음':'장벽 높음',8,'#f1c56b')}
+      ${txt(x+94,208,i===1?'공핍층 좁음':i===2?'공핍층 넓음':'공핍층',8,'#d5b7e2')}
+      ${i===1?arrow(x+70,162,x+129,162,'#f1c56b',1.8):''}`}).join('')}
     ${txt(370,239,'순방향은 장벽·공핍층을 줄이고, 역방향은 장벽·공핍층을 키웁니다.',9,'#8eaab9')}`),
 
   'm3-l4': lesson => frame(lesson, `
     ${txt(370,32,'다이오드 전류-전압 특성',13,'#71e0cc')}
     <path d="M112 151H654M370 45V215" fill="none" stroke="#a2bac7" stroke-width="1.5"/>
-    ${txt(116,142,'전류 ID',9,'#dcecf0','start')}${txt(654,169,'전압 VD',9,'#dcecf0','end')}
+    ${txt(382,52,'전류 ID',9,'#dcecf0','start')}${txt(654,169,'전압 VD',9,'#dcecf0','end')}
     <path d="M126 160H365" fill="none" stroke="#d28be7" stroke-width="2.5"/>
-    <path d="M370 151C388 151 393 142 401 127S417 82 434 57S470 41 525 40" fill="none" stroke="#19b5a5" stroke-width="3"/>
-    <path d="M120 161H365" stroke="#d28be7" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M370 151C388 151 393 142 401 127S417 82 434 57S475 34 540 24" fill="none" stroke="#19b5a5" stroke-width="3"/>
     ${txt(206,181,'역방향: 작은 포화 전류 −IS',9,'#d9afe7')}${txt(491,73,'순방향: 전류가 빠르게 증가',9,'#71e0cc')}
     ${txt(370,238,'그림은 개념도이며 실제 전류 크기는 소자와 온도에 따라 달라집니다.',9,'#8eaab9')}`),
 
@@ -149,9 +157,11 @@ const diagrams = {
     ${txt(73,68,'Cj',9,'#71e0cc','start')}${txt(345,221,'역전압 VR →',9,'#8eaab9','end')}
     <path d="M91 82C145 88 183 106 219 139S282 178 330 188" fill="none" stroke="#19b5a5" stroke-width="3"/>
     ${txt(540,68,'전류 ID',9,'#d9afe7')}${txt(677,221,'시간 t →',9,'#8eaab9','end')}
+    <path d="M397 116H682" fill="none" stroke="#a2bac7" stroke-width="1.2" stroke-dasharray="5 4"/>
+    ${txt(402,110,'0 전류',8,'#a2bac7','start')}
     <path d="M416 103H481C500 103 501 185 525 188C550 191 557 116 584 116H661" fill="none" stroke="#d28be7" stroke-width="3"/>
     <path d="M481 74V197" stroke="#f1c56b" stroke-dasharray="4 4"/><path d="M481 87V185" stroke="#f1c56b" stroke-width="1.5" marker-end="url(#sd-gold)"/>
-    ${txt(505,81,'전압 전환',8,'#f1c56b','start')}${txt(559,207,'저장 전하 제거',8,'#d9afe7')}
+    ${txt(505,81,'전압 전환',8,'#f1c56b','start')}${txt(540,207,'역회복 구간: 저장 전하 제거',8,'#d9afe7')}
     ${txt(370,244,'공핍층이 넓어지면 용량이 줄고, 저장 전하가 빠진 뒤 차단됩니다.',9,'#8eaab9')}`),
 
   'm4-l1': lesson => frame(lesson, `
