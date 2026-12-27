@@ -577,30 +577,87 @@ export const additionalDiagrams = {
 
   'm12-l1': lesson => frame(lesson, `
     ${txt(370,34,'게이트 스택의 얇은 층들',12,'#71e0cc')}
-    <rect x="160" y="61" width="420" height="35" fill="#6f8192" stroke="#a9c4d0"/>${txt(370,84,'금속 게이트',10,'#f0f5f6')}
+    <rect x="160" y="61" width="420" height="35" fill="#6f8192" stroke="#a9c4d0"/>${txt(370,84,'금속 게이트 (+)',10,'#f0f5f6')}
     <rect x="160" y="96" width="420" height="48" fill="#75547e" stroke="#b891c2"/>${txt(370,124,'고유전율 절연막 · high-k',10,'#f3e9f5')}
     <rect x="160" y="144" width="420" height="20" fill="#d28be7"/>${txt(370,159,'계면층',8,'#fff0ff')}
-    <rect x="160" y="164" width="420" height="55" fill="#1d536c" stroke="#477d94"/>${txt(370,197,'실리콘 채널',10,'#dcecef')}
-    ${arrow(206,52,206,168,'#f1c56b',1.5)}${txt(223,57,'전기장',8,'#f1c56b','start')}
-    ${txt(370,241,'층 재료와 계면이 채널을 조절합니다',9,'#8eaab9')}`),
+    <rect x="160" y="164" width="420" height="55" fill="#1d536c" stroke="#477d94"/>${txt(370,197,'실리콘 채널 (−)',10,'#dcecef')}
+    ${[250,320,390,460].map(x=>`<circle cx="${x}" cy="154" r="4" fill="#f1c56b"/>`).join('')}
+    ${txt(500,150,'계면 트랩',8,'#f1c56b','start')}
+    ${arrow(206,52,206,168,'#f1c56b',1.5)}${txt(196,57,'전기장',8,'#f1c56b','end')}
+    <path d="M545 70V160" stroke="#85cbe8" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#sd-arrow)"/>
+    ${txt(555,120,'누설 전류',8,'#85cbe8','start')}
+    ${txt(370,241,'층 재료와 계면이 채널을 조절한다',9,'#8eaab9')}`),
 
   'm12-l2': lesson => frame(lesson, `
-    ${txt(370,34,'노광 → 이온 주입 → 열처리',12,'#71e0cc')}
-    ${[53,219,385,551].map(x=>`<rect x="${x}" y="83" width="135" height="93" fill="#153b54" stroke="#41677d"/>`).join('')}
-    ${[120,286,452,618].map((x,i)=>`<circle cx="${x-45}" cy="101" r="10" fill="#19b5a5"/><text x="${x-45}" y="105" fill="#092333" font-size="9" text-anchor="middle">${i+1}</text>`).join('')}
-    ${txt(120,127,'감광막·노광',9,'#e3edf0')}${txt(120,149,'패턴 형성',8,'#9bb7c5')}
-    ${txt(286,127,'식각',10,'#e3edf0')}${txt(286,149,'필요한 곳만 열기',8,'#9bb7c5')}
-    ${txt(452,127,'이온 주입',10,'#e3edf0')}${txt(452,149,'도핑 넣기',8,'#9bb7c5')}
-    ${txt(618,127,'어닐링',10,'#e3edf0')}${txt(618,149,'열로 활성화',8,'#9bb7c5')}
-    ${[188,354,520].map(x=>arrow(x,129,x+24,129,'#19b5a5',1.8)).join('')}
-    ${txt(370,224,'마스크로 영역을 정하고 접합을 만듭니다',9,'#8eaab9')}`),
+    ${txt(370,30,'노광 → 식각 → 이온 주입 → 어닐링',12,'#71e0cc')}
+    ${[53,219,385,551].map(x=>`<rect x="${x}" y="44" width="135" height="56" fill="#153b54" stroke="#41677d"/>`).join('')}
+    ${[120,286,452,618].map((x,i)=>`<circle cx="${x-45}" cy="60" r="10" fill="#19b5a5"/><text x="${x-45}" y="64" fill="#092333" font-size="9" text-anchor="middle">${i+1}</text>`).join('')}
+    ${txt(132,88,'감광막·노광',9,'#e3edf0')}${txt(298,88,'식각',10,'#e3edf0')}${txt(464,88,'이온 주입',10,'#e3edf0')}${txt(630,88,'어닐링',10,'#e3edf0')}
+    ${[188,354,520].map(x=>arrow(x,72,x+24,72,'#19b5a5',1.8)).join('')}
+    <rect x="70" y="140" width="240" height="18" fill="#6f8192"/>${txt(190,153,'마스크',8,'#f0f5f6')}
+    <rect x="150" y="140" width="80" height="18" fill="#0b2032"/>
+    <rect x="70" y="158" width="240" height="62" fill="#1d536c" stroke="#477d94"/>${txt(190,208,'실리콘 웨이퍼',9,'#dcecef')}
+    <path d="M150 158Q190 196 230 158Z" fill="#d28be7" opacity=".65"/>
+    ${[170,190,210].map(x=>arrow(x,124,x,150,'#f1c56b',1.6)).join('')}${txt(190,120,'이온',8,'#f1c56b')}
+    ${txt(190,236,'개구부 아래에 접합 영역 형성',8,'#8eaab9')}
+    <path d="M400 128V216H680" fill="none" stroke="#7894a5"/>
+    <path d="M412 140C470 146 520 168 565 192S635 210 672 212" fill="none" stroke="#19b5a5" stroke-width="2.5"/>
+    <path d="M412 206H672" stroke="#f1c56b" stroke-dasharray="4 4"/>${txt(540,200,'배경 농도',8,'#f1c56b')}
+    <path d="M600 128V216" stroke="#d28be7" stroke-dasharray="4 4"/>${txt(600,122,'접합 깊이',8,'#d9afe7')}
+    ${txt(408,138,'농도',8,'#9bb7c5','start')}${txt(676,232,'깊이 →',8,'#9bb7c5','end')}
+    ${txt(540,248,'도즈·에너지·어닐링이 깊이 분포를 정한다',8,'#8eaab9')}`),
+
+  'm12-l3': lesson => frame(lesson, `
+    ${txt(150,30,'BTI: 문턱 이동과 회복',11,'#71e0cc')}${txt(370,30,'핫캐리어: 온전류 저하',11,'#f1c56b')}${txt(590,30,'TDDB: 절연막 파괴',11,'#d9afe7')}
+    ${[53,275,497].map(x=>`<path d="M${x+17} 52V196H${x+187}" fill="none" stroke="#536f82"/>`).join('')}
+    <path d="M80 188C110 150 140 118 172 104" fill="none" stroke="#19b5a5" stroke-width="2.5"/>
+    <path d="M172 104C190 122 205 140 228 150" fill="none" stroke="#71e0cc" stroke-width="2.5" stroke-dasharray="5 3"/>
+    <path d="M172 52V196" stroke="#8eaab9" stroke-dasharray="3 4"/>${txt(172,46,'스트레스 중단',7,'#8eaab9')}
+    ${txt(72,64,'ΔV_T',9,'#71e0cc','start')}${txt(118,128,'스트레스',8,'#71e0cc')}${txt(206,132,'회복',8,'#71e0cc')}
+    <path d="M302 84C350 92 410 128 452 168" fill="none" stroke="#f1c56b" stroke-width="2.5" stroke-dasharray="6 3"/>
+    ${txt(292,64,'I_on',9,'#f1c56b','start')}${txt(377,110,'계면 손상 누적',8,'#f1c56b')}
+    <path d="M524 182H580V168H612V150H640V84" fill="none" stroke="#d28be7" stroke-width="2.5"/>
+    <circle cx="640" cy="84" r="5" fill="#f1c56b"/>${txt(640,70,'파괴 지점',8,'#f1c56b')}
+    ${txt(514,64,'누설',9,'#d9afe7','start')}${txt(575,160,'결함 누적',8,'#d9afe7')}
+    ${txt(370,222,'가로축: 로그 스트레스 시간 →',9,'#9bb7c5')}
+    ${txt(370,244,'열화 메커니즘마다 곡선 모양과 회복 여부가 다르다',9,'#8eaab9')}`),
 
   'm12-l4': lesson => frame(lesson, `
-    ${txt(185,34,'I–V에서 문턱·기울기 읽기',10,'#71e0cc')}${txt(552,34,'C–V에서 표면 상태 읽기',10,'#d9afe7')}
-    <path d="M65 58V202H347M397 58V202H679" stroke="#7894a5" fill="none"/>
-    <path d="M81 186C158 185 204 182 229 163S251 101 276 76S314 63 333 63" fill="none" stroke="#19b5a5" stroke-width="2.5"/>
-    <path d="M230 61V199" stroke="#f1c56b" stroke-dasharray="4 4"/>${txt(230,54,'Vt',8,'#f1c56b')}${txt(78,74,'전류',8,'#9bb7c5','start')}
+    ${txt(200,30,'I–V에서 문턱·기울기 읽기',11,'#71e0cc')}${txt(552,30,'C–V에서 표면 상태 읽기 (p형 기판)',11,'#d9afe7')}
+    <path d="M65 52V202H347M397 52V202H679" stroke="#7894a5" fill="none"/>
+    <path d="M81 190C150 189 195 184 222 162S252 96 288 70S322 58 340 54" fill="none" stroke="#19b5a5" stroke-width="2.5"/>
+    <path d="M196 202L306 66" stroke="#f1c56b" stroke-width="1.8" stroke-dasharray="5 3"/>
+    <circle cx="262" cy="112" r="4" fill="#f1c56b"/>
+    <path d="M196 52V202" stroke="#8eaab9" stroke-dasharray="3 4"/>${txt(196,216,'V_T 절편',8,'#f1c56b')}
+    ${txt(300,96,'접선 기울기 g_m',8,'#f1c56b','start')}
+    ${txt(72,64,'I_D',9,'#9bb7c5','start')}${txt(343,218,'게이트 전압 V_G →',8,'#9bb7c5','end')}
     <path d="M414 76C472 76 497 81 519 103S541 165 570 181S627 188 661 188" fill="none" stroke="#d28be7" stroke-width="2.5"/>
-    ${txt(414,72,'정전용량',8,'#9bb7c5','start')}${txt(662,218,'게이트 전압 →',8,'#9bb7c5','end')}
-    ${txt(370,241,'측정 곡선에서 소자 변수를 추출합니다',9,'#8eaab9')}`)
+    ${txt(404,64,'정전용량',8,'#9bb7c5','start')}${txt(676,218,'게이트 전압 →',8,'#9bb7c5','end')}
+    ${txt(452,66,'축적',8,'#d9afe7')}${txt(532,128,'공핍',8,'#d9afe7')}${txt(622,176,'반전',8,'#d9afe7')}
+    <path d="M500 52V202" stroke="#8eaab9" stroke-dasharray="3 4"/>${txt(500,216,'V_FB',8,'#8eaab9')}
+    ${txt(370,244,'측정 곡선에서 소자 변수를 추출한다',9,'#8eaab9')}`),
+
+  'm12-l5': lesson => frame(lesson, `
+    ${txt(150,30,'메시 구조',11,'#71e0cc')}${txt(370,30,'전계·운반자 분포',11,'#f1c56b')}${txt(590,30,'실측과 비교',11,'#d9afe7')}
+    <rect x="63" y="52" width="174" height="140" fill="#10283b" stroke="#31536b"/>
+    ${[63,92,121,150,179,208,237].map(x=>`<path d="M${x} 52V192" stroke="#31536b"/>`).join('')}
+    ${[52,80,108,136,164,192].map(y=>`<path d="M63 ${y}H237" stroke="#31536b"/>`).join('')}
+    ${[136,143,150,157,164].map(x=>`<path d="M${x} 108V164" stroke="#19b5a5"/>`).join('')}
+    ${[115,122,129,136,143,150,157].map(y=>`<path d="M121 ${y}H179" stroke="#19b5a5"/>`).join('')}
+    <rect x="121" y="66" width="58" height="28" fill="#6f8192"/>${txt(150,84,'게이트',8,'#f0f5f6')}
+    ${txt(92,130,'소스',8,'#85cbe8')}${txt(208,130,'드레인',8,'#85cbe8')}
+    ${txt(150,208,'전계가 몰리는 곳은 촘촘하게',8,'#8eaab9')}
+    <rect x="283" y="52" width="174" height="140" fill="#10283b" stroke="#31536b"/>
+    <ellipse cx="370" cy="120" rx="62" ry="42" fill="#d28be7" opacity=".35"/>
+    <ellipse cx="370" cy="120" rx="40" ry="27" fill="#f1c56b" opacity=".45"/>
+    <ellipse cx="370" cy="120" rx="18" ry="12" fill="#19b5a5" opacity=".7"/>
+    ${txt(370,124,'채널',8,'#0b2032')}${txt(370,208,'해석 결과 분포',8,'#8eaab9')}
+    <path d="M507 52V192H677" fill="none" stroke="#536f82"/>
+    <path d="M517 180C555 178 585 160 612 118S652 72 670 64" fill="none" stroke="#19b5a5" stroke-width="2.5"/>
+    <path d="M517 184C560 182 592 168 620 130S656 84 672 76" fill="none" stroke="#d28be7" stroke-width="2.5" stroke-dasharray="5 3"/>
+    ${txt(585,96,'실측',8,'#71e0cc')}${txt(630,140,'시뮬레이션',8,'#d9afe7')}
+    ${txt(590,208,'어긋나면 파라미터 보정',8,'#8eaab9')}
+    ${arrow(250,122,276,122,'#19b5a5',2)}${arrow(470,122,496,122,'#19b5a5',2)}
+    <path d="M590 226H150V198" fill="none" stroke="#f1c56b" stroke-width="1.8" marker-end="url(#sd-gold)"/>
+    ${txt(370,242,'보정 피드백: 실측 오차를 모델로 되돌린다',9,'#f1c56b')}`)
 };
