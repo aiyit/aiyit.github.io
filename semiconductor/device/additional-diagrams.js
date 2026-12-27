@@ -112,38 +112,106 @@ export const additionalDiagrams = {
     ${txt(405,72,'Vin',8,'#19b5a5','start')}${txt(405,192,'Vout',8,'#d9afe7','start')}${txt(660,220,'시간 →',8,'#9bb7c5','end')}
     ${txt(370,241,'충전과 방전이 반복될수록 에너지를 쓴다',9,'#8eaab9')}`),
 
+
+
+
+  'm7-l1': lesson => frame(lesson, `
+    ${txt(225,34,'NPN 단면과 전자 흐름 (활성 모드)',11,'#71e0cc')}${txt(590,34,'동작 영역',11,'#d9afe7')}
+    <path d="M105 88V64M225 88V64M345 88V64" stroke="#7894a5" stroke-width="1.5"/>
+    ${txt(105,56,'E 이미터',9,'#71e0cc')}${txt(225,56,'B 베이스',9,'#f1c56b')}${txt(345,56,'C 컬렉터',9,'#71e0cc')}
+    <rect x="45" y="88" width="120" height="96" fill="#2a5870" stroke="#4b7c92"/>${txt(105,128,'이미터 n⁺',10,'#e1edf0')}${txt(105,148,'강한 도핑',8,'#9fb9c5')}
+    <rect x="165" y="88" width="120" height="96" fill="#765276" stroke="#ba8bb8"/>${txt(225,128,'얇은 베이스 p',10,'#f3e9f3')}${txt(225,148,'약한 도핑',8,'#d9c3d9')}
+    <rect x="285" y="88" width="120" height="96" fill="#1d536c" stroke="#477d94"/>${txt(345,128,'컬렉터 n',10,'#e1edf0')}${txt(345,148,'전하 수집',8,'#9fb9c5')}
+    ${arrow(70,168,200,168,'#19b5a5',2.5)}${arrow(255,168,385,168,'#19b5a5',2.5)}
+    ${txt(165,202,'EB 접합: 순바이어스',8,'#f1c56b')}${txt(285,202,'CB 접합: 역바이어스',8,'#85cbe8')}
+    <rect x="445" y="58" width="270" height="132" fill="#10283b" stroke="#31536b"/>
+    <path d="M445 91H715M445 124H715M445 157H715M560 58V190" stroke="#31536b"/>
+    ${txt(502,80,'영역',8,'#9bb7c5')}${txt(637,80,'EB / CB 접합',8,'#9bb7c5')}
+    ${txt(502,113,'차단',9,'#c8d6dd')}${txt(637,113,'역 / 역',8,'#c8d6dd')}
+    ${txt(502,146,'활성',9,'#71e0cc')}${txt(637,146,'순 / 역',8,'#71e0cc')}
+    ${txt(502,179,'포화',9,'#f1c56b')}${txt(637,179,'순 / 순',8,'#f1c56b')}
+    ${txt(370,242,'전자 주입 → 얇은 베이스 수송 → 컬렉터 수집',9,'#8eaab9')}`),
+
   'm7-l2': lesson => frame(lesson, `
-    ${txt(370,34,'베이스-이미터 전압이 커지면 컬렉터 전류 급증',11,'#71e0cc')}
-    <path d="M112 60V203H654" stroke="#7894a5" fill="none"/>
-    ${txt(118,72,'컬렉터 전류 IC',9,'#9bb7c5','start')}${txt(650,221,'베이스-이미터 전압 VBE →',9,'#9bb7c5','end')}
-    <path d="M136 192C263 192 348 187 405 169S478 113 501 70S567 55 642 55" fill="none" stroke="#19b5a5" stroke-width="3"/>
-    <circle cx="454" cy="143" r="5" fill="#f1c56b"/>${txt(458,137,'작은 ΔVBE → 큰 ΔIC',9,'#f1c56b','start')}
-    <path d="M111 194H652M111 150H652M111 106H652" stroke="#244257" stroke-dasharray="2 5"/>
-    ${txt(370,242,'BJT의 전류 변화는 접합 주입에서 시작합니다',9,'#8eaab9')}`),
+    ${txt(205,34,'V_BE가 커지면 I_C 급증',11,'#71e0cc')}${txt(560,34,'에버스-몰 두 접합 모델',11,'#d9afe7')}
+    <path d="M70 60V203H370" stroke="#7894a5" fill="none"/>
+    ${txt(76,72,'컬렉터 전류 I_C',9,'#9bb7c5','start')}${txt(366,221,'V_BE →',9,'#9bb7c5','end')}
+    <path d="M86 194C170 194 230 190 270 172S330 110 348 62" fill="none" stroke="#19b5a5" stroke-width="3"/>
+    <circle cx="300" cy="140" r="5" fill="#f1c56b"/>${txt(292,128,'작은 ΔV_BE → 큰 ΔI_C',8,'#f1c56b')}
+    <path d="M410 120H470M470 92V148M470 92H540M470 148H540M540 92V148M540 120H620M620 92V148M620 92H690M620 148H690" fill="none" stroke="#7894a5" stroke-width="1.5"/>
+    <path d="M492 108L508 120L492 132Z" fill="#19b5a5"/><path d="M510 104V136" stroke="#f1c56b" stroke-width="2"/>
+    <path d="M642 108L658 120L642 132Z" fill="#d28be7"/><path d="M660 104V136" stroke="#f1c56b" stroke-width="2"/>
+    <circle cx="580" cy="120" r="16" fill="#153a52" stroke="#f1c56b"/>${arrow(580,132,580,108,'#f1c56b',2)}
+    ${txt(400,124,'B',9,'#f1c56b','end')}${txt(505,84,'EB 접합',8,'#71e0cc')}${txt(650,84,'CB 접합',8,'#d9afe7')}
+    ${txt(505,166,'E',9,'#71e0cc')}${txt(650,166,'C',9,'#71e0cc')}
+    ${txt(580,166,'α_F·I_E',8,'#f1c56b')}${txt(580,196,'종속 전류원',8,'#9bb7c5')}
+    ${txt(370,242,'BJT의 전류 변화는 접합 주입에서 시작한다',9,'#8eaab9')}`),
 
   'm7-l3': lesson => frame(lesson, `
     ${txt(182,34,'공통 이미터 회로',11,'#71e0cc')}${txt(552,34,'부하선과 동작점 Q',11,'#d9afe7')}
-    <path d="M163 58V77M163 119V144M163 144V190M163 144H234M234 144V94M234 144V191" stroke="#7894a5" fill="none" stroke-width="1.5"/>
-    <rect x="143" y="78" width="40" height="38" fill="#153a52" stroke="#19b5a5"/>${txt(163,102,'Q1',8,'#dcecf0')}
-    <path d="M130 97H143M183 97H202" stroke="#f1c56b"/><path d="M234 80V94M227 80H241M229 75H239" stroke="#7894a5"/>
-    ${txt(128,90,'입력',8,'#f1c56b','end')}${txt(234,69,'RC',8,'#dcecf0')}${txt(244,148,'출력',8,'#71e0cc','start')}${txt(163,204,'이미터 공통',8,'#9bb7c5')}
+    ${txt(210,52,'V_CC',9,'#71e0cc')}<path d="M210 58V74" stroke="#7894a5" stroke-width="1.5"/>
+    <path d="M196 74L210 82L224 74L196 90L224 98L196 106L210 114" fill="none" stroke="#f1c56b" stroke-width="1.5"/>
+    ${txt(232,98,'R_C',8,'#f1c56b','start')}
+    <path d="M210 114V132M120 150H168M168 132V168M210 132L176 146M210 168L176 154M168 150H176" fill="none" stroke="#7894a5" stroke-width="1.5"/>
+    <path d="M196 160L210 168L196 176Z" fill="#19b5a5"/>
+    ${txt(112,146,'입력',8,'#f1c56b','end')}${txt(150,140,'B',8,'#f1c56b')}${txt(222,136,'C',8,'#71e0cc','start')}
+    <path d="M210 132H292" stroke="#71e0cc" stroke-width="1.5"/><circle cx="210" cy="132" r="3" fill="#71e0cc"/>${txt(298,136,'출력',8,'#71e0cc','start')}
+    <path d="M210 176V196M196 196H224M201 202H219M206 208H214" stroke="#7894a5" stroke-width="1.5"/>
+    ${txt(238,200,'이미터 공통 (접지)',8,'#9bb7c5','start')}
     <path d="M397 58V199H682" stroke="#7894a5" fill="none"/>
-    <path d="M414 179C456 175 484 163 502 145M414 151C461 147 488 135 512 113M414 124C466 120 494 107 522 83" fill="none" stroke="#85cbe8" stroke-width="2"/>
-    <path d="M424 70L644 184" stroke="#f1c56b" stroke-width="2"/><circle cx="533" cy="126" r="5" fill="#f1c56b"/>
-    ${txt(538,121,'Q',9,'#f1c56b')}${txt(675,216,'VCE →',8,'#9bb7c5','end')}${txt(404,68,'IC',8,'#9bb7c5','start')}
-    ${txt(370,242,'Q점이 안전한 증폭 범위를 정합니다',9,'#8eaab9')}`),
+    <path d="M414 188C440 188 458 178 470 162S520 148 672 142M414 162C445 162 465 148 480 128S540 108 672 102M414 134C450 134 472 116 490 92S555 70 672 66" fill="none" stroke="#85cbe8" stroke-width="2"/>
+    ${txt(640,136,'I_B 작음',7,'#85cbe8')}${txt(640,96,'I_B 중간',7,'#85cbe8')}${txt(640,60,'I_B 큼',7,'#85cbe8')}
+    <path d="M424 70L644 190" stroke="#f1c56b" stroke-width="2"/>
+    <circle cx="534" cy="130" r="5" fill="#f1c56b"/>${txt(546,124,'Q',10,'#f1c56b','start')}
+    ${txt(675,216,'V_CE →',8,'#9bb7c5','end')}${txt(404,68,'I_C',8,'#9bb7c5','start')}
+    ${txt(370,242,'Q점이 안전한 증폭 범위를 정한다',9,'#8eaab9')}`),
 
   'm7-l4': lesson => frame(lesson, `
     ${txt(370,34,'분압 바이어스와 이미터 음귀환',12,'#71e0cc')}
-    <path d="M210 57V76M210 108V142M210 142V190M210 190V211M210 142H350M350 88V112M350 163V190M350 88V57M350 190V211M350 142H492" fill="none" stroke="#7894a5" stroke-width="1.5"/>
-    <path d="M195 76L210 68L225 76L195 84L225 92L195 100L210 108" fill="none" stroke="#d28be7" stroke-width="1.4"/>
-    <path d="M210 142H250M250 142L263 130L276 154L289 130L302 154L315 130L328 142" fill="none" stroke="#19b5a5" stroke-width="1.5"/>
-    <path d="M336 112L350 104L364 112L336 120L364 128L336 136L350 144" fill="none" stroke="#f1c56b" stroke-width="1.4"/>
-    <path d="M350 163L364 171L336 179L364 187L350 195" fill="none" stroke="#19b5a5" stroke-width="1.4"/>
-    ${txt(182,71,'R1',8,'#d9afe7','end')}${txt(182,184,'R2',8,'#d9afe7','end')}${txt(300,124,'RC',8,'#71e0cc')}${txt(349,100,'Q1',8,'#dcecf0')}${txt(350,216,'RE',8,'#71e0cc')}
-    <path d="M483 173C449 208 392 216 347 202" fill="none" stroke="#f1c56b" stroke-width="1.8" marker-end="url(#sd-gold)"/>
-    ${txt(516,178,'전류↑ → RE 전압↑',8,'#f1c56b')}${txt(516,194,'→ VBE↓ → 안정',8,'#f1c56b')}
-    ${txt(370,242,'온도에 따른 전류 변화를 되돌립니다',9,'#8eaab9')}`),
+    <path d="M120 52H560" stroke="#7894a5" stroke-width="1.5"/>${txt(340,44,'V_CC',9,'#71e0cc')}
+    <path d="M180 52V68M180 118V142M180 168V196" stroke="#7894a5" stroke-width="1.5"/>
+    <path d="M166 68L180 76L194 68L166 84L194 92L166 100L180 108" fill="none" stroke="#d28be7" stroke-width="1.5"/>
+    <path d="M166 142L180 150L194 142L166 158L194 166L166 174L180 182" fill="none" stroke="#d28be7" stroke-width="1.5"/>
+    <path d="M180 108V142M180 182V196" stroke="#7894a5" stroke-width="1.5"/>
+    ${txt(152,92,'R1',9,'#d9afe7','end')}${txt(152,166,'R2',9,'#d9afe7','end')}
+    <path d="M180 125H300" stroke="#f1c56b" stroke-width="1.5"/><circle cx="180" cy="125" r="3" fill="#f1c56b"/>
+    <path d="M420 52V68M420 118V132" stroke="#7894a5" stroke-width="1.5"/>
+    <path d="M406 68L420 76L434 68L406 84L434 92L406 100L420 108" fill="none" stroke="#f1c56b" stroke-width="1.5"/>
+    <path d="M420 108V132" stroke="#7894a5" stroke-width="1.5"/>${txt(442,92,'R_C',9,'#f1c56b','start')}
+    <path d="M300 107V143M300 125H312M420 132L316 116M420 168L316 134" fill="none" stroke="#7894a5" stroke-width="1.5"/>
+    <path d="M404 158L420 168L404 178Z" fill="#19b5a5"/>
+    ${txt(345,100,'Q1',9,'#dcecf0')}${txt(288,118,'B',8,'#f1c56b','end')}${txt(432,136,'C',8,'#71e0cc','start')}
+    <path d="M420 132H520" stroke="#71e0cc" stroke-width="1.5"/><circle cx="420" cy="132" r="3" fill="#71e0cc"/>${txt(528,136,'출력',8,'#71e0cc','start')}
+    <path d="M420 168V182" stroke="#7894a5" stroke-width="1.5"/>
+    <path d="M406 182L420 190L434 182L406 196L434 204L420 212" fill="none" stroke="#19b5a5" stroke-width="1.5"/>
+    ${txt(442,200,'R_E',9,'#71e0cc','start')}
+    <path d="M120 222H560M180 196V222M420 212V222" stroke="#7894a5" stroke-width="1.5"/>
+    ${txt(340,238,'GND',9,'#9bb7c5')}
+    <path d="M470 196C420 232 300 232 250 150" fill="none" stroke="#f1c56b" stroke-width="1.8" marker-end="url(#sd-gold)"/>
+    ${txt(585,182,'전류↑ → R_E 전압↑',8,'#f1c56b')}${txt(585,198,'→ V_BE↓ → 안정',8,'#f1c56b')}
+    ${txt(180,250,'온도에 따른 전류 변화를 되돌린다',9,'#8eaab9')}`),
+
+  'm7-l5': lesson => frame(lesson, `
+    ${txt(370,34,'하이브리드-π 등가회로',12,'#71e0cc')}
+    <path d="M120 90H250M120 190H640M250 90V190M430 90V190M560 90V190M640 90V190" fill="none" stroke="#7894a5" stroke-width="1.5"/>
+    ${txt(112,94,'B',10,'#f1c56b','end')}${txt(112,194,'E',10,'#9bb7c5','end')}${txt(648,94,'C',10,'#71e0cc','start')}
+    <path d="M236 112L250 120L264 112L236 128L264 136L236 152L264 160L250 168" fill="none" stroke="#19b5a5" stroke-width="1.5"/>
+    <path d="M250 90V112M250 168V190" stroke="#7894a5" stroke-width="1.5"/>
+    ${txt(222,144,'r_π',10,'#71e0cc','end')}${txt(278,144,'v_π',10,'#f1c56b','start')}
+    ${txt(278,124,'+',10,'#f1c56b','start')}${txt(278,166,'−',10,'#f1c56b','start')}
+    <circle cx="430" cy="140" r="24" fill="#153a52" stroke="#f1c56b"/>
+    ${arrow(430,158,430,122,'#f1c56b',2.5)}
+    <path d="M430 90V116M430 164V190" stroke="#7894a5" stroke-width="1.5"/>
+    ${txt(430,108,'g_m v_π',9,'#f1c56b')}${txt(430,182,'종속 전류원',8,'#9bb7c5')}
+    <path d="M546 112L560 120L574 112L546 128L574 136L546 152L574 160L560 168" fill="none" stroke="#d28be7" stroke-width="1.5"/>
+    <path d="M560 90V112M560 168V190" stroke="#7894a5" stroke-width="1.5"/>
+    ${txt(588,144,'r_o',10,'#d9afe7','start')}
+    <path d="M330 90V128M314 128H346M314 136H346M330 136V190" stroke="#85cbe8" stroke-width="1.5" fill="none"/>
+    ${txt(330,116,'C_π',9,'#85cbe8')}
+    <path d="M250 62H560M385 62V54M393 62V54" stroke="#85cbe8" stroke-width="1.5" fill="none"/>
+    <path d="M250 62V90M560 62V90" stroke="#7894a5" stroke-width="1.5"/>
+    ${txt(389,46,'C_μ (밀러 효과)',9,'#85cbe8')}
+    ${txt(370,232,'동작점을 선형화한 소신호 모델 · C_π·C_μ가 고주파 응답을 정한다',9,'#8eaab9')}`),
 
   'm8-l4': lesson => frame(lesson, `
     ${txt(185,34,'AlGaN 장벽층',12,'#d9afe7')}${txt(552,34,'GaN 채널',12,'#71e0cc')}
