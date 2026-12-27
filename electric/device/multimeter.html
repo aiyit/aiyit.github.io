@@ -14,8 +14,22 @@ button.on{background:#f5c400;color:#111;border-color:#f5c400}
 #help h3{margin:10px 0 4px;color:#ffd75e;font-size:14px}#help ol,#help ul{margin:4px 0;padding-left:20px}
 #helpBtn{position:fixed;top:8px;right:10px;z-index:6;background:#f5c400;color:#111;border-color:#f5c400;font-weight:bold}
 .warn{color:#ff9d5c}
+#ui{max-height:36vh;overflow:auto}#ui.mini>*:not(#uiBtn):not(#log){display:none}
 </style></head><body>
-<div id="hd"><b>Fluke 115 True RMS 멀티미터</b> · 드래그: 회전 / 휠: 확대 / 다이얼 클릭: 다음 위치 / 프로브 선택 후 패드 클릭</div>
+<div id="hd"><b>Fluke 115 True RMS 멀티미터</b> · 드래그: 회전 / 휠: 확대 / 다이얼 클릭: 다음 위치 / 프로브를 끌어다 패드에 놓기 (또는 패드 탭)</div>
+<style>#rpBtn{position:fixed;top:34px;left:10px;background:#f5c400;color:#111;font-weight:bold}
+#rp{position:fixed;top:68px;left:10px;width:250px;max-height:45vh;overflow:auto;background:rgba(10,14,22,.94);border:1px solid #46526b;border-radius:8px;padding:8px 10px;font-size:13px}
+#rp[hidden],#rp [hidden]{display:none}#rp .r select,#rp .r input{background:#2b3446;color:#e8ecf3;border:1px solid #46526b;border-radius:4px;padding:3px}#calc{color:#ffd75e;margin:5px 0}</style>
+<button id="rpBtn">🔧 저항 실습</button>
+<div id="rp" hidden>
+<div class="r">연결 <select id="rtype"><option value="one">저항 1개</option><option value="ser">직렬 2개</option><option value="par">병렬 2개</option><option value="pot">가변저항 10kΩ</option></select></div>
+<div class="r" id="rowR1">R1 <select id="r1"></select></div>
+<div class="r" id="rowR2">R2 <select id="r2"></select></div>
+<div class="r" id="rowPot">손잡이 <input type="range" id="pot" min="0" max="100" value="50"></div>
+<div id="calc"></div>
+<div class="r"><button id="quizB">색띠 퀴즈</button></div>
+<div class="r" id="rowQ"><input id="ans" type="number" step="any" style="width:80px" aria-label="저항값"><select id="unit" aria-label="단위"><option value="1">Ω</option><option value="1000">kΩ</option><option value="1000000">MΩ</option></select><button id="chk">확인</button><span id="res"></span></div>
+</div>
 <button id="helpBtn">❓ 사용법</button>
 <div id="help">
 <h3>🔌 기본 사용 순서 (모든 측정의 공통)</h3>
@@ -46,7 +60,7 @@ button.on{background:#f5c400;color:#111;border-color:#f5c400}
 <li>미터 버튼: HOLD(값 고정), MIN MAX(최대→최소→평균→해제), RANGE(수동 범위), 노란 버튼(다이오드↔도통, 그 외 위치에서는 백라이트)</li>
 <li>키보드: 1~9 모드 선택, R/B 프로브 선택, H 도움말</li></ul>
 </div>
-<div id="ui"><div class="r" id="modes"></div>
+<div id="ui"><button id="uiBtn">▼ 조작판 접기</button><div class="r" id="modes"></div>
 <div class="r"><b>빨강 리드 단자</b><span id="jacks" class="r"></span><b>프로브</b><span id="probes" class="r"></span><button id="pw"></button><button id="jp"></button><button id="fz">퓨즈 교체</button></div>
 <div id="log">다이얼을 DC V로 돌리고 빨강 프로브→G1, 검정 프로브→BN 패드를 클릭해 보세요.</div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -63,7 +77,7 @@ const JX={A:-.95,mA:-.32,COM:.32,'VΩ':.95};
 let R;try{R=new THREE.WebGLRenderer({antialias:true})}catch(e){document.getElementById('log').textContent='⚠ 이 브라우저에서 WebGL을 사용할 수 없어 3D 모델을 표시하지 못합니다. Chrome 등 다른 브라우저로 열어 주세요.';throw e}R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(R.domElement);R.domElement.style.touchAction='none';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x151a25);
 const cam=new THREE.PerspectiveCamera(42,1,.1,100),TG=V3(0,2.4,1);let az=0,el=.4,zm=1,R0=12;
-function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;R0=12*Math.max(1,Math.min(2.1,1.35/cam.aspect));cam.updateProjectionMatrix()}
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;R0=12*Math.max(1,Math.min(2.5,1.4/cam.aspect));cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 scene.add(new THREE.HemisphereLight(0xffffff,0x223,.75));
 const dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(4,10,7);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);Object.assign(dl.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:30});scene.add(dl);
@@ -120,8 +134,8 @@ const plR=plug(0xc4161c,JX['VΩ']),plB=plug(0x151515,JX.COM);
 meter.updateMatrixWorld(true);
 /* ---------- test board ---------- */
 const board=new THREE.Group();board.position.set(2.7,.06,1.4);scene.add(board);
-bx(board,6.7,.12,4.3,0,-.06,0,0x14452f);
-const PD={G1:[-1.5,-1.2,'G1 (+12.36V)'],G2:[-.2,-1.2,'G2'],J:[1.2,-1.2,'J (R1·R2)'],BN:[2.5,-1.2,'BN (−)'],WA:[-2.4,.1,'전선 A'],WB:[-1.2,.1,'전선 B'],DA:[.2,.1,'D 애노드'],DK:[1.6,.1,'D 캐소드'],CA:[-2.5,1.4,'C +'],CK:[-1.4,1.4,'C −'],T:[-.3,1.4,'단락판'],L:[1.2,1.4,'L 220V'],N:[2.3,1.4,'N']};
+bx(board,6.7,.12,5.5,0,-.06,.6,0x14452f);
+const PD={G1:[-1.5,-1.2,'G1 (+12.36V)'],G2:[-.2,-1.2,'G2'],J:[1.2,-1.2,'J (R1·R2)'],BN:[2.5,-1.2,'BN (−)'],WA:[-2.4,.1,'전선 A'],WB:[-1.2,.1,'전선 B'],DA:[.2,.1,'D 애노드'],DK:[1.6,.1,'D 캐소드'],CA:[-2.5,1.4,'C +'],CK:[-1.4,1.4,'C −'],T:[-.3,1.4,'단락판'],L:[1.2,1.4,'L 220V'],N:[2.3,1.4,'N'],RX1:[-1.3,2.55,'Rx 1'],RX2:[1.3,2.55,'Rx 2']};
 const PW={};
 function lab(t,x,z){const[c,g]=cv(256,56);g.fillStyle='#d8f3e4';g.font='bold 26px Arial';g.textAlign='center';g.fillText(t,128,36);const p=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.285),mats(new THREE.CanvasTexture(c)));p.rotation.x=-Math.PI/2;p.position.set(x,.06,z);board.add(p)}
 for(const id in PD){const[x,z,t]=PD[id],rd=id=='T'?.3:.2,p=new THREE.Mesh(new THREE.CylinderGeometry(rd,rd,.07,24),M(id=='T'?0xb8bcc2:0xd4a73a,.3,.9));p.position.set(x,.08,z);p.castShadow=true;board.add(p);tag(p,{t:'pad',id});lab(t,x,z+.45);PW[id]=board.localToWorld(V3(x,.16,z))}
@@ -146,13 +160,13 @@ const gd=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.08,20),M(col,.45));g
 g.add(tip,h,gd);g.traverse(c=>c.isMesh&&(c.castShadow=true));g.position.copy(rest);scene.add(g);tag(g,{t:'probe',who});
 const cb=new THREE.Mesh(new THREE.BufferGeometry(),M(col==0xc4161c?0xc4161c:0x1b1b1b,.6));cb.castShadow=true;scene.add(cb);
 return{g,cb,cur:rest.clone(),tar:rest.clone(),rest,col}}
-const P={red:mkProbe(0xc4161c,'red',V3(-1.9,.05,4)),blk:mkProbe(0x1b1b1b,'blk',V3(-1.1,.05,4))};
+const P={red:mkProbe(0xc4161c,'red',V3(-1.75,.05,2.1)),blk:mkProbe(0x1b1b1b,'blk',V3(-1,.05,2.6))};
 function setLead(p,a){const e=p.g.localToWorld(D.clone().multiplyScalar(2.2)),b=e;const pts=[a,V3(a.x,.1,a.z+.8),V3((a.x+b.x)/2,.1,(a.z+b.z)/2+.9),V3(b.x,.1,b.z+1.5),b];
 p.cb.geometry.dispose();p.cb.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,.045,6)}
 /* ---------- electrical model ---------- */
 function nodeV(id){const o={dc:0,ac:0};if(id=='G1')o.dc=12.36*S.pw;if(id=='G2')o.dc=S.jump?12.36*S.pw:0;if(id=='J')o.dc=S.jump?8.294*S.pw:0;if(id=='L')o.ac=220+Math.sin(performance.now()/900)*1.2;return o}
 const CH={G1:0,G2:1,J:2,BN:3};
-function resist(a,b){if(a==b)return .2;if(a in CH&&b in CH){if(S.pw)return -1;const i=Math.min(CH[a],CH[b]),j=Math.max(CH[a],CH[b]),sg=[S.jump?.1:1/0,990,2020];let r=0;for(let k=i;k<j;k++)r+=sg[k];return r}
+function resist(a,b){if(a==b)return .2;if([a,b].sort().join()=='RX1,RX2')return rxOhm();if(a in CH&&b in CH){if(S.pw)return -1;const i=Math.min(CH[a],CH[b]),j=Math.max(CH[a],CH[b]),sg=[S.jump?.1:1/0,990,2020];let r=0;for(let k=i;k<j;k++)r+=sg[k];return r}
 if([a,b].sort().join()=='WA,WB')return .3;return 1/0}
 let evT=0;function ev(t){$('log').textContent=t;evT=performance.now()}
 function msg(t){if(performance.now()-evT>5000&&$('log').textContent!=t)$('log').textContent=t}
@@ -196,15 +210,25 @@ if(n=='RNG'){const l=RG[S.mode=='DIO'&&S.dio=='cont'?'CONT':S.mode].length;if(S.
 if(n=='YEL'){if(S.mode=='DIO'){S.dio=S.dio=='diode'?'cont':'diode'}else{S.bl^=1;lastK='';ev('백라이트 '+(S.bl?'ON':'OFF'))}}}
 /* ---------- input ---------- */
 const rc=new THREE.Raycaster(),mp=new THREE.Vector2();let dn=null,mv=0;
-R.domElement.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY];mv=0;R.domElement.setPointerCapture(e.pointerId)});
-R.domElement.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-dn[0],dy=e.clientY-dn[1];mv+=Math.abs(dx)+Math.abs(dy);az-=dx*.005;el=Math.max(.05,Math.min(1.3,el+dy*.005));dn=[e.clientX,e.clientY]});
+/* 탭: 가까운 패드에 꽂기 / 프로브 끌어다 놓기 */
+R.domElement.style.touchAction='none';
+let grab=null,sx=0,sy=0;const plane=new THREE.Plane(V3(0,1,0),-.16),hitP=new THREE.Vector3();
+const aim=e=>{mp.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);rc.setFromCamera(mp,cam)};
+function nearPad(e,max){let best=null,d=max;for(const id in PW){const v=PW[id].clone().project(cam),n=Math.hypot((v.x+1)/2*innerWidth-e.clientX,(1-v.y)/2*innerHeight-e.clientY);if(n<d){d=n;best=id}}return best}
+R.domElement.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;dn=[e.clientX,e.clientY];sx=e.clientX;sy=e.clientY;mv=0;aim(e);const h=rc.intersectObjects(CL,false)[0];grab=h&&h.object.userData.t=='probe'?h.object.userData.who:null;R.domElement.setPointerCapture(e.pointerId)});
+R.domElement.addEventListener('pointermove',e=>{if(!dn||!e.isPrimary)return;const dx=e.clientX-dn[0],dy=e.clientY-dn[1];dn=[e.clientX,e.clientY];mv=Math.max(mv,Math.hypot(e.clientX-sx,e.clientY-sy));
+if(grab){if(mv<10)return;if(S[grab]){place(grab,null);S.act=grab;sync()}aim(e);if(rc.ray.intersectPlane(plane,hitP)){const p=P[grab];p.tar=hitP.clone();p.g.position.copy(hitP)}return}
+if(mv<10)return;az-=dx*.005;el=Math.max(.05,Math.min(1.3,el+dy*.005))});
 R.domElement.addEventListener('wheel',e=>{zm=Math.max(.4,Math.min(1.6,zm*(1+Math.sign(e.deltaY)*.08)))});
-R.domElement.addEventListener('pointerup',e=>{dn=null;if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)()}if(mv>6)return;
-mp.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);rc.setFromCamera(mp,cam);const h=rc.intersectObjects(CL,false)[0];if(!h)return;const u=h.object.userData;
-if(u.t=='pad')place(S.act,(S.act=='red'?S.red:S.blk)==u.id?null:u.id);
-else if(u.t=='probe'){S.act=u.who;sync()}
-else if(u.t=='btn')press(u.n);
-else if(u.t=='dial'){const o=['A','MA','MV','OFF','VDC','VAC','OHM','DIO','CAP'];setMode(o[(o.indexOf(S.mode)+(e.shiftKey?8:1))%9])}});
+R.domElement.addEventListener('pointerup',e=>{if(!e.isPrimary)return;const g=grab;grab=null;dn=null;if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)()}
+if(g&&mv>=10){const id=nearPad(e,60);place(g,id);S.act=id?(g=='red'?'blk':'red'):g;sync();ev(id?'✔ '+(g=='red'?'빨강':'검정')+' 프로브를 연결했습니다.':'패드 가까이에 놓아 주세요.');return}
+if(mv>=10)return;aim(e);const h=rc.intersectObjects(CL,false)[0],u=h?h.object.userData:{};
+if(u.t=='btn')return press(u.n);
+if(u.t=='dial'){const o=['A','MA','MV','OFF','VDC','VAC','OHM','DIO','CAP'];return setMode(o[(o.indexOf(S.mode)+(e.shiftKey?8:1))%9])}
+const id=u.t=='pad'?u.id:nearPad(e,36);
+if(id){const w=S.act;if((w=='red'?S.red:S.blk)==id)place(w,null);else{place(w,id);S.act=w=='red'?'blk':'red'}sync();return}
+if(u.t=='probe'){S.act=u.who;sync()}});
+R.domElement.addEventListener('pointercancel',()=>{if(grab)place(grab,null);grab=null;dn=null});
 /* ---------- loop ---------- */
 let da=330;
 function loop(){requestAnimationFrame(loop);
@@ -218,6 +242,39 @@ lcd(d,{top:d?[S.hold?'HOLD':'',rg&&rg.length>1?(S.man<0?'AUTO':'MAN'):''].join('
 beep(!!x.beep);if(x.warn!==undefined)msg(x.warn);else if(!x.off)msg('');else msg('다이얼이 OFF입니다. 측정 위치로 돌리세요.');
 flash=Math.max(0,flash-.04);fl.intensity=flash*3;
 cam.position.set(TG.x+R0*zm*Math.sin(az)*Math.cos(el),TG.y+R0*zm*Math.sin(el),TG.z+R0*zm*Math.cos(az)*Math.cos(el));cam.lookAt(TG);R.render(scene,cam)}
+/* ---------- 저항 실습 (Rx) ---------- */
+const RLIST=[0,1,10,47,100,220,330,470,1e3,2.2e3,4.7e3,1e4,4.7e4,1e5,4.7e5,1e6,1e7,Infinity];
+const RX={type:'one',r1:1e3,r2:2.2e3,pot:50,d1:1,d2:1,quiz:false};
+const fmt=v=>!isFinite(v)?'단선(∞)':v>=1e6?+(v/1e6).toFixed(2)+'MΩ':v>=1e3?+(v/1e3).toFixed(2)+'kΩ':+v.toFixed(1)+'Ω';
+const dev=()=>1+(Math.random()*.06-.03);
+function rxOhm(){const a=RX.r1*RX.d1,b=RX.r2*RX.d2;if(RX.type=='pot')return Math.max(.3,RX.pot*100);
+if(RX.type=='ser')return a+b+.2;if(RX.type=='par')return !isFinite(a)?b:!isFinite(b)?a:(a&&b?a*b/(a+b):0)+.2;return a+.2}
+const BC=[0x111111,0x6b3a1a,0xd62222,0xff7f11,0xffe135,0x1f9e44,0x2457d6,0x8a3fd1,0x8a8a8a,0xf5f5f5];
+function bands(v){if(!isFinite(v))return[];if(v==0)return[0x111111];let e=Math.floor(Math.log10(v))-1,d=Math.round(v/10**e);if(d>=100){d/=10;e++}
+return[BC[Math.floor(d/10)],BC[d%10],e<0?0xd4a73a:BC[e],0xd4a73a]}
+const rxG=new THREE.Group();board.add(rxG);
+function rxDraw(){while(rxG.children.length){const o=rxG.children.pop();o.geometry.dispose();o.material.dispose()}
+const cyl=(r,len,x,z,c)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,20).rotateZ(Math.PI/2),M(c,.5));m.position.set(x,.22,z);m.castShadow=true;rxG.add(m)};
+const one=(x,z,v)=>{if(!isFinite(v)){cyl(.04,.4,x-.45,z,0xb87333);cyl(.04,.4,x+.45,z,0xb87333);return}cyl(.04,1.5,x,z,0xb87333);cyl(.17,.9,x,z,0xd8c39a);bands(v).forEach((c,i)=>cyl(.18,.07,x-.3+i*.17+(i==3?.08:0),z,c))};
+if(RX.type=='one')one(0,2.55,RX.r1);else if(RX.type=='ser'){one(-.6,2.55,RX.r1);one(.6,2.55,RX.r2)}else if(RX.type=='par'){one(0,2.3,RX.r1);one(0,2.8,RX.r2)}
+else{cyl(.04,2.2,0,2.55,0xb87333);cyl(.36,.5,0,2.55,0x1d5fbf);cyl(.09,.14,-.2+RX.pot*.004,2.55,0xf5c400)}}
+lab('저항 실습 Rx (회로와 분리)',0,3.15);
+const opts=RLIST.map((v,i)=>'<option value="'+i+'">'+(v===0?'0Ω (단락)':fmt(v))+'</option>').join('');
+$('r1').innerHTML=$('r2').innerHTML=opts;$('r1').value=8;$('r2').value=9;
+function rxSync(){const t=RX.type,q=RX.quiz;$('r1').disabled=q;$('rowR1').hidden=t=='pot';$('rowR2').hidden=t!='ser'&&t!='par';$('rowPot').hidden=t!='pot';$('rowQ').hidden=!q;
+const v=t=='pot'?RX.pot*100:t=='ser'?RX.r1+RX.r2:t=='par'?(RX.r1&&RX.r2?1/(1/RX.r1+1/RX.r2):0):RX.r1;
+$('calc').textContent=q?'색띠를 읽고, 측정해서 확인하세요.':(t=='ser'?'직렬 R = R1 + R2 = ':t=='par'?'병렬 R = 1 ÷ (1/R1 + 1/R2) = ':'표시값 = ')+fmt(v)+(t=='pot'?' (손잡이 '+RX.pot+'%)':'');rxDraw()}
+$('rtype').onchange=e=>{RX.type=e.target.value;RX.quiz=false;rxSync()};
+$('r1').onchange=e=>{RX.r1=RLIST[e.target.value];RX.d1=dev();rxSync()};
+$('r2').onchange=e=>{RX.r2=RLIST[e.target.value];RX.d2=dev();rxSync()};
+$('pot').oninput=e=>{RX.pot=+e.target.value;rxSync()};
+$('quizB').onclick=()=>{RX.type='one';$('rtype').value='one';RX.quiz=true;const i=2+Math.floor(Math.random()*15);RX.r1=RLIST[i];RX.d1=dev();$('r1').value=-1;$('ans').value='';$('res').textContent='';rxSync()};
+$('chk').onclick=()=>{const n=parseFloat($('ans').value)*+$('unit').value;if(!(n>0)){$('res').textContent='숫자를 입력하세요.';return}
+const ok=Math.abs(n-RX.r1)/RX.r1<=.05;$('res').textContent=ok?'✔ 정답! 표시값 '+fmt(RX.r1):'✘ 다시 측정해 보세요.';if(ok){RX.quiz=false;$('r1').value=RLIST.indexOf(RX.r1);rxSync()}};
+function rxStart(){setMode('OHM');S.jack='VΩ';place('red','RX1');place('blk','RX2');sync();ev('Rx 저항 측정: 값을 바꿔 가며 LCD와 단위(Ω·kΩ·MΩ)를 확인하세요.')}
+$('uiBtn').onclick=()=>{const c=$('ui').classList.toggle('mini');$('uiBtn').textContent=c?'▲ 조작판 펴기':'▼ 조작판 접기'};
+$('rpBtn').onclick=()=>{const p=$('rp');p.hidden=!p.hidden;frame();if(!p.hidden)rxStart()};
+rxSync();
 const SCEN=[
 ['① DC 전압 12.36V',()=>{setMode('VDC');S.jack='VΩ';S.pw=1;place('red','G1');place('blk','BN');sync();ev('G1–BN 병렬 연결: 배터리 전압 12.36V를 읽어 보세요. J–BN으로 옮기면 분압 약 8.29V입니다.')}],
 ['② AC 전압 220V',()=>{setMode('VAC');S.jack='VΩ';place('red','L');place('blk','N');sync();ev('L–N: 상용 AC 약 220V입니다.')}],
@@ -237,5 +294,7 @@ else if(e.key=='h'||e.key=='H')$('helpBtn').click()});
 let pinch=0;
 R.domElement.addEventListener('touchmove',e=>{if(e.touches.length==2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch)zm=Math.max(.4,Math.min(1.6,zm*pinch/d));pinch=d}},{passive:true});
 R.domElement.addEventListener('touchend',()=>pinch=0);
-sync();loop();
+function frame(){const w=innerWidth,h=innerHeight,tall=w<h;TG.x=tall?.8:.3;TG.y=tall?1.6:2;cam.setViewOffset(w,h,0,Math.round($('ui').offsetHeight*.45),w,h)}
+new ResizeObserver(frame).observe($('ui'));addEventListener('resize',frame);
+sync();frame();loop();
 </script></body></html>
