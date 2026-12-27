@@ -20,8 +20,8 @@ const diagrams = {
     <path d="M435 105V77M465 135H523" stroke="#58788e" stroke-width="2"/><circle cx="435" cy="91" r="5" fill="#f1c56b"/>
     <circle cx="484" cy="135" r="13" fill="#145b61" stroke="#19b5a5"/><text x="484" y="139" fill="#e9faf8" font-size="10" text-anchor="middle">e⁻</text>
     <circle cx="465" cy="135" r="12" fill="none" stroke="#d28be7" stroke-width="2" stroke-dasharray="3 3"/><text x="465" y="139" fill="#ead9ef" font-size="9" text-anchor="middle">h⁺</text>
-    ${arrow(499,135,563,135)}${arrow(481,184,545,184,'#d28be7')}
-    ${txt(596,130,'전자 이동',9,'#71e0cc')}${txt(596,181,'정공 이동',9,'#d9afe7')}${txt(370,239,'전자는 실제 입자이고, 정공은 전자가 비어 있는 자리의 이동으로 보입니다.',9,'#8eaab9')}`),
+    ${arrow(499,135,563,135)}${arrow(545,184,481,184,'#d28be7')}
+    ${txt(596,130,'전자 이동',9,'#71e0cc')}${txt(596,181,'정공 이동',9,'#d9afe7')}${txt(370,239,'같은 전기장 아래에서 전자와 정공은 서로 반대 방향으로 이동합니다.',9,'#8eaab9')}`),
 
   'm1-l4': lesson => frame(lesson, `
     ${txt(190,36,'n형 · 도너가 전자를 내놓음',12,'#71e0cc')}${txt(548,36,'p형 · 억셉터가 전자를 받음',12,'#d9afe7')}
