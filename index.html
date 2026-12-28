@@ -434,7 +434,7 @@ const cv=document.getElementById('hbm3d'),hero=cv.parentElement;
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(err){return}
 R.setPixelRatio(Math.min(devicePixelRatio,2));
-R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.02;
+R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.88;
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,200);
 S.fog=new THREE.FogExp2(0x040912,.012);
@@ -448,18 +448,18 @@ S.fog=new THREE.FogExp2(0x040912,.012);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
   e.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide})));
   const panel=(w,h,p,col,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(col).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(p[0],p[1],p[2]);m.lookAt(0,0,0);e.add(m)};
-  panel(30,7,[0,30,10],0xbfe6ff,6);panel(9,24,[-30,8,6],0x35c8ff,5);
-  panel(9,24,[30,6,-10],0xffb36b,4);panel(24,5,[0,3,-35],0x7fd8ff,3);
+  panel(30,7,[0,30,10],0x8fb8ff,2.2);panel(9,24,[-30,8,6],0x35c8ff,5);
+  panel(9,24,[30,6,-10],0xffb36b,4);panel(24,5,[0,3,-35],0x7c5cff,1.8);
   S.environment=new THREE.PMREMGenerator(R).fromScene(e,.02).texture;
 })();
-const key=new THREE.DirectionalLight(0xd8ecff,.95);key.position.set(4,9,6);key.castShadow=true;
+const key=new THREE.DirectionalLight(0xbcd6ff,.42);key.position.set(4,9,6);key.castShadow=true;
 key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:30});key.shadow.bias=-.0004;
 S.add(key);
 const rim=new THREE.PointLight(0x35c8ff,38,45);rim.position.set(-7,3.5,-6);S.add(rim);
 const copper=new THREE.PointLight(0xff9a4d,20,35);copper.position.set(7,2,-4);S.add(copper);
 const under=new THREE.PointLight(0x1e7fff,14,25);under.position.set(0,-2,5);S.add(under);
-const aurora=new THREE.PointLight(0x7c5cff,22,40);S.add(aurora);
-const sweep=new THREE.PointLight(0x2ee6c8,18,35);S.add(sweep);
+const aurora=new THREE.PointLight(0x7c5cff,42,45);S.add(aurora);
+const sweep=new THREE.PointLight(0x2ee6c8,36,40);S.add(sweep);
 
 // 회로 패턴 텍스처: 어두운 실리콘 위에 구리/금 배선·비아·패드
 function tex(draw){const c=document.createElement('canvas');c.width=c.height=512;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
@@ -612,10 +612,10 @@ if('IntersectionObserver' in window)new IntersectionObserver(en=>{vis=en[0].isIn
   if(!reduce)updatePulses(now);else updatePulses(0);
   const dust=root.getObjectByName('dust');if(dust&&!reduce)dust.rotation.y=now*.00003;
   aurora.position.set(Math.sin(now*.00045)*7,3.2+Math.sin(now*.0009)*1.2,Math.cos(now*.00045)*7);
-  aurora.intensity=16+10*Math.sin(now*.0016);
+  aurora.intensity=34+18*Math.sin(now*.0016);
   sweep.position.set(Math.cos(now*.0007)*6,1.6,Math.sin(now*.0007)*6);
-  sweep.intensity=12+8*Math.sin(now*.0021+2);
-  rim.intensity=32+12*Math.sin(now*.0013+1);
+  sweep.intensity=28+14*Math.sin(now*.0021+2);
+  rim.intensity=40+16*Math.sin(now*.0013+1);
   root.rotation.y=th;cam.position.set(0,.35+dist*Math.cos(ph),dist*Math.sin(ph));
   cam.lookAt(0,.35+e*.95,0);
   R.render(S,cam);
