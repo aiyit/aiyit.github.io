@@ -161,7 +161,8 @@
     position:relative;
     background:radial-gradient(ellipse at 50% 42%, #c9d4e0 0%, #8d9cb0 48%, #46556a 100%);   /* 클린룸 스튜디오 톤 */
   }
-  #canvasHolder{ position:absolute; inset:0; }
+  #canvasHolder{ position:absolute; inset:0; opacity:0; transition:opacity .25s; } /* semi-enhance.js 적용 전 맨 잉곳 장면 번쩍임 방지 */
+  #canvasHolder.ready{ opacity:1; }
   .loading{
     position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
     font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--muted);
@@ -234,7 +235,7 @@
 
     <section id="viewport">
       <div id="canvasHolder"></div>
-      <div class="loading" id="loading">LOADING SCENE…</div>
+      <div class="loading show" id="loading">LOADING SCENE…</div>
       <div class="hint">드래그: 회전 · 휠: 확대/축소</div>
     </section>
   </main>
@@ -1109,7 +1110,14 @@ function animate(){
 
 loadStage(0);
 animate();
+/* semi-enhance.js 가 장비·카메라 프레이밍까지 마친 뒤 호출해 첫 화면을 공개한다.
+   enhance 로딩 실패 시에도 3초 뒤에는 기본 장면을 보여 준다. */
+window.__revealStage=function(){
+  holder.classList.add('ready');
+  document.getElementById('loading').classList.remove('show');
+};
+setTimeout(()=>{ if(!holder.classList.contains('ready')) window.__revealStage(); }, 3000);
 </script>
-<script src="semi-enhance.js?v=3"></script>
+<script src="semi-enhance.js?v=4"></script>
 </body>
 </html>

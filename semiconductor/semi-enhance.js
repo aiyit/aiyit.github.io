@@ -639,4 +639,5 @@ cv.addEventListener('touchend',()=>{ pd=0; });
 const _fin=loadStage;
 loadStage=function(i){ _fin(i); try{ const n=document.querySelector('.node.active'); if(n) n.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} };
 size(); loadStage(current);
+if(window.__revealStage) window.__revealStage(); /* 장비·프레이밍 완료 후 첫 화면 공개 */
 })();
