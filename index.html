@@ -556,5 +556,57 @@ if('IntersectionObserver' in window)new IntersectionObserver(en=>{vis=en[0].isIn
   });
 })();
 </script>
+
+<!-- 제안 설문 참여 유도 공지 팝업 -->
+<style>
+#suggestPopup{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(3,10,24,.72);backdrop-filter:blur(4px);padding:18px;box-sizing:border-box}
+#suggestPopup.show{display:flex}
+#suggestPopup .sp-card{max-width:420px;width:100%;background:linear-gradient(160deg,rgba(16,36,58,.97),rgba(10,24,44,.97));border:1px solid rgba(56,189,248,.45);border-radius:16px;padding:28px 24px 20px;text-align:center;color:#e8f4ff;box-shadow:0 18px 50px rgba(0,0,0,.55);box-sizing:border-box}
+#suggestPopup .sp-badge{display:inline-block;font-size:.78rem;letter-spacing:.08em;color:#38bdf8;border:1px solid rgba(56,189,248,.5);border-radius:999px;padding:3px 12px;margin-bottom:12px}
+#suggestPopup h2{margin:0 0 10px;font-size:1.35rem;line-height:1.35;color:#fff}
+#suggestPopup h2 .en{display:block;font-size:1rem;color:#7dd3fc;margin-top:2px}
+#suggestPopup p{margin:0 0 20px;font-size:.95rem;line-height:1.6;color:#c9dff2}
+#suggestPopup p .en{display:block;font-size:.85rem;color:#8fb3cc;margin-top:4px}
+#suggestPopup .sp-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#suggestPopup .sp-join{background:linear-gradient(90deg,#0284c7,#06b6d4);color:#fff;text-decoration:none;font-weight:700;padding:12px 26px;border-radius:999px;font-size:1rem}
+#suggestPopup .sp-close{background:transparent;color:#c9dff2;border:1px solid rgba(148,197,230,.5);padding:12px 22px;border-radius:999px;font-size:.95rem;cursor:pointer}
+#suggestPopup .sp-hide{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:16px;font-size:.82rem;color:#8fb3cc;cursor:pointer}
+</style>
+<div id="suggestPopup" role="dialog" aria-modal="true" aria-labelledby="spTitle">
+  <div class="sp-card">
+    <span class="sp-badge">공지 · Notice</span>
+    <h2 id="spTitle">하고 싶은 말을 남겨 주세요<span class="en">Say Something</span></h2>
+    <p>학과 홈페이지에 간단한 인사와 하고 싶은 말을 남겨 주세요.<span class="en">Leave a brief hello and anything you'd like to say.</span></p>
+    <div class="sp-btns">
+      <a class="sp-join" href="https://docs.google.com/forms/d/e/1FAIpQLSdQaPcDI2AIN8rRXh4rLYmmDGRdIeOniPBACkKOyEAgLRBcxw/viewform?usp=header" target="_blank" rel="noopener">참여하기 / Participate</a>
+      <button type="button" class="sp-close" id="spClose">닫기 / Close</button>
+    </div>
+    <label class="sp-hide"><input type="checkbox" id="spHideToday"> 오늘 하루 보지 않기 / Don't show today</label>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY='suggestPopupHideUntil';
+  var pop=document.getElementById('suggestPopup');
+  if(!pop)return;
+  try{
+    var until=parseInt(localStorage.getItem(KEY)||'0',10);
+    if(until && Date.now()<until)return;
+  }catch(e){}
+  pop.classList.add('show');
+  function close(){
+    try{
+      if(document.getElementById('spHideToday').checked){
+        var end=new Date();end.setHours(23,59,59,999);
+        localStorage.setItem(KEY,String(end.getTime()));
+      }
+    }catch(e){}
+    pop.classList.remove('show');
+  }
+  document.getElementById('spClose').addEventListener('click',close);
+  pop.addEventListener('click',function(e){if(e.target===pop)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&pop.classList.contains('show'))close();});
+})();
+</script>
 </body>
 </html>
