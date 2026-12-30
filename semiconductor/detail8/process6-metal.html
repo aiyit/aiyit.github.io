@@ -38,6 +38,9 @@ button.on{background:#0284c7;border-color:#6eeeff;color:#fff}
  #hint{display:none}
  header p{display:none}
 }
+#procnav{position:fixed;top:14px;right:14px;z-index:8;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:62vw}
+#procnav a{color:#eaf6ff;text-decoration:none;font-size:12.5px;font-weight:700;background:rgba(20,44,86,.88);border:1px solid rgba(103,232,249,.55);border-radius:999px;padding:6px 11px}
+#procnav a:hover{background:rgba(2,132,199,.92)}
 </style>
 </head>
 <body>
@@ -46,6 +49,7 @@ button.on{background:#0284c7;border-color:#6eeeff;color:#fff}
  <h1>제6공정 <span>금속배선</span></h1>
  <p>절연막, 식각, 배리어, 구리 도금, CMP를 거쳐 소자가 회로로 연결되기까지</p>
 </header>
+<div id="procnav"><a href="process5-deposition.html">← 5공정</a><a href="../../detail8/process-index.html">목록으로</a><a href="process7-eds.html">7공정 EDS →</a></div>
 <div id="stageTitle"><div class="no" id="stNo">STEP 1 / 10</div><div class="name" id="stName"></div></div>
 <div id="err"></div>
 <aside id="panel"></aside>
@@ -75,7 +79,7 @@ button.on{background:#0284c7;border-color:#6eeeff;color:#fff}
 window.addEventListener('error',function(e){document.getElementById('err').textContent='오류: '+(e.message||e.type);});
 
 /* ---------- 단계 정보 (평어) ---------- */
-var STAGES=[{"name": "배선 방식 — 알루미늄과 구리", "equip": "배선 공정 장비", "parts": ["알루미늄 식각 방식", "구리 다마신 방식"], "run": "알루미늄은 막을 입힌 뒤 깎아 선을 만들고, 구리는 절연막에 홈을 먼저 판 뒤 채워 넣는다.", "key": "구리는 저항이 낮지만 식각이 어려워 다마신 방식을 쓴다."}, {"name": "층간 절연막 증착", "equip": "PECVD 챔버", "parts": ["저유전율(Low-k) 절연막", "샤워헤드"], "run": "배선 층 사이를 분리할 절연막을 쌓는다.", "key": "유전율이 낮을수록 배선 간 지연이 줄어든다."}, {"name": "비아·트렌치 식각", "equip": "건식 식각기", "parts": ["비아(수직 연결 구멍)", "트렌치(배선 홈)"], "run": "포토로 위치를 정하고 절연막에 비아와 트렌치를 판다.", "key": "비아는 위아래 층을 잇고 트렌치는 가로 배선이 된다."}, {"name": "배리어·시드층 증착", "equip": "PVD 스퍼터", "parts": ["Ta/TaN 배리어", "구리 시드층"], "run": "구리 확산을 막는 배리어를 얇게 입히고 도금의 바탕이 될 시드층을 덮는다.", "key": "구리가 절연막과 실리콘으로 번지면 소자가 망가진다."}, {"name": "구리 전해도금 (ECP)", "equip": "전해도금조", "parts": ["구리 양극", "황산구리 도금액", "웨이퍼(음극)"], "run": "웨이퍼를 음극으로 도금액에 담그면 구리 이온이 표면에서 금속으로 석출되어 홈을 채운다.", "key": "첨가제로 바닥부터 채워 내부 빈틈을 막는다."}, {"name": "CMP — 평탄화", "equip": "CMP 장비", "parts": ["연마 패드", "연마 헤드", "슬러리", "컨디셔너"], "run": "홈 밖에 남은 구리와 배리어를 갈아 내고 표면을 평평하게 만든다.", "key": "평탄해야 다음 층의 노광 초점이 맞는다."}, {"name": "다마신 단면", "equip": "단면 확대", "parts": ["절연막", "배리어", "구리"], "run": "홈 파기, 배리어, 도금, 연마가 차례로 이어져 배선이 절연막 속에 묻힌다.", "key": "비아와 트렌치를 한 번에 채우면 듀얼 다마신이다."}, {"name": "다층 배선", "equip": "반복 공정", "parts": ["하부 미세 배선", "비아", "상부 전원 배선"], "run": "같은 과정을 반복해 여러 층을 쌓는다. 첨단 로직은 열 층이 넘는다.", "key": "아래층은 가늘고 촘촘하며 위층은 굵다."}, {"name": "전기적 검사", "equip": "프로브 스테이션", "parts": ["탐침", "저항 측정기"], "run": "시험 패턴에 탐침을 대어 단선, 단락, 저항을 확인한다.", "key": "비아 하나의 불량도 칩을 못 쓰게 한다."}, {"name": "완성 — EDS 검사로", "equip": "웨이퍼 카세트", "parts": ["배선이 끝난 웨이퍼"], "run": "배선을 마치고 보호막을 입힌 웨이퍼를 전기 특성 검사(EDS)로 보낸다.", "key": "소자들이 이제 하나의 회로로 연결되었다."}];
+var STAGES=[{"name": "배선 방식 — 알루미늄과 구리", "equip": "배선 공정 장비", "parts": ["알루미늄 식각 방식", "구리 다마신 방식"], "run": "알루미늄은 막을 입힌 뒤 깎아 선을 만들고, 구리는 절연막에 홈을 먼저 판 뒤 채워 넣는다.", "key": "구리는 저항이 낮지만 식각이 어려워 다마신 방식을 쓴다."}, {"name": "층간 절연막 증착", "equip": "PECVD 챔버", "parts": ["저유전율(Low-k) 절연막", "샤워헤드"], "run": "배선 층 사이를 분리할 절연막을 쌓는다.", "key": "유전율이 낮을수록 배선 간 지연이 줄어든다."}, {"name": "비아·트렌치 식각", "equip": "건식 식각기", "parts": ["비아(수직 연결 구멍)", "트렌치(배선 홈)"], "run": "포토로 위치를 정하고 절연막에 비아와 트렌치를 판다.", "key": "비아는 위아래 층을 잇고 트렌치는 가로 배선이 된다."}, {"name": "배리어·시드층 증착", "equip": "PVD 스퍼터", "parts": ["Ta/TaN 배리어", "구리 시드층"], "run": "구리 확산을 막는 배리어를 얇게 입히고 도금의 바탕이 될 시드층을 덮는다.", "key": "구리가 절연막과 실리콘으로 번지면 소자가 망가진다."}, {"name": "구리 전해도금 (ECP)", "equip": "전해도금조", "parts": ["구리 양극", "황산구리 도금액", "웨이퍼(음극)"], "run": "웨이퍼를 음극으로 도금액에 담그면 구리 이온이 표면에서 금속으로 석출되어 홈을 채운다.", "key": "첨가제로 바닥부터 채워 내부 빈틈을 막는다."}, {"name": "CMP — 평탄화", "equip": "CMP 장비", "parts": ["연마 패드", "연마 헤드", "슬러리", "컨디셔너"], "run": "홈 밖에 남은 구리와 배리어를 갈아 내고 표면을 평평하게 만든다.", "key": "평탄해야 다음 층의 노광 초점이 맞는다."}, {"name": "다마신 단면", "equip": "단면 확대", "parts": ["절연막", "배리어", "구리"], "run": "홈 파기, 배리어, 도금, 연마가 차례로 이어져 배선이 절연막 속에 묻힌다.", "key": "비아와 트렌치를 한 번에 채우면 듀얼 다마신이다."}, {"name": "다층 배선", "equip": "반복 공정", "parts": ["하부 미세 배선", "비아", "상부 전원 배선"], "run": "같은 과정을 반복해 여러 층을 쌓는다. 첨단 로직은 열 층이 넘는다.", "key": "아래층은 가늘고 촘촘하며 위층은 굵다."}, {"name": "전기적 검사", "equip": "프로브 스테이션", "parts": ["탐침", "저항 측정기"], "run": "시험 패턴에 탐침을 대어 단선, 단락, 저항을 확인한다.", "key": "비아 하나의 불량도 칩을 못 쓰게 한다."}, {"name": "완성 — EDS 검사로", "equip": "웨이퍼 카세트", "parts": ["배선이 끝난 웨이퍼", "보호막(패시베이션)", "카세트"], "run": "배선을 마치고 보호막을 입힌 웨이퍼를 전기 특성 검사(EDS)로 보낸다.", "key": "소자들이 이제 하나의 회로로 연결되었다."}];
 
 /* ---------- Three.js 기본 ---------- */
 var container=document.getElementById('scene');
@@ -408,13 +412,13 @@ renderer.render=function(s,c){
 <script>
 /* 색조 보정: 어두운 배경 + 플라즈마 조명 */
 (function(){
-scene.background.set(0x10151e);scene.fog.color.set(0x10151e);
-document.body.style.background='#10151e';
-renderer.toneMappingExposure=0.88;
-scene.traverse(function(o){if(o.material&&o.material.isMeshStandardMaterial)o.material.envMapIntensity=0.6;
- if(o.isAmbientLight){o.color.set(0xb8c8ff);o.intensity=0.18;}if(o.isHemisphereLight){o.color.set(0xa0b8ff);o.groundColor.set(0x10151e);o.intensity=0.22;}
- if(o.isDirectionalLight&&o!==key)o.intensity*=0.5;});
-key.color.set(0xeef2ff);key.intensity=1.25;
+scene.background.set(0x1a3560);scene.fog.color.set(0x1a3560);
+document.body.style.background='#1d3a68';
+renderer.toneMappingExposure=1.02;
+scene.traverse(function(o){if(o.material&&o.material.isMeshStandardMaterial)o.material.envMapIntensity=0.85;
+ if(o.isAmbientLight){o.color.set(0xb8c8ff);o.intensity=0.42;}if(o.isHemisphereLight){o.color.set(0xa0b8ff);o.groundColor.set(0x2c4a73);o.intensity=0.45;}
+ if(o.isDirectionalLight&&o!==key)o.intensity*=0.75;});
+key.color.set(0xeef2ff);key.intensity=1.45;
 STEEL.color.set(0x7d8897);DARK.color.set(0x252d3a);WAFER.color.set(0x66788f);QUARTZ.opacity=0.24;
 })();
 </script>

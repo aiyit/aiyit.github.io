@@ -38,6 +38,9 @@ button.on{background:#0284c7;border-color:#6eeeff;color:#fff}
  #hint{display:none}
  header p{display:none}
 }
+#procnav{position:fixed;top:14px;right:14px;z-index:8;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:62vw}
+#procnav a{color:#eaf6ff;text-decoration:none;font-size:12.5px;font-weight:700;background:rgba(20,44,86,.88);border:1px solid rgba(103,232,249,.55);border-radius:999px;padding:6px 11px}
+#procnav a:hover{background:rgba(2,132,199,.92)}
 </style>
 </head>
 <body>
@@ -46,6 +49,7 @@ button.on{background:#0284c7;border-color:#6eeeff;color:#fff}
  <h1>제1공정 <span>웨이퍼 제조</span></h1>
  <p>폴리실리콘 원료에서 쵸크랄스키 단결정 성장, 절단·연마·세정·검사를 거쳐 웨이퍼가 완성되기까지</p>
 </header>
+<div id="procnav"><a href="process-index.html">목록으로</a><a href="process2-oxidation.html">2공정 산화 →</a></div>
 <div id="stageTitle"><div class="no" id="stNo">STEP 1 / 10</div><div class="name" id="stName"></div></div>
 <div id="err"></div>
 <aside id="panel"></aside>

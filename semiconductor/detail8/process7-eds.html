@@ -38,6 +38,9 @@ button.on{background:#0284c7;border-color:#6eeeff;color:#fff}
  #hint{display:none}
  header p{display:none}
 }
+#procnav{position:fixed;top:14px;right:14px;z-index:8;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:62vw}
+#procnav a{color:#eaf6ff;text-decoration:none;font-size:12.5px;font-weight:700;background:rgba(20,44,86,.88);border:1px solid rgba(103,232,249,.55);border-radius:999px;padding:6px 11px}
+#procnav a:hover{background:rgba(2,132,199,.92)}
 </style>
 </head>
 <body>
@@ -46,6 +49,7 @@ button.on{background:#0284c7;border-color:#6eeeff;color:#fff}
  <h1>제7공정 <span>EDS 검사</span></h1>
  <p>탐침 접촉, 번인, 특성 검사, 리페어를 거쳐 양품 칩을 가려내기까지</p>
 </header>
+<div id="procnav"><a href="process6-metal.html">← 6공정</a><a href="../../detail8/process-index.html">목록으로</a><a href="process8-package.html">8공정 패키징 →</a></div>
 <div id="stageTitle"><div class="no" id="stNo">STEP 1 / 10</div><div class="name" id="stName"></div></div>
 <div id="err"></div>
 <aside id="panel"></aside>
@@ -411,13 +415,13 @@ renderer.render=function(s,c){
 <script>
 /* 색조 보정: 어두운 배경 + 플라즈마 조명 */
 (function(){
-scene.background.set(0x10151e);scene.fog.color.set(0x10151e);
-document.body.style.background='#10151e';
-renderer.toneMappingExposure=0.88;
-scene.traverse(function(o){if(o.material&&o.material.isMeshStandardMaterial)o.material.envMapIntensity=0.6;
- if(o.isAmbientLight){o.color.set(0xb8c8ff);o.intensity=0.18;}if(o.isHemisphereLight){o.color.set(0xa0b8ff);o.groundColor.set(0x10151e);o.intensity=0.22;}
- if(o.isDirectionalLight&&o!==key)o.intensity*=0.5;});
-key.color.set(0xeef2ff);key.intensity=1.25;
+scene.background.set(0x1a3560);scene.fog.color.set(0x1a3560);
+document.body.style.background='#1d3a68';
+renderer.toneMappingExposure=1.02;
+scene.traverse(function(o){if(o.material&&o.material.isMeshStandardMaterial)o.material.envMapIntensity=0.85;
+ if(o.isAmbientLight){o.color.set(0xb8c8ff);o.intensity=0.42;}if(o.isHemisphereLight){o.color.set(0xa0b8ff);o.groundColor.set(0x2c4a73);o.intensity=0.45;}
+ if(o.isDirectionalLight&&o!==key)o.intensity*=0.75;});
+key.color.set(0xeef2ff);key.intensity=1.45;
 STEEL.color.set(0x7d8897);DARK.color.set(0x252d3a);WAFER.color.set(0x66788f);QUARTZ.opacity=0.24;
 })();
 </script>
