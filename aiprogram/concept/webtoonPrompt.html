@@ -11,17 +11,41 @@
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;line-height:1.7}
 header{background:#172033;color:#fff;padding:34px 20px}header .wrap,main{max-width:1000px;margin:auto}header a{color:#cbd5ff;text-decoration:none;font-size:14px}h1{font-size:clamp(28px,5vw,42px);line-height:1.25;margin:14px 0 8px}header p{margin:0;color:#d7dceb}
 main{padding:28px 20px 60px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;margin:0 0 18px}h2{font-size:22px;margin:0 0 12px}h3{font-size:17px;margin:16px 0 6px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-label{display:block;font-weight:700;margin:12px 0 5px}select,input,textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid #c8ced9;border-radius:8px;background:#fff;color:var(--ink)}textarea{min-height:145px;resize:vertical}
-button{font:inherit;border:0;border-radius:8px;padding:11px 16px;cursor:pointer;background:var(--accent);color:#fff;font-weight:700;margin:10px 8px 0 0}button.secondary{background:var(--soft);color:var(--accent)}.output{background:#f7f8fb;border:1px solid var(--line);border-radius:8px;padding:14px;white-space:pre-wrap}.tag{display:inline-block;background:var(--soft);color:var(--accent);padding:3px 9px;border-radius:999px;font-size:13px;margin:2px}.steps{padding-left:22px}.steps li{margin:6px 0}.sample{margin:10px 0 16px}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+label{display:block;font-weight:700;margin:12px 0 5px}select,input,textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid rgba(0,229,255,.28);border-radius:8px;background:rgba(11,24,48,.78);color:var(--ink)}textarea{min-height:145px;resize:vertical}
+button{font:inherit;border:0;border-radius:8px;padding:11px 16px;cursor:pointer;background:var(--accent);color:#fff;font-weight:700;margin:10px 8px 0 0}button.secondary{background:var(--soft);color:var(--accent)}.output{background:rgba(0,229,255,.07);border:1px solid var(--line);border-radius:8px;padding:14px;white-space:pre-wrap}.tag{display:inline-block;background:var(--soft);color:var(--accent);padding:3px 9px;border-radius:999px;font-size:13px;margin:2px}.steps{padding-left:22px}.steps li{margin:6px 0}.sample{margin:10px 0 16px}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media(max-width:560px){.panel{padding:16px}header{padding:26px 18px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style></head>
+</style><style>:root{--bg:#040913;--panel:rgba(11,24,48,.78);--ink:#e8f1ff;--muted:#8da4c6;--line:rgba(0,229,255,.22);--accent:#00e5ff;--soft:rgba(0,229,255,.10)}
+/* 다크 남색 디자인 통일 — aiContents.html 기준 */
+body{background:radial-gradient(700px 360px at 85% -5%,rgba(139,92,255,.28),transparent 70%),radial-gradient(600px 320px at 5% 8%,rgba(0,229,255,.16),transparent 70%),linear-gradient(rgba(0,229,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.045) 1px,transparent 1px),#040913!important;background-size:auto,auto,36px 36px,36px 36px,auto;background-attachment:fixed;color:#e8f1ff;font-family:"IBM Plex Sans KR",system-ui,sans-serif}
+a{color:#00e5ff}
+h1{padding-left:12px;border-left:3px solid #00e5ff}
+header{background:linear-gradient(120deg,#0b1830,#14264d)!important;border-bottom:1px solid rgba(0,229,255,.22)}
+.bar,.top{background:rgba(4,9,19,.78)!important;border-bottom:1px solid rgba(0,229,255,.22);backdrop-filter:blur(12px)}
+.card{position:relative}
+.card::before,.card::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none;z-index:1}
+.card::before{top:-1px;left:-1px;border-top:2px solid #00e5ff;border-left:2px solid #00e5ff}
+.card::after{bottom:-1px;right:-1px;border-bottom:2px solid #8b5cff;border-right:2px solid #8b5cff}
+button:not(.secondary),.navrow a.next,.nbtn.next,.links a.fill,a.fill,.btn.fill,.action{background:linear-gradient(90deg,#00e5ff,#8b5cff)!important;color:#040913!important;border-color:transparent!important;font-weight:700}
+button.secondary,.navrow a,.nbtn{border-color:rgba(0,229,255,.35)!important}
+input:not([type=checkbox]),select,textarea{background:rgba(4,9,19,.6)!important;color:#e8f1ff!important;border-color:rgba(0,229,255,.3)!important}
+::placeholder{color:#8da4c6}
+table{background:rgba(11,24,48,.55)}
+th{background:rgba(0,229,255,.08)!important}
+code{background:rgba(0,229,255,.10);color:#a5f3fc}
+pre{background:#0a1428!important;color:#dbeafe!important;border:1px solid rgba(0,229,255,.22)}
+:focus-visible{outline:2px solid #00e5ff;outline-offset:3px}
+::selection{background:rgba(0,229,255,.35)}
+ol.steps li::before{color:#040913!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
 <body>
-<header><div class="wrap"><a href="aiContents.html#s6">← AI 콘텐츠 활용 / 실습 6. 웹툰 콘텐츠</a><h1>AI 웹툰 프롬프트 실습</h1><p>아이디어를 이야기로 발전시키고, 캐릭터와 컷 연출을 구체적으로 지정하는 프롬프트를 만들어 봅니다.</p></div></header>
+<header><div class="wrap"><a href="aiContents.html#s6">← AI 콘텐츠 활용 / 실습 6. 웹툰 콘텐츠</a><h1>AI 웹툰 프롬프트 실습</h1><p>아이디어를 이야기로 발전시키고, 캐릭터와 컷 연출을 구체적으로 지정하는 프롬프트를 만들어 본다.</p></div></header>
 <main>
-<section class="panel"><h2>1. 웹툰 프롬프트의 기본 요소</h2><p>웹툰은 한 장의 그림만 만드는 작업이 아닙니다. 이야기의 흐름, 캐릭터의 외형, 장면별 행동, 컷의 크기와 시점, 말풍선, 세로 스크롤 흐름을 함께 설계해야 합니다.</p>
+<section class="panel"><h2>1. 웹툰 프롬프트의 기본 요소</h2><p>웹툰은 한 장의 그림만 만드는 작업이 아니다. 이야기의 흐름, 캐릭터의 외형, 장면별 행동, 컷의 크기와 시점, 말풍선, 세로 스크롤 흐름을 함께 설계해야 한다.</p>
 <div class="grid"><div><span class="tag">스토리</span><p>장르, 주제, 주인공의 목표, 갈등, 장면의 결말</p></div><div><span class="tag">캐릭터</span><p>헤어스타일, 의상, 얼굴 특징, 체형, 표정과 성격</p></div><div><span class="tag">컷 연출</span><p>컷 수, 카메라 거리, 시점, 동작, 배경, 화면 구성</p></div><div><span class="tag">연속성</span><p>컷 사이 외형·의상·소품·공간·시간대 일관성</p></div></div>
-<p class="muted">팁: 이미지 생성 도구가 여러 컷의 캐릭터를 완벽히 동일하게 유지한다고 가정하지 마세요. 캐릭터 설정표와 기준 이미지를 준비하고, 컷별로 같은 설명을 반복해 일관성을 확인합니다.</p></section>
-<section class="panel"><h2>2. 웹툰 프롬프트 만들기</h2><p class="muted">각 항목을 선택하거나 직접 입력한 뒤 프롬프트를 생성하세요. 생성 결과는 편집할 수 있으며, 복사해서 사용하는 AI 도구에 붙여 넣으면 됩니다.</p>
+<p class="muted">팁: 이미지 생성 도구가 여러 컷의 캐릭터를 완벽히 동일하게 유지한다고 가정하지 마라. 캐릭터 설정표와 기준 이미지를 준비하고, 컷별로 같은 설명을 반복해 일관성을 확인한다.</p></section>
+<section class="panel"><h2>2. 웹툰 프롬프트 만들기</h2><p class="muted">각 항목을 선택하거나 직접 입력한 뒤 프롬프트를 생성하라. 생성 결과는 편집할 수 있으며, 복사해서 사용하는 AI 도구에 붙여 넣으면 된다.</p>
 <div class="grid">
 <div><label for="genre">장르</label><select id="genre"><option>따뜻한 일상 드라마</option><option>판타지 모험</option><option>미스터리와 추리</option><option>로맨스</option><option>SF와 미래 도시</option><option>학원 코미디</option><option>공포와 스릴러</option></select></div>
 <div><label for="style">그림 스타일</label><select id="style"><option>세련된 한국 웹툰 스타일</option><option>부드러운 수채화풍</option><option>선명한 애니메이션 스타일</option><option>어두운 누아르 스타일</option><option>귀엽고 단순한 카툰 스타일</option><option>섬세한 판타지 일러스트 스타일</option></select></div>
@@ -33,13 +57,13 @@ button{font:inherit;border:0;border-radius:8px;padding:11px 16px;cursor:pointer;
 <label for="character">주인공의 외형과 특징</label><input id="character" value="짧은 검은 머리, 짙은 남색 재킷, 작은 어깨 가방을 멘 대학생. 호기심이 많고 표정 변화가 섬세함.">
 <label for="extra">추가 조건 (선택)</label><input id="extra" placeholder="예: 밤 장면의 푸른 조명, 마지막 컷은 다음 화를 궁금하게 만들기">
 <button id="make">프롬프트 생성</button><button id="copy" class="secondary">프롬프트 복사</button>
-<label for="result">완성된 프롬프트 (직접 편집 가능)</label><textarea id="result" placeholder="생성된 프롬프트가 여기에 표시됩니다."></textarea><p id="status" class="muted" aria-live="polite"></p></section>
+<label for="result">완성된 프롬프트 (직접 편집 가능)</label><textarea id="result" placeholder="생성된 프롬프트가 여기에 표시된다."></textarea><p id="status" class="muted" aria-live="polite"></p></section>
 <section class="panel"><h2>3. 참고용 프롬프트 예시</h2><h3>예시 A — 판타지의 첫 만남</h3><div class="output sample">Create a vertical Korean webtoon episode in a polished fantasy illustration style. A young traveler discovers a tiny glowing fox spirit in an ancient forest at dusk. Use 6 sequential panels with a clear visual progression: establish the forest, reveal the traveler, show the mysterious light, introduce the fox spirit, capture the character's surprised close-up, and end on a suspenseful discovery. Keep the protagonist's face, hairstyle, clothing, and bag consistent in every panel. Use cool twilight colors with warm magical highlights. Leave speech bubbles empty for later lettering; no logos or watermarks.</div>
 <h3>예시 B — 따뜻한 일상</h3><div class="output sample">Create a warm slice-of-life webtoon with 4 panels about two friends sharing an umbrella after class. Use expressive facial reactions, clean line art, soft pastel colors, and simple backgrounds. Maintain consistent character designs and clothing across all panels. Build from a small misunderstanding to a gentle humorous ending. Keep panel order easy to follow on a vertical mobile screen. Leave room for dialogue and add no text inside the artwork.</div>
 <h3>예시 C — 미스터리 장면</h3><div class="output sample">Create a suspenseful vertical-scroll mystery webtoon scene set in a quiet apartment hallway at midnight. Use varied panel heights, long shadows, a close-up of a trembling hand, an empty corridor, and a final reveal at the bottom of the scroll. Keep lighting direction and spatial layout consistent. Use restrained colors, cinematic framing, and deliberate negative space. Do not reveal the mystery too early. No readable text, logos, or watermarks.</div></section>
-<section class="panel"><h2>4. 실습 순서와 결과 점검</h2><ol class="steps"><li>한 문장으로 에피소드의 주인공, 목표, 갈등을 정합니다.</li><li>주인공의 외형·의상·소품을 캐릭터 설정으로 기록합니다.</li><li>컷 수와 각 컷의 행동, 표정, 배경을 순서대로 지정합니다.</li><li>프롬프트를 생성한 후 모호한 표현을 구체적인 시각 정보로 바꿉니다.</li><li>컷을 만든 뒤 캐릭터 외형, 공간, 조명, 시간 흐름을 비교하고 수정합니다.</li></ol>
+<section class="panel"><h2>4. 실습 순서와 결과 점검</h2><ol class="steps"><li>한 문장으로 에피소드의 주인공, 목표, 갈등을 정한다.</li><li>주인공의 외형·의상·소품을 캐릭터 설정으로 기록한다.</li><li>컷 수와 각 컷의 행동, 표정, 배경을 순서대로 지정한다.</li><li>프롬프트를 생성한 후 모호한 표현을 구체적인 시각 정보로 바꾼다.</li><li>컷을 만든 뒤 캐릭터 외형, 공간, 조명, 시간 흐름을 비교하고 수정한다.</li></ol>
 <h3>결과 점검표</h3><ul class="steps"><li>이야기의 도입, 전개, 마무리가 자연스럽게 연결되는가?</li><li>주인공의 헤어스타일, 의상, 소품이 컷마다 유지되는가?</li><li>각 컷의 행동과 카메라 구도가 명확한가?</li><li>말풍선과 대사를 넣을 공간이 충분한가?</li><li>사용한 이미지·폰트·참고 자료의 이용 조건을 확인했는가?</li></ul>
-<p class="muted">주의: 이미지 생성 도구마다 여러 컷 생성, 참조 이미지, 글자 표현 기능이 다릅니다. 말풍선과 한글 대사는 그림과 분리해 후편집하면 가독성과 수정 편의성이 좋아집니다.</p></section>
+<p class="muted">주의: 이미지 생성 도구마다 여러 컷 생성, 참조 이미지, 글자 표현 기능이 다른다. 말풍선과 한글 대사는 그림과 분리해 후편집하면 가독성과 수정 편의성이 좋아진다.</p></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -56,12 +80,12 @@ $("make").addEventListener("click",()=>{
  extra ? "Additional requirements: "+extra : ""
  ].filter(Boolean).join("\n\n");
  $("result").value=prompt;
- $("status").textContent="프롬프트를 만들었습니다. 결과를 검토하고 필요하면 직접 수정하세요.";
+ $("status").textContent="프롬프트를 만들었다. 결과를 검토하고 필요하면 직접 수정하라.";
 });
 $("copy").addEventListener("click",async()=>{
  const value=$("result").value;
- if(!value){$("status").textContent="먼저 프롬프트를 생성해 주세요.";return;}
- try{await navigator.clipboard.writeText(value);$("status").textContent="프롬프트를 복사했습니다.";}
- catch(e){$("result").select();$("status").textContent="자동 복사가 제한되었습니다. 선택된 내용을 직접 복사해 주세요.";}
+ if(!value){$("status").textContent="먼저 프롬프트를 생성하라.";return;}
+ try{await navigator.clipboard.writeText(value);$("status").textContent="프롬프트를 복사했다.";}
+ catch(e){$("result").select();$("status").textContent="자동 복사가 제한되었다. 선택된 내용을 직접 복사하라.";}
 });
 </script></body></html>
