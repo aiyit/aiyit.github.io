@@ -398,7 +398,64 @@ function frame(){var w=innerWidth,h=innerHeight,mob=w<=760;
  camera.setViewOffset(w,h,mob?0:175,mob?h*0.13:0,w,h); camera.updateProjectionMatrix();}
 addEventListener('resize',frame); frame();
 
-/* 7. 단계 전환 연출 */
+/* 7. 핵심 장면(단계 2 PECVD 박막 성장) 가스 흐름·막 글로우 강화 — 이 단계에만 적용 */
+var coreGrp=groups[2], coreStill=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* 샤워헤드(y=0.62)에서 막 표면(y=-0.68)으로 떨어지는 가스 입자 */
+var GAS_N=280, gasPos=new Float32Array(GAS_N*3), gasCol=new Float32Array(GAS_N*3), gasSeed=[];
+for(var gi=0;gi<GAS_N;gi++){
+ gasSeed.push({a:gi*2.39996,r:Math.sqrt((gi+0.5)/GAS_N)*1.38,ph:(gi*0.618)%1,sp:0.55+((gi*37)%10)*0.045});
+ var gc2=gi%5===0?[1,1,1]:(gi%2?[0.37,0.95,0.85]:[0.45,0.85,1]);
+ gasCol[gi*3]=gc2[0]; gasCol[gi*3+1]=gc2[1]; gasCol[gi*3+2]=gc2[2];}
+var gasGeo=new THREE.BufferGeometry();
+gasGeo.setAttribute('position',new THREE.BufferAttribute(gasPos,3));
+gasGeo.setAttribute('color',new THREE.BufferAttribute(gasCol,3));
+var gas=new THREE.Points(gasGeo,new THREE.PointsMaterial({map:glowTex,size:0.085,vertexColors:true,transparent:true,opacity:0.9,depthWrite:false,blending:THREE.AdditiveBlending}));
+gas.frustumCulled=false; gas.renderOrder=5; coreGrp.add(gas);
+/* 입자 뒤로 이어지는 흐름 줄기(방향감) */
+var STR_N=90, strPos=new Float32Array(STR_N*6);
+var strGeo=new THREE.BufferGeometry();
+strGeo.setAttribute('position',new THREE.BufferAttribute(strPos,3));
+var streaks=new THREE.LineSegments(strGeo,new THREE.LineBasicMaterial({color:0x5eead4,transparent:true,opacity:0.32,blending:THREE.AdditiveBlending,depthWrite:false}));
+streaks.frustumCulled=false; streaks.renderOrder=5; coreGrp.add(streaks);
+/* 막 표면 글로우: 디스크 + 테두리 링 + 부드러운 헤일로 */
+var filmGlow=new THREE.Mesh(new THREE.CircleGeometry(1.48,64),new THREE.MeshBasicMaterial({color:0x2dd4bf,transparent:true,opacity:0.22,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+filmGlow.rotation.x=-Math.PI/2; filmGlow.position.y=-0.665; filmGlow.renderOrder=4; coreGrp.add(filmGlow);
+var filmRim=new THREE.Mesh(new THREE.TorusGeometry(1.48,0.028,10,96),new THREE.MeshBasicMaterial({color:0x99f6e4,transparent:true,opacity:0.75,blending:THREE.AdditiveBlending,depthWrite:false}));
+filmRim.rotation.x=Math.PI/2; filmRim.position.y=-0.67; filmRim.renderOrder=4; coreGrp.add(filmRim);
+var filmHalo=glow(0x2dd4bf,1,0.2); filmHalo.scale.set(3.9,1.5,1); filmHalo.position.y=-0.5; filmHalo.renderOrder=4; coreGrp.add(filmHalo);
+/* 가스가 막에 닿아 퍼지는 착지 파문 링 */
+var ripples=[];
+for(var ri=0;ri<3;ri++){
+ var rp=new THREE.Mesh(new THREE.RingGeometry(0.94,1,64),new THREE.MeshBasicMaterial({color:0x5eead4,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+ rp.rotation.x=-Math.PI/2; rp.position.y=-0.66; rp.renderOrder=4; coreGrp.add(rp); ripples.push(rp);}
+var coreLight=new THREE.PointLight(0x2dd4bf,0,7); coreLight.position.set(0,0.15,0); scene.add(coreLight);
+function coreFx(t){
+ var on=(current===2);
+ coreLight.visible=on;
+ if(!on)return;
+ if(coreStill){gas.visible=false; streaks.visible=false;
+  ripples.forEach(function(rp){rp.material.opacity=0;});
+  filmGlow.material.opacity=0.16; filmHalo.material.opacity=0.14; coreLight.intensity=0.7; return;}
+ gas.visible=true; streaks.visible=true;
+ for(var i=0;i<GAS_N;i++){var sd=gasSeed[i],u=(t*sd.sp+sd.ph)%1;
+  var y=0.62-u*1.3, a=sd.a+t*0.35*(1-u), r=sd.r*(1-0.08*u);
+  var x=Math.cos(a)*r, z=Math.sin(a)*r;
+  gasPos[i*3]=x; gasPos[i*3+1]=y; gasPos[i*3+2]=z;
+  if(i<STR_N){strPos[i*6]=x; strPos[i*6+1]=y+0.18; strPos[i*6+2]=z;
+   strPos[i*6+3]=x; strPos[i*6+4]=y; strPos[i*6+5]=z;}}
+ gasGeo.attributes.position.needsUpdate=true;
+ strGeo.attributes.position.needsUpdate=true;
+ var pulse=0.5+0.5*Math.sin(t*3.2);
+ filmGlow.material.opacity=0.18+0.14*pulse;
+ filmRim.material.opacity=0.55+0.35*pulse;
+ filmHalo.material.opacity=0.16+0.1*pulse;
+ filmHalo.scale.set(3.8+0.3*Math.sin(t*2.1),1.5,1);
+ coreLight.intensity=1.1+0.7*pulse;
+ ripples.forEach(function(rp,n){var k=(t*0.45+n/3)%1,s=0.25+k*1.2;
+  rp.scale.set(s,s,1); rp.material.opacity=(1-k)*0.45;});
+}
+
+/* 8. 단계 전환 연출 */
 var still=matchMedia('(prefers-reduced-motion: reduce)').matches, start=performance.now(), baseGo=go;
 go=function(i){baseGo(i); start=performance.now();};
 if(still){dust.visible=false;}
@@ -410,6 +467,7 @@ renderer.render=function(s,c){
    dust.rotation.y=t*0.03; dust.position.y=Math.sin(t*0.35)*0.3;
    glows.forEach(function(sp,n){sp.material.opacity=0.14+0.05*Math.sin(t*3+n);});
    }
+  coreFx(t);
   c.position.multiplyScalar(1+(1-e)*0.22); c.updateMatrixWorld();}
  draw(s,c);};
 })();
