@@ -400,6 +400,66 @@ renderer.render=function(s,c){
    }
   c.position.multiplyScalar(1+(1-e)*0.22); c.updateMatrixWorld();}
  draw(s,c);};
+
+/* 8. 핵심 장면 강화: 5단계(index 4) 노광 — 빛 기둥·패턴 투영·광자 흐름 */
+(function(){
+var grp=groups[4]; if(!grp)return;
+grp.traverse(function(o){if(o.userData&&o.userData.isLabel)o.renderOrder=20;});
+function addMat(color,opacity){return new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:opacity,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});}
+/* 마스크 패턴 텍스처 (회로선) */
+var pc=document.createElement('canvas'); pc.width=pc.height=256; var px=pc.getContext('2d');
+px.clearRect(0,0,256,256); px.strokeStyle='rgba(216,180,254,0.95)'; px.lineWidth=5;
+for(var i=0;i<=4;i++){px.beginPath();px.moveTo(18+i*55,14);px.lineTo(18+i*55,242);px.stroke();
+ px.beginPath();px.moveTo(14,18+i*55);px.lineTo(242,18+i*55);px.stroke();}
+px.strokeStyle='rgba(103,232,249,0.95)'; px.lineWidth=7;
+[[38,38,62,62],[150,38,62,62],[38,150,62,62],[150,150,62,62],[94,94,68,68]].forEach(function(r){px.strokeRect(r[0],r[1],r[2],r[3]);});
+px.fillStyle='rgba(255,255,255,0.9)';
+[[69,69],[181,69],[69,181],[181,181],[128,128]].forEach(function(p){px.beginPath();px.arc(p[0],p[1],9,0,Math.PI*2);px.fill();});
+var patTex=new THREE.CanvasTexture(pc);
+function patPlane(size,y,opacity){var m=new THREE.Mesh(new THREE.PlaneGeometry(size,size),
+ new THREE.MeshBasicMaterial({map:patTex,transparent:true,opacity:opacity,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+ m.rotation.x=-Math.PI/2; m.position.y=y; m.renderOrder=6; grp.add(m); return m;}
+var patReticle=patPlane(2.05,1.79,0.85);   /* 레티클 위 패턴 */
+var patLens=patPlane(1.25,-0.48,0.34);     /* 렌즈를 지난 축소 패턴 */
+var patWafer=patPlane(0.92,-1.81,0.9);     /* 웨이퍼에 투영된 패턴 */
+/* 빛 기둥: 바깥 헤일로 + 밝은 코어 (광원 y2.9 -> 웨이퍼 y-1.85) */
+var pillarOuter=new THREE.Mesh(new THREE.CylinderGeometry(0.58,0.46,4.75,40,1,true),addMat(0x8b5cf6,0.16));
+pillarOuter.position.y=0.52; pillarOuter.renderOrder=4; grp.add(pillarOuter);
+var pillarCore=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.27,4.75,32,1,true),addMat(0xe9d5ff,0.5));
+pillarCore.position.y=0.52; pillarCore.renderOrder=5; grp.add(pillarCore);
+/* 광원·레티클·렌즈·웨이퍼 착탄 글로우 */
+var expoGlows=[];
+[[0,2.9,0,2.7,2.7,0.5],[0,1.72,0,3.1,1.5,0.34],[0,0.25,0,2.4,1.7,0.32],[0,-1.72,0,1.9,0.85,0.55]].forEach(function(a){
+ var s=glow(0xa78bfa,1,a[5]); s.position.set(a[0],a[1],a[2]); s.scale.set(a[3],a[4],1); s.renderOrder=5;
+ s.userData.base=a[5]; grp.add(s); expoGlows.push(s);});
+/* 웨이퍼 착탄 확산 링 */
+var impact=new THREE.Mesh(new THREE.RingGeometry(0.34,0.42,56),addMat(0xc4b5fd,0.7));
+impact.rotation.x=-Math.PI/2; impact.position.y=-1.80; impact.renderOrder=6; grp.add(impact);
+/* 노광 빛 전용 조명 */
+var expoLight=new THREE.PointLight(0x9a6cff,2.1,11,1.2); expoLight.position.set(0,0.9,0.4); grp.add(expoLight);
+/* 아래로 수렴하며 떨어지는 광자 입자 */
+var NP=240, pPos=new Float32Array(NP*3), seeds=[];
+for(var n=0;n<NP;n++)seeds.push({ph:(n*0.618)%1,a:n*2.399,r:Math.sqrt((n*0.754)%1)*0.85});
+var pGeo=new THREE.BufferGeometry(); pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));
+var photons=new THREE.Points(pGeo,new THREE.PointsMaterial({map:glowTex,color:0xd8b4fe,size:0.1,transparent:true,opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending}));
+photons.renderOrder=7; photons.frustumCulled=false; grp.add(photons);
+function expoTick(t){
+ var flick=0.9+0.1*Math.sin(t*18)+0.04*Math.sin(t*41);
+ pillarCore.material.opacity=0.52*flick; pillarOuter.material.opacity=0.17*flick;
+ if(typeof UV!=='undefined')UV.opacity=0.44+0.13*Math.sin(t*20); /* 기존 노광 원뿔도 함께 강화 */
+ patReticle.material.opacity=0.82*flick; patLens.material.opacity=0.34*flick; patWafer.material.opacity=0.9*flick;
+ expoGlows.forEach(function(s,i){s.material.opacity=s.userData.base*flick*(1+0.12*Math.sin(t*9+i*1.7));});
+ expoLight.intensity=1.9+0.7*flick;
+ var u=(t*0.9)%1; impact.scale.setScalar(0.65+u*1.25); impact.material.opacity=0.75*(1-u);
+ for(var i=0;i<NP;i++){var sd=seeds[i],v=(sd.ph+t*0.55)%1,rr=sd.r*(1-v*0.55);
+  pPos[i*3]=Math.cos(sd.a)*rr; pPos[i*3+1]=2.85-v*4.65; pPos[i*3+2]=Math.sin(sd.a)*rr;}
+ pGeo.attributes.position.needsUpdate=true;
+}
+expoTick(0);
+var prevRender=renderer.render;
+renderer.render=function(s,c){if(s===scene&&current===4&&!still)expoTick(performance.now()*0.001); prevRender(s,c);};
+})();
+
 })();
 </script>
 <script>

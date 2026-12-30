@@ -391,6 +391,67 @@ renderer.render=function(s,c){
    }
   c.position.multiplyScalar(1+(1-e)*0.22); c.updateMatrixWorld();}
  draw(s,c);};
+
+/* 8. 핵심 장면 강화: 5단계(index 4) 플라즈마 점화 — 발광 코어·이온 흐름 */
+(function(){
+var grp=groups[4]; if(!grp)return;
+grp.traverse(function(o){if(o.userData&&o.userData.isLabel)o.renderOrder=20;});
+function addMat(color,opacity){return new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:opacity,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});}
+/* 플라즈마 발광 코어 (챔버 중심 y0.05, 웨이퍼 y-0.84) */
+var coreOuter=new THREE.Mesh(new THREE.SphereGeometry(1.6,44,26),addMat(0x8b5cf6,0.34));
+coreOuter.scale.y=0.3; coreOuter.position.y=0.03; coreOuter.renderOrder=4; grp.add(coreOuter);
+var coreInner=new THREE.Mesh(new THREE.SphereGeometry(1.02,40,24),addMat(0xd8b4fe,0.5));
+coreInner.scale.y=0.34; coreInner.position.y=0.03; coreInner.renderOrder=5; grp.add(coreInner);
+var halo=glow(0x9b5cff,1,0.34); halo.position.set(0,0.05,0); halo.scale.set(5.8,3.1,1); halo.renderOrder=4; grp.add(halo);
+/* 웨이퍼 위 시스(sheath) 발광 */
+var sheath=new THREE.Mesh(new THREE.CircleGeometry(1.48,56),addMat(0x67e8f9,0.2));
+sheath.rotation.x=-Math.PI/2; sheath.position.y=-0.75; sheath.renderOrder=5; grp.add(sheath);
+var sheathRing=new THREE.Mesh(new THREE.TorusGeometry(1.45,0.04,12,80),addMat(0xa78bfa,0.65));
+sheathRing.rotation.x=Math.PI/2; sheathRing.position.y=-0.72; sheathRing.renderOrder=6; grp.add(sheathRing);
+/* ICP 코일 RF 발광 오버레이 (기존 코일 y1.16 위) */
+var coilGlows=[0.55,1.05,1.55,2.05].map(function(r){
+ var m=new THREE.Mesh(new THREE.TorusGeometry(r,0.03,10,80),addMat(0xc084fc,0.4));
+ m.rotation.x=Math.PI/2; m.position.y=1.25; m.renderOrder=5; grp.add(m); return m;});
+/* 플라즈마 전용 조명 */
+var plasmaLight=new THREE.PointLight(0x9b5cff,2.4,11,1.2); plasmaLight.position.set(0,0.35,0.5); grp.add(plasmaLight);
+/* 웨이퍼로 떨어지는 이온 입자 (보라·청록·백색 혼합) */
+var NI=340, iPos=new Float32Array(NI*3), iCol=new Float32Array(NI*3), seeds=[];
+var palette=[[0.72,0.45,1],[0.4,0.9,1],[1,1,1],[0.55,0.35,1]];
+for(var n=0;n<NI;n++){seeds.push({ph:(n*0.618)%1,a:n*2.399,r:Math.sqrt((n*0.754)%1)*1.9});
+ var col=palette[n%4]; iCol[n*3]=col[0]; iCol[n*3+1]=col[1]; iCol[n*3+2]=col[2];}
+var iGeo=new THREE.BufferGeometry();
+iGeo.setAttribute('position',new THREE.BufferAttribute(iPos,3));
+iGeo.setAttribute('color',new THREE.BufferAttribute(iCol,3));
+var ions=new THREE.Points(iGeo,new THREE.PointsMaterial({map:glowTex,size:0.09,vertexColors:true,transparent:true,opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending}));
+ions.renderOrder=7; ions.frustumCulled=false; grp.add(ions);
+/* 이온 낙하 방향을 보여주는 짧은 궤적선 */
+var NS=90, sPos=new Float32Array(NS*6), sSeeds=[];
+for(var k=0;k<NS;k++)sSeeds.push({ph:(k*0.618)%1,a:k*2.399,r:Math.sqrt((k*0.754)%1)*1.85});
+var sGeo=new THREE.BufferGeometry(); sGeo.setAttribute('position',new THREE.BufferAttribute(sPos,3));
+var streaks=new THREE.LineSegments(sGeo,new THREE.LineBasicMaterial({color:0xa78bfa,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false}));
+streaks.renderOrder=6; streaks.frustumCulled=false; grp.add(streaks);
+function plasmaTick(t){
+ var flick=0.88+0.12*Math.sin(t*23)+0.06*Math.sin(t*47+1.3);
+ coreOuter.material.opacity=0.34*flick; coreInner.material.opacity=0.52*flick;
+ var breathe=1+0.04*Math.sin(t*7); coreOuter.scale.set(breathe,0.3*breathe,breathe);
+ coreInner.scale.set(2-breathe,0.34*(2-breathe),2-breathe);
+ halo.material.opacity=0.34*flick;
+ sheath.material.opacity=0.2*flick; sheathRing.material.opacity=0.65*flick;
+ coilGlows.forEach(function(m,i){m.material.opacity=0.32+0.22*Math.max(0,Math.sin(t*11-i*0.9));});
+ plasmaLight.intensity=2.0+0.9*flick;
+ for(var i=0;i<NI;i++){var sd=seeds[i],u=(sd.ph+t*0.85)%1,ang=sd.a+u*1.2,rr=sd.r*(1-u*0.15);
+  iPos[i*3]=Math.cos(ang)*rr; iPos[i*3+1]=0.78-u*1.56; iPos[i*3+2]=Math.sin(ang)*rr;}
+ iGeo.attributes.position.needsUpdate=true;
+ for(var j=0;j<NS;j++){var q=sSeeds[j],v=(q.ph+t*0.85)%1,an=q.a+v*1.2,r2=q.r*(1-v*0.15);
+  var x=Math.cos(an)*r2,z=Math.sin(an)*r2,y=0.78-v*1.56;
+  sPos[j*6]=x; sPos[j*6+1]=y; sPos[j*6+2]=z; sPos[j*6+3]=x; sPos[j*6+4]=y+0.24; sPos[j*6+5]=z;}
+ sGeo.attributes.position.needsUpdate=true;
+}
+plasmaTick(0);
+var prevRender=renderer.render;
+renderer.render=function(s,c){if(s===scene&&current===4&&!still)plasmaTick(performance.now()*0.001); prevRender(s,c);};
+})();
+
 })();
 </script>
 <script>
