@@ -396,9 +396,61 @@ function frame(){var w=innerWidth,h=innerHeight,mob=w<=760;
  camera.setViewOffset(w,h,mob?0:175,mob?h*0.13:0,w,h); camera.updateProjectionMatrix();}
 addEventListener('resize',frame); frame();
 
+/* 8. 핵심 장면: 프로브 접촉 스파크·신호 파형 (STEP 4 정렬·탐침 접촉만) */
+var heroGrp=groups[3];
+var contactGlow=glow(0x9ff3ff,1,0.8); contactGlow.position.set(0,-1.08,0); contactGlow.scale.set(2.2,2.2,1); heroGrp.add(contactGlow);
+var contactLight=new THREE.PointLight(0x66e0ff,0,7); contactLight.position.set(0,-0.7,0.6); heroGrp.add(contactLight);
+/* 접촉점에서 튀는 스파크 입자 */
+var SN=90,sp=new Float32Array(SN*3),sdir=[];
+for(var si=0;si<SN;si++){var sa=Math.random()*Math.PI*2,sr=0.5+Math.random()*1.1;
+ sdir.push([Math.cos(sa)*sr,0.55+Math.random()*1.15,Math.sin(sa)*sr,Math.random()]);}
+var sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+var sparks=new THREE.Points(sg,new THREE.PointsMaterial({map:glowTex,color:0xd8fbff,size:0.1,transparent:true,opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending}));
+sparks.frustumCulled=false; heroGrp.add(sparks);
+/* 웨이퍼 위로 퍼지는 접촉 링 2개 */
+var crings=[0,0.5].map(function(off){
+ var m=new THREE.Mesh(new THREE.RingGeometry(0.92,1,72),new THREE.MeshBasicMaterial({color:0x6eeeff,transparent:true,opacity:0.6,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+ m.rotation.x=-Math.PI/2; m.position.y=-1.06; m.userData.off=off; heroGrp.add(m); return m;});
+/* 탐침을 타고 올라가는 신호 펄스 */
+var pulses=[];
+for(var pi=0;pi<8;pi++){var ps=glow(0x7df0ff,1,0.9); ps.scale.set(0.42,0.42,1);
+ ps.userData.a=pi/8*Math.PI*2+0.4; heroGrp.add(ps); pulses.push(ps);}
+/* 신호 파형 모니터 (왼쪽, 라벨 아래) */
+var waveGrp=new THREE.Group(); waveGrp.position.set(-3.35,-0.75,1.15); waveGrp.rotation.y=0.42; heroGrp.add(waveGrp);
+waveGrp.add(new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.15),new THREE.MeshBasicMaterial({color:0x0a1e3d,transparent:true,opacity:0.82,side:THREE.DoubleSide})));
+var WN=72,wpos=new Float32Array(WN*3),wpos2=new Float32Array(WN*3);
+function waveLine(arr,color){var geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(arr,3));
+ var l=new THREE.Line(geo,new THREE.LineBasicMaterial({color:color,transparent:true,opacity:0.95,blending:THREE.AdditiveBlending,depthWrite:false}));
+ l.frustumCulled=false; waveGrp.add(l); return l;}
+var wave1=waveLine(wpos,0x5ff2ff),wave2=waveLine(wpos2,0xffc44d);
+var waveGlow=glow(0x3fc8e8,1,0.35); waveGlow.scale.set(2.9,1.7,1); waveGlow.position.z=-0.05; waveGrp.add(waveGlow);
+function heroFx(t){
+ if(current!==3)return;
+ var ph=t%1, contact=Math.pow(Math.sin(ph*Math.PI),3); /* scan(t*0.5,true)의 접촉 주기와 동기 */
+ contactGlow.material.opacity=0.25+0.75*contact;
+ var cs=1.5+1.7*contact; contactGlow.scale.set(cs,cs,1);
+ contactLight.intensity=2.6*contact;
+ for(var i=0;i<SN;i++){var d=sdir[i],age=(ph+d[3]*0.25)%1,k=age*(0.35+0.85*contact);
+  sp[i*3]=d[0]*k; sp[i*3+1]=-1.08+d[1]*k-1.5*age*age; sp[i*3+2]=d[2]*k;}
+ sg.attributes.position.needsUpdate=true;
+ sparks.material.opacity=0.25+0.75*contact;
+ crings.forEach(function(m){var a=(ph+m.userData.off)%1,s=0.35+a*1.9;
+  m.scale.set(s,s,1); m.material.opacity=(1-a)*(0.25+0.65*contact);});
+ pulses.forEach(function(ps,i){var u=(t*0.9+i/8)%1,a=ps.userData.a,r=0.22+0.58*u;
+  ps.position.set(Math.cos(a)*r,-1.1+0.72*u,Math.sin(a)*r);
+  ps.material.opacity=Math.sin(u*Math.PI)*(0.35+0.65*contact);});
+ for(var j=0;j<WN;j++){var x=-1.05+j/(WN-1)*2.1;
+  wpos[j*3]=x; wpos[j*3+1]=0.24+Math.sin(j*0.55-t*9)*0.17*(0.4+contact); wpos[j*3+2]=0.03;
+  wpos2[j*3]=x; wpos2[j*3+1]=-0.26+((Math.sin(j*0.55-t*9)>0)?0.13:-0.13)*(0.4+contact); wpos2[j*3+2]=0.03;}
+ wave1.geometry.attributes.position.needsUpdate=true;
+ wave2.geometry.attributes.position.needsUpdate=true;
+ waveGlow.material.opacity=0.18+0.3*contact;
+}
+heroFx(0.5);
+
 /* 7. 단계 전환 연출 */
 var still=matchMedia('(prefers-reduced-motion: reduce)').matches, start=performance.now(), baseGo=go;
-go=function(i){baseGo(i); start=performance.now();};
+go=function(i){baseGo(i); start=performance.now(); heroFx(0.5);};
 if(still){dust.visible=false;}
 var draw=renderer.render.bind(renderer);
 renderer.render=function(s,c){
@@ -407,6 +459,7 @@ renderer.render=function(s,c){
   if(!still){rings.children[1].rotation.z=rings.children[2].rotation.z=t*0.4; rings.children[0].material.opacity=0.45+0.2*Math.sin(t*2);
    dust.rotation.y=t*0.03; dust.position.y=Math.sin(t*0.35)*0.3;
    glows.forEach(function(sp,n){sp.material.opacity=0.14+0.05*Math.sin(t*3+n);});
+   heroFx(t);
    }
   c.position.multiplyScalar(1+(1-e)*0.22); c.updateMatrixWorld();}
  draw(s,c);};
