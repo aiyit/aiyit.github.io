@@ -539,6 +539,51 @@ function frame(){var w=innerWidth,h=innerHeight,mob=w<=760;
  camera.setViewOffset(w,h,mob?0:175,mob?h*0.13:0,w,h); camera.updateProjectionMatrix();}
 addEventListener('resize',frame); frame();
 
+
+/* 8. 핵심 장면 강화 — 쵸크랄스키 용융 실리콘 글로우·열기 (current===1에서만) */
+var czSprites=[];
+groups[1].traverse(function(o){
+ if(o.isSprite&&o.userData&&o.userData.isLabel)o.renderOrder=10; /* 라벨은 글로우 위에 그려 가독성 유지 */
+ else if(o.isSprite&&o.material.color.r>o.material.color.b){o.userData.baseScale=o.scale.x;czSprites.push(o);} /* 주황 계열 글로우만 */
+});
+var meltHalo=glow(0xff7a00,1,0.45); meltHalo.position.set(0,-0.7,0); meltHalo.scale.set(7.2,3.6,1); meltHalo.renderOrder=1; groups[1].add(meltHalo);
+var meltCore=glow(0xffc46b,1,0.5); meltCore.position.set(0,-0.72,0); meltCore.scale.set(4.4,2.0,1); meltCore.renderOrder=1; groups[1].add(meltCore);
+warm.position.set(0,-0.3,0); /* 용융광 광원을 용융액 높이에 맞춤 */
+function heatCloud(n,size,color,op){
+ var pos=new Float32Array(n*3),seeds=[];
+ for(var i=0;i<n;i++)seeds.push({a:Math.random()*Math.PI*2,r:Math.sqrt(Math.random())*1.8,sp:0.14+Math.random()*0.16,ph:Math.random()});
+ var geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ var pts=new THREE.Points(geo,new THREE.PointsMaterial({map:glowTex,color:color,size:size,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending}));
+ pts.renderOrder=1; pts.visible=false; groups[1].add(pts);
+ return {pts:pts,pos:pos,seeds:seeds};
+}
+var heatA=heatCloud(200,0.15,0xff8c3a,0.7), heatB=heatCloud(90,0.09,0xffd27a,0.85);
+function updateHeat(h,t){
+ for(var i=0;i<h.seeds.length;i++){var sd=h.seeds[i],u=(t*sd.sp+sd.ph)%1;
+  var r=sd.r*(0.75+0.45*u),a=sd.a+u*1.2; /* 상승하며 퍼지고 소용돌이침 */
+  h.pos[i*3]=Math.cos(a)*r+Math.sin(t*2.2+i*1.3)*0.09*u;
+  h.pos[i*3+1]=-0.6+u*3.0; /* 용융 표면에서 챔버 위쪽으로 열기 상승 */
+  h.pos[i*3+2]=Math.sin(a)*r;}
+ h.pts.geometry.attributes.position.needsUpdate=true;
+}
+function heroFx(t){
+ var on=(current===1);
+ heatA.pts.visible=heatB.pts.visible=on&&!still;
+ meltHalo.visible=meltCore.visible=on;
+ if(!on){czSprites.forEach(function(sp){sp.scale.set(sp.userData.baseScale,sp.userData.baseScale,1);});return;}
+ var fl=still?0.5:0.5+0.32*Math.sin(t*5.3)+0.18*Math.sin(t*12.7); /* 용융광 깜빡임 */
+ meltHalo.material.opacity=0.34+0.2*fl;
+ meltHalo.scale.set(7.2*(1+0.05*Math.sin(t*3.1)),3.6*(1+0.07*Math.sin(t*4.3)),1);
+ meltCore.material.opacity=0.4+0.24*fl;
+ czSprites.forEach(function(sp,n){var k=1.45+(still?0:0.13*Math.sin(t*4.2+n*1.7));
+  sp.scale.set(sp.userData.baseScale*k,sp.userData.baseScale*k,1);
+  sp.material.opacity=still?0.48:0.46+0.13*Math.sin(t*4.2+n*1.7);});
+ if(typeof MELT!=='undefined')MELT.emissiveIntensity=still?3.0:2.9+0.55*Math.sin(t*5.3)+0.3*Math.sin(t*13.1);
+ if(still){warm.intensity=3.4;}
+ else{updateHeat(heatA,t);updateHeat(heatB,t);
+  warm.intensity=3.7+0.85*Math.sin(t*5.3)+0.4*Math.sin(t*13.1)+0.22*Math.sin(t*27.7);}
+}
+
 /* 7. 단계 전환 연출 */
 var still=matchMedia('(prefers-reduced-motion: reduce)').matches, start=performance.now(), baseGo=go;
 go=function(i){baseGo(i); start=performance.now();};
@@ -550,7 +595,8 @@ renderer.render=function(s,c){
   if(!still){rings.children[1].rotation.z=rings.children[2].rotation.z=t*0.4; rings.children[0].material.opacity=0.45+0.2*Math.sin(t*2);
    dust.rotation.y=t*0.03; dust.position.y=Math.sin(t*0.35)*0.3;
    glows.forEach(function(sp,n){sp.material.opacity=0.3+0.09*Math.sin(t*3+n);});
-   if(current===1)warm.intensity=2.7+0.45*Math.sin(t*5)+0.2*Math.sin(t*13);}
+   if(current===1)warm.intensity=3.7+0.85*Math.sin(t*5.3)+0.4*Math.sin(t*13.1);}
+  heroFx(t);
   c.position.multiplyScalar(1+(1-e)*0.22); c.updateMatrixWorld();}
  draw(s,c);};
 })();
