@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>반도체 8대 공정 디지털 트윈</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#10151e;color:#eef2f8;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif}
+body{display:grid;grid-template-columns:minmax(220px,1fr) 3fr}
+nav{display:flex;flex-direction:column;gap:8px;padding:16px;overflow:auto;border-right:3px solid #d99a1e;background:#1a2230}
+h1{font-size:19px;margin-bottom:8px}
+a{display:flex;align-items:center;gap:12px;flex:0 0 auto;padding:12px;border:1px solid #3a475c;border-radius:8px;color:inherit;text-decoration:none;background:#232d3d}
+a b{color:#f2b640;font-size:20px;width:18px;text-align:center}
+a:hover,a:focus-visible{border-color:#f2b640}
+a.on{background:#d99a1e;color:#10151e;border-color:#ffd47a}a.on b{color:#10151e}
+iframe{width:100%;height:100%;border:0}
+@media(max-width:760px){
+ body{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+ nav{flex-direction:row;padding:8px;border-right:0;border-bottom:3px solid #d99a1e}
+ h1{display:none}a{padding:8px 12px;gap:6px;white-space:nowrap;font-size:14px}a b{font-size:15px;width:auto}
+}
+</style></head><body>
+<nav><h1>반도체 8대 공정</h1><a href="process1-wafer.html" target="view"><b>1</b>웨이퍼 제조</a><a href="process2-oxidation.html" target="view"><b>2</b>산화</a><a href="process3-photo.html" target="view"><b>3</b>포토리소그래피</a><a href="process4-etch.html" target="view"><b>4</b>식각</a><a href="process5-deposition.html" target="view"><b>5</b>증착·이온주입</a><a href="process6-metal.html" target="view"><b>6</b>금속배선</a><a href="process7-eds.html" target="view"><b>7</b>EDS 검사</a><a href="process8-package.html" target="view"><b>8</b>패키징</a></nav>
+<iframe name="view" id="view" title="선택한 공정 화면" src="process1-wafer.html" allow="fullscreen"></iframe>
+<script>
+var v=document.getElementById('view'),a=[].slice.call(document.querySelectorAll('a'));
+function on(i){a.forEach(function(x,j){x.classList.toggle('on',i===j);});a[i].scrollIntoView({block:'nearest',inline:'nearest'});}
+a.forEach(function(x,i){x.addEventListener('click',function(){on(i);history.replaceState(null,'','#p'+(i+1));});});
+var n=Math.max(1,Math.min(8,parseInt(location.hash.slice(2),10)||1))-1;
+if(n)v.src=a[n].getAttribute('href');on(n);
+</script></body></html>
