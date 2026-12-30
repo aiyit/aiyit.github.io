@@ -74,4 +74,14 @@
 
 <url><loc>https://ai.yit.ac.kr/semiconductor/equipment-operation.html</loc><lastmod>2026-12-25</lastmod></url>
 <url><loc>https://ai.yit.ac.kr/semiconductor/equipment-maintenance.html</loc><lastmod>2026-12-25</lastmod></url>
+<url><loc>https://ai.yit.ac.kr/guide.html</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
+<url><loc>https://ai.yit.ac.kr/detail8/process-index.html</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
+<url><loc>https://ai.yit.ac.kr/semiconductor/detail8/process1-wafer.html</loc><lastmod>2026-12-30</lastmod><priority>0.6</priority></url>
+<url><loc>https://ai.yit.ac.kr/semiconductor/detail8/process2-oxidation.html</loc><lastmod>2026-12-30</lastmod><priority>0.6</priority></url>
+<url><loc>https://ai.yit.ac.kr/semiconductor/detail8/process3-photo.html</loc><lastmod>2026-12-30</lastmod><priority>0.6</priority></url>
+<url><loc>https://ai.yit.ac.kr/semiconductor/detail8/process4-etch.html</loc><lastmod>2026-12-30</lastmod><priority>0.6</priority></url>
+<url><loc>https://ai.yit.ac.kr/semiconductor/detail8/process5-deposition.html</loc><lastmod>2026-12-30</lastmod><priority>0.6</priority></url>
+<url><loc>https://ai.yit.ac.kr/semiconductor/detail8/process6-metal.html</loc><lastmod>2026-12-30</lastmod><priority>0.6</priority></url>
+<url><loc>https://ai.yit.ac.kr/semiconductor/detail8/process7-eds.html</loc><lastmod>2026-12-30</lastmod><priority>0.6</priority></url>
+<url><loc>https://ai.yit.ac.kr/semiconductor/detail8/process8-package.html</loc><lastmod>2026-12-30</lastmod><priority>0.6</priority></url>
 </urlset>
