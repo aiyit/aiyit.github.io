@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071426">
+  <meta name="description" content="여주대학교 반도체시스템과 학생을 위한 필수 학사 안내">
+  <title>학생 필수 학사안내 | 반도체시스템과</title>
+  <style>
+    :root{
+      --bg:#071426;--panel:#10233b;--panel2:#132b47;--line:rgba(154,190,220,.18);
+      --text:#edf5ff;--muted:#a9bdd2;--cyan:#45d7e8;--blue:#579bff;
+      --green:#6ee7b7;--shadow:0 18px 48px rgba(0,0,0,.22);--radius:20px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:radial-gradient(ellipse at 80% 0%,rgba(35,119,164,.22),transparent 34%),var(--bg);
+      color:var(--text);font-family:Pretendard,"Noto Sans KR",system-ui,-apple-system,sans-serif;line-height:1.65}
+    a{color:inherit;text-decoration:none}
+    .wrap{width:min(1100px,calc(100% - 36px));margin:auto}
+    header{position:sticky;top:0;z-index:20;background:rgba(7,20,38,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+    .nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.03em}
+    .brand-mark{width:35px;height:35px;border-radius:11px;display:grid;place-items:center;color:#061725;
+      background:linear-gradient(135deg,var(--cyan),var(--blue));font-weight:950}
+    .brand small{display:block;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.12em}
+    .nav-links{display:flex;gap:18px;color:var(--muted);font-size:13px}
+    .nav-links a:hover{color:var(--cyan)}
+    .hero{padding:72px 0 42px;position:relative;overflow:hidden}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:.13em}
+    .eyebrow:before{content:"";width:22px;height:2px;background:var(--cyan)}
+    h1{font-size:clamp(34px,6vw,58px);line-height:1.13;letter-spacing:-.055em;margin:18px 0 16px}
+    h1 span{color:var(--cyan)}
+    .hero p{max-width:650px;color:var(--muted);font-size:16px;margin:0}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:27px}
+    .roadmap{margin:34px 0 0;position:relative;z-index:2}
+    .roadmap img{width:100%;height:auto;display:block;border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow)}
+    .roadmap figcaption{margin-top:10px;color:var(--muted);font-size:12px;text-align:center}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 17px;border-radius:12px;
+      font-weight:750;font-size:13px;border:1px solid var(--line);transition:.2s}
+    .btn.primary{background:linear-gradient(110deg,var(--cyan),#6daeff);color:#061725;border:0}
+    .btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+    .hero-visual{position:absolute;right:2%;top:54px;width:260px;height:220px;opacity:.8;pointer-events:none}
+    .chip{position:absolute;inset:30px 20px;border:1px solid rgba(69,215,232,.6);border-radius:25px;
+      transform:rotate(-12deg);box-shadow:0 0 55px rgba(69,215,232,.14),inset 0 0 35px rgba(69,215,232,.08)}
+    .chip:before,.chip:after{content:"";position:absolute;inset:22px;border:1px solid rgba(87,155,255,.55);border-radius:16px}
+    .chip:after{inset:57px;background:linear-gradient(135deg,rgba(69,215,232,.22),rgba(87,155,255,.08))}
+    .chip-label{position:absolute;right:0;bottom:18px;color:rgba(69,215,232,.65);font-size:11px;letter-spacing:.2em}
+    main{padding:8px 0 70px}
+    .section{margin-top:30px}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:15px}
+    .section-head h2{font-size:21px;letter-spacing:-.035em;margin:0}
+    .section-head p{font-size:12px;color:var(--muted);margin:0}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+    .card{background:linear-gradient(145deg,rgba(19,43,71,.96),rgba(13,32,54,.96));border:1px solid var(--line);
+      border-radius:var(--radius);padding:21px;box-shadow:var(--shadow)}
+    .card.span-6{grid-column:span 6}.card.span-4{grid-column:span 4}.card.span-12{grid-column:span 12}
+    .card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+    .icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--cyan);
+      background:rgba(69,215,232,.1);font-size:19px}
+    .tag{font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--cyan);border:1px solid rgba(69,215,232,.25);
+      border-radius:99px;padding:4px 9px}
+    h3{font-size:17px;margin:0 0 12px;letter-spacing:-.025em}
+    .muted{color:var(--muted)}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+    .stat{padding:13px 10px;background:rgba(3,14,28,.32);border:1px solid var(--line);border-radius:13px}
+    .stat strong{display:block;font-size:25px;line-height:1.2;color:var(--cyan);letter-spacing:-.04em}
+    .stat span{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+    ul.clean{list-style:none;padding:0;margin:0}
+    ul.clean li{position:relative;padding:7px 0 7px 19px;color:#dce9f7;font-size:13px;border-bottom:1px solid rgba(154,190,220,.09)}
+    ul.clean li:last-child{border:0}
+    ul.clean li:before{content:"";position:absolute;left:1px;top:16px;width:6px;height:6px;border-radius:50%;background:var(--cyan)}
+    .notice{margin-top:13px;padding:12px 14px;border-radius:12px;background:rgba(69,215,232,.08);
+      border:1px solid rgba(69,215,232,.2);color:#c8f5fa;font-size:12px}
+    .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+    table{width:100%;border-collapse:collapse;min-width:460px;font-size:13px}
+    th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
+    th{color:var(--cyan);background:rgba(3,14,28,.3);font-weight:750}
+    tr:last-child td{border-bottom:0}
+    td:last-child{color:#eaf4ff}
+    .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .step{padding:16px;border:1px solid var(--line);border-radius:15px;background:rgba(3,14,28,.25)}
+    .step b{display:block;color:var(--cyan);font-size:11px;letter-spacing:.1em;margin-bottom:7px}
+    .step strong{font-size:14px;display:block;margin-bottom:5px}
+    .step span{font-size:11px;color:var(--muted)}
+    .checklist{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .check{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;
+      background:rgba(3,14,28,.22);font-size:13px}
+    .check input{accent-color:var(--cyan);width:16px;height:16px;margin-top:3px;flex:none}
+    .progress{height:7px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin:12px 0 16px}
+    .progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue));transition:.2s}
+    .links{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .link-card{padding:15px;border:1px solid var(--line);border-radius:13px;background:rgba(3,14,28,.25);font-size:13px}
+    .link-card strong{display:block;margin-bottom:4px}
+    .link-card span{color:var(--muted);font-size:11px}
+    .link-card:hover{border-color:rgba(69,215,232,.55)}
+    footer{border-top:1px solid var(--line);padding:25px 0 35px;color:var(--muted);font-size:11px}
+    footer .foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    @media(max-width:760px){
+      .nav-links{display:none}.hero{padding:54px 0 30px}.hero-visual{right:-100px;opacity:.35}
+      .card.span-6,.card.span-4{grid-column:span 12}.steps{grid-template-columns:repeat(2,1fr)}
+      .links{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}
+    }
+    @media(max-width:420px){.stats{grid-template-columns:1fr}.checklist{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="https://ai.yit.ac.kr/">
+      <span class="brand-mark">Y</span>
+      <span>여주대학교 <small>SEMICONDUCTOR SYSTEMS</small></span>
+    </a>
+    <nav class="nav-links" aria-label="페이지 메뉴">
+      <a href="#graduation">졸업요건</a><a href="#class">수업·출석</a><a href="#leave">휴·복학</a><a href="#check">체크리스트</a>
+    </nav>
+    <a class="btn primary" href="https://portal.yit.ac.kr" target="_blank" rel="noopener">학사시스템 ↗</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow">STUDENT ESSENTIAL GUIDE</div>
+    <h1>입학부터 졸업까지,<br><span>꼭 알아야 할 학사안내</span></h1>
+    <p>반도체시스템과 학생이 대학생활 중 반드시 확인해야 할 졸업학점, 출석, 사회봉사, 휴학·복학 핵심 안내.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#graduation">필수 졸업요건 확인 ↓</a>
+      <a class="btn" href="https://ai.yit.ac.kr/">학과 홈페이지</a>
+    </div>
+    <figure class="roadmap">
+      <a href="images/roadmap.jpg" target="_blank" rel="noopener"><img src="images/roadmap.jpg" alt="교육과정 로드맵" loading="eager"></a>
+      <figcaption>교육과정 로드맵 · 이미지를 누르면 크게 볼 수 있다</figcaption>
+    </figure>
+    <div class="hero-visual" aria-hidden="true"><div class="chip"></div><div class="chip-label">HBM · 3D STACK</div></div>
+  </div>
+</section>
+
+<main class="wrap">
+  <section class="section" id="graduation">
+    <div class="section-head"><h2>01. 졸업 필수요건</h2><p>일반 2년제 과정 기준 · 입학연도별 적용 규정 확인</p></div>
+    <div class="card span-12">
+      <div class="stats">
+        <div class="stat"><strong>74학점</strong><span>총 졸업학점 이상</span></div>
+        <div class="stat"><strong>60학점</strong><span>전공 이수학점 이상</span></div>
+        <div class="stat"><strong>10학점</strong><span>교양 이수학점 이상</span></div>
+      </div>
+      <div class="notice">사회봉사 8시간 이상 이수 기준은 2020학년도 이후 입학생 기준이다. 입학연도와 개인별 적용 예외를 학사 담당 부서에서 확인한다.</div>
+    </div>
+  </section>
+
+  <section class="section" id="class">
+    <div class="section-head"><h2>02. 수강신청 · 출석 · 성적</h2><p>매 학기 반복해서 확인할 사항</p></div>
+    <div class="grid">
+      <article class="card span-6">
+        <div class="card-top"><span class="icon">▤</span><span class="tag">COURSE</span></div>
+        <h3>수강신청</h3>
+        <ul class="clean">
+          <li>일반 학생 학기당 12~20학점 기준</li>
+          <li>학교가 정한 기간에 수강신청 완료</li>
+          <li>변경·정정은 지정 기간 내 처리</li>
+          <li>신청하지 않은 과목은 학점 인정 불가</li>
+          <li>전공필수 및 실습과목 우선 확인</li>
+        </ul>
+      </article>
+      <article class="card span-6">
+        <div class="card-top"><span class="icon">◷</span><span class="tag">ATTENDANCE</span></div>
+        <h3>출석 및 시험</h3>
+        <ul class="clean">
+          <li>총 수업시간의 1/4 이상 결석하면 F 처리 기준 적용</li>
+          <li>질병·예비군 등 출석인정 사유는 증빙 제출</li>
+          <li>출석인정은 반드시 승인 여부 확인</li>
+          <li>과목별 시험·과제 일정은 강의계획서 확인</li>
+        </ul>
+      </article>
+      <article class="card span-6">
+        <div class="card-top"><span class="icon">A</span><span class="tag">GRADE</span></div>
+        <h3>성적 및 학사경고</h3>
+        <ul class="clean">
+          <li>학기 평점평균 1.0 미만은 학사경고 대상</li>
+          <li>연속 2회 학사경고 시 다음 학기 15학점 이하 제한</li>
+          <li>성적 열람기간에 성적 확인</li>
+          <li>F 과목 및 재수강 필요 여부 점검</li>
+        </ul>
+      </article>
+      <article class="card span-6">
+        <div class="card-top"><span class="icon">◎</span><span class="tag">SERVICE</span></div>
+        <h3>사회봉사</h3>
+        <ul class="clean">
+          <li>2020학년도 이후 입학생 기준 8시간 이상</li>
+          <li>학교가 인정하는 봉사활동인지 사전 확인</li>
+          <li>활동 후 실적 등록 및 승인 확인</li>
+          <li>졸업사정 전 이수 여부 확인</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="leave">
+    <div class="section-head"><h2>03. 휴학 · 복학</h2><p>신청 시기와 승인 여부를 반드시 확인</p></div>
+    <div class="grid">
+      <article class="card span-6">
+        <div class="card-top"><span class="icon">Ⅱ</span><span class="tag">LEAVE</span></div>
+        <h3>휴학</h3>
+        <ul class="clean">
+          <li>일반휴학은 학교 지정 기간 내 신청</li>
+          <li>군입영휴학은 입영통지서 등 증빙 제출</li>
+          <li>질병휴학은 진단서 등 증빙 제출</li>
+          <li>신입생 첫 학기 일반 가사휴학 제한</li>
+          <li>휴학 시점에 따라 등록금 처리 기준이 달라짐</li>
+        </ul>
+      </article>
+      <article class="card span-6">
+        <div class="card-top"><span class="icon">▶</span><span class="tag">RETURN</span></div>
+        <h3>복학</h3>
+        <ul class="clean">
+          <li>휴학기간 종료 전 복학 신청</li>
+          <li>학과장 및 교무처 승인 여부 확인</li>
+          <li>등록금 납부 및 수강신청 완료</li>
+          <li>미복학 시 제적될 수 있음</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>04. 대학생활 기본 관리</h2><p>매 학기 놓치지 말아야 할 사항</p></div>
+    <div class="card span-12">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>항목</th><th>학생이 해야 할 일</th></tr></thead>
+          <tbody>
+            <tr><td>등록금</td><td>매 학기 등록기간 내 납부, 분납 일정 확인</td></tr>
+            <tr><td>장학금</td><td>국가장학금 및 교내장학금 신청기간 확인</td></tr>
+            <tr><td>개인정보</td><td>연락처·주소 변경 시 학사시스템 수정</td></tr>
+            <tr><td>전공·실습</td><td>전공필수, 실험·실습 및 현장실습 이수 확인</td></tr>
+            <tr><td>졸업사정</td><td>매 학기 취득학점과 졸업 부족학점 확인</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>05. 졸업 전 최종 체크</h2><p>아래 항목을 직접 체크해 진행상황을 확인</p></div>
+    <div class="card span-12">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:center">
+        <strong>졸업 준비 진행률</strong><strong id="progressText" style="color:var(--cyan)">0 / 7</strong>
+      </div>
+      <div class="progress"><span id="progressBar"></span></div>
+      <div class="checklist" id="checklist">
+        <label class="check"><input type="checkbox"> 총 졸업학점 충족</label>
+        <label class="check"><input type="checkbox"> 전공 최소학점 충족</label>
+        <label class="check"><input type="checkbox"> 교양 최소학점 충족</label>
+        <label class="check"><input type="checkbox"> 사회봉사 이수 확인</label>
+        <label class="check"><input type="checkbox"> 전공필수 과목 이수</label>
+        <label class="check"><input type="checkbox"> 현장실습 대상 여부 확인</label>
+        <label class="check"><input type="checkbox"> 최종 졸업사정 결과 확인</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>06. 바로가기</h2><p>공식 시스템에서 본인 학사정보 확인</p></div>
+    <div class="links">
+      <a class="link-card" href="https://portal.yit.ac.kr" target="_blank" rel="noopener"><strong>통합학사시스템 ↗</strong><span>수강신청 · 성적 · 휴복학 · 등록</span></a>
+      <a class="link-card" href="https://info.yit.ac.kr" target="_blank" rel="noopener"><strong>여주대학교 학사정보 ↗</strong><span>학칙 · 학사일정 · 졸업 안내</span></a>
+      <a class="link-card" href="https://ai.yit.ac.kr/" target="_blank" rel="noopener"><strong>반도체시스템과 홈페이지 ↗</strong><span>전공교육 · 실습 · 학과 공지</span></a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="notice"><strong>학생 핵심 원칙</strong><br>매 학기 학점과 출석을 확인하고, 사회봉사·전공필수·실습 이수 여부를 관리한다. 휴학·복학·등록은 반드시 정해진 기간 안에 신청한다. 세부 기준은 본인의 입학연도에 적용되는 최신 학칙과 학사 공지를 따른다.</div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>여주대학교 반도체시스템과 · STUDENT ESSENTIAL GUIDE</span>
+    <span>본 안내는 핵심 요약이며 최종 기준은 대학 공식 학칙·공지에 따름</span>
+  </div>
+</footer>
+<script>
+  const checks = [...document.querySelectorAll('#checklist input')];
+  const bar = document.getElementById('progressBar');
+  const label = document.getElementById('progressText');
+  function updateProgress(){
+    const n = checks.filter(x => x.checked).length;
+    label.textContent = `${n} / ${checks.length}`;
+    bar.style.width = `${n / checks.length * 100}%`;
+  }
+  checks.forEach(x => x.addEventListener('change', updateProgress));
+  updateProgress();
+</script>
+</body>
+</html>
