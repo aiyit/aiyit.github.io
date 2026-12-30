@@ -80,7 +80,7 @@ a.card:hover{border-color:var(--cyan);box-shadow:0 0 18px rgba(0,229,255,.28)}
 
 <script>
 var AIS=[
-  {n:"ChatGPT",f:"",d:"사용자 지침과 답변 스타일을 내 용도에 맞게 설정한다."},
+  {n:"ChatGPT",f:"https://chatgpt.com",d:"사용자 지침과 답변 스타일을 내 용도에 맞게 설정한다."},
   {n:"Gemini",f:"geminisetting.html",d:"맞춤형 도우미를 만들고 기본 설정을 조정한다."},
   {n:"Claude",f:"claudesetting.html",d:"선호도와 프로젝트 설정으로 작업 환경을 구성한다."},
   {n:"Grok",f:"groksetting.html",d:"응답 스타일과 맞춤 지침을 설정한다."}
@@ -106,7 +106,7 @@ SECS.forEach(function(x,i){
   var subs=x.ai?AIS.map(function(a){return [a.n,a.f];}):x.k;
   if(subs){
     var ul=document.createElement("ul"); ul.className="sub";
-    subs.forEach(function(a){ ul.innerHTML+=a[1]?'<li><a href="'+a[1]+'">'+a[0]+'</a></li>':'<li><a>'+a[0]+' (준비 중)</a></li>'; });
+    subs.forEach(function(a){ ul.innerHTML+=a[1]?'<li><a href="'+a[1]+'"'+(a[1].indexOf('http')===0?' target="_blank" rel="noopener"':'')+'>'+a[0]+'</a></li>':'<li><a>'+a[0]+' (준비 중)</a></li>'; });
     li.appendChild(ul);
   }
   nav.appendChild(li);
@@ -115,7 +115,7 @@ SECS.forEach(function(x,i){
   var h='<h1><i>'+(i+1)+'</i>'+x.t+'</h1><p class="lead">'+x.s+'</p>';
   if(x.ai){
     h+='<div class="cards">';
-    AIS.forEach(function(a){ h+=a.f?'<a class="card" href="'+a.f+'"><h2>'+a.n+'</h2><p>'+a.d+'</p><code>'+a.f+'</code></a>':'<div class="card soon"><h2>'+a.n+'</h2><p>'+a.d+'</p><code>준비 중</code></div>'; });
+    AIS.forEach(function(a){ h+=a.f?'<a class="card" href="'+a.f+'"'+(a.f.indexOf('http')===0?' target="_blank" rel="noopener"':'')+'><h2>'+a.n+'</h2><p>'+a.d+'</p><code>'+a.f+'</code></a>':'<div class="card soon"><h2>'+a.n+'</h2><p>'+a.d+'</p><code>준비 중</code></div>'; });
     h+='</div>';
   } else if(x.k){
     h+='<div class="cards">';
