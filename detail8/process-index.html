@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>반도체 세부공정 | 반도체시스템과</title>
+<meta name="description" content="반도체 8대공정을 공정별로 자세히 배우는 3D 가상 체험. 웨이퍼 제조부터 패키징까지 세부 절차와 장비, 부품, 운영 방식을 확인한다.">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+    background:radial-gradient(1200px 700px at 50% -10%,#2b4f8a 0%,#142a50 55%,#0b1830 100%);
+    color:#eaf2ff;min-height:100vh;padding:48px 20px 64px;
+  }
+  .wrap{max-width:960px;margin:0 auto}
+  .badge{display:inline-block;padding:5px 14px;border:1px solid #22d3ee;border-radius:999px;color:#67e8f9;font-size:13px;letter-spacing:.08em;margin-bottom:18px}
+  h1{font-size:clamp(28px,5vw,42px);line-height:1.25;margin-bottom:14px}
+  h1 .accent{color:#22d3ee}
+  .lead{color:#b9cdf2;font-size:16px;line-height:1.7;max-width:720px;margin-bottom:36px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+  .card{
+    display:block;text-decoration:none;color:inherit;
+    background:rgba(16,34,66,.72);border:1px solid rgba(103,232,249,.28);border-radius:14px;
+    padding:22px 22px 20px;position:relative;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+  }
+  a.card:hover{transform:translateY(-3px);border-color:#22d3ee;box-shadow:0 14px 34px rgba(34,211,238,.18)}
+  .card .no{font-size:13px;font-weight:700;letter-spacing:.14em;color:#22d3ee;margin-bottom:10px}
+  .card h2{font-size:21px;margin-bottom:10px}
+  .card p{color:#b9cdf2;font-size:14px;line-height:1.65}
+  .card .go{display:inline-block;margin-top:16px;color:#67e8f9;font-size:14px;font-weight:700}
+  .card.soon{opacity:.55}
+  .card.soon .no{color:#8fa8cf}
+  .card.soon .go{color:#8fa8cf;font-weight:500}
+  .foot{margin-top:40px;color:#8fa8cf;font-size:14px;line-height:1.7}
+  .foot a{color:#67e8f9;text-decoration:none}
+  .foot a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">반도체시스템과</span>
+  <h1>반도체 <span class="accent">세부공정</span></h1>
+  <p class="lead">반도체 8대공정을 하나씩 자세히 들여다본다. 공정마다 세부 절차와 장비명, 부품명, 장비 운영 방식을 3D로 간접 경험하며 배운다. 처음 배우는 사람도 순서대로 따라가면 전체 흐름이 잡힌다.</p>
+
+  <div class="grid">
+    <a class="card" href="process1-wafer.html">
+      <div class="no">제1공정</div>
+      <h2>웨이퍼 제조</h2>
+      <p>폴리실리콘 원료에서 쵸크랄스키 단결정 성장으로 잉곳을 만들고, 절단·연마·CMP를 거쳐 웨이퍼를 완성한다.</p>
+      <span class="go">3D로 보기 →</span>
+    </a>
+
+    <a class="card" href="process2-oxidation.html">
+      <div class="no">제2공정</div>
+      <h2>산화</h2>
+      <p>RCA 세정 뒤 확산로에서 건식·습식 산화로 산화막을 키우고, 엘립소미터로 두께를 측정한다.</p>
+      <span class="go">3D로 보기 →</span>
+    </a>
+
+    <div class="card soon">
+      <div class="no">제3공정</div>
+      <h2>포토</h2>
+      <p>감광액을 바르고 빛으로 회로 패턴을 새기는 공정이다.</p>
+      <span class="go">준비 중</span>
+    </div>
+
+    <div class="card soon">
+      <div class="no">제4공정</div>
+      <h2>식각</h2>
+      <p>패턴대로 필요 없는 부분을 깎아 내는 공정이다.</p>
+      <span class="go">준비 중</span>
+    </div>
+
+    <div class="card soon">
+      <div class="no">제5공정</div>
+      <h2>증착</h2>
+      <p>웨이퍼 위에 얇은 막을 쌓아 올리는 공정이다.</p>
+      <span class="go">준비 중</span>
+    </div>
+
+    <div class="card soon">
+      <div class="no">제6공정</div>
+      <h2>금속배선</h2>
+      <p>소자 사이를 금속선으로 연결해 전기가 흐르게 하는 공정이다.</p>
+      <span class="go">준비 중</span>
+    </div>
+
+    <div class="card soon">
+      <div class="no">제7공정</div>
+      <h2>EDS</h2>
+      <p>웨이퍼 상태의 칩이 제대로 동작하는지 전기적으로 검사하는 공정이다.</p>
+      <span class="go">준비 중</span>
+    </div>
+
+    <div class="card soon">
+      <div class="no">제8공정</div>
+      <h2>패키징</h2>
+      <p>칩을 잘라 포장하고 외부 단자와 연결해 완성품으로 만드는 공정이다.</p>
+      <span class="go">준비 중</span>
+    </div>
+  </div>
+
+  <p class="foot">전체 흐름은 <a href="https://ai.yit.ac.kr/semiconductor/8-process.html">반도체 8대공정</a>에서 먼저 확인하고, 궁금한 공정을 여기서 자세히 파고들면 된다.<br>
+  <a href="https://ai.yit.ac.kr/">← 학과 홈페이지로 돌아가기</a></p>
+</div>
+</body>
+</html>
