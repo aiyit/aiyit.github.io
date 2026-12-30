@@ -21,7 +21,7 @@ header.top p{color:var(--muted);margin:0;max-width:60ch}
 main{max-width:860px;margin:0 auto;padding:0 20px 80px}
 section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:28px;margin-bottom:28px}
 section h2{margin:0 0 6px;font-size:22px;letter-spacing:-.01em}
-section h2 span{display:inline-block;background:var(--mark);color:#1B2A41;border-radius:4px;padding:0 9px;margin-right:10px;font-size:16px}
+section h2 span{display:inline-block;background:var(--mark);color:#e8f1ff;border-radius:4px;padding:0 9px;margin-right:10px;font-size:16px}
 section>p{color:var(--muted);margin:4px 0 16px;max-width:64ch}
 h3{font-size:15px;margin:20px 0 8px;color:var(--accent)}
 .path{display:inline-block;background:var(--accent-soft);color:var(--ink);border-radius:5px;padding:1px 9px;font-size:14px;font-weight:600}
@@ -36,32 +36,59 @@ th{color:var(--muted);font-weight:600}
 footer{max-width:860px;margin:0 auto;padding:0 20px 60px;color:var(--muted);font-size:14px}
 footer a{color:var(--accent)}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>:root{--bg:#040913;--paper:rgba(11,24,48,.78);--ink:#e8f1ff;--muted:#8da4c6;--line:rgba(0,229,255,.22);--accent:#00e5ff;--accent-soft:rgba(0,229,255,.10)}
+/* 다크 남색 디자인 통일 — aiContents.html 기준 */
+body{background:radial-gradient(700px 360px at 85% -5%,rgba(139,92,255,.28),transparent 70%),radial-gradient(600px 320px at 5% 8%,rgba(0,229,255,.16),transparent 70%),linear-gradient(rgba(0,229,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.045) 1px,transparent 1px),#040913!important;background-size:auto,auto,36px 36px,36px 36px,auto;background-attachment:fixed;color:#e8f1ff;font-family:"IBM Plex Sans KR",system-ui,sans-serif}
+a{color:#00e5ff}
+h1{padding-left:12px;border-left:3px solid #00e5ff}
+header{background:linear-gradient(120deg,#0b1830,#14264d)!important;border-bottom:1px solid rgba(0,229,255,.22)}
+.bar,.top{background:rgba(4,9,19,.78)!important;border-bottom:1px solid rgba(0,229,255,.22);backdrop-filter:blur(12px)}
+.card{position:relative}
+.card::before,.card::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none;z-index:1}
+.card::before{top:-1px;left:-1px;border-top:2px solid #00e5ff;border-left:2px solid #00e5ff}
+.card::after{bottom:-1px;right:-1px;border-bottom:2px solid #8b5cff;border-right:2px solid #8b5cff}
+button:not(.secondary),.navrow a.next,.nbtn.next,.links a.fill,a.fill,.btn.fill,.action{background:linear-gradient(90deg,#00e5ff,#8b5cff)!important;color:#040913!important;border-color:transparent!important;font-weight:700}
+button.secondary,.navrow a,.nbtn{border-color:rgba(0,229,255,.35)!important}
+input:not([type=checkbox]),select,textarea{background:rgba(4,9,19,.6)!important;color:#e8f1ff!important;border-color:rgba(0,229,255,.3)!important}
+::placeholder{color:#8da4c6}
+table{background:rgba(11,24,48,.55)}
+th{background:rgba(0,229,255,.08)!important}
+code{background:rgba(0,229,255,.10);color:#a5f3fc}
+pre{background:#0a1428!important;color:#dbeafe!important;border:1px solid rgba(0,229,255,.22)}
+:focus-visible{outline:2px solid #00e5ff;outline-offset:3px}
+::selection{background:rgba(0,229,255,.35)}
+ol.steps li::before{color:#040913!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
-<div style="padding:12px 20px;font-size:15px"><a href="aiContents.html#s2" style="color:#2448E6;text-decoration:none;font-weight:500">← AI 콘텐츠 활용 / AI 종류별 개인 맞춤 설정</a></div>
+<div style="padding:12px 20px;font-size:15px"><a href="aiContents.html#s2" style="color:#00e5ff;text-decoration:none;font-weight:500">← AI 콘텐츠 활용 / AI 종류별 개인 맞춤 설정</a></div>
 
 <header class="top">
   <h1>Claude 메뉴 설정 방법과 예제</h1>
-  <p>claude.ai 웹과 앱에서 자주 쓰는 설정(개인 맞춤, 기능 켜고 끄기, 메모리)을 어디서 어떻게 바꾸는지 예제와 함께 정리했습니다.</p>
+  <p>claude.ai 웹과 앱에서 자주 쓰는 설정(개인 맞춤, 기능 켜고 끄기, 메모리)을 어디서 어떻게 바꾸는지 예제와 함께 정리했다.</p>
 </header>
 
 <main>
 
-<div class="warn">메뉴 이름과 위치는 앱 버전, 웹/모바일, 요금제에 따라 조금씩 다를 수 있습니다. 화면과 다르면 공식 도움말(문서 맨 아래 링크)을 함께 확인하세요.</div>
+<div class="warn">메뉴 이름과 위치는 앱 버전, 웹/모바일, 요금제에 따라 조금씩 다를 수 있다. 화면과 다르면 공식 도움말(문서 맨 아래 링크)을 함께 확인하라.</div>
 
 <section>
   <h2><span>1</span>설정 화면 열기</h2>
   <ol>
-    <li>claude.ai 또는 Claude 앱에 로그인합니다.</li>
-    <li>화면 왼쪽 아래의 <strong>프로필 아이콘(계정 이름)</strong>을 누릅니다.</li>
-    <li>메뉴에서 <span class="path">Settings(설정)</span>를 선택합니다.</li>
+    <li>claude.ai 또는 Claude 앱에 로그인한다.</li>
+    <li>화면 왼쪽 아래의 <strong>프로필 아이콘(계정 이름)</strong>을 누른다.</li>
+    <li>메뉴에서 <span class="path">Settings(설정)</span>를 선택한다.</li>
   </ol>
-  <div class="tip">설정 안에는 프로필·선호도, 기능(Capabilities), 개인정보, 외관, 언어 등의 항목이 있습니다. 아래 2~4장에서 자주 쓰는 항목을 다룹니다.</div>
+  <div class="tip">설정 안에는 프로필·선호도, 기능(Capabilities), 개인정보, 외관, 언어 등의 항목이 있다. 아래 2~4장에서 자주 쓰는 항목을 다룬다.</div>
 </section>
 
 <section>
   <h2><span>2</span>개인 맞춤: 선호도, 스타일, 프로젝트</h2>
-  <p>Claude를 내 방식에 맞추는 방법은 세 가지이며, 적용 범위가 다릅니다.</p>
+  <p>Claude를 내 방식에 맞추는 방법은 세 가지이며, 적용 범위가 다른다.</p>
   <table>
     <thead><tr><th>방법</th><th>적용 범위</th><th>용도</th></tr></thead>
     <tbody>
@@ -73,9 +100,9 @@ footer a{color:var(--accent)}
 
   <h3>프로필 선호도 설정</h3>
   <ol>
-    <li><span class="path">Settings → Profile(프로필)</span>로 이동합니다.</li>
-    <li>"Claude가 답변에서 고려해야 할 선호도" 입력란에 원하는 내용을 적습니다.</li>
-    <li>저장하면 이후 모든 대화에 적용됩니다.</li>
+    <li><span class="path">Settings → Profile(프로필)</span>로 이동한다.</li>
+    <li>"Claude가 답변에서 고려해야 할 선호도" 입력란에 원하는 내용을 적다.</li>
+    <li>저장하면 이후 모든 대화에 적용된다.</li>
   </ol>
   <p style="margin-top:12px">입력 예시:</p>
   <pre>답변은 항상 한국어로 작성해 주세요.
@@ -84,56 +111,56 @@ footer a{color:var(--accent)}
 
   <h3>스타일 사용</h3>
   <ol>
-    <li>대화 입력창 아래의 <span class="path">스타일(Use style)</span> 드롭다운을 엽니다.</li>
-    <li>미리 만들어진 스타일 중 하나를 고르거나, <span class="path">Create &amp; edit styles</span>에서 직접 만듭니다.</li>
-    <li>대화 중에도 언제든 다른 스타일로 바꿀 수 있습니다. Normal과 Concise는 목록에서 숨길 수 없습니다.</li>
+    <li>대화 입력창 아래의 <span class="path">스타일(Use style)</span> 드롭다운을 연다.</li>
+    <li>미리 만들어진 스타일 중 하나를 고르거나, <span class="path">Create &amp; edit styles</span>에서 직접 만든다.</li>
+    <li>대화 중에도 언제든 다른 스타일로 바꿀 수 있다. Normal과 Concise는 목록에서 숨길 수 없다.</li>
   </ol>
-  <div class="tip">선호도는 "나는 누구이고 무엇을 원한다"를, 스타일은 "어떤 말투와 형식으로 답할지"를 정하는 용도로 나눠 쓰면 편합니다.</div>
+  <div class="tip">선호도는 "나는 누구이고 무엇을 원한다"를, 스타일은 "어떤 말투와 형식으로 답할지"를 정하는 용도로 나눠 쓰면 편하다.</div>
 </section>
 
 <section>
   <h2><span>3</span>기능 켜고 끄기</h2>
-  <p><span class="path">Settings → Capabilities(기능)</span>에서 아래 기능을 조절할 수 있습니다.</p>
+  <p><span class="path">Settings → Capabilities(기능)</span>에서 아래 기능을 조절할 수 있다.</p>
   <table>
     <thead><tr><th>기능</th><th>하는 일</th></tr></thead>
     <tbody>
-      <tr><td>웹 검색</td><td>최신 정보를 인터넷에서 찾아 답변에 반영합니다. 대화 중에도 켜고 끌 수 있습니다.</td></tr>
-      <tr><td>코드 실행 및 파일 생성</td><td>코드를 실행하고 문서·스프레드시트 같은 파일을 만들어 내려받게 해 줍니다.</td></tr>
-      <tr><td>이전 대화 검색</td><td>지난 대화를 참고해 연속성 있게 답합니다.</td></tr>
-      <tr><td>채팅 기록에서 메모리 생성</td><td>대화에서 얻은 선호와 맥락을 저장해 이후 대화에 활용합니다.</td></tr>
+      <tr><td>웹 검색</td><td>최신 정보를 인터넷에서 찾아 답변에 반영한다. 대화 중에도 켜고 끌 수 있다.</td></tr>
+      <tr><td>코드 실행 및 파일 생성</td><td>코드를 실행하고 문서·스프레드시트 같은 파일을 만들어 내려받게 해 준다.</td></tr>
+      <tr><td>이전 대화 검색</td><td>지난 대화를 참고해 연속성 있게 답한다.</td></tr>
+      <tr><td>채팅 기록에서 메모리 생성</td><td>대화에서 얻은 선호와 맥락을 저장해 이후 대화에 활용한다.</td></tr>
     </tbody>
   </table>
-  <div class="tip">개인정보가 걱정되는 작업을 할 때는 이전 대화 검색과 메모리 생성을 끄거나, 시크릿(Incognito) 대화를 사용하세요.</div>
+  <div class="tip">개인정보가 걱정되는 작업을 할 때는 이전 대화 검색과 메모리 생성을 끄거나, 시크릿(Incognito) 대화를 사용하라.</div>
 </section>
 
 <section>
   <h2><span>4</span>메모리 관리</h2>
   <h3>저장된 메모리 보기와 수정</h3>
   <ol>
-    <li><span class="path">Settings → Capabilities</span>로 이동합니다.</li>
-    <li>메모리 항목에서 <span class="path">View and edit memory</span>를 누릅니다.</li>
-    <li>저장된 내용을 확인하고 필요 없는 항목을 지우거나 새 내용을 추가합니다.</li>
+    <li><span class="path">Settings → Capabilities</span>로 이동한다.</li>
+    <li>메모리 항목에서 <span class="path">View and edit memory</span>를 누른다.</li>
+    <li>저장된 내용을 확인하고 필요 없는 항목을 지우거나 새 내용을 추가한다.</li>
   </ol>
   <h3>일시 중지와 초기화</h3>
   <ul>
-    <li><strong>일시 중지(Pause)</strong>: 기존 메모리는 유지하되 새 메모리를 만들거나 사용하지 않습니다.</li>
-    <li><strong>삭제</strong>: 개별 항목을 지우거나 전체를 초기화해 처음부터 시작할 수 있습니다.</li>
+    <li><strong>일시 중지(Pause)</strong>: 기존 메모리는 유지하되 새 메모리를 만들거나 사용하지 않다.</li>
+    <li><strong>삭제</strong>: 개별 항목을 지우거나 전체를 초기화해 처음부터 시작할 수 있다.</li>
   </ul>
   <h3>다른 AI에서 가져오기 / 내보내기</h3>
   <ol>
-    <li>이전에 쓰던 AI에게 "저장된 내 선호와 정보를 모두 출력해 줘"라고 요청해 텍스트를 복사합니다.</li>
-    <li><span class="path">Settings → Capabilities → Memory → Start import</span>를 누릅니다.</li>
-    <li>텍스트를 붙여넣고 <span class="path">Add to memory</span>를 누르면 Claude가 핵심 정보만 골라 저장합니다.</li>
-    <li>내보내기는 같은 화면에서 메모리를 열어 텍스트를 복사하면 됩니다.</li>
+    <li>이전에 쓰던 AI에게 "저장된 내 선호와 정보를 모두 출력해 줘"라고 요청해 텍스트를 복사한다.</li>
+    <li><span class="path">Settings → Capabilities → Memory → Start import</span>를 누른다.</li>
+    <li>텍스트를 붙여넣고 <span class="path">Add to memory</span>를 누르면 Claude가 핵심 정보만 골라 저장한다.</li>
+    <li>내보내기는 같은 화면에서 메모리를 열어 텍스트를 복사하면 된다.</li>
   </ol>
   <p style="margin-top:12px">대화창에서 바로 요청하는 예시:</p>
   <pre>저장된 내 메모리를 있는 그대로 모두 보여 줘.</pre>
-  <div class="tip">메모리는 약 하루 단위로 갱신되므로, 방금 한 말이 바로 반영되지 않을 수 있습니다. 프로젝트와 시크릿 대화는 메모리가 따로 취급되는 경우가 있습니다.</div>
+  <div class="tip">메모리는 약 하루 단위로 갱신되므로, 방금 한 말이 바로 반영되지 않을 수 있다. 프로젝트와 시크릿 대화는 메모리가 따로 취급되는 경우가 있다.</div>
 </section>
 
 <section>
   <h2><span>5</span>그 밖의 설정</h2>
-  <p>공식 도움말의 "개인 설정" 모음에는 아래 항목이 있습니다. 필요할 때 해당 문서를 찾아보세요.</p>
+  <p>공식 도움말의 "개인 설정" 모음에는 아래 항목이 있다. 필요할 때 해당 문서를 찾아보라.</p>
   <ul>
     <li>외관(테마) 설정 변경</li>
     <li>선호하는 언어로 Claude 사용하기</li>

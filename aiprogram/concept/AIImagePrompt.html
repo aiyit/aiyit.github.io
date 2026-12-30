@@ -10,18 +10,42 @@
 <style>
 :root{--paper:#F2F4F7;--panel:#fff;--ink:#172033;--muted:#5B6577;--line:#D9DEE7;--accent:#2448E6;--soft:#E6EBFD;--font:"IBM Plex Sans KR","Noto Sans KR","Malgun Gothic",sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 var(--font)}a{color:var(--accent);text-decoration:none}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.bar{padding:12px clamp(20px,5vw,48px);background:#fff;border-bottom:1px solid var(--line)}.bar a{font-weight:500}
+.bar{padding:12px clamp(20px,5vw,48px);background:rgba(11,24,48,.78);border-bottom:1px solid var(--line)}.bar a{font-weight:500}
 .wrap{max-width:1120px;margin:auto;padding:42px 22px 76px}h1{font-size:clamp(30px,5vw,46px);line-height:1.25;letter-spacing:-.03em;margin:0 0 12px}h2{font-size:26px;letter-spacing:-.02em;margin:42px 0 12px}h3{font-size:20px;margin:0 0 8px}.lead{font-size:18px;color:var(--muted);max-width:850px;margin:0 0 26px}.muted{color:var(--muted)}
 .formula,.callout{background:var(--soft);border-left:4px solid var(--accent);border-radius:7px;padding:16px 20px;margin:20px 0}.formula strong{color:var(--accent)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;min-width:0}.card p{margin:6px 0;color:var(--muted)}.tags{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.tag{background:#EEF1F6;border-radius:5px;padding:3px 9px;font-size:13px;color:#39445A}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;min-width:0}.card p{margin:6px 0;color:var(--muted)}.tags{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.tag{background:rgba(0,229,255,.07);border-radius:5px;padding:3px 9px;font-size:13px;color:#a9bede}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111827;color:#F3F4F6;border-radius:8px;padding:15px;margin:12px 0;font:14px/1.75 ui-monospace,SFMono-Regular,Consolas,monospace}
-button{font:inherit;cursor:pointer;border:1px solid var(--accent);border-radius:7px;padding:8px 13px;background:var(--accent);color:#fff}.secondary{background:#fff;color:var(--accent)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#fff}table{border-collapse:collapse;width:100%;min-width:680px;font-size:15px}th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}th{background:#E9EDF4}tr:last-child td{border-bottom:0}td:first-child{font-weight:700}
-.lab{display:grid;grid-template-columns:1fr 1fr;gap:18px}.lab label{display:block;font-weight:700;margin:10px 0 4px}.lab input,.lab textarea,.lab select{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font:inherit}.lab textarea{min-height:80px;resize:vertical}.output{min-height:260px}footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
+button{font:inherit;cursor:pointer;border:1px solid var(--accent);border-radius:7px;padding:8px 13px;background:var(--accent);color:#fff}.secondary{background:rgba(11,24,48,.78);color:var(--accent)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:rgba(11,24,48,.78)}table{border-collapse:collapse;width:100%;min-width:680px;font-size:15px}th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}th{background:rgba(0,229,255,.07)}tr:last-child td{border-bottom:0}td:first-child{font-weight:700}
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:18px}.lab label{display:block;font-weight:700;margin:10px 0 4px}.lab input,.lab textarea,.lab select{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:rgba(11,24,48,.78);color:var(--ink);font:inherit}.lab textarea{min-height:80px;resize:vertical}.output{min-height:260px}footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
 @media(max-width:720px){.grid,.lab{grid-template-columns:1fr}.wrap{padding-top:30px}.card,.panel{padding:16px}}
 
 /* 이미지 생성 기능 추가: 원본 레이아웃과 UI는 변경하지 않음 */
-.gen-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.gen-controls button{font-size:14px}.gen-view{margin-top:10px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:#F8FAFC;padding:10px;color:var(--muted);font-size:14px}.gen-view:empty{display:none}.gen-view img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:6px}.gen-view a{display:inline-block;margin-top:8px}.gen-error{color:#B42318}
+.gen-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.gen-controls button{font-size:14px}.gen-view{margin-top:10px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:rgba(0,229,255,.07);padding:10px;color:var(--muted);font-size:14px}.gen-view:empty{display:none}.gen-view img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:6px}.gen-view a{display:inline-block;margin-top:8px}.gen-error{color:#ff7a72}
+</style>
+<style>:root{--paper:#040913;--panel:rgba(11,24,48,.78);--ink:#e8f1ff;--muted:#8da4c6;--line:rgba(0,229,255,.22);--accent:#00e5ff;--soft:rgba(0,229,255,.10)}
+/* 다크 남색 디자인 통일 — aiContents.html 기준 */
+body{background:radial-gradient(700px 360px at 85% -5%,rgba(139,92,255,.28),transparent 70%),radial-gradient(600px 320px at 5% 8%,rgba(0,229,255,.16),transparent 70%),linear-gradient(rgba(0,229,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.045) 1px,transparent 1px),#040913!important;background-size:auto,auto,36px 36px,36px 36px,auto;background-attachment:fixed;color:#e8f1ff;font-family:"IBM Plex Sans KR",system-ui,sans-serif}
+a{color:#00e5ff}
+h1{padding-left:12px;border-left:3px solid #00e5ff}
+header{background:linear-gradient(120deg,#0b1830,#14264d)!important;border-bottom:1px solid rgba(0,229,255,.22)}
+.bar,.top{background:rgba(4,9,19,.78)!important;border-bottom:1px solid rgba(0,229,255,.22);backdrop-filter:blur(12px)}
+.card{position:relative}
+.card::before,.card::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none;z-index:1}
+.card::before{top:-1px;left:-1px;border-top:2px solid #00e5ff;border-left:2px solid #00e5ff}
+.card::after{bottom:-1px;right:-1px;border-bottom:2px solid #8b5cff;border-right:2px solid #8b5cff}
+button:not(.secondary),.navrow a.next,.nbtn.next,.links a.fill,a.fill,.btn.fill,.action{background:linear-gradient(90deg,#00e5ff,#8b5cff)!important;color:#040913!important;border-color:transparent!important;font-weight:700}
+button.secondary,.navrow a,.nbtn{border-color:rgba(0,229,255,.35)!important}
+input:not([type=checkbox]),select,textarea{background:rgba(4,9,19,.6)!important;color:#e8f1ff!important;border-color:rgba(0,229,255,.3)!important}
+::placeholder{color:#8da4c6}
+table{background:rgba(11,24,48,.55)}
+th{background:rgba(0,229,255,.08)!important}
+code{background:rgba(0,229,255,.10);color:#a5f3fc}
+pre{background:#0a1428!important;color:#dbeafe!important;border:1px solid rgba(0,229,255,.22)}
+:focus-visible{outline:2px solid #00e5ff;outline-offset:3px}
+::selection{background:rgba(0,229,255,.35)}
+ol.steps li::before{color:#040913!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -68,7 +92,7 @@ button{font:inherit;cursor:pointer;border:1px solid var(--accent);border-radius:
 <label for="ratio">화면 비율</label><select id="ratio"><option>가로형 16:9</option><option>세로형 9:16</option><option>정사각형 1:1</option><option>세로형 4:5</option></select>
 <div class="toolbar"><button id="build">프롬프트 만들기</button><button class="secondary" id="sample">예시 채우기</button><button class="secondary" id="reset">초기화</button></div>
 </div>
-<div><label for="result">완성된 프롬프트</label><textarea id="result" class="output" readonly placeholder="왼쪽 항목을 입력하고 ‘프롬프트 만들기’를 누르세요."></textarea><div class="toolbar"><button id="copy">프롬프트 복사</button></div><p id="status" class="muted" aria-live="polite"></p></div>
+<div><label for="result">완성된 프롬프트</label><textarea id="result" class="output" readonly placeholder="왼쪽 항목을 입력하고 ‘프롬프트 만들기’를 눌러라."></textarea><div class="toolbar"><button id="copy">프롬프트 복사</button></div><p id="status" class="muted" aria-live="polite"></p></div>
 </div>
 
 <h2>4. 생성 전 체크리스트</h2>
