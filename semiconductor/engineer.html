@@ -2,13 +2,21 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>반도체 FAB 설비 유지보수 교육 시뮬레이션</title>
+<meta name="description" content="1인칭 3D로 클린룸을 이동하며 반도체 8대 공정 장비의 유지보수를 배우는 가상 실습">
+<meta property="og:title" content="반도체 FAB 설비 유지보수 교육 시뮬레이션">
+<meta property="og:description" content="반도체 8대 공정 장비 유지보수 가상 실습">
+<meta property="og:image" content="https://ai.yit.ac.kr/images/og-semiconductor.png">
+<link rel="icon" href="../favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#dfe6ee;--panel:rgba(255,255,255,.88 );--ink:#10202e;--mute:#556574;--acc:#0f5fa8;--line:rgba(16,32,46,.15 );box-sizing:border-box;padding-top:env(safe-area-inset-top,0px );padding-bottom:env(safe-area-inset-bottom,0px )}
-@media (prefers-color-scheme:dark ){:root:not([data-theme="light"] ){--bg:#1b232c;--panel:rgba(22,30,38,.88 );--ink:#e8eef4;--mute:#9fb0be;--acc:#6db3f2;--line:rgba(232,238,244,.18 )}}
-:root[data-theme="dark"]{--bg:#1b232c;--panel:rgba(22,30,38,.88 );--ink:#e8eef4;--mute:#9fb0be;--acc:#6db3f2;--line:rgba(232,238,244,.18 )}
-html,body{height:100%;margin:0;background:var(--bg );font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink );overflow:hidden}
+:root{--bg:#040913;--panel:rgba(10,18,36,.90 );--ink:#e8eefc;--mute:#9fb0cc;--acc:#22d3ee;--line:rgba(34,211,238,.35 );box-sizing:border-box;padding-top:env(safe-area-inset-top,0px );padding-bottom:env(safe-area-inset-bottom,0px )}
+@media (prefers-color-scheme:dark ){:root:not([data-theme="light"] ){--bg:#040913;--panel:rgba(10,18,36,.90 );--ink:#e8eefc;--mute:#9fb0cc;--acc:#22d3ee;--line:rgba(34,211,238,.35 )}}
+:root[data-theme="dark"]{--bg:#040913;--panel:rgba(10,18,36,.90 );--ink:#e8eefc;--mute:#9fb0cc;--acc:#22d3ee;--line:rgba(34,211,238,.35 )}
+html,body{height:100%;margin:0;background:var(--bg );font-family:"IBM Plex Sans KR",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink );overflow:hidden}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
-.box{position:absolute;background:var(--panel );border:1px solid var(--line );border-radius:6px;backdrop-filter:blur(6px )}
+.box{position:absolute;background:var(--panel );border:1px solid var(--line );border-radius:4px;backdrop-filter:blur(6px );box-shadow:0 0 18px rgba(34,211,238,.12 )}
+a.box{text-decoration:none;display:inline-block}
+#tbr a.box{position:static;font-size:13px;padding:8px 12px;color:var(--ink )}
 #hd{left:12px;top:calc(env(safe-area-inset-top,0px ) + 12px );padding:10px 14px;max-width:290px}
 #hd b{font-size:15px}#hd p{margin:4px 0 0;font-size:12px;color:var(--mute );line-height:1.4}
 #lg{left:12px;top:calc(env(safe-area-inset-top,0px ) + 96px );padding:8px 10px;font-size:12px;max-height:40%;overflow:auto}
@@ -105,24 +113,24 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-
 @media (orientation:portrait){.cb #rot{display:flex}}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="ov"><div class="box card"><b>반도체 FAB 설비 유지보수 교육</b><p>1인칭 시점으로 클린룸을 이동하며 8대 공정 장비를 확인하고 유지보수 교육을 진행합니다.</p><ul class="konly"><li><kbd>W S</kbd> · <kbd>↑ ↓</kbd> 또는 <kbd>마우스 휠</kbd>: 전진 · 후진</li><li><kbd>A D</kbd> · <kbd>← →</kbd> 또는 <kbd>마우스 드래그</kbd>: 좌우 방향 회전</li><li><kbd>E</kbd>: 바라보는 장비와 상호작용</li><li><kbd>Tab</kbd>: 전체 진행 현황 · <kbd>1–8</kbd>: 장비 위치 안내</li><li><kbd>더블클릭</kbd>: 포인터 잠금 전환 (<kbd>Esc</kbd> 해제)</li></ul><ul class="tonly"><li>왼쪽 <kbd>조이스틱</kbd>: 이동 (전진 · 후진 · 좌우)</li><li>화면 <kbd>드래그</kbd>: 시점 회전</li><li><kbd>장비 유지보수</kbd> 버튼: 바라보는 장비 선택</li><li>오른쪽 위 <kbd>전체 현황</kbd> · <kbd>VR 모드</kbd> 버튼</li></ul><p>VR: 스마트폰은 <b>VR 모드(카드보드)</b>로 VR 뷰어에 끼워 사용하고, VR 헤드셋은 <b>VR 시작</b> 버튼을 사용합니다.</p><button id="go">FAB 입장</button></div></div>
+<div id="ov"><div class="box card"><b>반도체 FAB 설비 유지보수 교육</b><p>1인칭 시점으로 클린룸을 이동하며 8대 공정 장비를 확인하고 유지보수 교육을 진행한다.</p><ul class="konly"><li><kbd>W S</kbd> · <kbd>↑ ↓</kbd> 또는 <kbd>마우스 휠</kbd>: 전진 · 후진</li><li><kbd>A D</kbd> · <kbd>← →</kbd> 또는 <kbd>마우스 드래그</kbd>: 좌우 방향 회전</li><li><kbd>E</kbd>: 바라보는 장비와 상호작용</li><li><kbd>Tab</kbd>: 전체 진행 현황 · <kbd>1–8</kbd>: 장비 위치 안내</li><li><kbd>더블클릭</kbd>: 포인터 잠금 전환 (<kbd>Esc</kbd> 해제)</li></ul><ul class="tonly"><li>왼쪽 <kbd>조이스틱</kbd>: 이동 (전진 · 후진 · 좌우)</li><li>화면 <kbd>드래그</kbd>: 시점 회전</li><li><kbd>장비 유지보수</kbd> 버튼: 바라보는 장비 선택</li><li>오른쪽 위 <kbd>전체 현황</kbd> · <kbd>VR 모드</kbd> 버튼</li></ul><p>VR: 스마트폰은 <b>VR 모드(카드보드)</b>로 VR 뷰어에 끼워 사용하고, VR 헤드셋은 <b>VR 시작</b> 버튼을 사용한다.</p><button id="go">FAB 입장</button></div></div>
 <div id="xh"></div><div class="box" id="hint"></div>
 <div class="box" id="pr"></div>
 <div class="box" id="gd"><b>전체 장비 유지보수 현황</b><table><thead><tr><th></th><th>No.</th><th>장비명</th><th>전체</th><th>완료</th><th>잔여</th><th>%</th><th>상태</th><th></th></tr></thead><tbody id="gt"></tbody></table><div class="nt" id="gall"></div><div class="nt">Tab: 대시보드 닫기 · 숫자 1–8: 장비 안내 · 0: 안내 해제</div></div>
 <div class="box" id="gu"></div>
-<div id="tbr"><button class="box" id="gb">전체 현황 (Tab )</button><button class="box" id="fxb">조명 연출 ON (L)</button><button class="box" id="vrb">VR 시작</button><button class="box" id="cbb">VR 모드 (카드보드)</button></div><div id="tc"><div id="js"><div id="jk"></div></div><div id="ta"><button class="box" id="tF">전체화면</button><button class="box" id="tI">장비<br>유지보수</button></div></div><div id="rot"><div style="font-size:34px">↻</div><div>휴대폰을 가로로 돌려<br>VR 뷰어에 끼워 주세요</div></div><button class="box" id="cbx">✕ VR 종료</button>
-<div class="box" id="pn"><div class="pt" id="pn1"></div><h2 id="pn2"></h2><h3>장비 기능</h3><p id="pn3"></p><h3>공정 설명</h3><p id="pn4"></p><h3>유지보수 교육 항목</h3><ul id="pn5"></ul><div class="nt" id="pnp"></div><div class="nt">교육용 시뮬레이션: 구성요소 식별 및 가상 레시피·추이 확인용이며 실제 생산 설정에 사용할 수 없습니다.</div><button id="openCtl" type="button">전면 제어 패널 · 레시피 / 그래프</button><div id="ctlui"><div class="ctlhead"><span id="ctlTitle">공정 제어</span><span id="ctlState">RUN</span></div><div id="ctlRows"></div><div class="ctlactions"><button id="ctlRun" type="button">시뮬레이션 일시정지</button><button id="ctlReset" type="button">레시피 초기화</button></div><canvas id="recipeGraph" width="640" height="256" aria-label="공정 파라미터 실시간 추이 그래프"></canvas><div id="ctlNotice">그래프는 조절 파라미터와 시뮬레이션 추이를 표시합니다. 교육용 가상 값이며 실제 장비 레시피가 아닙니다.</div></div><button id="pm">유지보수 교육 시작 (M )</button><button id="px">닫기 (E )</button></div>
+<div id="tbr"><a class="box" href="index.html">← 반도체 교육관</a><a class="box" href="../index.html">홈페이지</a><button class="box" id="gb">전체 현황 (Tab )</button><button class="box" id="fxb">조명 연출 ON (L)</button><button class="box" id="vrb">VR 시작</button><button class="box" id="cbb">VR 모드 (카드보드)</button></div><div id="tc"><div id="js"><div id="jk"></div></div><div id="ta"><button class="box" id="tF">전체화면</button><button class="box" id="tI">장비<br>유지보수</button></div></div><div id="rot"><div style="font-size:34px">↻</div><div>휴대폰을 가로로 돌려<br>VR 뷰어에 끼워 줘</div></div><button class="box" id="cbx">✕ VR 종료</button>
+<div class="box" id="pn"><div class="pt" id="pn1"></div><h2 id="pn2"></h2><h3>장비 기능</h3><p id="pn3"></p><h3>공정 설명</h3><p id="pn4"></p><h3>유지보수 교육 항목</h3><ul id="pn5"></ul><div class="nt" id="pnp"></div><div class="nt">교육용 시뮬레이션: 구성요소 식별 및 가상 레시피·추이 확인용이며 실제 생산 설정에 사용할 수 없다.</div><button id="openCtl" type="button">전면 제어 패널 · 레시피 / 그래프</button><div id="ctlui"><div class="ctlhead"><span id="ctlTitle">공정 제어</span><span id="ctlState">RUN</span></div><div id="ctlRows"></div><div class="ctlactions"><button id="ctlRun" type="button">시뮬레이션 일시정지</button><button id="ctlReset" type="button">레시피 초기화</button></div><canvas id="recipeGraph" width="640" height="256" aria-label="공정 파라미터 실시간 추이 그래프"></canvas><div id="ctlNotice">그래프는 조절 파라미터와 시뮬레이션 추이를 표시한다. 교육용 가상 값이며 실제 장비 레시피가 아니다.</div></div><button id="pm">유지보수 교육 시작 (M )</button><button id="px">닫기 (E )</button></div>
 <div class="box" id="mt"><div class="pt" id="m1"></div><h2 id="m2"></h2>
-<div class="sf"><b>교육용 시뮬레이션입니다.</b> 제조사 정비 매뉴얼 또는 승인된 작업 절차가 아닙니다. 본 교육은 구성요소 식별을 위한 시각적 교육입니다. 실제 장비 정비는 자격을 갖춘 담당자가 승인된 절차와 잠금·표찰(LOTO )을 적용하여 수행해야 합니다. <b id="m6"></b></div>
+<div class="sf"><b>교육용 시뮬레이션이다.</b> 제조사 정비 매뉴얼 또는 승인된 작업 절차가 아니다. 본 교육은 구성요소 식별을 위한 시각적 교육이다. 실제 장비 정비는 자격을 갖춘 담당자가 승인된 절차와 잠금·표찰(LOTO )을 적용하여 수행해야 한다. <b id="m6"></b></div>
 <h3 id="m3"></h3><p id="m4"></p><h3>중요성</h3><p id="m5"></p><div id="mi"></div>
 <h3>교육 단계</h3><ul id="m7"></ul><div id="mbar"><div id="mf"></div></div><div id="mp" class="nt"></div>
 <div class="row"><button id="mbp">이전 단계 (B )</button><button id="mbn">다음 단계 (N )</button></div>
 <div class="row"><button id="mbc">단계 완료 (C )</button><button id="mbx">교육 종료 (X )</button></div>
-<div class="kh"><b>유지보수 교육 단축키 안내</b><ul><li><kbd>[B]</kbd> 이전 단계: 직전 교육 단계로 이동합니다.</li><li><kbd>[N]</kbd> 다음 단계: 현재 단계를 완료한 뒤 다음 단계로 진행합니다.</li><li><kbd>[C]</kbd> 단계 완료: 대상 구성요소를 확인한 후 현재 단계를 완료 처리합니다.</li><li><kbd>[X]</kbd> 교육 종료: 강조 표시를 해제하고 유지보수 교육을 마칩니다.</li><li><kbd>[F]</kbd> 위치·시점 재안내: 현재 구성요소 위치로 다시 이동하고 시점을 맞춥니다.</li></ul></div></div>
+<div class="kh"><b>유지보수 교육 단축키 안내</b><ul><li><kbd>[B]</kbd> 이전 단계: 직전 교육 단계로 이동한다.</li><li><kbd>[N]</kbd> 다음 단계: 현재 단계를 완료한 뒤 다음 단계로 진행한다.</li><li><kbd>[C]</kbd> 단계 완료: 대상 구성요소를 확인한 후 현재 단계를 완료 처리한다.</li><li><kbd>[X]</kbd> 교육 종료: 강조 표시를 해제하고 유지보수 교육을 마친다.</li><li><kbd>[F]</kbd> 위치·시점 재안내: 현재 구성요소 위치로 다시 이동하고 시점을 맞춘다.</li></ul></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const T=THREE,W=44,L=76,H=8,HW=W/2,HL=L/2;
-const scene=new T.Scene( );scene.background=new T.Color(0xa6b0bb );scene.fog=new T.Fog(0xaab4bf,45,140 );
+const scene=new T.Scene( );scene.background=new T.Color(0x040913 );scene.fog=new T.Fog(0x0a1224,45,140 );
 const cam=new T.PerspectiveCamera(68,1,.1,300 );cam.rotation.order='YXZ';
 const rn=new T.WebGLRenderer({canvas:document.getElementById('c' ),antialias:true} );
 rn.setPixelRatio(Math.min(devicePixelRatio,1.5 ) );rn.outputEncoding=T.sRGBEncoding;
@@ -1552,7 +1560,7 @@ const EQ=[
  {n:3,proc:'포토리소그래피',name:'노광 장비',short:'노광 장비',eq:'Lithography_Scanner',fn:litho,side:-1,z:9},
  {n:4,proc:'식각',name:'ICP Dry Etch',short:'ICP Dry Etch',eq:'ICP_Dry_Etcher',fn:etcher,side:-1,z:27},
  {n:5,proc:'박막 증착',name:'Producer SE CVD',short:'Producer SE',eq:'Applied_Producer_SE',fn:cvd,side:1,z:-27},
- {n:6,proc:'금속 배선',name:'PVD 스퍼터링 장비명',short:'PVD 스퍼터링',eq:'PVD_Sputtering',fn:pvd,side:1,z:-9},
+ {n:6,proc:'금속 배선',name:'금속 배선 PVD 스퍼터링 장비',short:'PVD 스퍼터링',eq:'PVD_Sputtering',fn:pvd,side:1,z:-9},
  {n:7,proc:'EDS 검사',name:'웨이퍼 프로버',short:'웨이퍼 프로버',eq:'Wafer_Prober',fn:prober,side:1,z:9},
  {n:8,proc:'패키징',name:'와이어 본더',short:'와이어 본더',eq:'Wire_Bonder',fn:bonder,side:1,z:27}];
 function fitText(x,s,max,f,wt ){do{x.font=wt+' '+f+'px system-ui,Arial';f-=2}while(x.measureText(s ).width>max&&f>16 )}
@@ -1630,7 +1638,7 @@ function fxBuild(){
   const beam=new T.Mesh(bg,bm);beam.position.set(gx-d.side*.25,4.65,gz);beam.name='FX_Beam_0'+d.n;scene.add(beam);
   FX.list.push({n:d.n,gx,gz,sp,pm,bm,pool,beam})})}
 function fxApply(on){FX.on=on;
- FXHL.intensity=on?.30:.60;FXAL.intensity=on?.09:.21;FXDL.intensity=on?.24:.43;FXFILL.intensity=on?.06:.15;FXHL.color.set(on?0xfff0cf:0xffffff);FXHL.groundColor.set(on?0x76674e:0xb8c2cc);FXAL.color.set(on?0xfff3d8:0xffffff);FXDL.color.set(on?0xffe8b0:0xffffff);FXFILL.color.set(on?0xffd77a:0xd9e8ff);scene.background.set(on?0xa6b0bb:0xb2bbc5);scene.fog.color.set(on?0xaab4bf:0xb2bbc5);
+ FXHL.intensity=on?.30:.60;FXAL.intensity=on?.09:.21;FXDL.intensity=on?.24:.43;FXFILL.intensity=on?.06:.15;FXHL.color.set(on?0xfff0cf:0xffffff);FXHL.groundColor.set(on?0x76674e:0xb8c2cc);FXAL.color.set(on?0xfff3d8:0xffffff);FXDL.color.set(on?0xffe8b0:0xffffff);FXFILL.color.set(on?0xffd77a:0xd9e8ff);scene.background.set(on?0x040913:0x0a1224);scene.fog.color.set(on?0x0a1224:0x101a30);
  FX.list.forEach(f=>{f.sp.visible=f.beam.visible=on;f.pool.visible=false});
  const b=document.getElementById('fxb');if(b){b.textContent='조명 연출 '+(on?'ON':'OFF')+' (L)';b.classList.toggle('on',on)}}
 function fxUpdate(dt){if(!FX.on)return;FX.t+=dt;const t=FX.t;
@@ -1756,14 +1764,14 @@ function rs( ){const w=innerWidth,h=innerHeight;rn.setSize(w,h,false );cam.aspec
 addEventListener('resize',rs );rs( );ui( );
 // ---------- equipment detection and interaction ----------
 const INFO={
-1:{fn:'용융된 다결정 실리콘으로부터 단결정 실리콘 잉곳을 성장시킵니다.',ds:'종자 결정을 석영 도가니의 용융 실리콘에 담근 뒤 회전시키며 끌어올립니다. 실리콘이 종자 결정에 응고되면서 원통형 잉곳이 형성되고, 이후 웨이퍼로 절단됩니다.',tr:['도가니 및 히터 밴드 외관 확인','종자 결정 승강·회전 구동부 확인','냉각수 배관 및 챔버 실링 확인']},
-2:{fn:'웨이퍼 표면에 얇은 이산화규소(SiO₂) 막을 형성합니다.',ds:'웨이퍼를 약 800~1,200°C로 가열된 석영관에 넣고 산소 또는 수증기를 공급합니다. 실리콘 표면이 산화되어 두께가 제어된 절연 산화막을 형성합니다.',tr:['석영관 오염 및 교체 상태 확인','히터 존 및 열전대 상태 확인','가스 배관 누설 여부 확인']},
-3:{fn:'포토레지스트가 도포된 웨이퍼에 회로 패턴을 전사합니다.',ds:'DUV 또는 EUV 광원이 패턴이 형성된 레티클과 투영 광학계를 통과해 웨이퍼에 회로 패턴을 축소 전사합니다. 웨이퍼 스테이지가 이동·스캔하며 각 다이를 노광합니다.',tr:['광원 빔 경로 정렬 상태 확인','투영 렌즈 컬럼 오염 상태 확인','웨이퍼 스테이지 및 척 상태 확인']},
-4:{fn:'포토레지스트 패턴을 박막에 전사하기 위해 선택적으로 재료를 제거합니다.',ds:'진공 챔버 내부에서 RF 전력으로 반응 가스를 플라즈마화합니다. 이온과 라디칼이 포토레지스트로 보호되지 않은 영역의 박막을 제거합니다.',tr:['챔버 리드 및 ICP 코일 상태 확인','RF 매칭 박스 상태 확인','드라이 펌프 및 포어라인 상태 확인']},
-5:{fn:'웨이퍼 위에 절연막 또는 도전막을 얇게 증착합니다.',ds:'진공 챔버에서 전구체 가스가 가열된 웨이퍼 표면과 반응하여 산화막, 질화막, 다결정 실리콘 등의 고체 박막을 형성합니다. 샤워헤드가 가스를 균일하게 분배합니다.',tr:['샤워헤드 플레이트 오염 상태 확인','히터 페데스털 상태 확인','가스 패널 및 원격 플라즈마 유닛 확인']},
-6:{fn:'배선과 접점에 사용되는 금속 박막을 증착합니다.',ds:'진공 챔버에서 플라즈마 이온이 금속 타깃에 충돌해 원자를 방출시킵니다. 방출된 원자가 웨이퍼 표면에 쌓여 알루미늄, 티타늄, 구리 등의 금속막을 형성합니다.',tr:['타깃 플레이트 마모 및 교체 상태 확인','마그네트론 및 모터 상태 확인','크라이오펌프 재생 상태 확인']},
+1:{fn:'용융된 다결정 실리콘으로부터 단결정 실리콘 잉곳을 성장시킨다.',ds:'종자 결정을 석영 도가니의 용융 실리콘에 담근 뒤 회전시키며 끌어올린다. 실리콘이 종자 결정에 응고되면서 원통형 잉곳이 형성되고, 이후 웨이퍼로 절단된다.',tr:['도가니 및 히터 밴드 외관 확인','종자 결정 승강·회전 구동부 확인','냉각수 배관 및 챔버 실링 확인']},
+2:{fn:'웨이퍼 표면에 얇은 이산화규소(SiO₂) 막을 형성한다.',ds:'웨이퍼를 약 800~1,200°C로 가열된 석영관에 넣고 산소 또는 수증기를 공급한다. 실리콘 표면이 산화되어 두께가 제어된 절연 산화막을 형성한다.',tr:['석영관 오염 및 교체 상태 확인','히터 존 및 열전대 상태 확인','가스 배관 누설 여부 확인']},
+3:{fn:'포토레지스트가 도포된 웨이퍼에 회로 패턴을 전사한다.',ds:'DUV 또는 EUV 광원이 패턴이 형성된 레티클과 투영 광학계를 통과해 웨이퍼에 회로 패턴을 축소 전사한다. 웨이퍼 스테이지가 이동·스캔하며 각 다이를 노광한다.',tr:['광원 빔 경로 정렬 상태 확인','투영 렌즈 컬럼 오염 상태 확인','웨이퍼 스테이지 및 척 상태 확인']},
+4:{fn:'포토레지스트 패턴을 박막에 전사하기 위해 선택적으로 재료를 제거한다.',ds:'진공 챔버 내부에서 RF 전력으로 반응 가스를 플라즈마화한다. 이온과 라디칼이 포토레지스트로 보호되지 않은 영역의 박막을 제거한다.',tr:['챔버 리드 및 ICP 코일 상태 확인','RF 매칭 박스 상태 확인','드라이 펌프 및 포어라인 상태 확인']},
+5:{fn:'웨이퍼 위에 절연막 또는 도전막을 얇게 증착한다.',ds:'진공 챔버에서 전구체 가스가 가열된 웨이퍼 표면과 반응하여 산화막, 질화막, 다결정 실리콘 등의 고체 박막을 형성한다. 샤워헤드가 가스를 균일하게 분배한다.',tr:['샤워헤드 플레이트 오염 상태 확인','히터 페데스털 상태 확인','가스 패널 및 원격 플라즈마 유닛 확인']},
+6:{fn:'배선과 접점에 사용되는 금속 박막을 증착한다.',ds:'진공 챔버에서 플라즈마 이온이 금속 타깃에 충돌해 원자를 방출시킨다. 방출된 원자가 웨이퍼 표면에 쌓여 알루미늄, 티타늄, 구리 등의 금속막을 형성한다.',tr:['타깃 플레이트 마모 및 교체 상태 확인','마그네트론 및 모터 상태 확인','크라이오펌프 재생 상태 확인']},
 7:{fn:'Tests every die electrically before the wafer is cut (EDS ).',ds:'A probe card presses fine needles onto each die\u2019s pads while the tester runs electrical checks. Good and bad dies are recorded in a wafer map for later sorting.',tr:['프로브 카드 오염 및 교체 상태 확인','척 스테이지 평탄도 확인','테스터 헤드 도킹 상태 확인']},
-8:{fn:'미세 금속 와이어를 이용해 다이와 패키지 리드프레임을 연결합니다.',ds:'캐필러리가 금 또는 구리 와이어를 다이 패드와 리드프레임에 차례로 접합합니다. 열, 압력, 초음파 에너지를 이용해 양쪽 접합부를 형성합니다.',tr:['캐필러리 마모 및 교체 상태 확인','트랜스듀서 암 상태 확인','와이어 스풀 장착 및 공급 경로 확인']}};
+8:{fn:'미세 금속 와이어를 이용해 다이와 패키지 리드프레임을 연결한다.',ds:'캐필러리가 금 또는 구리 와이어를 다이 패드와 리드프레임에 차례로 접합한다. 열, 압력, 초음파 에너지를 이용해 양쪽 접합부를 형성한다.',tr:['캐필러리 마모 및 교체 상태 확인','트랜스듀서 암 상태 확인','와이어 스풀 장착 및 공급 경로 확인']}};
 scene.updateMatrixWorld(true );
 const GR=scene.children.filter(o=>o.name.startsWith('EQ0' ) ).sort((a,b )=>a.userData.process-b.userData.process );
 const skipN=n=>n.startsWith('Safety_Zone' )||n.startsWith('ID_' );
@@ -1797,7 +1805,7 @@ function detect(){let t=0;
 }
 function showEquipmentPanel(n){n=Number(n);const d=EQ.find(x=>x.n===n),i=INFO[n];if(!d||!i)return false;
  $('pn1' ).textContent='공정 0'+d.n+' · '+d.proc;$('pn2' ).textContent=d.name;$('pn3' ).textContent=i.fn;$('pn4' ).textContent=i.ds;
- $('pn5' ).innerHTML=i.tr.map(x=>'<li>'+x+'</li>' ).join('' );const motion={3:'내부 동작: 웨이퍼 스테이지가 다이별로 스캔하고 청록색 선이 현재 노광 위치를 표시합니다.',5:'내부 동작: 전구체 입자가 투명 챔버 안에서 웨이퍼로 이동하고 박막이 성장합니다.',6:'내부 동작: 타깃에서 방출된 입자가 회전하는 웨이퍼에 쌓여 금속막을 만듭니다.',7:'내부 동작: 프로브 핀이 웨이퍼 다이에 차례로 접촉합니다. 초록색 다이는 현재 검사 위치입니다.',8:'내부 동작: 캐필러리가 두 본딩 지점 사이를 이동합니다. 금색 곡선은 와이어 루프입니다.'};$('pnp' ).textContent=motion[n]||'유지보수 교육 진행률: '+pct(n )+'%';$('pn' ).style.display='block';return true}
+ $('pn5' ).innerHTML=i.tr.map(x=>'<li>'+x+'</li>' ).join('' );const motion={3:'내부 동작: 웨이퍼 스테이지가 다이별로 스캔하고 청록색 선이 현재 노광 위치를 표시한다.',5:'내부 동작: 전구체 입자가 투명 챔버 안에서 웨이퍼로 이동하고 박막이 성장한다.',6:'내부 동작: 타깃에서 방출된 입자가 회전하는 웨이퍼에 쌓여 금속막을 만든다.',7:'내부 동작: 프로브 핀이 웨이퍼 다이에 차례로 접촉한다. 초록색 다이는 현재 검사 위치이다.',8:'내부 동작: 캐필러리가 두 본딩 지점 사이를 이동한다. 금색 곡선은 와이어 루프이다.'};$('pnp' ).textContent=motion[n]||'유지보수 교육 진행률: '+pct(n )+'%';$('pn' ).style.display='block';return true}
 function openPanel(n){n=Number(n);if(!Number.isInteger(n)||!PROC[n]||!BOXES[n])return;autoPanel=false;autoDismissedTarget=0;showEquipmentPanel(n);renderRecipeControls(n);panelOpen=true;V.x=V.z=0;$('ctlui').classList.remove('open');$('openCtl').textContent='전면 제어 패널 · 레시피 / 그래프';const c=BOXES[n].getCenter(new T.Vector3());focus=new T.Vector3(c.x,Math.min(Math.max(c.y,1.2),2.4),c.z)}
 function closePanel(){if(panelOpen){panelOpen=false;focus=null;$('pn').style.display='none'}else if(autoPanel){autoDismissedTarget=target;autoPanel=false;$('pn').style.display='none';$('ctlui').classList.remove('open');$('openCtl').textContent='전면 제어 패널 · 레시피 / 그래프'}}
 function toggleInteract( ){if(maint )return;if(panelOpen )closePanel( );else if(target&&active( ) )openPanel(target )}
@@ -1820,44 +1828,44 @@ const LBL=new T.Sprite(new T.SpriteMaterial({depthTest:false,transparent:true} )
 const HZ=['고온 · 냉각수 · 회전 부품','고온 · 공정 가스','광원 · 고전압 · 정밀 스테이지','유해 가스 · RF 고전압 · 진공','유해 가스 · 고온 표면 · 진공','진공 · 고전압 · 극저온 펌프','전기 위험 · 가열 척','가열 스테이지 · 구동부 · 초음파 에너지'];
 // [component, mesh-name prefixes, what to inspect, why it matters]
 const MT={
-1:[['히터',['Heater_Band'],'성장 챔버 주변의 히터 밴드를 찾아 용융 영역과의 위치 관계를 확인합니다.','히터는 실리콘을 약 1,414°C 이상의 용융 상태로 유지하며, 안정적인 열 분포는 균일한 결정 성장에 중요합니다.'],
-['온도 센서',['Temperature_Sensor'],'관찰창을 향하는 파이로미터를 찾아 측정 방향을 확인합니다.','비접촉 방식으로 용융 실리콘의 온도를 측정해 히터 제어에 활용합니다.'],
-['회전 모터',['Rotation_Motor','Seed_Lift_Drive'],'인상 챔버 상부의 구동부를 찾아 모터와 승강 장치의 위치를 식별합니다.','종자 결정의 회전과 인상 속도는 잉곳 직경 및 결정 품질을 제어합니다.'],
-['냉각 시스템',['Coolant_Pipe_'],'챔버 후면을 따라 배치된 두 개의 파란색 냉각수 배관을 확인합니다.','수냉은 챔버 내부의 열로부터 벽면과 실링 부품을 보호합니다.'],
-['성장 챔버',['Growth_Chamber','Viewport_Window'],'챔버 본체와 내부 상태를 관찰하는 관찰창을 확인합니다.','밀폐된 챔버는 불활성 가스 분위기를 유지해 용융 실리콘의 오염을 줄입니다.']],
-2:[['가열 요소',['Heater_Zone_'],'석영관 주변의 주황색 히터 존 세 곳을 확인합니다.','분리된 히터 존은 웨이퍼 적재 구간 전체의 온도 분포를 균일하게 유지합니다.'],
-['가스 공급 배관',['Gas_Pipe_'],'챔버 측면에서 아래 캐비닛으로 이어지는 두 개의 가스 공급 배관과 밸브를 확인합니다.','건식 O₂와 수증기가 각각의 배관으로 공급되어 웨이퍼 표면에 산화막을 형성합니다.'],
-['웨이퍼 보트',['Anim_Boat_','Anim_Wafer_','Boat_Loader_Platform'],'웨이퍼 보트와 이를 노 안으로 승강시키는 로더 플랫폼을 확인합니다.','보트는 웨이퍼를 일정한 간격으로 고정해 가스가 각 표면에 균일하게 닿도록 합니다.'],
-['온도 센서',['Thermocouple_Probe'],'석영관 전면 옆에 있는 열전대 프로브를 확인합니다.','열전대는 각 히터 존의 온도를 제어기에 전달합니다.'],
-['가스 공급 계통',['Gas_Cabinet','Gas_Line','Exhaust_Duct'],'가스 캐비닛에서 이어지는 가스 배관과 상부 배기 덕트를 확인합니다.','산소 또는 수증기가 공급되며, 배기 계통은 반응 부산물을 배출합니다.']],
-3:[['광학 시스템',['Illuminator_Module','Projection_Lens_Column','Lens_Flange','Reticle_Stage'],'조명 모듈에서 렌즈 컬럼을 거쳐 레티클 스테이지로 이어지는 광 경로를 확인합니다.','투영 렌즈는 레티클 패턴을 축소해 웨이퍼에 전사합니다.'],
-['웨이퍼 스테이지',['Wafer_Chuck','Wafer_Stage_Base','Stage_Enclosure_Glass'],'투명 커버를 통해 웨이퍼 척과 스테이지를 확인합니다.','스테이지는 나노미터 수준의 정밀도로 이동하여 노광 위치를 맞춥니다.'],
-['광원',['Light_Source_Cabinet','Laser_Beam_Tube','Top_Utility_Box','LX_Source_Ring','LX_Source_Exit','Illuminator_Module_Nozzle'],'광원 캐비닛과 조명 모듈로 연결되는 빔 튜브를 식별합니다.','광원은 심자외선(DUV)을 생성하며, 밀폐된 빔 경로가 광을 내부에 유지합니다.'],
-['정렬 센서',['Alignment_Sensor_Head'],'스테이지 커버 위쪽의 소형 센서 헤드를 확인합니다.','웨이퍼 얼라인먼트 마크를 읽어 이전 층과의 정렬을 맞춥니다.']],
-4:[['챔버',['Process_Chamber','Chamber_Upper_Lid','Chamber_Top_Cylinder','ET_Chamber_Flange_'],'공정 챔버와 챔버 상부 리드를 확인합니다.','각 챔버는 플라즈마가 웨이퍼를 식각하는 밀폐형 진공 용기입니다.'],
-['Electrode (ICP coil )',['ICP_Coil','ET_ICP_Induction_Coil_Turn_','ET_ICP_Coil_Support_'],'챔버 상부를 둘러싼 세 겹의 구리색 ICP 코일을 확인합니다.','코일에 흐르는 RF 전류가 챔버 안에 유도 전기장을 만들어 공정 가스를 플라즈마로 변환합니다.'],
-['진공 펌프',['Dry_Vacuum_Pump','Foreline_Pipe'],'드라이 펌프와 펌프로 연결되는 포어라인 배관을 확인합니다.','식각은 저압 환경에서 진행되며, 펌프는 공정 가스와 부산물을 배출합니다.'],
-['RF 전원 시스템',['RF_Generator','RF_Match_Box','Right_Utility_Cabinet','ET_RF_Coil_Feed_'],'RF 발생기 캐비닛과 챔버 리드의 매칭 박스를 식별합니다.','매칭 네트워크는 부하 임피던스를 조정해 반사 전력을 줄이고 플라즈마에 RF 전력을 전달합니다.'],
-['가스 유량 제어기',['Gas_Flow_Controller','Gas_Line_','Side_Gas_Line'],'RF 캐비닛의 파란색 제어기와 가스 배관을 확인합니다.','정밀한 가스 유량 제어는 식각 속도와 형상에 영향을 줍니다.']],
-5:[['챔버',['Reaction_Chamber_','Chamber_Lid_','Showerhead_Plate_'],'반응 챔버 세 개와 리드 및 샤워헤드 플레이트를 확인합니다.','샤워헤드는 전구체 가스를 웨이퍼 전체에 균일하게 분배합니다.'],
-['히터',['Heater_Ring_'],'각 챔버 아래쪽의 주황색 히터 링을 확인합니다.','웨이퍼 온도는 박막 성장 속도와 품질에 영향을 줍니다.'],
-['가스 배관',['Gas_Inlet_Manifold_','Gas_Panel'],'가스 인렛 매니폴드를 따라 왼쪽 가스 패널까지 연결 상태를 확인합니다.','가스 배관은 전구체를 챔버로 공급하므로 누설 없는 연결이 중요합니다.'],
-['질량 유량 제어기(MFC)',['Mass_Flow_Controller'],'가스 패널 상부에 장착된 파란색 제어기를 확인합니다.','각 가스의 유량을 정밀하게 계량해 균일한 박막 형성을 돕습니다.'],
-['진공 펌프',['Pump_Module_','Exhaust_Line'],'오른쪽의 펌프 모듈 두 개와 배기 라인을 확인합니다.','펌프는 챔버 압력을 유지하고 반응 부산물을 배출합니다.']],
-6:[['타깃',['Target_Plate_','Magnetron_Housing_','Magnetron_Motor_'],'각 마그네트론 하우징 아래의 금색 타깃 플레이트를 확인합니다.','플라즈마 이온이 타깃 원자를 튀어나오게 하고, 방출된 원자가 웨이퍼에 증착됩니다.'],
-['챔버',['Sputter_Chamber_Wall_','Chamber_Dome_','Chamber_Body_'],'메인프레임 주변의 돔 형태 스퍼터 챔버 세 개를 식별합니다.','고진공은 금속 박막의 오염을 줄이는 데 중요합니다.'],
-['진공 펌프',['Cryopump','Vacuum_Line'],'금색 크라이오펌프와 연결된 진공 배관을 확인합니다.','크라이오펌프는 저온 표면에 기체를 포집해 매우 낮은 압력을 형성합니다.'],
-['전원 공급 장치',['DC_Power_Supply'],'오른쪽의 전원 공급 장치 캐비닛을 확인합니다.','전원 공급 장치는 타깃을 스퍼터링하는 플라즈마를 구동합니다.'],
-['냉각 시스템',['Cooling_Water_Line_'],'각 마그네트론으로 연결되는 파란색 냉각수 배관을 확인합니다.','냉각은 타깃과 자석의 온도가 허용 범위를 벗어나지 않도록 열을 제거합니다.']],
-7:[['프로브 카드',['Probe_Card','Probe_Needle_Array'],'녹색 프로브 카드와 아래쪽의 프로브 니들을 확인합니다.','프로브 니들은 각 다이 패드에 접촉해 검사 신호를 전달합니다.'],
-['웨이퍼 스테이지',['Wafer_Chuck_Stage','Wafer_On_Chuck'],'웨이퍼를 고정하고 이동시키는 척을 확인합니다.','척은 각 다이가 순서대로 프로브 니들과 접촉하도록 정밀하게 이동합니다.'],
-['전기적 접촉 계통',['Tester_Head','Tester_Interface_Ring','Test_Head_Support_'],'테스터 헤드에서 인터페이스 링을 거쳐 프로브 카드로 이어지는 신호 경로를 확인합니다.','이 경로를 통해 테스터와 각 다이 사이에 검사 신호가 전달됩니다.'],
-['온도 제어기',['Chuck_Temperature_Controller'],'로더 유닛 위쪽의 제어기 박스를 확인합니다.','척을 설정된 검사 온도로 유지합니다.']],
-8:[['본딩 헤드',['Bond_Head','Transducer_Arm'],'본딩 헤드와 전방으로 뻗은 트랜스듀서 암을 확인합니다.','암은 초음파 에너지를 캐필러리 끝단으로 전달합니다.'],
-['캐필러리',['캐필러리'],'암 끝부분의 작은 원뿔형 캐필러리를 확인합니다.','캐필러리는 와이어를 안내하고 패드에 압착합니다.'],
-['와이어 공급 장치',['Wire_Spool','Spool_Bracket'],'헤드 위쪽의 와이어 스풀과 브래킷을 확인합니다.','공급 장치는 금 또는 구리 와이어를 일정한 장력으로 공급합니다.'],
-['정렬 카메라',['Microscope_Tube','Microscope_Camera'],'오른쪽의 현미경 튜브와 카메라를 확인합니다.','비전 정렬 시스템은 각 패드 위치를 찾아 정확한 접합을 돕습니다.'],
-['히터 블록 및 테이블',['Heater_Block','XY_Table','Leadframe'],'헤드 아래의 XY 테이블, 히터 블록, 리드프레임을 확인합니다.','가열 블록은 와이어 접합을 돕고 테이블은 각 접합 위치를 이동시킵니다.']]};
+1:[['히터',['Heater_Band'],'성장 챔버 주변의 히터 밴드를 찾아 용융 영역과의 위치 관계를 확인한다.','히터는 실리콘을 약 1,414°C 이상의 용융 상태로 유지하며, 안정적인 열 분포는 균일한 결정 성장에 중요하다.'],
+['온도 센서',['Temperature_Sensor'],'관찰창을 향하는 파이로미터를 찾아 측정 방향을 확인한다.','비접촉 방식으로 용융 실리콘의 온도를 측정해 히터 제어에 활용한다.'],
+['회전 모터',['Rotation_Motor','Seed_Lift_Drive'],'인상 챔버 상부의 구동부를 찾아 모터와 승강 장치의 위치를 식별한다.','종자 결정의 회전과 인상 속도는 잉곳 직경 및 결정 품질을 제어한다.'],
+['냉각 시스템',['Coolant_Pipe_'],'챔버 후면을 따라 배치된 두 개의 파란색 냉각수 배관을 확인한다.','수냉은 챔버 내부의 열로부터 벽면과 실링 부품을 보호한다.'],
+['성장 챔버',['Growth_Chamber','Viewport_Window'],'챔버 본체와 내부 상태를 관찰하는 관찰창을 확인한다.','밀폐된 챔버는 불활성 가스 분위기를 유지해 용융 실리콘의 오염을 줄인다.']],
+2:[['가열 요소',['Heater_Zone_'],'석영관 주변의 주황색 히터 존 세 곳을 확인한다.','분리된 히터 존은 웨이퍼 적재 구간 전체의 온도 분포를 균일하게 유지한다.'],
+['가스 공급 배관',['Gas_Pipe_'],'챔버 측면에서 아래 캐비닛으로 이어지는 두 개의 가스 공급 배관과 밸브를 확인한다.','건식 O₂와 수증기가 각각의 배관으로 공급되어 웨이퍼 표면에 산화막을 형성한다.'],
+['웨이퍼 보트',['Anim_Boat_','Anim_Wafer_','Boat_Loader_Platform'],'웨이퍼 보트와 이를 노 안으로 승강시키는 로더 플랫폼을 확인한다.','보트는 웨이퍼를 일정한 간격으로 고정해 가스가 각 표면에 균일하게 닿도록 한다.'],
+['온도 센서',['Thermocouple_Probe'],'석영관 전면 옆에 있는 열전대 프로브를 확인한다.','열전대는 각 히터 존의 온도를 제어기에 전달한다.'],
+['가스 공급 계통',['Gas_Cabinet','Gas_Line','Exhaust_Duct'],'가스 캐비닛에서 이어지는 가스 배관과 상부 배기 덕트를 확인한다.','산소 또는 수증기가 공급되며, 배기 계통은 반응 부산물을 배출한다.']],
+3:[['광학 시스템',['Illuminator_Module','Projection_Lens_Column','Lens_Flange','Reticle_Stage'],'조명 모듈에서 렌즈 컬럼을 거쳐 레티클 스테이지로 이어지는 광 경로를 확인한다.','투영 렌즈는 레티클 패턴을 축소해 웨이퍼에 전사한다.'],
+['웨이퍼 스테이지',['Wafer_Chuck','Wafer_Stage_Base','Stage_Enclosure_Glass'],'투명 커버를 통해 웨이퍼 척과 스테이지를 확인한다.','스테이지는 나노미터 수준의 정밀도로 이동하여 노광 위치를 맞춘다.'],
+['광원',['Light_Source_Cabinet','Laser_Beam_Tube','Top_Utility_Box','LX_Source_Ring','LX_Source_Exit','Illuminator_Module_Nozzle'],'광원 캐비닛과 조명 모듈로 연결되는 빔 튜브를 식별한다.','광원은 심자외선(DUV)을 생성하며, 밀폐된 빔 경로가 광을 내부에 유지한다.'],
+['정렬 센서',['Alignment_Sensor_Head'],'스테이지 커버 위쪽의 소형 센서 헤드를 확인한다.','웨이퍼 얼라인먼트 마크를 읽어 이전 층과의 정렬을 맞춘다.']],
+4:[['챔버',['Process_Chamber','Chamber_Upper_Lid','Chamber_Top_Cylinder','ET_Chamber_Flange_'],'공정 챔버와 챔버 상부 리드를 확인한다.','각 챔버는 플라즈마가 웨이퍼를 식각하는 밀폐형 진공 용기이다.'],
+['Electrode (ICP coil )',['ICP_Coil','ET_ICP_Induction_Coil_Turn_','ET_ICP_Coil_Support_'],'챔버 상부를 둘러싼 세 겹의 구리색 ICP 코일을 확인한다.','코일에 흐르는 RF 전류가 챔버 안에 유도 전기장을 만들어 공정 가스를 플라즈마로 변환한다.'],
+['진공 펌프',['Dry_Vacuum_Pump','Foreline_Pipe'],'드라이 펌프와 펌프로 연결되는 포어라인 배관을 확인한다.','식각은 저압 환경에서 진행되며, 펌프는 공정 가스와 부산물을 배출한다.'],
+['RF 전원 시스템',['RF_Generator','RF_Match_Box','Right_Utility_Cabinet','ET_RF_Coil_Feed_'],'RF 발생기 캐비닛과 챔버 리드의 매칭 박스를 식별한다.','매칭 네트워크는 부하 임피던스를 조정해 반사 전력을 줄이고 플라즈마에 RF 전력을 전달한다.'],
+['가스 유량 제어기',['Gas_Flow_Controller','Gas_Line_','Side_Gas_Line'],'RF 캐비닛의 파란색 제어기와 가스 배관을 확인한다.','정밀한 가스 유량 제어는 식각 속도와 형상에 영향을 준다.']],
+5:[['챔버',['Reaction_Chamber_','Chamber_Lid_','Showerhead_Plate_'],'반응 챔버 세 개와 리드 및 샤워헤드 플레이트를 확인한다.','샤워헤드는 전구체 가스를 웨이퍼 전체에 균일하게 분배한다.'],
+['히터',['Heater_Ring_'],'각 챔버 아래쪽의 주황색 히터 링을 확인한다.','웨이퍼 온도는 박막 성장 속도와 품질에 영향을 준다.'],
+['가스 배관',['Gas_Inlet_Manifold_','Gas_Panel'],'가스 인렛 매니폴드를 따라 왼쪽 가스 패널까지 연결 상태를 확인한다.','가스 배관은 전구체를 챔버로 공급하므로 누설 없는 연결이 중요하다.'],
+['질량 유량 제어기(MFC)',['Mass_Flow_Controller'],'가스 패널 상부에 장착된 파란색 제어기를 확인한다.','각 가스의 유량을 정밀하게 계량해 균일한 박막 형성을 돕는다.'],
+['진공 펌프',['Pump_Module_','Exhaust_Line'],'오른쪽의 펌프 모듈 두 개와 배기 라인을 확인한다.','펌프는 챔버 압력을 유지하고 반응 부산물을 배출한다.']],
+6:[['타깃',['Target_Plate_','Magnetron_Housing_','Magnetron_Motor_'],'각 마그네트론 하우징 아래의 금색 타깃 플레이트를 확인한다.','플라즈마 이온이 타깃 원자를 튀어나오게 하고, 방출된 원자가 웨이퍼에 증착된다.'],
+['챔버',['Sputter_Chamber_Wall_','Chamber_Dome_','Chamber_Body_'],'메인프레임 주변의 돔 형태 스퍼터 챔버 세 개를 식별한다.','고진공은 금속 박막의 오염을 줄이는 데 중요하다.'],
+['진공 펌프',['Cryopump','Vacuum_Line'],'금색 크라이오펌프와 연결된 진공 배관을 확인한다.','크라이오펌프는 저온 표면에 기체를 포집해 매우 낮은 압력을 형성한다.'],
+['전원 공급 장치',['DC_Power_Supply'],'오른쪽의 전원 공급 장치 캐비닛을 확인한다.','전원 공급 장치는 타깃을 스퍼터링하는 플라즈마를 구동한다.'],
+['냉각 시스템',['Cooling_Water_Line_'],'각 마그네트론으로 연결되는 파란색 냉각수 배관을 확인한다.','냉각은 타깃과 자석의 온도가 허용 범위를 벗어나지 않도록 열을 제거한다.']],
+7:[['프로브 카드',['Probe_Card','Probe_Needle_Array'],'녹색 프로브 카드와 아래쪽의 프로브 니들을 확인한다.','프로브 니들은 각 다이 패드에 접촉해 검사 신호를 전달한다.'],
+['웨이퍼 스테이지',['Wafer_Chuck_Stage','Wafer_On_Chuck'],'웨이퍼를 고정하고 이동시키는 척을 확인한다.','척은 각 다이가 순서대로 프로브 니들과 접촉하도록 정밀하게 이동한다.'],
+['전기적 접촉 계통',['Tester_Head','Tester_Interface_Ring','Test_Head_Support_'],'테스터 헤드에서 인터페이스 링을 거쳐 프로브 카드로 이어지는 신호 경로를 확인한다.','이 경로를 통해 테스터와 각 다이 사이에 검사 신호가 전달된다.'],
+['온도 제어기',['Chuck_Temperature_Controller'],'로더 유닛 위쪽의 제어기 박스를 확인한다.','척을 설정된 검사 온도로 유지한다.']],
+8:[['본딩 헤드',['Bond_Head','Transducer_Arm'],'본딩 헤드와 전방으로 뻗은 트랜스듀서 암을 확인한다.','암은 초음파 에너지를 캐필러리 끝단으로 전달한다.'],
+['캐필러리',['캐필러리'],'암 끝부분의 작은 원뿔형 캐필러리를 확인한다.','캐필러리는 와이어를 안내하고 패드에 압착한다.'],
+['와이어 공급 장치',['Wire_Spool','Spool_Bracket'],'헤드 위쪽의 와이어 스풀과 브래킷을 확인한다.','공급 장치는 금 또는 구리 와이어를 일정한 장력으로 공급한다.'],
+['정렬 카메라',['Microscope_Tube','Microscope_Camera'],'오른쪽의 현미경 튜브와 카메라를 확인한다.','비전 정렬 시스템은 각 패드 위치를 찾아 정확한 접합을 돕는다.'],
+['히터 블록 및 테이블',['Heater_Block','XY_Table','Leadframe'],'헤드 아래의 XY 테이블, 히터 블록, 리드프레임을 확인한다.','가열 블록은 와이어 접합을 돕고 테이블은 각 접합 위치를 이동시킨다.']]};
 // extra maintenance parts that Phase 1 did not model
 GR.forEach(g=>{const n=g.userData.process,b=EQC,s0=g.children.length;
  if(n===1 )C(g,'Temperature_Sensor_Pyrometer',.07,.5,.6,2.9,1.25,b,{ax:'z'} );
@@ -1901,7 +1909,7 @@ function mUpdate(dt ){const p=PR[mn];CURM.emissiveIntensity=.6+.4*Math.sin(perfo
  if(auto ){const w=WP[0];if(w ){const dx=w.x-P.x,dz=w.z-P.z,d=Math.hypot(dx,dz ),sp=Math.min(4.5,d*3+.8 )*dt;if(d<=sp+.01 ){P.x=w.x;P.z=w.z;WP.shift( )}else{P.x+=dx/d*sp;P.z+=dz/d*sp}}else{settle+=dt;if(settle>1.3 )auto=false}}
  else if(!p.seen[p.cur] ){cam.getWorldDirection(DIR );const c=focus,vx=c.x-P.x,vy=c.y-EYE,vz=c.z-P.z,l=Math.hypot(vx,vy,vz )||1,dot=(vx*DIR.x+vy*DIR.y+vz*DIR.z )/l;
   if(dot>.96&&l<7 )dwell+=dt;else dwell=Math.max(0,dwell-dt );if(dwell>=1 ){p.seen[p.cur]=true;refresh( )}}
- const m=p.done[p.cur]?'단계 completed':p.seen[p.cur]?'구성요소 확인 완료. 이 단계를 완료할 수 있습니다.':auto?'교육 대상 구성요소로 이동 중…':'강조 표시된 구성요소를 바라보십시오 ('+Math.round(Math.min(dwell,1 )*100 )+'% )';
+ const m=p.done[p.cur]?'단계 completed':p.seen[p.cur]?'구성요소 확인 완료. 이 단계를 완료할 수 있다.':auto?'교육 대상 구성요소로 이동 중…':'강조 표시된 구성요소를 바라보라 ('+Math.round(Math.min(dwell,1 )*100 )+'% )';
  if(m!==lastMsg ){lastMsg=m;$('mi' ).textContent=m}}
 // ---------- integration: global dashboard, navigation guidance, WebXR, optimization ----------
 var xrOn=false,dashOpen=false,VF=0,VS=0;
@@ -1925,7 +1933,7 @@ const BEA=new T.Mesh(new T.CylinderGeometry(.35,.35,7.6,16,1,true ),new T.MeshBa
 function setGuide(n ){if(n<0||n>8 )n=0;GU=n;BEA.visible=n>0;gDeg=999;gM=-1;gTxt='';if(n ){const d=EQ[n-1],bb=BOXES[n];BEA.position.set(d.side<0?bb.max.x+3.4:bb.min.x-3.4,3.8,d.z )}$('gu' ).style.display=n?'block':'none'}
 function guideUpdate(dt ){if(guT>0 ){guT-=dt;if(guT<=0 )$('gu' ).style.display='none'}if(!GU )return;
  const dx=BEA.position.x-P.x,dz=BEA.position.z-P.z,d=Math.hypot(dx,dz );BEA.material.opacity=.22+.1*Math.sin(performance.now( )/300 );
- if(d<3 ){const n=GU;setGuide(0 );$('gu' ).style.display='block';gTxt='도착: 0'+n+'. 장비를 바라보고 상호작용하십시오.';$('gu' ).textContent=gTxt;guT=4;return}
+ if(d<3 ){const n=GU;setGuide(0 );$('gu' ).style.display='block';gTxt='도착: 0'+n+'. 장비를 바라보고 상호작용하라.';$('gu' ).textContent=gTxt;guT=4;return}
  const rel=angDiff(Math.atan2(-dx,-dz ),xrOn?headYaw( ):yaw ),deg=Math.round(rel*57.3/5 )*5,m=Math.round(d );
  if(deg!==gDeg||m!==gM ){gDeg=deg;gM=m;const e=EQ[GU-1];gTxt='이동: 0'+e.n+' '+e.name+' · '+m+' m · '+(Math.abs(deg )<20?'앞쪽':Math.abs(deg )>120?'뒤쪽':deg>0?'왼쪽':'오른쪽' );
   $('gu' ).innerHTML='<span style="display:inline-block;transform:rotate('+(-deg )+'deg )">↑</span> 0'+e.n+' · '+e.name+' · '+m+' m'}}
@@ -1956,7 +1964,7 @@ function vrDraw( ){const intro=cbOn&&cbIntro>0&&!maint&&!panelOpen&&!dashOpen&&!
  else if(dashOpen ){vt('전체 장비 유지보수 현황',40,y,46,'#fff','700' );
   for(let n=1;n<=8;n++ ){const s=stat(n ),yy=112+(n-1 )*58;vx.fillStyle=SC[s.s];vx.beginPath( );vx.arc(64,yy+22,14,0,7 );vx.fill( );vt('0'+n,100,yy,34,'#fff','700' );vt(EQ[n-1].short,160,yy,34,'#fff','500',560 );vt(s.d+'/'+s.N,740,yy,34,'#fff' );vt(s.pc+'%',860,yy,34,'#fff' );vt(STAT[s.s],960,yy,32,SC[s.s],'600',300 )}
   vt((cbOn?'탭: 다음 장비 안내 · 두 번 탭: 닫기':'오른쪽 트리거 / B: 닫기 · 왼쪽 트리거: 다음 장비 안내'),40,690,28,'#9fb6c9' )}
- else if(intro ){vt('카드보드 VR 조작',40,34,52,'#fff','700' );vt('화면 중앙의 점(시선)으로 장비를 바라보세요',40,108,36,'#ffd000','600' );vt('탭: 상호작용 · 확인   |   두 번 탭: 전체 현황 · 이전 · 닫기',40,168,32,'#fff' );vt('길게 누르기: 바라보는 방향으로 걷기   |   세 번 탭: VR 종료',40,222,32,'#fff' );vt('화면 아래 ✕ 버튼으로도 종료할 수 있습니다',40,280,28,'#9fb6c9' )}
+ else if(intro ){vt('카드보드 VR 조작',40,34,52,'#fff','700' );vt('화면 중앙의 점(시선)으로 장비를 바라보라',40,108,36,'#ffd000','600' );vt('탭: 상호작용 · 확인   |   두 번 탭: 전체 현황 · 이전 · 닫기',40,168,32,'#fff' );vt('길게 누르기: 바라보는 방향으로 걷기   |   세 번 탭: VR 종료',40,222,32,'#fff' );vt('화면 아래 ✕ 버튼으로도 종료할 수 있다',40,280,28,'#9fb6c9' )}
 else{if(target )y=vt((cbOn?'탭: 상호작용':'오른쪽 트리거: 상호작용')+' · 0'+target+' '+EQ[target-1].short,34,y,40,'#ffd000','700' );if(GU||gTxt )vt(gTxt,34,y+4,34,'#fff' )}
  VT.needsUpdate=true;if(!VP.visible )pYaw=headYaw( );VP.visible=true}
 function vrBtn(R,k ){
