@@ -133,7 +133,7 @@ const T=THREE,W=44,L=76,H=8,HW=W/2,HL=L/2;
 const scene=new T.Scene( );scene.background=new T.Color(0x040913 );scene.fog=new T.Fog(0x0a1224,45,140 );
 const cam=new T.PerspectiveCamera(68,1,.1,300 );cam.rotation.order='YXZ';
 const rn=new T.WebGLRenderer({canvas:document.getElementById('c' ),antialias:true} );
-rn.setPixelRatio(Math.min(devicePixelRatio,1.5 ) );rn.outputEncoding=T.sRGBEncoding;
+rn.setPixelRatio(Math.min(devicePixelRatio,1.75 ) );rn.outputEncoding=T.sRGBEncoding;rn.toneMapping=T.ACESFilmicToneMapping;rn.toneMappingExposure=1.14;rn.shadowMap.enabled=true;rn.shadowMap.type=T.PCFSoftShadowMap;
 // ---------- helpers ----------
 const M={};
 /* 금속 반사용 절차적 환경맵 (천장 조명 패널·벽·바닥이 비치는 클린룸 느낌) */
@@ -1638,7 +1638,7 @@ function fxBuild(){
   const beam=new T.Mesh(bg,bm);beam.position.set(gx-d.side*.25,4.65,gz);beam.name='FX_Beam_0'+d.n;scene.add(beam);
   FX.list.push({n:d.n,gx,gz,sp,pm,bm,pool,beam})})}
 function fxApply(on){FX.on=on;
- FXHL.intensity=on?.30:.60;FXAL.intensity=on?.09:.21;FXDL.intensity=on?.24:.43;FXFILL.intensity=on?.06:.15;FXHL.color.set(on?0xfff0cf:0xffffff);FXHL.groundColor.set(on?0x76674e:0xb8c2cc);FXAL.color.set(on?0xfff3d8:0xffffff);FXDL.color.set(on?0xffe8b0:0xffffff);FXFILL.color.set(on?0xffd77a:0xd9e8ff);scene.background.set(on?0x040913:0x0a1224);scene.fog.color.set(on?0x0a1224:0x101a30);
+ FXHL.intensity=on?.26:.55;FXAL.intensity=on?.08:.18;FXDL.intensity=on?.58:.72;FXFILL.intensity=on?.14:.2;FXHL.color.set(on?0xfff0cf:0xffffff);FXHL.groundColor.set(on?0x76674e:0xb8c2cc);FXAL.color.set(on?0xfff3d8:0xffffff);FXDL.color.set(on?0xffe8b0:0xffffff);FXFILL.color.set(on?0xffd77a:0xd9e8ff);scene.background.set(on?0x040913:0x0a1224);scene.fog.color.set(on?0x0a1224:0x101a30);
  FX.list.forEach(f=>{f.sp.visible=f.beam.visible=on;f.pool.visible=false});
  const b=document.getElementById('fxb');if(b){b.textContent='조명 연출 '+(on?'ON':'OFF')+' (L)';b.classList.toggle('on',on)}}
 function fxUpdate(dt){if(!FX.on)return;FX.t+=dt;const t=FX.t;
@@ -2059,6 +2059,42 @@ document.addEventListener('fullscreenchange',( )=>{if(document.fullscreenElement
 // ----- performance: freeze static transforms, then first dashboard paint -----
 scene.updateMatrixWorld(true );[env,...GR].forEach(r=>r.traverse(o=>{o.updateMatrix( );o.matrixAutoUpdate=false} ) );OHT_CARRIERS.forEach(({cart})=>{cart.matrixAutoUpdate=true;cart.updateMatrix( )});
 czSetup( );oxSetup( );etSetup( );cvdSetup( );lxSetup( );
+
+/* ===== 실사 그래픽 보강: 환경맵 IBL · 그림자 · 브러시드 메탈 · 림라이트 · 접지 그림자 ===== */
+{ if(ENVMAP)scene.environment=ENVMAP;
+  /* 브러시드 메탈 거칠기 맵 (미세 가로 결) */
+  const brush=tex(256,256,(x,w,h)=>{x.fillStyle='#8a8a8a';x.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const y=Math.random()*h,v=110+Math.random()*70|0;x.strokeStyle='rgba('+v+','+v+','+v+',.55)';x.beginPath();const x0=Math.random()*w;x.moveTo(x0,y);x.lineTo(x0+30+Math.random()*90,y+(Math.random()-.5)*1.5);x.stroke()}});
+  brush.wrapS=brush.wrapT=T.RepeatWrapping;brush.repeat.set(3,3);
+  const noShadow=/Safety|Guide|Aisle|ID_|Banner|Edges|Seams|FX_|Label|Display|Screen|Beacon|Pool|Beam/;
+  scene.traverse(o=>{ if(!o.isMesh)return; const mt=o.material;
+    if(mt&&mt.isMeshStandardMaterial){
+      if(ENVMAP&&!mt.envMap){mt.envMap=ENVMAP;mt.envMapIntensity=mt.metalness>=.7?1.35:mt.metalness>=.3?.7:.38}
+      if(mt.metalness>=.65&&!mt.roughnessMap&&!mt.transparent){mt.roughnessMap=brush;mt.needsUpdate=true}
+      if(o.name==='LED_Light_Panel')mt.emissiveIntensity=1.7;
+      if(o.name==='Raised_Floor'){mt.roughness=.36;mt.metalness=.08;mt.envMapIntensity=.6}
+      if(!mt.transparent&&!noShadow.test(o.name)){
+        o.receiveShadow=true;
+        if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
+        const r=o.geometry.boundingSphere?o.geometry.boundingSphere.radius:0;
+        if(r>.22)o.castShadow=true;
+      }
+    }});
+  /* 메인 조명 그림자 (클린룸 전체를 덮는 소프트 섀도우) */
+  const sm=(innerWidth<760||devicePixelRatio>2)?1024:2048;
+  FXDL.castShadow=true;FXDL.shadow.mapSize.set(sm,sm);
+  Object.assign(FXDL.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:2,far:70});
+  FXDL.shadow.bias=-.0004;FXDL.shadow.normalBias=.035;FXDL.shadow.camera.updateProjectionMatrix();
+  /* 홍보영상 톤 림라이트: 시안·바이올렛 */
+  const rimC=new T.DirectionalLight(0x38c8e8,.34);rimC.position.set(-22,15,-30);rimC.name='GFX_Rim_Cyan';scene.add(rimC);
+  const rimV=new T.DirectionalLight(0x8a6cff,.22);rimV.position.set(22,11,30);rimV.name='GFX_Rim_Violet';scene.add(rimV);
+  /* 장비 접지 그림자(AO) + 하부 시안 글로우 스트립 */
+  const aoT=tex(256,256,(x,w,h)=>{const g=x.createRadialGradient(128,128,10,128,128,128);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(.65,'rgba(0,0,0,.28)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h)});
+  EQ.forEach(d=>{const gx=d.side*(HW-3.4);
+    const ao=new T.Mesh(new T.PlaneGeometry(8.5,11.5),new T.MeshBasicMaterial({map:aoT,transparent:true,depthWrite:false}));
+    ao.rotation.x=-Math.PI/2;ao.position.set(gx,.018,d.z);ao.renderOrder=1;ao.name='GFX_Contact_Shadow_0'+d.n;scene.add(ao);
+    const strip=new T.Mesh(new T.BoxGeometry(.07,.07,7.6),new T.MeshStandardMaterial({color:0x0b2a3a,emissive:0x22c8e8,emissiveIntensity:1.5,roughness:.4}));
+    strip.position.set(gx-d.side*3.3,.09,d.z);strip.name='GFX_Glow_Strip_0'+d.n;scene.add(strip);});
+}
 fxApply(true );document.getElementById('fxb' ).onclick=()=>fxApply(!FX.on );addEventListener('keydown',e=>{if(e.code==='KeyL'&&!e.repeat)fxApply(!FX.on )} );
 dashUpdate( );
 const clock=new T.Clock( );
