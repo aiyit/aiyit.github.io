@@ -109,13 +109,23 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-
 .cb .box:not(#cbx),.cb #tc,.cb #tbr,.cb #xh,.cb #hint,.cb #ov{display:none!important}
 #rot{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:rgba(16,32,46,.94 );color:#fff;font-size:16px;line-height:1.6;text-align:center;padding:24px;z-index:15}
 @media (orientation:portrait){.cb #rot{display:flex}}
+
+#tourb{font:inherit;font-size:13px;padding:8px 12px;color:#04121c;background:var(--acc);border-color:var(--acc);font-weight:700;cursor:pointer}
+#tourCap{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 64px);max-width:92vw;text-align:center;pointer-events:none;display:none;z-index:12}
+#tourTxt{display:inline-block;padding:8px 18px;border-radius:6px;background:rgba(4,12,24,.72);border:1px solid var(--line);font-size:clamp(17px,3.2vw,30px);font-weight:700;letter-spacing:.02em;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+#tourBar{height:4px;margin:8px 4px 0;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
+#tourFill{display:block;height:100%;width:0;background:var(--acc)}
+body.touring #tourCap{display:block}
+body.touring #hint,body.touring #xh,body.touring #pn,body.touring #gd,body.touring #gu,body.touring #tc{display:none!important}
+body.touring #tbr>*:not(#tourb){display:none}
+body.touring #tourb{background:#e5484d;border-color:#e5484d;color:#fff}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="ov"><div class="box card"><b>반도체 FAB 설비 유지보수 교육</b><p>1인칭 시점으로 클린룸을 이동하며 8대 공정 장비를 확인하고 유지보수 교육을 진행한다.</p><ul class="konly"><li><kbd>W S</kbd> · <kbd>↑ ↓</kbd> 또는 <kbd>마우스 휠</kbd>: 전진 · 후진</li><li><kbd>A D</kbd> · <kbd>← →</kbd> 또는 <kbd>마우스 드래그</kbd>: 좌우 방향 회전</li><li><kbd>E</kbd>: 바라보는 장비와 상호작용</li><li><kbd>Tab</kbd>: 전체 진행 현황 · <kbd>1–8</kbd>: 장비 위치 안내</li><li><kbd>더블클릭</kbd>: 포인터 잠금 전환 (<kbd>Esc</kbd> 해제)</li></ul><ul class="tonly"><li>왼쪽 <kbd>조이스틱</kbd>: 이동 (전진 · 후진 · 좌우)</li><li>화면 <kbd>드래그</kbd>: 시점 회전</li><li><kbd>장비 유지보수</kbd> 버튼: 바라보는 장비 선택</li><li>오른쪽 위 <kbd>전체 현황</kbd> · <kbd>VR 모드</kbd> 버튼</li></ul><p>VR: 스마트폰은 <b>VR 모드(카드보드)</b>로 VR 뷰어에 끼워 사용하고, VR 헤드셋은 <b>VR 시작</b> 버튼을 사용한다.</p><button id="go">FAB 입장</button></div></div>
 <div id="xh"></div><div class="box" id="hint"></div>
 <div class="box" id="gd"><b>전체 장비 유지보수 현황</b><table><thead><tr><th></th><th>No.</th><th>장비명</th><th>전체</th><th>완료</th><th>잔여</th><th>%</th><th>상태</th><th></th></tr></thead><tbody id="gt"></tbody></table><div class="nt" id="gall"></div><div class="nt">Tab: 대시보드 닫기 · 숫자 1–8: 장비 안내 · 0: 안내 해제</div></div>
 <div class="box" id="gu"></div>
-<div id="tbr"><a class="box" href="index.html">← 반도체 교육관</a><a class="box" href="../index.html">홈페이지</a><button class="box" id="gb">전체 현황 (Tab )</button><button class="box" id="fxb">조명 연출 ON (L)</button><button class="box" id="vrb">VR 시작</button><button class="box" id="cbb">VR 모드 (카드보드)</button></div><div id="tc"><div id="js"><div id="jk"></div></div><div id="ta"><button class="box" id="tF">전체화면</button><button class="box" id="tI">장비<br>유지보수</button></div></div><div id="rot"><div style="font-size:34px">↻</div><div>휴대폰을 가로로 돌려<br>VR 뷰어에 끼워 줘</div></div><button class="box" id="cbx">✕ VR 종료</button>
+<div id="tbr"><button class="box" id="tourb" type="button">▶ 30초 자동 투어 (T)</button><a class="box" href="index.html">← 반도체 교육관</a><a class="box" href="../index.html">홈페이지</a><button class="box" id="gb">전체 현황 (Tab )</button><button class="box" id="fxb">조명 연출 ON (L)</button><button class="box" id="vrb">VR 시작</button><button class="box" id="cbb">VR 모드 (카드보드)</button></div><div id="tourCap"><div id="tourTxt"></div><div id="tourBar"><i id="tourFill"></i></div></div><div id="tc"><div id="js"><div id="jk"></div></div><div id="ta"><button class="box" id="tF">전체화면</button><button class="box" id="tI">장비<br>유지보수</button></div></div><div id="rot"><div style="font-size:34px">↻</div><div>휴대폰을 가로로 돌려<br>VR 뷰어에 끼워 줘</div></div><button class="box" id="cbx">✕ VR 종료</button>
 <div class="box" id="pn"><div class="pt" id="pn1"></div><h2 id="pn2"></h2><h3>장비 기능</h3><p id="pn3"></p><h3>공정 설명</h3><p id="pn4"></p><h3>유지보수 교육 항목</h3><ul id="pn5"></ul><div class="nt" id="pnp"></div><div class="nt">교육용 시뮬레이션: 구성요소 식별 및 가상 레시피·추이 확인용이며 실제 생산 설정에 사용할 수 없다.</div><button id="openCtl" type="button">전면 제어 패널 · 레시피 / 그래프</button><div id="ctlui"><div class="ctlhead"><span id="ctlTitle">공정 제어</span><span id="ctlState">RUN</span></div><div id="ctlRows"></div><div class="ctlactions"><button id="ctlRun" type="button">시뮬레이션 일시정지</button><button id="ctlReset" type="button">레시피 초기화</button></div><canvas id="recipeGraph" width="640" height="256" aria-label="공정 파라미터 실시간 추이 그래프"></canvas><div id="ctlNotice">그래프는 조절 파라미터와 시뮬레이션 추이를 표시한다. 교육용 가상 값이며 실제 장비 레시피가 아니다.</div></div><button id="pm">유지보수 교육 시작 (M )</button><button id="px">닫기 (E )</button></div>
 <div class="box" id="mt"><div class="pt" id="m1"></div><h2 id="m2"></h2>
 <div class="sf"><b>교육용 시뮬레이션이다.</b> 제조사 정비 매뉴얼 또는 승인된 작업 절차가 아니다. 본 교육은 구성요소 식별을 위한 시각적 교육이다. 실제 장비 정비는 자격을 갖춘 담당자가 승인된 절차와 잠금·표찰(LOTO )을 적용하여 수행해야 한다. <b id="m6"></b></div>
@@ -1914,15 +1924,15 @@ function step(dt ){
  let f=(keys.KeyW||keys.ArrowUp?1:0 )-(keys.KeyS||keys.ArrowDown?1:0 )+wf;
  let rot=(keys.KeyA||keys.ArrowLeft?1:0 )-(keys.KeyD||keys.ArrowRight?1:0 );
  let s=0;
- if(!active( )||panelOpen||auto ){f=0;rot=0;wf=0;}
+ if(!active( )||panelOpen||auto||tourOn ){f=0;rot=0;wf=0;}
  wf*=Math.exp(-dt*10 );if(Math.abs(wf )<.01 )wf=0;
  if(rot!==0 )yaw+=rot*TURN_SPEED*dt;
- if(TOUCHMODE&&!xrOn&&!panelOpen&&!auto&&active( ) ){f+=TF;s+=TS}f+=VF;s+=VS;const l=Math.max(1,Math.hypot(f,s ) );f/=l;s/=l;
+ if(TOUCHMODE&&!xrOn&&!panelOpen&&!auto&&!tourOn&&active( ) ){f+=TF;s+=TS}f+=VF;s+=VS;const l=Math.max(1,Math.hypot(f,s ) );f/=l;s/=l;
  const my=xrOn?headYaw( ):yaw,sp=xrOn?2.3:SPEED,tx=(-Math.sin(my )*f+Math.cos(my )*s )*sp,tz=(-Math.cos(my )*f-Math.sin(my )*s )*sp,k=1-Math.exp(-dt*12 );
  V.x+=(tx-V.x )*k;V.z+=(tz-V.z )*k;
  const nx=P.x+V.x*dt;if(hit(nx,P.z ) )V.x=0;else P.x=nx;
  const nz=P.z+V.z*dt;if(hit(P.x,nz ) )V.z=0;else P.z=nz}
-function look(dx,dy ){if(panelOpen||auto )return;
+function look(dx,dy ){if(panelOpen||auto||tourOn )return;
  const cx=Math.max(-60,Math.min(60,dx ) ),cy=Math.max(-60,Math.min(60,dy ) );
  yaw-=cx*SENS;pitch=Math.max(-LIM,Math.min(LIM,pitch-cy*SENS ) )}
 function toFallback( ){fallback=true;ui( )}
@@ -1933,11 +1943,11 @@ cv.addEventListener('dblclick',( )=>{if(!locked&&!xrOn&&!TOUCHMODE )lockPtr( )} 
 document.addEventListener('pointerlockchange',( )=>{locked=document.pointerLockElement===cv;fallback=true;ui( )} );
 document.addEventListener('pointerlockerror',toFallback );
 addEventListener('mousemove',e=>{if(locked||(active( )&&!xrOn&&(e.buttons&1 ) ) )look(e.movementX||0,e.movementY||0 )} );
-addEventListener('wheel',e=>{if(!active( )||panelOpen||auto||xrOn )return;
+addEventListener('wheel',e=>{if(!active( )||panelOpen||auto||tourOn||xrOn )return;
  if(e.target&&e.target.closest&&e.target.closest('#pn,#mt,#gd' ) )return;
  e.preventDefault( );const d=e.deltaMode===1?e.deltaY*32:e.deltaY;
  wf=Math.max(-2.2,Math.min(2.2,wf-Math.sign(d )*Math.min(1.4,Math.abs(d )/90 ) ) )},{passive:false} );
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&!e.repeat )toggleInteract( );if(e.code==='KeyM'&&(panelOpen||autoPanel)&&target&&!e.repeat )startMaint(target );if(e.code==='KeyP'&&panelOpen&&!e.repeat )$('openCtl').click();if(maint&&!e.repeat )mkey(e.code );if(e.code==='Tab' ){e.preventDefault( );if(!e.repeat )toggleDash( )}if(!maint&&!e.repeat&&e.code.length===6&&e.code.startsWith('Digit' ) )setGuide(+e.code[5] );if((e.code==='Escape'||e.code==='KeyQ' )&&panelOpen )closePanel( );if(active( )&&e.code.startsWith('Arrow' ) )e.preventDefault( )} );
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyT'&&!e.repeat )startTour( );if(e.code==='Escape'&&tourOn )stopTour( );if(e.code==='KeyE'&&!tourOn&&!e.repeat )toggleInteract( );if(e.code==='KeyM'&&(panelOpen||autoPanel)&&target&&!e.repeat )startMaint(target );if(e.code==='KeyP'&&panelOpen&&!e.repeat )$('openCtl').click();if(maint&&!e.repeat )mkey(e.code );if(e.code==='Tab' ){e.preventDefault( );if(!e.repeat )toggleDash( )}if(!maint&&!tourOn&&!e.repeat&&e.code.length===6&&e.code.startsWith('Digit' ) )setGuide(+e.code[5] );if((e.code==='Escape'||e.code==='KeyQ' )&&panelOpen )closePanel( );if(active( )&&e.code.startsWith('Arrow' ) )e.preventDefault( )} );
 addEventListener('keyup',e=>{keys[e.code]=false} );
 addEventListener('blur',( )=>{for(const k in keys )keys[k]=false;wf=0} );
 function rs( ){const w=innerWidth,h=innerHeight;rn.setSize(w,h,false );cam.aspect=(cbOn?w/2:w)/h;cam.fov=cbOn?80:68;cam.updateProjectionMatrix( )}
@@ -1961,7 +1971,7 @@ GR.forEach(g=>{const n=g.userData.process,b=new T.Box3( );g.traverse(o=>{if(o.is
 const RAY=new T.Raycaster( ),DIR=new T.Vector3( ),REACH=6,NEAR=4.5,$=id=>document.getElementById(id );
 let target=0,panelOpen=false,autoPanel=false,focus=null,autoDismissedTarget=0;
 const AUTO_PANEL_NEAR=6.2,AUTO_PANEL_FAR=7.4;
-function detect(){let t=0;
+function detect(){if(tourOn){if(autoPanel){$('pn').style.display='none';autoPanel=false}return}let t=0;
  if(maint){if(autoPanel)closePanel();return}
  if(panelOpen)t=target;
  else{
@@ -1994,6 +2004,70 @@ $('openCtl').addEventListener('click',()=>{const ui=$('ctlui'),open=!ui.classLis
 $('ctlRun').addEventListener('click',()=>{simRunning=!simRunning;$('ctlRun').textContent=simRunning?'시뮬레이션 일시정지':'시뮬레이션 재개';$('ctlState').textContent=simRunning?'RUN · 가상 시뮬레이션':'PAUSE';});
 $('ctlReset').addEventListener('click',()=>{recipes[ctlProcess]={...PROC[ctlProcess].defaults};renderRecipeControls(ctlProcess)});
 $('ctlui').addEventListener('pointerdown',e=>e.stopPropagation());$('ctlui').addEventListener('keydown',e=>e.stopPropagation());
+
+
+// ---------- 30초 자동 투어: 8공정 장비를 순서대로 속도감 있게 이동 ----------
+var tourOn=false,tourT=0,tourY=EYE,tourRoll=0;
+const TOUR_DUR=30;let TOUR_KEYS=null,tourLabel='';
+function buildTour(){
+ const keys=[];let t=0;
+ const push=(x,y,z,lx,ly,lz,label,kind)=>keys.push({t,x,y,z,lx,ly,lz,label,kind});
+ const look=n=>{const c=BOXES[n].getCenter(new T.Vector3());return[c.x,Math.min(Math.max(c.y,2.0),2.8),c.z]};
+ const label=n=>'0'+n+' '+EQ[n-1].proc+' · '+EQ[n-1].name;
+ const approach=n=>{const d=EQ[n-1],[lx,ly,lz]=look(n);push(d.side*5.5,4.6,d.z-7.5,lx,ly,lz,label(n),'fly')};
+ const hero=n=>{const d=EQ[n-1],[lx,ly,lz]=look(n);push(d.side*10.8,2.7,d.z+3.8,lx,ly,lz,label(n),'push')};
+ push(0,6.2,34,0,2,-24,'반도체 FAB · 8대공정 30초 투어','fly');
+ t+=1.5;keys[keys.length-1].t=0;approach(1);keys[keys.length-1].t=t;
+ for(let n=1;n<=8;n++){
+  t+=2.05;hero(n);keys[keys.length-1].t=t;
+  if(n<8){t+=(n===4?2.5:1.25);approach(n+1);keys[keys.length-1].t=t}
+ }
+ t+=2.1;push(0,EYE,35,0,2.2,-24,'8대공정 투어 완료','fly');keys[keys.length-1].t=t;
+ return keys;
+}
+function tourApply(a,b,u){
+ const e=u*u*u*(u*(u*6-15)+10),L=(p,q)=>p+(q-p)*e,sn=Math.sin(Math.PI*u);
+ P.x=L(a.x,b.x);P.z=L(a.z,b.z);
+ tourY=L(a.y,b.y)+sn*(b.kind==='fly'?1.15:.22);
+ const lx=L(a.lx,b.lx),ly=L(a.ly,b.ly),lz=L(a.lz,b.lz);
+ yaw=Math.atan2(-(lx-P.x),-(lz-P.z));
+ pitch=Math.max(-LIM,Math.min(LIM,Math.atan2(ly-tourY,Math.hypot(lx-P.x,lz-P.z))));
+ tourRoll=Math.max(-.07,Math.min(.07,-(b.x-a.x)*.004))*sn;
+ const fov=(b.kind==='fly'?68+11*sn:64-2*sn);
+ if(Math.abs(cam.fov-fov)>.02){cam.fov=fov;cam.updateProjectionMatrix()}
+ const lab=tourT<1.5?'반도체 FAB · 8대공정 30초 투어':b.label;
+ if(lab!==tourLabel){tourLabel=lab;$('tourTxt').textContent=lab}
+ $('tourFill').style.width=(Math.min(1,tourT/TOUR_DUR)*100)+'%';
+}
+function tourUpdate(dt){
+ if(!tourOn)return;
+ if(cbOn||xrOn){stopTour();return}
+ tourT+=dt;
+ if(tourT>=TOUR_DUR){const k=TOUR_KEYS[TOUR_KEYS.length-1];tourT=TOUR_DUR;tourApply(k,k,1);stopTour();return}
+ let i=0;while(i<TOUR_KEYS.length-2&&tourT>=TOUR_KEYS[i+1].t)i++;
+ const a=TOUR_KEYS[i],b=TOUR_KEYS[i+1];
+ tourApply(a,b,Math.max(0,Math.min(1,(tourT-a.t)/(b.t-a.t))));
+}
+function startTour(){
+ if(tourOn){stopTour();return}
+ if(maint)exitMaint();
+ if(dashOpen)toggleDash();
+ closePanel();autoPanel=false;autoDismissedTarget=0;
+ if(target&&HELP[target])HELP[target].visible=false;target=0;
+ if(document.pointerLockElement)document.exitPointerLock();
+ enter();TOUR_KEYS=buildTour();tourT=0;tourLabel='';tourOn=true;V.x=V.z=0;wf=0;
+ document.body.classList.add('touring');
+ $('tourb').textContent='■ 투어 중지 (T · Esc)';
+ tourUpdate(0);ui();
+}
+function stopTour(){
+ if(!tourOn)return;
+ tourOn=false;tourY=EYE;tourRoll=0;V.x=V.z=0;
+ document.body.classList.remove('touring');
+ $('tourb').textContent='▶ 30초 자동 투어 (T)';
+ cam.fov=cbOn?80:68;cam.updateProjectionMatrix();ui();
+}
+$('tourb').addEventListener('click',startTour);
 
 // ---------- maintenance training (first-person, educational ) ----------
 var maint=false,auto=false;
@@ -2417,10 +2491,10 @@ const PROC_CAPS=[];
 
 dashUpdate( );
 const clock=new T.Clock( );
-rn.setAnimationLoop(function loop( ){const dt=Math.min(clock.getDelta( ),.05 );step(dt );
+rn.setAnimationLoop(function loop( ){const dt=Math.min(clock.getDelta( ),.05 );tourUpdate(dt );step(dt );
  if((panelOpen||auto )&&focus&&!cbOn ){const dx=focus.x-P.x,dz=focus.z-P.z,ty=Math.atan2(-dx,-dz ),tp=Math.max(-LIM,Math.min(LIM,Math.atan2(focus.y-EYE,Math.hypot(dx,dz ) ) ) );
   let da=ty-yaw;da=Math.atan2(Math.sin(da ),Math.cos(da ) );const k=1-Math.exp(-dt*5 );yaw+=da*k;pitch+=(tp-pitch )*k}
  ohtUpdate(dt );if(maint )mUpdate(dt );guideUpdate(dt );czUpdate(dt );oxUpdate(dt );etUpdate(dt );cvdUpdate(dt );dynamicUpdate(dt );lxUpdate(dt );sampleGraphs(dt );fxUpdate(dt );window.__procCapUpdate( );
- if(cbOn ){rig.position.set(P.x,0,P.z );rig.rotation.y=yaw;cam.position.set(0,EYE,0 );cbOrient( );if(cbIntro>0 )cbIntro-=dt;vrFrame(dt )}else if(xrOn ){rig.position.set(P.x,0,P.z );rig.rotation.y=yaw;vrFrame(dt )}else{rig.position.set(0,0,0 );rig.rotation.y=0;cam.position.set(P.x,EYE,P.z );cam.rotation.set(pitch,yaw,0 )}
+ if(cbOn ){rig.position.set(P.x,0,P.z );rig.rotation.y=yaw;cam.position.set(0,EYE,0 );cbOrient( );if(cbIntro>0 )cbIntro-=dt;vrFrame(dt )}else if(xrOn ){rig.position.set(P.x,0,P.z );rig.rotation.y=yaw;vrFrame(dt )}else{rig.position.set(0,0,0 );rig.rotation.y=0;cam.position.set(P.x,tourY,P.z );cam.rotation.set(pitch,yaw,tourRoll )}
  touchUI( );detect( );if(cbOn )cbRender( );else rn.render(scene,cam )} );
 </script></body></html>
