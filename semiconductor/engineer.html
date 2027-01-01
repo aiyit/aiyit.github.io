@@ -1400,7 +1400,7 @@ function pvd(g ){
 /* ===== 7공정 웨이퍼 프로버: 3D 모델 · 라벨 · 측정/선별 애니메이션 (deepseek 7공정 모델로 교체) ===== */
 const PBX={scan:0,st:'',update:function(){}};
 function prober(g ){
- const S=.85,P=new T.Group( );P.name='Prober_Model_Root';P.scale.setScalar(S );g.add(P );
+ const S=.85,SY=.78,P=new T.Group( );P.name='Prober_Model_Root';P.scale.set(S,S*SY,S );g.add(P );/* 장비 높이 낮춤: 세로만 축소 */
  const PM=(c,m=.35,r=.42 )=>new T.MeshStandardMaterial({color:c,metalness:m,roughness:r} );
  const silver=PM(0xb9c5d0,.72,.28 ),white=PM(0xe1e8ee,.35,.3 ),dark=PM(0x202e3b,.65,.35 ),black=PM(0x080f18,.35,.2 ),gold=PM(0xd7a63b,.75,.22 ),blue=PM(0x1677a8,.5,.25 );
  const mk=(geo,m,p,par,n )=>{const o=new T.Mesh(geo,m );o.position.set(p[0],p[1],p[2] );o.castShadow=true;o.receiveShadow=true;o.name=n;par.add(o );return o};
@@ -1567,7 +1567,7 @@ function prober(g ){
   x.fillStyle='#f0fbff';x.font='700 64px "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif';x.textAlign='left';x.fillText(txt,100,H/2+3 );
   const tx=new T.CanvasTexture(c );tx.encoding=T.sRGBEncoding;tx.anisotropy=4;
   const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:true,toneMapped:false} ) );
-  const hh=.2;sp.scale.set(hh*W/H,hh,1 );sp.position.set(p[0]*S,p[1]*S,p[2]*S );sp.name='Prober_Label_'+(i+1 );sp.renderOrder=5;lg.add(sp );
+  const hh=.2;sp.scale.set(hh*W/H,hh,1 );sp.position.set(p[0]*S,p[1]*S*SY,p[2]*S );sp.name='Prober_Label_'+(i+1 );sp.renderOrder=5;lg.add(sp );
  } );
  // 측정·선별 애니메이션 (STEP1 다이 정렬 → STEP2 탐침 접촉·측정 → STEP3 PASS/FAIL 판정)
  let u=0,passC=0,failC=0,lastJ=-1,drawKey='',gi=0;
@@ -2351,7 +2351,7 @@ fxApply(true );document.getElementById('fxb' ).onclick=()=>fxApply(!FX.on );addE
 /* ===== 공정 단계 캡션 (6공정 외 1~5·7·8공정): 애니메이션 흐름에 맞춰 문구 교체 ===== */
 const PROC_CAPS=[];
 {
- const capY={1:6.35,2:5.0,3:4.9,4:4.6,5:4.6,7:5.3,8:4.35};
+ const capY={1:5.2,2:5.0,3:4.9,4:4.6,5:4.6,7:4.15,8:4.35};/* 1공정 캡션 낮춤, 7공정 장비 낮춤에 맞춰 캡션도 낮춤 */
  const drawCap=(o,txt)=>{const x=o.ctx;x.clearRect(0,0,1400,150);
   x.fillStyle='rgba(5,24,42,.94)';x.strokeStyle='#63dfff';x.lineWidth=6;
   x.beginPath();const r=34;x.moveTo(r,5);x.arcTo(1395,5,1395,145,r);x.arcTo(1395,145,5,145,r);
@@ -2404,7 +2404,7 @@ const PROC_CAPS=[];
   const c=document.createElement('canvas');c.width=1400;c.height=150;
   const tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;
   const sp=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthTest:true,toneMapped:false}));
-  sp.scale.set(4.4,.47,1);sp.position.set(0,capY[n],1.2);
+  sp.scale.set(4.4,.47,1);sp.position.set(0,capY[n],n===1?2.7:1.2);
   sp.name='Process_Step_Caption_0'+n;sp.renderOrder=9;g.add(sp);
   const o={n,sp,ctx:c.getContext('2d'),tex,txt:'',LW:new T.Vector3(),CW:new T.Vector3()};
   drawCap(o,capText(n));PROC_CAPS.push(o)});
