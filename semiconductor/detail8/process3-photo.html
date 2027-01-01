@@ -521,7 +521,7 @@ renderer.render=function(s,c){if(s===scene&&current===4&&!still)expoTick(perform
 scene.background.set(0xa99a7d);scene.fog.color.set(0xa99a7d);
 document.body.style.background='radial-gradient(1200px 800px at 50% 38%,#c2b294 0%,#a99a7d 55%,#857657 100%)';
 renderer.toneMappingExposure=0.82;
-scene.traverse(function(o){if(o.material&&o.material.isMeshStandardMaterial)o.material.envMapIntensity=o.material.transparent?0.55:1.05;
+scene.traverse(function(o){if(o!==fabFloor&&o.material&&o.material.isMeshStandardMaterial)o.material.envMapIntensity=o.material.transparent?0.55:1.05;
  if(o.isAmbientLight){o.color.set(0xffe9c4);o.intensity=0.22;}if(o.isHemisphereLight){o.color.set(0xfff6e0);o.groundColor.set(0x8a7c5e);o.intensity=0.38;}
  });
 key.color.set(0xfff4e0);key.intensity=1.35;
