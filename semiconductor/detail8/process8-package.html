@@ -131,7 +131,58 @@ function label(text,x,y,z,scale){
  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
  sp.position.set(x,y,z);var s=scale||1;sp.scale.set(2.9*s,0.64*s,1);sp.userData.isLabel=true;return sp;
 }
+/* 무지개빛 다이 격자 웨이퍼 표면 (첨부 사진처럼 대각선 무지개 + 다이 격자) */
+var _waferFaceMat=null;
+function waferFaceMat(){
+ if(_waferFaceMat)return _waferFaceMat;
+ var S=1024,c=document.createElement('canvas');c.width=c.height=S;
+ var x=c.getContext('2d');
+ x.fillStyle='#232a3d';x.fillRect(0,0,S,S);
+ var cw=44,ch=35; /* 다이 한 칸 크기 (사진처럼 가로가 조금 긴 직사각형) */
+ for(var gy=0;gy*ch<S+ch;gy++)for(var gx=0;gx*cw<S+cw;gx++){
+  var px=gx*cw,py=gy*ch;
+  var u=(px+py*0.35)/(1.35*S); /* 대각선 방향 무지개 */
+  var hue=-15+u*340; /* 빨강→주황→노랑→초록→청록→파랑→자홍 */
+  var v=Math.sin(gx*12.9898+gy*78.233)*43758.5453;v=v-Math.floor(v);
+  var li=57+v*14;
+  x.fillStyle='hsl('+hue+',84%,'+li+'%)';
+  x.fillRect(px+1.5,py+1.5,cw-3,ch-3);
+  /* 다이 안쪽 회로 무늬 */
+  x.fillStyle='hsla('+hue+',90%,'+(li+17)+'%,0.55)';
+  x.fillRect(px+6,py+6,cw-12,ch-12);
+  x.fillStyle='hsla('+((hue+40)%360)+',85%,'+(li-14)+'%,0.5)';
+  x.fillRect(px+6,py+ch-11,cw-12,3);
+  x.fillRect(px+cw-11,py+6,3,ch-12);
+  x.fillStyle='rgba(255,255,255,0.35)';
+  x.fillRect(px+9,py+9,10,2);x.fillRect(px+9,py+14,16,2);x.fillRect(px+24,py+9,2,9);
+  x.fillStyle='rgba(20,26,48,0.28)';
+  x.fillRect(px+9,py+20,20,2);x.fillRect(px+15,py+9,2,12);
+ }
+ /* 대각선 광택 */
+ var gr=x.createLinearGradient(0,0,S,S);
+ gr.addColorStop(0,'rgba(255,255,255,0.20)');gr.addColorStop(0.35,'rgba(255,255,255,0)');
+ gr.addColorStop(0.62,'rgba(255,255,255,0.13)');gr.addColorStop(1,'rgba(30,20,80,0.16)');
+ x.fillStyle=gr;x.fillRect(0,0,S,S);
+ /* 가장자리 링 */
+ x.strokeStyle='rgba(24,32,58,0.65)';x.lineWidth=7;
+ x.beginPath();x.arc(S/2,S/2,S/2-5,0,Math.PI*2);x.stroke();
+ x.strokeStyle='rgba(255,255,255,0.35)';x.lineWidth=2;
+ x.beginPath();x.arc(S/2,S/2,S/2-11,0,Math.PI*2);x.stroke();
+ var tex=new THREE.CanvasTexture(c);
+ tex.encoding=THREE.sRGBEncoding;
+ tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+ _waferFaceMat=new THREE.MeshStandardMaterial({map:tex,emissive:0xffffff,emissiveMap:tex,
+  emissiveIntensity:0.18,metalness:0.5,roughness:0.22,envMapIntensity:1.15,
+  polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+ return _waferFaceMat;
+}
+function waferFace(r,y,flip,mat){
+ var m=new THREE.Mesh(new THREE.CircleGeometry(r*0.992,72),mat||waferFaceMat());
+ m.rotation.x=flip?Math.PI/2:-Math.PI/2;m.position.y=y;return m;
+}
 function waferMesh(r,thick,mat){var g=new THREE.Group();var w=cyl(r,r,thick||0.09,mat||WAFER,0,0,0,72);g.add(w);
+ var ht=(thick||0.09)/2+0.0016;
+ g.add(waferFace(r,ht,false));g.add(waferFace(r,-ht,true));
  var notch=box(0.16,0.12,0.3,M(0x8ba2b6),0,0,r-0.02);g.add(notch);return g;}
 function ingotMesh(r,len,mat){var g=new THREE.Group();
  var body=cyl(r,r,len,mat||SILICON,0,0,0,64);g.add(body);
@@ -226,7 +277,7 @@ function pkg(g,o){o=o||{};var p=new THREE.Group();g.add(p);p.add(box(3.8,0.25,3.
 function head(g,title){var h=new THREE.Group();g.add(h);h.add(box(0.9,0.8,0.9,PANEL,0,1.3,0));h.add(box(0.92,0.1,0.92,AMBER,0,1.5,0));h.add(cyl(0.14,0.14,0.9,CHROME,0,0.5,0));g.add(box(7,0.2,0.3,CHROME,0,2.2,0));g.add(label(title,0,3,0));return h;}
 /* 1 */ (function(){var g=newGroup(),a=box(3.8,0.9,3.8,M(0x2b303a,{r:0.5,m:0.3,t:true,o:0.45}),0,0,0),p=pkg(g,{wire:true});p.position.y=-1;g.add(a);g.add(label('패키지 속 구조',0,2.2,0));
  animators.push(function(t){p.rotation.y=a.rotation.y=t*0.4;a.position.y=-0.35+Math.max(0,Math.sin(t*0.8))*1.6;});})();
-/* 2 */ (function(){var g=newGroup();g.add(cyl(2.5,2.6,0.4,CHROME,0,-2,0));var w=cyl(2.3,2.3,1,SILICON,0,0,0);g.add(w);var h=new THREE.Group();g.add(h);h.add(cyl(1.4,1.4,0.35,PANEL,0,0.3,0));h.add(torus(1.25,0.13,GOLD,0,0,0));h.add(cyl(0.3,0.3,1.4,CHROME,0,1.1,0));
+/* 2 */ (function(){var g=newGroup();g.add(cyl(2.5,2.6,0.4,CHROME,0,-2,0));var w=cyl(2.3,2.3,1,SILICON,0,0,0);w.add(waferFace(2.3,0.5016,false));g.add(w);var h=new THREE.Group();g.add(h);h.add(cyl(1.4,1.4,0.35,PANEL,0,0.3,0));h.add(torus(1.25,0.13,GOLD,0,0,0));h.add(cyl(0.3,0.3,1.4,CHROME,0,1.1,0));
  g.add(label('뒷면 연삭',0,2.6,0));animators.push(function(t){var th=0.5-0.4*((t*0.12)%1);w.scale.y=th;w.position.y=-1.8+th/2;h.position.set(1,-1.8+th+0.14,0);h.rotation.y=t*9;});})();
 /* 3 */ (function(){var g=newGroup();g.add(torus(2.8,0.14,CHROME,0,-1.8,0));g.add(cyl(2.7,2.7,0.04,M(0x1d8fd1,{t:true,o:0.5}),0,-1.85,0));var r=wfd(g,-1.75);var cut=box(0.05,0.03,4.4,CYAN,0,-1.6,0);g.add(cut);
  var bl=new THREE.Group();g.add(bl);var disc=cyl(0.75,0.75,0.05,CHROME,0,0,0);disc.rotation.z=Math.PI/2;bl.add(disc);bl.add(box(0.7,0.9,0.7,PANEL,0.45,0.6,0));g.add(label('다이싱 블레이드',0,2,0));
