@@ -33,8 +33,6 @@ a.box{text-decoration:none;display:inline-block}
 #go:focus-visible{outline:2px solid var(--ink );outline-offset:2px}
 #xh{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.5 );display:none;pointer-events:none}
 #hint{left:12px;top:calc(env(safe-area-inset-top,0px ) + 12px );padding:8px 12px;font-size:12px;color:var(--mute );display:none}
-#pr{left:50%;transform:translateX(-50% );bottom:calc(env(safe-area-inset-bottom,0px ) + 64px );padding:10px 18px;text-align:center;display:none;pointer-events:none;border-color:var(--acc )}
-#pr b{display:block;font-size:15px}#pr span{font-size:12px;color:var(--mute )}
 #pn{right:16px;top:50%;transform:translateY(-50% );width:min(360px,calc(100vw - 32px ) );max-height:80vh;overflow:auto;padding:16px 18px;display:none;box-sizing:border-box}
 #pn .pt{font-size:12px;color:var(--acc );font-weight:700}
 #pn h2{margin:2px 0 10px;font-size:19px}
@@ -115,7 +113,6 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-
 <canvas id="c"></canvas>
 <div id="ov"><div class="box card"><b>반도체 FAB 설비 유지보수 교육</b><p>1인칭 시점으로 클린룸을 이동하며 8대 공정 장비를 확인하고 유지보수 교육을 진행한다.</p><ul class="konly"><li><kbd>W S</kbd> · <kbd>↑ ↓</kbd> 또는 <kbd>마우스 휠</kbd>: 전진 · 후진</li><li><kbd>A D</kbd> · <kbd>← →</kbd> 또는 <kbd>마우스 드래그</kbd>: 좌우 방향 회전</li><li><kbd>E</kbd>: 바라보는 장비와 상호작용</li><li><kbd>Tab</kbd>: 전체 진행 현황 · <kbd>1–8</kbd>: 장비 위치 안내</li><li><kbd>더블클릭</kbd>: 포인터 잠금 전환 (<kbd>Esc</kbd> 해제)</li></ul><ul class="tonly"><li>왼쪽 <kbd>조이스틱</kbd>: 이동 (전진 · 후진 · 좌우)</li><li>화면 <kbd>드래그</kbd>: 시점 회전</li><li><kbd>장비 유지보수</kbd> 버튼: 바라보는 장비 선택</li><li>오른쪽 위 <kbd>전체 현황</kbd> · <kbd>VR 모드</kbd> 버튼</li></ul><p>VR: 스마트폰은 <b>VR 모드(카드보드)</b>로 VR 뷰어에 끼워 사용하고, VR 헤드셋은 <b>VR 시작</b> 버튼을 사용한다.</p><button id="go">FAB 입장</button></div></div>
 <div id="xh"></div><div class="box" id="hint"></div>
-<div class="box" id="pr"></div>
 <div class="box" id="gd"><b>전체 장비 유지보수 현황</b><table><thead><tr><th></th><th>No.</th><th>장비명</th><th>전체</th><th>완료</th><th>잔여</th><th>%</th><th>상태</th><th></th></tr></thead><tbody id="gt"></tbody></table><div class="nt" id="gall"></div><div class="nt">Tab: 대시보드 닫기 · 숫자 1–8: 장비 안내 · 0: 안내 해제</div></div>
 <div class="box" id="gu"></div>
 <div id="tbr"><a class="box" href="index.html">← 반도체 교육관</a><a class="box" href="../index.html">홈페이지</a><button class="box" id="gb">전체 현황 (Tab )</button><button class="box" id="fxb">조명 연출 ON (L)</button><button class="box" id="vrb">VR 시작</button><button class="box" id="cbb">VR 모드 (카드보드)</button></div><div id="tc"><div id="js"><div id="jk"></div></div><div id="ta"><button class="box" id="tF">전체화면</button><button class="box" id="tI">장비<br>유지보수</button></div></div><div id="rot"><div style="font-size:34px">↻</div><div>휴대폰을 가로로 돌려<br>VR 뷰어에 끼워 줘</div></div><button class="box" id="cbx">✕ VR 종료</button>
@@ -1796,12 +1793,11 @@ function detect(){let t=0;
   if(target)HELP[target].visible=false;
   if(autoPanel){$('pn').style.display='none';$('ctlui').classList.remove('open');$('openCtl').textContent='전면 제어 패널 · 레시피 / 그래프';autoPanel=false}
   target=t;
-  if(t){HELP[t].visible=true;const d=EQ[t-1];$('pr').innerHTML='<b>근접 장비 · 제어 패널 자동 표시</b><span>0'+d.n+' · '+d.name+' · 레시피 및 그래프</span>';
-   if(!panelOpen&&autoDismissedTarget!==t){autoPanel=true;showEquipmentPanel(t);$('ctlui').classList.add('open');$('openCtl').textContent='제어 패널 자동 표시 중';renderRecipeControls(t)}
+  if(t){HELP[t].visible=true;
+   if(!panelOpen&&autoDismissedTarget!==t){autoPanel=true;showEquipmentPanel(t);$('ctlui').classList.add('open');$('openCtl').textContent='제어 패널 닫기';renderRecipeControls(t)}
   }else autoDismissedTarget=0;
  }
- if(autoPanel&&target&&panelOpen===false){$('pn').style.display='block';$('pr').style.display='none'}
- else $('pr').style.display=target&&!panelOpen?'block':'none';
+ if(autoPanel&&target&&panelOpen===false)$('pn').style.display='block';
 }
 function showEquipmentPanel(n){n=Number(n);const d=EQ.find(x=>x.n===n),i=INFO[n];if(!d||!i)return false;
  $('pn1' ).textContent='공정 0'+d.n+' · '+d.proc;$('pn2' ).textContent=d.name;$('pn3' ).textContent=i.fn;$('pn4' ).textContent=i.ds;
