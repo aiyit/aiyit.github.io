@@ -1398,7 +1398,7 @@ function pvd(g ){
  pipe(g,'Vacuum_Line',.1,1.8,-3.1,1.0,-.8,PIPE_Y,'x' );tower(g,2.6,2.3,1.0 );
  return [9.6,6.2,0,-.5]}
 /* ===== 7공정 웨이퍼 프로버: 3D 모델 · 라벨 · 측정/선별 애니메이션 (deepseek 7공정 모델로 교체) ===== */
-const PBX={scan:0,update:function(){}};
+const PBX={scan:0,st:'',update:function(){}};
 function prober(g ){
  const S=.85,P=new T.Group( );P.name='Prober_Model_Root';P.scale.setScalar(S );g.add(P );
  const PM=(c,m=.35,r=.42 )=>new T.MeshStandardMaterial({color:c,metalness:m,roughness:r} );
@@ -1625,6 +1625,7 @@ function prober(g ){
    else{towerMats[0].emissiveIntensity=1;towerMats[1].emissiveIntensity=.1;towerMats[2].emissiveIntensity=.1}
   }
   glowMat.opacity=Math.max(0,Math.min(.85,gi/14*.85*cf ));glow.scale.setScalar(.6+gi/14*.9 );
+  PBX.st=localT<.55?'① 다이 위치로 스테이지 이동':localT<.73?'② 프로브 니들 접촉':localT<1.35?'③ 전기 신호 측정 중':'④ 양품·불량 판정 · 다음 다이 준비';
   PBX.scan=(idx+localT/CYC )/dies.length;
  };
  return [6.8,4.5,0,0]}
@@ -2346,12 +2347,80 @@ czSetup( );oxSetup( );etSetup( );cvdSetup( );lxSetup( );
 }
 
 fxApply(true );document.getElementById('fxb' ).onclick=()=>fxApply(!FX.on );addEventListener('keydown',e=>{if(e.code==='KeyL'&&!e.repeat)fxApply(!FX.on )} );
+
+/* ===== 공정 단계 캡션 (6공정 외 1~5·7·8공정): 애니메이션 흐름에 맞춰 문구 교체 ===== */
+const PROC_CAPS=[];
+{
+ const capY={1:6.35,2:5.0,3:4.9,4:4.6,5:4.6,7:5.3,8:4.35};
+ const drawCap=(o,txt)=>{const x=o.ctx;x.clearRect(0,0,1400,150);
+  x.fillStyle='rgba(5,24,42,.94)';x.strokeStyle='#63dfff';x.lineWidth=6;
+  x.beginPath();const r=34;x.moveTo(r,5);x.arcTo(1395,5,1395,145,r);x.arcTo(1395,145,5,145,r);
+  x.arcTo(5,145,5,5,r);x.arcTo(5,5,1395,5,r);x.closePath();x.fill();x.stroke();
+  x.fillStyle='#f0fbff';x.textAlign='center';x.textBaseline='middle';
+  let fs=62;const setF=()=>x.font='700 '+fs+'px "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif';
+  setF();while(x.measureText(txt).width>1310&&fs>34){fs-=4;setF()}
+  x.fillText(txt,700,78);o.tex.needsUpdate=true;o.txt=txt};
+ const capText=n=>{
+  if(n===1){const m={'종자결정 접촉':'① 종자결정 접촉 · 용융 실리콘 표면에 닿음',
+    '넥킹 (Necking)':'② 넥킹 · 가는 목을 만들어 전위 제거',
+    '숄더 성장 (Shoulder)':'③ 숄더 성장 · 직경을 300mm로 넓힘',
+    '바디 성장 (Body)':'④ 바디 성장 · 회전하며 천천히 끌어올림',
+    '성장 완료 · 서냉':'⑤ 성장 완료 · 천천히 식히는 서냉',
+    '잉곳 교체 대기':'⑥ 잉곳 교체 대기 · 다음 성장 준비'};
+   return m[czS.st]||'① 종자결정 접촉 · 용융 실리콘 표면에 닿음'}
+  if(n===2){const m={'웨이퍼 장입 (대기)':'① 웨이퍼 장입 대기 · 보트에 웨이퍼 올림',
+    '보트 로딩 (상승)':'② 보트 로딩 · 산화로 안으로 상승',
+    '온도 상승 · 안정화':'③ 온도 상승 · 산화 온도까지 안정화',
+    '산화 진행 (SiO₂ 성장)':'④ 산화 진행 · 건식 O₂로 SiO₂ 막 성장',
+    '질소 퍼지 · 냉각':'⑤ 질소 퍼지 · 가스 교체와 냉각',
+    '보트 언로딩 (하강)':'⑥ 보트 언로딩 · 산화로 밖으로 하강',
+    '언로딩 완료':'⑦ 언로딩 완료 · 산화막 두께 검사 준비'};
+   return m[oxS.st]||'① 웨이퍼 장입 대기 · 보트에 웨이퍼 올림'}
+  if(n===3){const tt=DYN.time[3]||0,U=tt%24,row=Math.floor(U/8),p=(U%8)/8,pass=row*2+(p<.5?0:1);
+   return '①②③④⑤⑥'[pass]+' ArF 자외선 조사 · 필드 '+(row+1)+' '+(p<.5?'전진':'후진')+' 스캔 노광'}
+  if(n===4){const m={'챔버 진공 · 리크 체크':'① 챔버 진공 · 리크 체크',
+    '식각 가스 주입':'② 식각 가스 주입 · 압력 안정화',
+    'RF 플라즈마 점화':'③ RF 플라즈마 점화',
+    '패턴 식각 진행':'④ 패턴 식각 진행 · 이온이 막을 깎음',
+    '플라즈마 소등 · 퍼지':'⑤ 플라즈마 소등 · 잔류 가스 퍼지',
+    '로드락 이송 · 언로딩':'⑥ 로드락 이송 · 웨이퍼 언로딩'};
+   return m[etS.st]||'① 챔버 진공 · 리크 체크'}
+  if(n===5){const m={'웨이퍼 장입 · 챔버 준비':'① 웨이퍼 장입 · 챔버 준비',
+    '챔버 진공 · 온도 상승':'② 챔버 진공 · 증착 온도까지 상승',
+    '전구체 가스 안정화':'③ 전구체 가스 안정화',
+    'CVD 박막 성장 진행':'④ CVD 박막 성장 · 웨이퍼 위에 막 형성',
+    '전구체 차단 · 퍼지':'⑤ 전구체 차단 · 잔류 가스 퍼지',
+    '냉각 · 웨이퍼 언로딩':'⑥ 냉각 · 웨이퍼 언로딩'};
+   return m[CVDS.st]||'① 웨이퍼 장입 · 챔버 준비'}
+  if(n===7)return PBX.st||'① 다이 위치로 스테이지 이동';
+  if(n===8){const ph=((DYN.time[8]||0)*recipes[8].bond)%1;
+   const S=['① 1차 본딩 (볼 본딩) · 다이 패드에 접합','② 와이어 루프 형성 · 리드 쪽으로 이동',
+    '③ 2차 본드 위치 이동','④ 2차 본딩 (스티치) · 리드에 접합',
+    '⑤ 와이어 컷 · 헤드 상승','⑥ 다음 패드 비전 정렬'];
+   const B=[0,.18,.32,.5,.68,.82,1];let cur=0;
+   for(let i=0;i<6;i++)if(ph>=B[i]&&ph<B[i+1])cur=i;return S[cur]}
+  return ''};
+ GR.forEach(g=>{const n=g.userData.process;if(n===6||!capY[n])return;
+  const c=document.createElement('canvas');c.width=1400;c.height=150;
+  const tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;
+  const sp=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthTest:true,toneMapped:false}));
+  sp.scale.set(4.4,.47,1);sp.position.set(0,capY[n],1.2);
+  sp.name='Process_Step_Caption_0'+n;sp.renderOrder=9;g.add(sp);
+  const o={n,sp,ctx:c.getContext('2d'),tex,txt:'',LW:new T.Vector3(),CW:new T.Vector3()};
+  drawCap(o,capText(n));PROC_CAPS.push(o)});
+ window.__procCapUpdate=()=>{const mt=(typeof maint!=='undefined'&&maint);
+  PROC_CAPS.forEach(o=>{const txt=capText(o.n);if(txt!==o.txt)drawCap(o,txt);
+   o.sp.getWorldPosition(o.LW);cam.getWorldPosition(o.CW);
+   const op=mt?0:Math.max(0,Math.min(1,(24-o.LW.distanceTo(o.CW))/8));
+   o.sp.visible=op>0;o.sp.material.opacity=op})};
+}
+
 dashUpdate( );
 const clock=new T.Clock( );
 rn.setAnimationLoop(function loop( ){const dt=Math.min(clock.getDelta( ),.05 );step(dt );
  if((panelOpen||auto )&&focus&&!cbOn ){const dx=focus.x-P.x,dz=focus.z-P.z,ty=Math.atan2(-dx,-dz ),tp=Math.max(-LIM,Math.min(LIM,Math.atan2(focus.y-EYE,Math.hypot(dx,dz ) ) ) );
   let da=ty-yaw;da=Math.atan2(Math.sin(da ),Math.cos(da ) );const k=1-Math.exp(-dt*5 );yaw+=da*k;pitch+=(tp-pitch )*k}
- ohtUpdate(dt );if(maint )mUpdate(dt );guideUpdate(dt );czUpdate(dt );oxUpdate(dt );etUpdate(dt );cvdUpdate(dt );dynamicUpdate(dt );lxUpdate(dt );sampleGraphs(dt );fxUpdate(dt );
+ ohtUpdate(dt );if(maint )mUpdate(dt );guideUpdate(dt );czUpdate(dt );oxUpdate(dt );etUpdate(dt );cvdUpdate(dt );dynamicUpdate(dt );lxUpdate(dt );sampleGraphs(dt );fxUpdate(dt );window.__procCapUpdate( );
  if(cbOn ){rig.position.set(P.x,0,P.z );rig.rotation.y=yaw;cam.position.set(0,EYE,0 );cbOrient( );if(cbIntro>0 )cbIntro-=dt;vrFrame(dt )}else if(xrOn ){rig.position.set(P.x,0,P.z );rig.rotation.y=yaw;vrFrame(dt )}else{rig.position.set(0,0,0 );rig.rotation.y=0;cam.position.set(P.x,EYE,P.z );cam.rotation.set(pitch,yaw,0 )}
  touchUI( );detect( );if(cbOn )cbRender( );else rn.render(scene,cam )} );
 </script></body></html>
