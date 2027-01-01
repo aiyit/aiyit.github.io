@@ -172,7 +172,58 @@ function label(text,x,y,z,scale){
  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
  sp.position.set(x,y,z);var s=scale||1;sp.scale.set(2.9*s,0.64*s,1);sp.userData.isLabel=true;return sp;
 }
+/* 무지개빛 다이 격자 웨이퍼 표면 (첨부 사진처럼 대각선 무지개 + 다이 격자) */
+var _waferFaceMat=null;
+function waferFaceMat(){
+ if(_waferFaceMat)return _waferFaceMat;
+ var S=1024,c=document.createElement('canvas');c.width=c.height=S;
+ var x=c.getContext('2d');
+ x.fillStyle='#232a3d';x.fillRect(0,0,S,S);
+ var cw=44,ch=35; /* 다이 한 칸 크기 (사진처럼 가로가 조금 긴 직사각형) */
+ for(var gy=0;gy*ch<S+ch;gy++)for(var gx=0;gx*cw<S+cw;gx++){
+  var px=gx*cw,py=gy*ch;
+  var u=(px+py*0.35)/(1.35*S); /* 대각선 방향 무지개 */
+  var hue=-15+u*340; /* 빨강→주황→노랑→초록→청록→파랑→자홍 */
+  var v=Math.sin(gx*12.9898+gy*78.233)*43758.5453;v=v-Math.floor(v);
+  var li=57+v*14;
+  x.fillStyle='hsl('+hue+',84%,'+li+'%)';
+  x.fillRect(px+1.5,py+1.5,cw-3,ch-3);
+  /* 다이 안쪽 회로 무늬 */
+  x.fillStyle='hsla('+hue+',90%,'+(li+17)+'%,0.55)';
+  x.fillRect(px+6,py+6,cw-12,ch-12);
+  x.fillStyle='hsla('+((hue+40)%360)+',85%,'+(li-14)+'%,0.5)';
+  x.fillRect(px+6,py+ch-11,cw-12,3);
+  x.fillRect(px+cw-11,py+6,3,ch-12);
+  x.fillStyle='rgba(255,255,255,0.35)';
+  x.fillRect(px+9,py+9,10,2);x.fillRect(px+9,py+14,16,2);x.fillRect(px+24,py+9,2,9);
+  x.fillStyle='rgba(20,26,48,0.28)';
+  x.fillRect(px+9,py+20,20,2);x.fillRect(px+15,py+9,2,12);
+ }
+ /* 대각선 광택 */
+ var gr=x.createLinearGradient(0,0,S,S);
+ gr.addColorStop(0,'rgba(255,255,255,0.20)');gr.addColorStop(0.35,'rgba(255,255,255,0)');
+ gr.addColorStop(0.62,'rgba(255,255,255,0.13)');gr.addColorStop(1,'rgba(30,20,80,0.16)');
+ x.fillStyle=gr;x.fillRect(0,0,S,S);
+ /* 가장자리 링 */
+ x.strokeStyle='rgba(24,32,58,0.65)';x.lineWidth=7;
+ x.beginPath();x.arc(S/2,S/2,S/2-5,0,Math.PI*2);x.stroke();
+ x.strokeStyle='rgba(255,255,255,0.35)';x.lineWidth=2;
+ x.beginPath();x.arc(S/2,S/2,S/2-11,0,Math.PI*2);x.stroke();
+ var tex=new THREE.CanvasTexture(c);
+ tex.encoding=THREE.sRGBEncoding;
+ tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+ _waferFaceMat=new THREE.MeshStandardMaterial({map:tex,emissive:0xffffff,emissiveMap:tex,
+  emissiveIntensity:0.18,metalness:0.5,roughness:0.22,envMapIntensity:1.15,
+  polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+ return _waferFaceMat;
+}
+function waferFace(r,y,flip,mat){
+ var m=new THREE.Mesh(new THREE.CircleGeometry(r*0.992,72),mat||waferFaceMat());
+ m.rotation.x=flip?Math.PI/2:-Math.PI/2;m.position.y=y;return m;
+}
 function waferMesh(r,thick,mat){var g=new THREE.Group();var w=cyl(r,r,thick||0.09,mat||WAFER,0,0,0,72);g.add(w);
+ var ht=(thick||0.09)/2+0.0016;
+ g.add(waferFace(r,ht,false));g.add(waferFace(r,-ht,true));
  var notch=box(0.16,0.12,0.3,M(0x8ba2b6),0,0,r-0.02);g.add(notch);return g;}
 function ingotMesh(r,len,mat){var g=new THREE.Group();
  var body=cyl(r,r,len,mat||SILICON,0,0,0,64);g.add(body);
@@ -268,7 +319,9 @@ function newGroup(){var g=new THREE.Group();g.visible=false;scene.add(g);groups.
  /* 이송부: 빔에 붙은 잉곳이 통째로 내려간다 */
  var feed=new THREE.Group();g.add(feed);
  var solid=cyl(1.0,1.0,3.3,solidMat,0,0,0,64);solid.rotation.z=Math.PI/2;feed.add(solid);
+ var sliceFaceMat=waferFaceMat().clone();sliceFaceMat.clippingPlanes=[clipBelow];
  for(var i=0;i<25;i++){var sl=cyl(1.0,1.0,0.095,sliceMat,-1.56+i*0.13,0,0,56);
+   sl.add(waferFace(1.0,0.0491,false,sliceFaceMat));sl.add(waferFace(1.0,-0.0491,true,sliceFaceMat));
    sl.rotation.z=Math.PI/2;feed.add(sl);}          /* 잘린 웨이퍼 (빔에 붙어 있음) */
  feed.add(box(3.3,0.14,0.55,M(0xc98a3d,{r:0.6,m:0.2}),0,1.05,0));   /* 글루 */
  feed.add(box(3.7,0.3,0.8,DARK,0,1.28,0));                            /* 빔 */
