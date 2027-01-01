@@ -6,23 +6,23 @@
 <title>제6공정 금속배선 — 소자를 회로로 잇기</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:radial-gradient(1200px 800px at 50% 38%,#2b4f8a 0%,#1d3a68 55%,#142a50 100%);color:#f4f8ff;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif}
+html,body{height:100%;overflow:hidden;background:radial-gradient(1200px 800px at 50% 38%,#aebfd0 0%,#8ba2b6 55%,#677f95 100%);color:#0e2a42;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif}
 #scene{position:fixed;inset:0;touch-action:none}
-header{position:fixed;top:0;left:0;right:0;padding:14px 18px 8px;background:linear-gradient(180deg,rgba(16,36,72,.82),transparent);pointer-events:none;z-index:5}
+header{position:fixed;top:0;left:0;right:0;padding:14px 18px 8px;background:linear-gradient(180deg,rgba(174,191,208,.82),transparent);pointer-events:none;z-index:5}
 header h1{font-size:clamp(18px,3.4vw,28px);letter-spacing:.02em}
-header h1 span{color:#6eeeff}
-header p{font-size:13px;color:#c9dcfb;margin-top:3px}
+header h1 span{color:#0277b6}
+header p{font-size:13px;color:#27465f;margin-top:3px}
 #stageTitle{position:fixed;top:86px;left:18px;z-index:5;pointer-events:none}
-#stageTitle .no{color:#6eeeff;font-weight:700;font-size:13px;letter-spacing:.18em}
-#stageTitle .name{font-size:clamp(20px,4vw,32px);font-weight:800;text-shadow:0 2px 14px rgba(8,20,48,.75)}
-#panel{position:fixed;right:14px;top:110px;width:min(340px,calc(100vw - 28px));max-height:calc(100vh - 240px);overflow:auto;background:rgba(26,48,90,.90);border:1px solid rgba(147,197,253,.65);border-radius:14px;padding:14px 16px;backdrop-filter:blur(8px);z-index:6;font-size:13.5px;line-height:1.55}
+#stageTitle .no{color:#0277b6;font-weight:700;font-size:13px;letter-spacing:.18em}
+#stageTitle .name{font-size:clamp(20px,4vw,32px);font-weight:800;text-shadow:0 1px 10px rgba(230,240,248,.6)}
+#panel{position:fixed;right:14px;top:110px;width:min(340px,calc(100vw - 28px));max-height:calc(100vh - 240px);overflow:auto;background:rgba(13,32,52,.92);color:#eaf2fa;border:1px solid rgba(103,164,205,.65);box-shadow:0 8px 24px rgba(38,68,102,.28);border-radius:14px;padding:14px 16px;backdrop-filter:blur(8px);z-index:6;font-size:13.5px;line-height:1.55}
 #panel h2{font-size:15px;color:#a5e3ff;margin:10px 0 3px}
 #panel h2:first-child{margin-top:0}
 #panel .key{background:rgba(110,238,255,.20);border-left:3px solid #6eeeff;padding:7px 9px;border-radius:6px;margin-top:4px}
 #panel ul{padding-left:17px}
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:linear-gradient(0deg,rgba(14,32,66,.94),rgba(20,44,86,.62) 78%,transparent);padding:26px 12px 12px}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:linear-gradient(0deg,rgba(103,127,149,.96),rgba(139,162,182,.72) 78%,transparent);padding:26px 12px 12px}
 #controls{display:flex;gap:8px;justify-content:center;margin-bottom:9px;flex-wrap:wrap}
-button{cursor:pointer;border:1px solid rgba(147,197,253,.70);background:rgba(38,68,122,.95);color:#f0f7ff;border-radius:999px;padding:8px 15px;font-size:13.5px;font-family:inherit}
+button{cursor:pointer;border:1px solid rgba(90,130,165,.70);background:rgba(13,32,52,.95);color:#f0f7ff;border-radius:999px;padding:8px 15px;font-size:13.5px;font-family:inherit}
 button:hover{background:rgba(59,100,168,.97)}
 button.on{background:#0284c7;border-color:#6eeeff;color:#fff}
 #steps{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
@@ -30,7 +30,7 @@ button.on{background:#0284c7;border-color:#6eeeff;color:#fff}
 #steps button.active{background:#0891b2;border-color:#67e8f9;color:#fff;font-weight:700}
 #progress{height:4px;background:rgba(148,163,184,.25);border-radius:2px;margin:2px 4px 8px;overflow:hidden}
 #bar{height:100%;width:10%;background:linear-gradient(90deg,#22d3ee,#a78bfa);transition:width .4s}
-#hint{position:fixed;left:18px;bottom:118px;color:#c9dcfb;font-size:12px;z-index:5;pointer-events:none;text-shadow:0 1px 6px #000}
+#hint{position:fixed;left:18px;bottom:118px;color:#27465f;font-size:12px;z-index:5;pointer-events:none;text-shadow:0 1px 6px rgba(230,240,248,.55)}
 #err{position:fixed;left:12px;top:150px;color:#fca5a5;font-size:12px;z-index:9;max-width:60vw}
 @media(max-width:760px){
  #panel{top:auto;bottom:128px;right:10px;left:10px;width:auto;max-height:31vh;font-size:12.5px;padding:10px 13px}
@@ -39,7 +39,7 @@ button.on{background:#0284c7;border-color:#6eeeff;color:#fff}
  header p{display:none}
 }
 #procnav{position:fixed;top:14px;right:14px;z-index:8;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:62vw}
-#procnav a{color:#eaf6ff;text-decoration:none;font-size:12.5px;font-weight:700;background:rgba(20,44,86,.88);border:1px solid rgba(103,232,249,.55);border-radius:999px;padding:6px 11px}
+#procnav a{color:#eaf6ff;text-decoration:none;font-size:12.5px;font-weight:700;background:rgba(13,32,52,.92);border:1px solid rgba(103,164,205,.65);box-shadow:0 4px 14px rgba(38,68,102,.25);border-radius:999px;padding:6px 11px}
 #procnav a:hover{background:rgba(2,132,199,.92)}
 </style>
 </head>
@@ -88,41 +88,41 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.18;
+renderer.toneMappingExposure=0.82;
 renderer.localClippingEnabled=true;
 container.appendChild(renderer.domElement);
 var scene=new THREE.Scene();
-scene.background=new THREE.Color(0x1a3560);
-scene.fog=new THREE.Fog(0x1a3560,34,78);
+scene.background=new THREE.Color(0x8ba2b6);
+scene.fog=new THREE.Fog(0x8ba2b6,34,92);
 var camera=new THREE.PerspectiveCamera(46,innerWidth/innerHeight,0.1,200);
-scene.add(new THREE.AmbientLight(0xbdd7ff,0.72));
-scene.add(new THREE.HemisphereLight(0xcfe6ff,0x2c4a73,0.55));
-var key=new THREE.DirectionalLight(0xfff2df,1.55); key.position.set(6,10,7); scene.add(key);
-var fill=new THREE.DirectionalLight(0xa9ccff,0.65); fill.position.set(-7,5,8); scene.add(fill);
-var back=new THREE.DirectionalLight(0x8fc4ff,0.55); back.position.set(0,6,-9); scene.add(back);
-var rim=new THREE.PointLight(0x38c8e8,1.4,46); rim.position.set(-8,4,-6); scene.add(rim);
+scene.add(new THREE.AmbientLight(0xeaf2f8,0.22));
+scene.add(new THREE.HemisphereLight(0xdfeaf4,0x5d7285,0.38));
+var key=new THREE.DirectionalLight(0xffffff,1.35); key.position.set(6,10,7); scene.add(key);
+var fill=new THREE.DirectionalLight(0xdcecf7,0.32); fill.position.set(-7,5,8); scene.add(fill);
+var back=new THREE.DirectionalLight(0xffffff,0.55); back.position.set(0,6,-9); scene.add(back);
+var rim=new THREE.PointLight(0xbfe0f5,0.4,46); rim.position.set(-8,4,-6); scene.add(rim);
 var warm=new THREE.PointLight(0xff8c3a,0,30); warm.position.set(0,2,0); scene.add(warm);
 
 /* 바닥 그리드 */
-var grid=new THREE.GridHelper(30,30,0x4f7fb8,0x2a4a7a); grid.position.y=-3.2; grid.material.transparent=true; grid.material.opacity=0.7; scene.add(grid);
-var floorGlow=new THREE.Mesh(new THREE.CircleGeometry(9.5,56),new THREE.MeshBasicMaterial({color:0x24497e,transparent:true,opacity:0.5})); floorGlow.rotation.x=-Math.PI/2; floorGlow.position.y=-3.24; scene.add(floorGlow);
+var grid=new THREE.GridHelper(30,30,0x16222e,0x0d161f); grid.position.y=-3.2; grid.material.transparent=true; grid.material.opacity=0.30; scene.add(grid);
+var floorGlow=new THREE.Mesh(new THREE.CircleGeometry(9.5,56),new THREE.MeshBasicMaterial({color:0x050a10,transparent:true,opacity:0.08})); floorGlow.rotation.x=-Math.PI/2; floorGlow.position.y=-3.24; scene.add(floorGlow);
 
 /* 별 같은 배경 입자 */
-(function(){var n=700,pos=new Float32Array(n*3);for(var i=0;i<n;i++){var r=34+Math.random()*22,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);pos[i*3]=r*Math.sin(ph)*Math.cos(th);pos[i*3+1]=Math.abs(r*Math.cos(ph))*0.6-4;pos[i*3+2]=r*Math.sin(ph)*Math.sin(th);}var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x8fb8e8,size:0.12,transparent:true,opacity:0.8})));})();
+(function(){var n=700,pos=new Float32Array(n*3);for(var i=0;i<n;i++){var r=34+Math.random()*22,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);pos[i*3]=r*Math.sin(ph)*Math.cos(th);pos[i*3+1]=Math.abs(r*Math.cos(ph))*0.6-4;pos[i*3+2]=r*Math.sin(ph)*Math.sin(th);}var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x7fa8c8,size:0.12,transparent:true,opacity:0.35})));})();
 
 /* ---------- 재질·도형 도우미 ---------- */
 function M(c,o){o=o||{};return new THREE.MeshStandardMaterial({color:c,roughness:o.r!==undefined?o.r:0.45,metalness:o.m!==undefined?o.m:0.55,transparent:!!o.t,opacity:o.o!==undefined?o.o:1,emissive:o.e||0x000000,emissiveIntensity:o.ei||0,side:o.ds?THREE.DoubleSide:THREE.FrontSide});}
-var STEEL=M(0x93a9c4,{r:0.32,m:0.8}), DARK=M(0x44597a,{r:0.5,m:0.65}), GRAPHITE=M(0x3c4457,{r:0.8,m:0.25}),
-    QUARTZ=M(0xcfe0f2,{r:0.15,m:0.1,t:true,o:0.42,ds:true}), COPPER=M(0xc47b3f,{r:0.32,m:0.85}),
-    SILICON=M(0x7e97b8,{r:0.28,m:0.9}), WAFER=M(0xa9c3de,{r:0.14,m:0.9}),
-    MELT=M(0xff8c2e,{r:0.25,m:0.1,e:0xff6a00,ei:2.3}), CYAN=M(0x2fc6e8,{r:0.3,m:0.35,e:0x0891b2,ei:0.95});
+var STEEL=M(0x7d92a8,{r:0.24,m:0.9}), DARK=M(0x3c4b5d,{r:0.36,m:0.8}), GRAPHITE=M(0x323d49,{r:0.55,m:0.5}),
+    QUARTZ=M(0xa7c0d6,{r:0.15,m:0.1,t:true,o:0.42,ds:true}), COPPER=M(0xc47b3f,{r:0.24,m:0.96}),
+    SILICON=M(0x647f9e,{r:0.16,m:0.95}), WAFER=M(0x8fadc9,{r:0.1,m:0.95}),
+    MELT=M(0xff8c2e,{r:0.25,m:0.1,e:0xff6a00,ei:2.3}), CYAN=M(0x2f9fd8,{r:0.3,m:0.4,e:0x0e7fb8,ei:0.7});
 function box(w,h,d,mat,x,y,z){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x||0,y||0,z||0);return m;}
 function cyl(rt,rb,h,mat,x,y,z,seg){var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||48),mat);m.position.set(x||0,y||0,z||0);return m;}
 function sph(r,mat,x,y,z){var m=new THREE.Mesh(new THREE.SphereGeometry(r,28,20),mat);m.position.set(x||0,y||0,z||0);return m;}
 function torus(r,t,mat,x,y,z){var m=new THREE.Mesh(new THREE.TorusGeometry(r,t,14,64),mat);m.position.set(x||0,y||0,z||0);m.rotation.x=Math.PI/2;return m;}
 function label(text,x,y,z,scale){
  var c=document.createElement('canvas');c.width=512;c.height=112;var g=c.getContext('2d');
- g.fillStyle='rgba(18,44,88,0.94)';var w=g.measureText(text).width;
+ g.fillStyle='rgba(13,32,52,0.94)';var w=g.measureText(text).width;
  g.beginPath();g.roundRect(6,18,500,72,16);g.fill();
  g.strokeStyle='rgba(125,240,255,1)';g.lineWidth=4;g.shadowColor='rgba(0,0,0,0.55)';g.shadowBlur=6;g.stroke();
  g.fillStyle='#ffffff';g.font='bold 42px "Malgun Gothic",sans-serif';g.textAlign='center';g.textBaseline='middle';
@@ -132,7 +132,7 @@ function label(text,x,y,z,scale){
  sp.position.set(x,y,z);var s=scale||1;sp.scale.set(2.9*s,0.64*s,1);sp.userData.isLabel=true;return sp;
 }
 function waferMesh(r,thick,mat){var g=new THREE.Group();var w=cyl(r,r,thick||0.09,mat||WAFER,0,0,0,72);g.add(w);
- var notch=box(0.16,0.12,0.3,M(0x1a3560),0,0,r-0.02);g.add(notch);return g;}
+ var notch=box(0.16,0.12,0.3,M(0x8ba2b6),0,0,r-0.02);g.add(notch);return g;}
 function ingotMesh(r,len,mat){var g=new THREE.Group();
  var body=cyl(r,r,len,mat||SILICON,0,0,0,64);g.add(body);
  var top=cyl(r*0.25,r,len*0.16,mat||SILICON,0,len/2+len*0.08,0,64);g.add(top);
@@ -173,7 +173,7 @@ function flowGas(arr,t,speed,x0,x1){arr.forEach(function(p,i){
  p.position.y+=Math.sin(t*3+i*2.1)*0.0015;});}
 
 var PR=M(0xd9772e,{r:0.3,m:0.3,e:0x8a3a00,ei:0.3}),FILM=M(0x3a5ac8,{r:0.3,m:0.5});
-var CHROME=M(0xaab4c2,{r:0.18,m:1}),PANEL=M(0x2b3442,{r:0.55,m:0.6}),BLACK=M(0x10141b,{r:0.6,m:0.3}),AMBER=M(0xd99a1e,{r:0.4,m:0.5}),PP=M(0x56606e,{r:0.35,m:0.2,ds:true});
+var CHROME=M(0x8496a9,{r:0.16,m:1}),PANEL=M(0x2b3442,{r:0.55,m:0.6}),BLACK=M(0x10141b,{r:0.6,m:0.3}),AMBER=M(0xd99a1e,{r:0.4,m:0.5}),PP=M(0x56606e,{r:0.35,m:0.2,ds:true});
 function tube(pts,r,mat){return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(function(p){return new THREE.Vector3(p[0],p[1],p[2]);})),48,r,10),mat);}
 function bolts(g,y,rad,n){for(var i=0;i<n;i++){var a=i/n*Math.PI*2;g.add(cyl(0.06,0.06,0.06,CHROME,Math.cos(a)*rad,y,Math.sin(a)*rad,6));}}
 function lathe(pts,mat){return new THREE.Mesh(new THREE.LatheGeometry(pts.map(function(p){return new THREE.Vector2(p[0],p[1]);}),72),mat);}
@@ -345,20 +345,20 @@ loop();
 <script>
 /* ===== 시각 효과 보강 ===== */
 (function(){
-/* 1. 금속 반사용 스튜디오 환경맵 */
-var env=new THREE.Scene(); env.background=new THREE.Color(0x24395e);
+/* 1. FAB 방식 환경맵: 밝은 클린룸 천장 조명 + 어두운 기둥으로 반사 대비를 만든다 */
+var env=new THREE.Scene(); env.background=new THREE.Color(0x6d8296);
 function soft(w,h,c,k,x,y,z){var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);env.add(m);}
-soft(10,10,0xffffff,3,0,10,0); soft(3,9,0xfff0dc,2.4,9,3,5); soft(3,9,0x9fd0ff,2,-9,3,2); soft(12,1.2,0x6eeeff,2,0,1,-10); soft(20,20,0x6b7f9e,0.5,0,-8,0);
+soft(12,12,0xffffff,2.1,0,10,0); soft(3,9,0xeaf4fc,1.45,-9,3,2); soft(3,9,0xdceaf4,1.3,9,3,-4); soft(2.2,10,0x18222c,1.0,-6,2,-9); soft(2.2,10,0x18222c,1.0,6,2,-9); soft(12,1.2,0xbdd2e4,1.0,0,1,-10); soft(20,20,0x5f7488,0.55,0,-8,0);
 var pm=new THREE.PMREMGenerator(renderer); scene.environment=pm.fromScene(env,0.04).texture; pm.dispose();
-renderer.toneMappingExposure=1.05;
-scene.children.forEach(function(o){if(o.isAmbientLight)o.intensity=0.3;if(o.isHemisphereLight)o.intensity=0.3;});
-key.intensity=1.35;
+renderer.toneMappingExposure=0.82;
+scene.children.forEach(function(o){if(o.isAmbientLight)o.intensity=0.22;if(o.isHemisphereLight)o.intensity=0.38;});
+key.intensity=1.35; fill.intensity=0.32; back.intensity=0.55; rim.intensity=0.4;
 
 /* 2. 부드러운 그림자 */
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.bias=-0.0004; key.shadow.normalBias=0.02;
 var sc=key.shadow.camera; sc.left=sc.bottom=-9; sc.right=sc.top=9; sc.far=40;
-var ground=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:0.35}));
+var ground=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:0.38}));
 ground.rotation.x=-Math.PI/2; ground.position.y=-3.21; ground.receiveShadow=true; scene.add(ground);
 
 /* 3. 발광 부위 글로우 */
@@ -371,21 +371,74 @@ groups.forEach(function(grp){var hot=[];
   if(!m.transparent){o.castShadow=true;o.receiveShadow=true;}
   if(m.emissive&&m.emissive.getHex()&&m.emissiveIntensity>0.5)hot.push(o);});
  hot.forEach(function(o){o.geometry.computeBoundingSphere();var r=Math.min(o.geometry.boundingSphere.radius,1.4);
-  var s=glow(o.material.emissive,1,0.16); s.scale.set(r*3,r*3,1); o.add(s); glows.push(s);});
+  var s=glow(o.material.emissive,1,0.28); s.scale.set(r*3,r*3,1); o.add(s); glows.push(s);});
 });
-scene.traverse(function(o){if(o.material)o.material.needsUpdate=true;});
+scene.traverse(function(o){if(o.material){if(o.material.isMeshStandardMaterial)o.material.envMapIntensity=o.material.transparent?0.55:1.05;o.material.needsUpdate=true;}});
 
-/* 4. 바닥 홀로그램 링 */
+/* 3-1. FAB 방식 패널 디테일: 이음새 패널판·모서리 베벨·환기 루버·나사 (도장 금속 외장 질감) */
+(function(){
+ var BEVEL=new THREE.MeshStandardMaterial({color:0xc3d3e1,metalness:0.96,roughness:0.18,envMapIntensity:1.45});
+ var SEAM=new THREE.MeshStandardMaterial({color:0x1d2935,metalness:0.7,roughness:0.42,envMapIntensity:0.55});
+ var SCREW=new THREE.MeshStandardMaterial({color:0x93a9bc,metalness:0.97,roughness:0.16,envMapIntensity:1.5});
+ [BEVEL,SEAM,SCREW].forEach(function(m){m.userData.fabPanel=true;});
+ var pmCache={};
+ function panelMat(c){var k=c.getHex();if(pmCache[k])return pmCache[k];
+  var m=new THREE.MeshStandardMaterial({color:c.clone().offsetHSL(0,0.03,-0.07),metalness:0.78,roughness:0.24,envMapIntensity:1.1});
+  m.userData.fabPanel=true; return pmCache[k]=m;}
+ var screwGeo=new THREE.CylinderGeometry(0.017,0.017,0.016,10);
+ function put(o,geo,mt,x,y,z,rx,ry,rz){var m=new THREE.Mesh(geo,mt);m.position.set(x,y,z);
+  m.rotation.set(rx||0,ry||0,rz||0);m.castShadow=true;m.receiveShadow=true;o.add(m);return m;}
+ function facePanels(o,sz,axis,sg){
+  var len=axis==='z'?sz.x:sz.z, dep=(axis==='z'?sz.z:sz.x)/2;
+  if(len<0.85)return;
+  var n=Math.max(1,Math.round(len/0.95)),pw=len/n,ph=sz.y*0.6,py=sz.y*0.1,pm=panelMat(o.material.color);
+  function at(u,y,d){return axis==='z'?[u,y,sg*d]:[sg*d,y,u];}
+  for(var i=0;i<n;i++){var u=-len/2+pw*(i+0.5),q;
+   q=at(u,py,dep+0.004);put(o,new THREE.BoxGeometry(axis==='z'?pw-0.035:0.012,ph+0.045,axis==='z'?0.012:pw-0.035),SEAM,q[0],q[1],q[2]);
+   q=at(u,py,dep+0.014);put(o,new THREE.BoxGeometry(axis==='z'?pw-0.09:0.02,ph,axis==='z'?0.02:pw-0.09),pm,q[0],q[1],q[2]);
+   [-1,1].forEach(function(du){[-1,1].forEach(function(dy){
+    q=at(u+du*(pw/2-0.075),py+dy*(ph/2-0.06),dep+0.026);
+    put(o,screwGeo,SCREW,q[0],q[1],q[2],axis==='z'?Math.PI/2:0,0,axis==='z'?0:Math.PI/2);});});}
+  var vw=Math.min(0.55,len*0.45);
+  for(var k=0;k<5;k++){var y=-sz.y/2+0.16+k*0.058,uu=-len*0.2;
+   var q2=axis==='z'?[uu,y,sg*(dep+0.012)]:[sg*(dep+0.012),y,uu];
+   put(o,new THREE.BoxGeometry(axis==='z'?vw:0.026,0.024,axis==='z'?0.026:vw),SEAM,q2[0],q2[1],q2[2],axis==='z'?sg*0.65:0,0,axis==='z'?0:-sg*0.65);}}
+ var targets=[];
+ groups.forEach(function(grp){grp.traverse(function(o){if(o.isMesh)targets.push(o);});});
+ targets.forEach(function(o){
+  if(!o.material||o.material.transparent||!o.geometry||o.geometry.type!=='BoxGeometry')return;
+  if(o.rotation.x||o.rotation.y||o.rotation.z)return;
+  if(o.material.emissive&&o.material.emissive.getHex()!==0)return;
+  if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+  var sz=o.geometry.boundingBox.getSize(new THREE.Vector3());
+  if(sz.y<0.75||Math.max(sz.x,sz.z)<0.9||Math.min(sz.x,sz.z)<0.35)return;
+  var hw=sz.x/2,hh=sz.y/2,hd=sz.z/2;
+  [-1,1].forEach(function(sx){[-1,1].forEach(function(szz){
+   put(o,new THREE.BoxGeometry(0.05,sz.y*0.985,0.05),BEVEL,sx*hw,0,szz*hd,0,Math.PI/4,0);});});
+  [-1,1].forEach(function(szz){put(o,new THREE.BoxGeometry(sz.x+0.02,0.045,0.05),BEVEL,0,hh-0.01,szz*hd);});
+  [-1,1].forEach(function(sx){put(o,new THREE.BoxGeometry(0.05,0.045,sz.z+0.02),BEVEL,sx*hw,hh-0.01,0);});
+  facePanels(o,sz,'z',1);facePanels(o,sz,'z',-1);
+  facePanels(o,sz,'x',1);facePanels(o,sz,'x',-1);
+ });
+})();
+
+/* 3-2. FAB보다 어두운 바닥: 장비 금속면이 바닥에서 분리돼 보이게 한다 */
+window.fabFloor=new THREE.Mesh(new THREE.PlaneGeometry(44,44),
+ new THREE.MeshStandardMaterial({color:0x04070b,roughness:1.0,metalness:0.0,envMapIntensity:0.0}));
+window.fabFloor.rotation.x=-Math.PI/2; window.fabFloor.position.y=-3.27; window.fabFloor.receiveShadow=true; scene.add(window.fabFloor);
+
+
+/* 4. 바닥 안내 링 (FAB 방식: 스틸 블루) */
 var rings=new THREE.Group(); rings.position.y=-3.18; scene.add(rings);
-[[4.2,0.03,0,Math.PI*2,0.55],[5.4,0.09,0,1.7,0.8],[5.4,0.09,3.14,1.7,0.8],[6.8,0.02,0,Math.PI*2,0.3]].forEach(function(a){
- var m=new THREE.Mesh(new THREE.RingGeometry(a[0],a[0]+a[1],96,1,a[2],a[3]),new THREE.MeshBasicMaterial({color:0x6eeeff,transparent:true,opacity:a[4],side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+[[4.2,0.03,0,Math.PI*2,0.5,0x2f6d9e],[5.4,0.09,0,1.7,0.75,0x2f6d9e],[5.4,0.09,3.14,1.7,0.75,0x4d7ba3],[6.8,0.02,0,Math.PI*2,0.3,0x4d7ba3]].forEach(function(a){
+ var m=new THREE.Mesh(new THREE.RingGeometry(a[0],a[0]+a[1],96,1,a[2],a[3]),new THREE.MeshBasicMaterial({color:a[5],transparent:true,opacity:a[4],side:THREE.DoubleSide,depthWrite:false}));
  m.rotation.x=-Math.PI/2; rings.add(m);});
 
 /* 5. 공중 부유 입자 */
 var N=160,p=new Float32Array(N*3);
 for(var i=0;i<N;i++){p[i*3]=(Math.random()-0.5)*12;p[i*3+1]=Math.random()*8-3;p[i*3+2]=(Math.random()-0.5)*12;}
 var dg=new THREE.BufferGeometry(); dg.setAttribute('position',new THREE.BufferAttribute(p,3));
-var dust=new THREE.Points(dg,new THREE.PointsMaterial({map:glowTex,color:0x9fe8ff,size:0.11,transparent:true,opacity:0.6,depthWrite:false,blending:THREE.AdditiveBlending})); scene.add(dust);
+var dust=new THREE.Points(dg,new THREE.PointsMaterial({map:glowTex,color:0xa9c6de,size:0.11,transparent:true,opacity:0.28,depthWrite:false})); scene.add(dust);
 
 /* 6. 패널을 피해 장비를 화면 중앙에 배치 */
 function frame(){var w=innerWidth,h=innerHeight,mob=w<=760;
@@ -437,7 +490,8 @@ renderer.render=function(s,c){
   var grp=groups[current]; grp.scale.setScalar(0.86+0.14*e); grp.position.y=(1-e)*-0.7;
   if(!still){rings.children[1].rotation.z=rings.children[2].rotation.z=t*0.4; rings.children[0].material.opacity=0.45+0.2*Math.sin(t*2);
    dust.rotation.y=t*0.03; dust.position.y=Math.sin(t*0.35)*0.3;
-   glows.forEach(function(sp,n){sp.material.opacity=0.14+0.05*Math.sin(t*3+n);});
+   glows.forEach(function(sp,n){sp.material.opacity=0.24+0.07*Math.sin(t*3+n);});
+   rim.intensity=0.55+0.12*Math.sin(t*1.3+1);
    }
   coreFx(t);
   c.position.multiplyScalar(1+(1-e)*0.22); c.updateMatrixWorld();}
@@ -445,16 +499,16 @@ renderer.render=function(s,c){
 })();
 </script>
 <script>
-/* 색조 보정: 어두운 배경 + 플라즈마 조명 */
+/* 색조 보정: FAB 방식 중간 톤 배경 (바닥·패널 반사는 그대로 둔다) */
 (function(){
-scene.background.set(0x1a3560);scene.fog.color.set(0x1a3560);
-document.body.style.background='#1d3a68';
-renderer.toneMappingExposure=1.02;
-scene.traverse(function(o){if(o.material&&o.material.isMeshStandardMaterial)o.material.envMapIntensity=0.85;
- if(o.isAmbientLight){o.color.set(0xb8c8ff);o.intensity=0.42;}if(o.isHemisphereLight){o.color.set(0xa0b8ff);o.groundColor.set(0x2c4a73);o.intensity=0.45;}
- if(o.isDirectionalLight&&o!==key)o.intensity*=0.75;});
-key.color.set(0xeef2ff);key.intensity=1.45;
-STEEL.color.set(0x7d8897);DARK.color.set(0x252d3a);WAFER.color.set(0x66788f);QUARTZ.opacity=0.24;
+scene.background.set(0x8ba2b6);scene.fog.color.set(0x8ba2b6);
+document.body.style.background='radial-gradient(1200px 800px at 50% 38%,#aebfd0 0%,#8ba2b6 55%,#677f95 100%)';
+renderer.toneMappingExposure=0.82;
+scene.traverse(function(o){if(o!==window.fabFloor&&o.material&&o.material.isMeshStandardMaterial&&!o.material.userData.fabPanel)o.material.envMapIntensity=o.material.transparent?0.55:1.05;
+ if(o.isAmbientLight){o.color.set(0xeaf2f8);o.intensity=0.22;}if(o.isHemisphereLight){o.color.set(0xdfeaf4);o.groundColor.set(0x5d7285);o.intensity=0.38;}
+ });
+key.color.set(0xffffff);key.intensity=1.35;
+STEEL.color.set(0x7d92a8);DARK.color.set(0x3c4b5d);WAFER.color.set(0x8fadc9);QUARTZ.opacity=0.3;
 })();
 </script>
 </body>
