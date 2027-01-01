@@ -1937,7 +1937,7 @@ addEventListener('wheel',e=>{if(!active( )||panelOpen||auto||xrOn )return;
  if(e.target&&e.target.closest&&e.target.closest('#pn,#mt,#gd' ) )return;
  e.preventDefault( );const d=e.deltaMode===1?e.deltaY*32:e.deltaY;
  wf=Math.max(-2.2,Math.min(2.2,wf-Math.sign(d )*Math.min(1.4,Math.abs(d )/90 ) ) )},{passive:false} );
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&!e.repeat )toggleInteract( );if(e.code==='KeyM'&&panelOpen&&!e.repeat )startMaint(target );if(e.code==='KeyP'&&panelOpen&&!e.repeat )$('openCtl').click();if(maint&&!e.repeat )mkey(e.code );if(e.code==='Tab' ){e.preventDefault( );if(!e.repeat )toggleDash( )}if(!maint&&!e.repeat&&e.code.length===6&&e.code.startsWith('Digit' ) )setGuide(+e.code[5] );if((e.code==='Escape'||e.code==='KeyQ' )&&panelOpen )closePanel( );if(active( )&&e.code.startsWith('Arrow' ) )e.preventDefault( )} );
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&!e.repeat )toggleInteract( );if(e.code==='KeyM'&&(panelOpen||autoPanel)&&target&&!e.repeat )startMaint(target );if(e.code==='KeyP'&&panelOpen&&!e.repeat )$('openCtl').click();if(maint&&!e.repeat )mkey(e.code );if(e.code==='Tab' ){e.preventDefault( );if(!e.repeat )toggleDash( )}if(!maint&&!e.repeat&&e.code.length===6&&e.code.startsWith('Digit' ) )setGuide(+e.code[5] );if((e.code==='Escape'||e.code==='KeyQ' )&&panelOpen )closePanel( );if(active( )&&e.code.startsWith('Arrow' ) )e.preventDefault( )} );
 addEventListener('keyup',e=>{keys[e.code]=false} );
 addEventListener('blur',( )=>{for(const k in keys )keys[k]=false;wf=0} );
 function rs( ){const w=innerWidth,h=innerHeight;rn.setSize(w,h,false );cam.aspect=(cbOn?w/2:w)/h;cam.fov=cbOn?80:68;cam.updateProjectionMatrix( )}
@@ -2077,12 +2077,12 @@ function focusStep( ){const b=paint( ),c=b.getCenter(new T.Vector3( ) ),sz=b.get
   const s=r+Math.abs(a )*1.5+(segClear(here,q )?0:segClear(A,q )?1.5:40 );if(s<bs ){bs=s;best=q}}
  WP=best&&bs<90?(segClear(here,best )?[best]:[A,best] ):[A];V.x=V.z=0;auto=true;settle=0;dwell=0;if(xrOn )vrSnap(c );refresh( )}
 function startMaint(n ){closePanel( );mn=n;const N=MT[n].length;if(!PR[n] )PR[n]={done:Array(N ).fill(false ),seen:Array(N ).fill(false ),cur:0};const p=PR[n],f=p.done.indexOf(false );p.cur=f<0?N-1:f;
- maint=true;$('mt' ).style.display='block';$('pr' ).style.display='none';if(document.pointerLockElement )document.exitPointerLock( );ui( );focusStep( )}
+ maint=true;$('mt' ).style.display='block';if(document.pointerLockElement )document.exitPointerLock( );ui( );focusStep( )}
 function exitMaint( ){if(!maint )return;ORG.forEach((m,o )=>o.material=m );ORG.clear( );OUT.visible=false;LBL.visible=false;maint=false;auto=false;WP=[];focus=null;$('mt' ).style.display='none';if(!active( ) )enter( );ui( )}
 function setStep(i ){const p=PR[mn];if(i<0||i>=MT[mn].length||i>p.done.indexOf(false )&&p.done.indexOf(false )>=0 )return;p.cur=i;focusStep( )}
 function completeStep( ){const p=PR[mn];if(!p.seen[p.cur]||p.done[p.cur] )return;p.done[p.cur]=true;if(p.cur<MT[mn].length-1 ){p.cur++;focusStep( )}else{refresh( );paint( )}}
 function mkey(k ){if(k==='KeyB' )$('mbp' ).click( );else if(k==='KeyN' )$('mbn' ).click( );else if(k==='KeyC' )$('mbc' ).click( );else if(k==='KeyX' )exitMaint( );else if(k==='KeyF' )focusStep( )}
-$('mbp' ).onclick=( )=>{if(maint )setStep(PR[mn].cur-1 )};$('mbn' ).onclick=( )=>{const p=PR[mn];if(maint&&p.done[p.cur] )setStep(p.cur+1 )};$('mbc' ).onclick=completeStep;$('mbx' ).onclick=exitMaint;$('pm' ).onclick=( )=>{if(panelOpen )startMaint(target )};
+$('mbp' ).onclick=( )=>{if(maint )setStep(PR[mn].cur-1 )};$('mbn' ).onclick=( )=>{const p=PR[mn];if(maint&&p.done[p.cur] )setStep(p.cur+1 )};$('mbc' ).onclick=completeStep;$('mbx' ).onclick=exitMaint;$('pm' ).onclick=( )=>{if((panelOpen||autoPanel)&&target)startMaint(target )};
 let lastMsg='';
 function mUpdate(dt ){const p=PR[mn];CURM.emissiveIntensity=.6+.4*Math.sin(performance.now( )/180 );
  if(auto ){const w=WP[0];if(w ){const dx=w.x-P.x,dz=w.z-P.z,d=Math.hypot(dx,dz ),sp=Math.min(4.5,d*3+.8 )*dt;if(d<=sp+.01 ){P.x=w.x;P.z=w.z;WP.shift( )}else{P.x+=dx/d*sp;P.z+=dz/d*sp}}else{settle+=dt;if(settle>1.3 )auto=false}}
