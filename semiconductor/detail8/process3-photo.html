@@ -104,8 +104,8 @@ var rim=new THREE.PointLight(0xbfe0f5,0.4,46); rim.position.set(-8,4,-6); scene.
 var warm=new THREE.PointLight(0xff8c3a,0,30); warm.position.set(0,2,0); scene.add(warm);
 
 /* 바닥 그리드 */
-var grid=new THREE.GridHelper(30,30,0x5f7a90,0x7590a6); grid.position.y=-3.2; grid.material.transparent=true; grid.material.opacity=0.55; scene.add(grid);
-var floorGlow=new THREE.Mesh(new THREE.CircleGeometry(9.5,56),new THREE.MeshBasicMaterial({color:0x9db4c8,transparent:true,opacity:0.35})); floorGlow.rotation.x=-Math.PI/2; floorGlow.position.y=-3.24; scene.add(floorGlow);
+var grid=new THREE.GridHelper(30,30,0x54748f,0x425f78); grid.position.y=-3.2; grid.material.transparent=true; grid.material.opacity=0.50; scene.add(grid);
+var floorGlow=new THREE.Mesh(new THREE.CircleGeometry(9.5,56),new THREE.MeshBasicMaterial({color:0x24405a,transparent:true,opacity:0.20})); floorGlow.rotation.x=-Math.PI/2; floorGlow.position.y=-3.24; scene.add(floorGlow);
 
 /* 별 같은 배경 입자 */
 (function(){var n=700,pos=new Float32Array(n*3);for(var i=0;i<n;i++){var r=34+Math.random()*22,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);pos[i*3]=r*Math.sin(ph)*Math.cos(th);pos[i*3+1]=Math.abs(r*Math.cos(ph))*0.6-4;pos[i*3+2]=r*Math.sin(ph)*Math.sin(th);}var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x7fa8c8,size:0.12,transparent:true,opacity:0.35})));})();
@@ -416,7 +416,7 @@ scene.traverse(function(o){if(o.material){if(o.material.isMeshStandardMaterial)o
 
 /* 3-2. FAB 방식 밝은 클린룸 바닥: 광택 있는 밝은 바닥이 장비 반사를 받친다 */
 var fabFloor=new THREE.Mesh(new THREE.PlaneGeometry(44,44),
- new THREE.MeshStandardMaterial({color:0x7b93a9,roughness:0.38,metalness:0.18,envMapIntensity:0.55}));
+ new THREE.MeshStandardMaterial({color:0x2f4356,roughness:0.66,metalness:0.06,envMapIntensity:0.22}));
 fabFloor.rotation.x=-Math.PI/2; fabFloor.position.y=-3.27; fabFloor.receiveShadow=true; scene.add(fabFloor);
 
 
