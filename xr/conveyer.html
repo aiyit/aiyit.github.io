@@ -116,6 +116,16 @@
   body.phonevr #pvr-note{ display:block; }
   body.phonevr #hmi-panel, body.phonevr #factory-panel, body.phonevr #plc-dock, body.phonevr #viewport-hint, body.phonevr #stack-hud, body.phonevr #walk-hint, body.phonevr #crosshair, body.phonevr #alert-banner{ display:none !important; }
   #btn-walk.active{ background:linear-gradient(145deg,#ffd166,#e09b00); color:#2b1600; }
+  #btn-tour{ background:linear-gradient(145deg,#2ee6c8,#0a8a7a); color:#03251f; box-shadow:0 3px 10px rgba(46,230,200,0.35); }
+  #btn-tour:hover{ filter:brightness(1.12); }
+  #btn-tour.active{ background:linear-gradient(145deg,#ffd166,#e09b00); color:#2b1600; }
+  .tour-hl{ outline:3px solid #ffd166 !important; outline-offset:2px; box-shadow:0 0 18px rgba(255,209,102,.95) !important; position:relative; z-index:5; }
+  #tour-caption{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);padding:10px 20px 14px;border-radius:10px;background:rgba(8,16,26,.92);border:1px solid var(--accent-cyan);color:#fff;font:700 15px 'Malgun Gothic',sans-serif;z-index:45;display:none;white-space:nowrap;max-width:96vw;box-sizing:border-box;text-align:center;pointer-events:none}
+  #tour-caption.show{display:block}
+  #tour-caption small{display:block;font-weight:400;font-size:11.5px;color:var(--accent-cyan);margin-top:2px}
+  #tour-bar{position:absolute;left:10px;right:10px;bottom:5px;height:3px;background:rgba(255,255,255,.18);border-radius:2px;overflow:hidden}
+  #tour-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2fd9ff,#2ee6c8)}
+  @media (max-width:700px){ #tour-caption{font-size:12.5px;white-space:normal;width:calc(100% - 20px);bottom:14px} }
   #stack-hud{position:fixed;top:64px;left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:8px;background:rgba(16,26,38,.78);border:1px solid var(--panel-border);color:var(--text-main);font:700 11.5px 'Malgun Gothic',sans-serif;z-index:10;pointer-events:none;white-space:nowrap}
   #crosshair{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;z-index:12;pointer-events:none;display:none}
   #crosshair::before,#crosshair::after{content:'';position:absolute;background:rgba(255,255,255,.85)}
@@ -368,6 +378,7 @@
     <button id="btn-manual" class="plc-btn"><span class="btn-dot"></span>설비 설명서</button>
     <button id="btn-circuit" class="plc-btn"><span class="btn-dot"></span>⚡ 회로도 보기</button>
     <button id="btn-walk" class="plc-btn"><span class="btn-dot"></span>🚶 1인칭 걷기 모드 (F)</button>
+    <button id="btn-tour" class="plc-btn"><span class="btn-dot"></span>▶ 30초 자동 투어 (T)</button>
   </div>
 
   <div class="mini-row" id="fac-row">
@@ -519,7 +530,8 @@ PLC 출력 (Y)
 <div id="walk-hint"></div>
 <div id="alert-banner"></div>
 <div id="demo-caption"></div>
-<div id="viewport-hint">마우스 드래그: 회전 · 휠: 확대/축소 · 안전가드 도어 클릭: 열기/닫기 · F: 1인칭 걷기</div>
+<div id="tour-caption"><span id="tour-text"></span><div id="tour-bar"><i></i></div></div>
+<div id="viewport-hint">마우스 드래그: 회전 · 휠: 확대/축소 · 안전가드 도어 클릭: 열기/닫기 · F: 1인칭 걷기 · T: 30초 자동 투어</div>
 
 <script>
 (function(){
@@ -1913,6 +1925,7 @@ PLC 출력 (Y)
     if(DEMO[i].act) DEMO[i].act();
   }
   function startDemo(){
+    if(tour.on){ showAlert('투어가 끝난 뒤 시연을 사용하세요', 'info', 2200); return; }
     if(demoI >= 0) return;
     if(xr.on || pvr.on){ showAlert('VR 모드에서는 시연을 사용할 수 없습니다', 'info', 2500); return; }
     if(walk.on) setWalk(false);
@@ -2015,6 +2028,117 @@ PLC 출력 (Y)
   speedSlider.addEventListener('input', () => {
     const v = parseFloat(speedSlider.value); selLine().plant.speed = v; speedValueLabel.textContent = v.toFixed(1) + 'x';
   });
+
+  /* =========================================================
+     30초 자동 투어: 메뉴 사용법 -> 라인 1·2·3 컨베이어 작동 -> 취합/팔레트
+     -> 불량통 비우기 -> 메인 판넬(제어반) -> 전체 풀백. 영화 카메라 무빙
+     (푸시인/트래킹/크레인 업/화각 변화/살짝 기운 수평)으로 정확히 30초.
+  ========================================================= */
+  const btnTour = document.getElementById('btn-tour');
+  const elTourCap = document.getElementById('tour-caption'), elTourText = document.getElementById('tour-text');
+  const elTourBar = elTourCap.querySelector('#tour-bar i');
+  const tour = { on:false, t:0, seg:-1, saved:null, acted:{} };
+  // seg: [끝나는 시각, 카메라 시작, 카메라 끝, 시선 시작, 시선 끝, 화각 시작, 화각 끝, 아크 높이]
+  const TOUR_SEGS = [
+    [ 2, [30,20,36],   [25,15,31],   [8,1,0],      [5,1.2,-1],   50,46, 0  ],  // 도입: 전체 조망 푸시인
+    [ 7, [25,15,31],   [21,12,27],   [5,1.2,-1],   [2,1.2,-1],   46,44, 0  ],  // 메뉴 사용법 (패널 하이라이트)
+    [10, [-6.5,3.4,-13],[-5.4,2.5,-3.5],[0,1.2,-6],[0,1.4,-0.6], 52,42, 0.6],  // LINE 1 트래킹: 센서·비전·실린더
+    [13, [3,7.5,-7],   [15.5,3,4.5], [10,1.2,-2],  [10,1.2,2.5], 58,42, 1.6],  // LINE 2 스윕 아크
+    [16, [26,4.5,-12], [25.5,2.8,5], [20,1.2,-4],  [20,1.2,4],   52,42, 0.8],  // LINE 3 트래킹
+    [19, [17,3,21],    [31.5,4.6,19.5],[15,1.2,12.6],[28.6,1.4,12.6],50,44,1.2],// 취합 컨베이어 -> 팔레트
+    [23, [13,9.5,15],  [8.6,3.2,4.6], [4,1,0],     [3.9,0.8,-0.6],58,40, 2.0],  // 불량통 비우기 클로즈업
+    [27, [4.5,5,3.5],  [2.0,3.7,-2.4],[-6,3.4,-3], [-7.2,3.2,-3], 48,38, 0.8],  // 메인 판넬 푸시인
+    [30, [2.0,3.7,-2.4],[32,22,36],  [-7.2,3.2,-3],[8,1,0],      42,50, 3.0]   // 크레인 업 풀백
+  ];
+  const TOUR_CAPS = [ // [시각, 캡션, 부제, 하이라이트할 요소 id]
+    [0,  '🎬 PLC 스마트 팩토리 30초 투어', '메뉴 사용법부터 메인 판넬까지', null],
+    [2,  '메뉴 사용법 ① 라인 탭으로 라인 선택', '선택한 라인의 상태가 패널에 표시된다', 'line-tabs'],
+    [3,  '메뉴 사용법 ② START 가동 · STOP 정지', 'E-STOP은 비상 정지, 해제 후 다시 START', 'btn-start'],
+    [4,  '메뉴 사용법 ③ MCCB 전원 · 안전가드 도어', '도어가 열리면 인터록으로 즉시 정지', 'btn-mccb'],
+    [5,  '메뉴 사용법 ④ ALL START — 전 라인 가동!', '전체 보기 · 제어반 버튼으로 시점 이동', 'btn-allstart'],
+    [6,  '메뉴 사용법 ⑤ 벨트 속도 · 양품/불량 카운터', '설비 설명서와 회로도 보기도 메뉴에 있다', 'speed-row'],
+    [7,  'LINE 1 컨베이어 작동', '포토센서 감지 → 비전 검사 → 불량이면 실린더 배출', null],
+    [10, 'LINE 2 컨베이어 작동', '원격 I/O 패널이 중앙 PLC와 연결돼 있다', null],
+    [13, 'LINE 3 컨베이어 작동', '양품은 끝까지 이송돼 취합 컨베이어로 넘어간다', null],
+    [16, '취합 컨베이어 · 팔레트 적재', '3개 라인 양품이 모여 2×2×3단으로 쌓인다', null],
+    [19, '불량품 통 비우기', '통이 가득 차면 라인이 멈춘다 — 메뉴의 통 비우기', 'btn-bin'],
+    [21.3,'✔ 불량품 통을 비웠다', '비운 뒤 START로 재가동한다', 'btn-bin'],
+    [23, '메인 판넬 · PLC 제어반', 'MCCB 전원 → PLC → 릴레이 → 단자대 순서로 읽는다', null],
+    [25.5,'FACTORY DASHBOARD', '라인별 양품·불량·수율·알람을 한눈에 본다', 'factory-panel'],
+    [27, '투어 종료', '드래그 회전 · 휠 확대 · F 걷기 · T 다시 투어', null]
+  ];
+  function tourHighlight(id){
+    document.querySelectorAll('.tour-hl').forEach(e => e.classList.remove('tour-hl'));
+    if(id){ const e = document.getElementById(id); if(e) e.classList.add('tour-hl'); }
+  }
+  function startTour(){
+    if(tour.on){ stopTour(); return; }
+    if(demoI >= 0){ showAlert('시연이 끝난 뒤 투어를 사용하세요', 'info', 2200); return; }
+    if(xr.on || pvr.on){ showAlert('VR 모드에서는 투어를 사용할 수 없습니다', 'info', 2500); return; }
+    if(walk.on) setWalk(false);
+    // 투어 준비: 전원 ON · E-STOP 해제 · 도어 닫힘 · 과부하 해제 (시뮬레이션 상태만 바꾼다)
+    if(!STATE.mccb) toggleMccb();
+    if(STATE.estop) toggleEstop();
+    if(STATE.guardOpen) toggleGuard();
+    factory.lines.forEach(L => { L.plant.fault.ol = false; });
+    refreshMaintButtons();
+    tour.saved = { p:camera.position.clone(), t:controls.target.clone(), fov:camera.fov,
+                   hmi:hmiPanel.classList.contains('collapsed'), dock:plcDock.classList.contains('collapsed') };
+    hmiPanel.classList.remove('collapsed'); plcDock.classList.remove('collapsed');
+    tour.on = true; tour.t = 0; tour.seg = -1; tour.acted = {};
+    cam.t = 1; controls.enabled = false;
+    btnTour.classList.add('active');
+    btnTour.innerHTML = '<span class="btn-dot"></span>■ 투어 중지 (Esc)';
+    elTourCap.classList.add('show');
+  }
+  function stopTour(){
+    if(!tour.on) return;
+    tour.on = false; tourHighlight(null);
+    elTourCap.classList.remove('show');
+    btnTour.classList.remove('active');
+    btnTour.innerHTML = '<span class="btn-dot"></span>▶ 30초 자동 투어 (T)';
+    camera.fov = tour.saved ? tour.saved.fov : 45; camera.updateProjectionMatrix();
+    camera.up.set(0, 1, 0);
+    if(tour.saved){
+      hmiPanel.classList.toggle('collapsed', tour.saved.hmi);
+      plcDock.classList.toggle('collapsed', tour.saved.dock);
+    }
+    controls.enabled = true; controls.update();
+  }
+  const _tp = new THREE.Vector3(), _tt = new THREE.Vector3();
+  function updateTour(dt){
+    if(!tour.on) return;
+    tour.t += dt;
+    const t = tour.t;
+    if(t >= 30){ stopTour(); return; }
+    // 구간 찾기 + smootherstep 보간 (출발·도착은 부드럽게, 중간은 빠르게)
+    let i = 0, t0 = 0;
+    while(i < TOUR_SEGS.length - 1 && t >= TOUR_SEGS[i][0]){ t0 = TOUR_SEGS[i][0]; i++; }
+    const seg = TOUR_SEGS[i], k0 = Math.min(1, (t - t0) / (seg[0] - t0));
+    const k = k0*k0*k0*(k0*(k0*6 - 15) + 10);
+    _tp.set(seg[1][0] + (seg[2][0]-seg[1][0])*k, seg[1][1] + (seg[2][1]-seg[1][1])*k + Math.sin(k0*Math.PI)*seg[7], seg[1][2] + (seg[2][2]-seg[1][2])*k);
+    _tt.set(seg[3][0] + (seg[4][0]-seg[3][0])*k, seg[3][1] + (seg[4][1]-seg[3][1])*k, seg[3][2] + (seg[4][2]-seg[3][2])*k);
+    camera.position.copy(_tp); controls.target.copy(_tt);
+    camera.fov = seg[5] + (seg[6]-seg[5])*k; camera.updateProjectionMatrix();
+    camera.up.set(Math.sin(k0*Math.PI)*0.045, 1, 0).normalize();   // 비행 중 살짝 기운 수평
+    camera.lookAt(_tt);
+    elTourBar.style.width = (t/30*100).toFixed(1) + '%';
+    // 캡션 + 메뉴 하이라이트
+    let cap = TOUR_CAPS[0];
+    for(const c of TOUR_CAPS) if(t >= c[0]) cap = c;
+    if(tour._cap !== cap){ tour._cap = cap;
+      elTourText.innerHTML = cap[1] + '<small>' + cap[2] + '</small>';
+      tourHighlight(cap[3]);
+    }
+    // 실제 동작: 5.2초 전 라인 가동, 라인별 선택 전환, 21.3초 불량통 비우기 + 재가동
+    if(t >= 5.2 && !tour.acted.start){ tour.acted.start = 1;
+      factory.lines.forEach((L, li) => { if(!lineBits(L).run && !lineBits(L).binFull) startLine(li); }); }
+    const wantSel = t < 10 ? 0 : t < 13 ? 1 : t < 16 ? 2 : 0;
+    if(sel !== wantSel) setSel(wantSel, true);
+    if(t >= 21.3 && !tour.acted.bin){ tour.acted.bin = 1;
+      factory.lines.forEach((L, li) => { L.plant.emptyBin(); if(!lineBits(L).run) startLine(li); }); }
+  }
+  btnTour.addEventListener('click', e => { startTour(); e.currentTarget.blur(); });
 
   /* ---- PLC I/O table (per line) ---- */
   const ioModal = document.getElementById('io-modal'), ioTable = document.getElementById('io-table'), ioStats = document.getElementById('io-stats');
@@ -2369,6 +2493,7 @@ PLC 출력 (Y)
     if(on === walk.on) return;
     if(on){
       if(demoI >= 0){ showAlert('시연이 끝난 뒤 걷기 모드를 사용하세요', 'info', 2200); return; }
+      if(tour.on){ showAlert('투어가 끝난 뒤 걷기 모드를 사용하세요', 'info', 2200); return; }
       if(xr.on || pvr.on) return;
       walk.saved = { p:camera.position.clone(), t:controls.target.clone() };
       walk.on = true; controls.enabled = false; cam.t = 1; renderer.domElement.style.touchAction = 'none';
@@ -2414,6 +2539,8 @@ PLC 출력 (Y)
   window.addEventListener('keydown', e => {
     const tg = e.target && e.target.tagName;
     if(tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if(e.code === 'KeyT'){ startTour(); return; }
+    if(e.code === 'Escape' && tour.on){ stopTour(); return; }
     if(e.code === 'KeyF'){ setWalk(!walk.on); return; }
     if(!walk.on) return;
     if(e.code === 'Escape'){ if(!document.pointerLockElement) setWalk(false); return; }
@@ -2687,7 +2814,8 @@ PLC 출력 (Y)
     doorAng += ((STATE.guardOpen ? -1.75 : 0) - doorAng) * Math.min(1, delta*6);   // door swing
     guardDoor.rotation.y = doorAng;
     updateDemo(delta);
-    if(!walk.on && !xr.on && !pvr.on) updateCam(delta);
+    updateTour(delta);
+    if(!walk.on && !xr.on && !pvr.on && !tour.on) updateCam(delta);
     zoneGlow.material.color.set(STATE.guardOpen ? 0xff2b2b : 0xffcc00);
     zoneGlow.material.opacity = STATE.guardOpen ? 0.42 + 0.22*Math.sin(t*0.008) : 0.14;
 
@@ -2697,7 +2825,7 @@ PLC 출력 (Y)
     updateHMI();
     dashT += delta;
     if(dashT > 0.25){ dashT = 0; updateDashboard(); if(!ioModal.classList.contains('hidden')) refreshIOTable(); }
-    if(xr.on) updateVR(delta); else if(pvr.on) updatePhoneVR(delta); else if(walk.on) updateWalk(delta); else controls.update();
+    if(xr.on) updateVR(delta); else if(pvr.on) updatePhoneVR(delta); else if(walk.on) updateWalk(delta); else if(!tour.on) controls.update();
     if(pvr.on) renderStereo(); else renderer.render(scene, camera);
   }
 
