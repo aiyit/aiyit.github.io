@@ -1,6 +1,14 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Austro 한반도 사계절 천문대 — 시간별 별자리</title>
-<style>body{margin:0;overflow:hidden;background:#020613;color:#e0eeff;font:14px system-ui}canvas{display:block;touch-action:none}#ui{position:fixed;top:14px;left:14px;z-index:3;background:#071426e8;padding:16px;border:1px solid #345573;border-radius:14px;width:min(360px,calc(100vw - 60px));max-height:calc(100vh - 28px);overflow:auto;backdrop-filter:blur(8px)}#viewHelp{position:fixed;right:14px;bottom:14px;z-index:3;padding:9px 12px;border:1px solid #345573;border-radius:10px;background:#071426cc;color:#d9edff;pointer-events:none;font-size:12px}#eyepiece{position:fixed;inset:0;z-index:1;pointer-events:none;display:none;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 43.6vmin,#000 44.2vmin)}#eyepiece::after{content:"";position:absolute;left:50%;top:50%;width:88.4vmin;height:88.4vmin;transform:translate(-50%,-50%);border-radius:50%;box-shadow:inset 0 0 40px 6px #000c,0 0 0 2px #1b1f24}@media(max-width:600px){#ui{top:8px;left:8px;padding:10px;max-height:48vh;width:min(310px,calc(100vw - 44px));font-size:12px}#viewHelp{right:8px;bottom:8px;font-size:11px}}h2{margin:0 0 8px}button,select,input{margin:3px;padding:7px;background:#183047;color:white;border:1px solid #55728c;border-radius:6px;font:inherit}button:hover{background:#22456a}p{line-height:1.5;margin:8px 0}label{display:inline-flex;align-items:center;gap:5px}#time,#speed{width:100%;box-sizing:border-box}#err{color:#ffbb99}#info{white-space:pre-line;font-size:13px;color:#cfe6ff}small{opacity:.7;line-height:1.4}</style>
-<div id="ui"><h2>✦ AUSTRO 사계절 천문대</h2>
+<style>body{margin:0;overflow:hidden;background:#020613;color:#e0eeff;font:14px system-ui}canvas{display:block;touch-action:none}#ui{position:fixed;top:14px;left:14px;z-index:3;background:#071426e8;padding:16px;border:1px solid #345573;border-radius:14px;width:min(360px,calc(100vw - 60px));max-height:calc(100vh - 28px);overflow:auto;backdrop-filter:blur(8px)}#viewHelp{position:fixed;right:14px;bottom:14px;z-index:3;padding:9px 12px;border:1px solid #345573;border-radius:10px;background:#071426cc;color:#d9edff;pointer-events:none;font-size:12px}#eyepiece{position:fixed;inset:0;z-index:1;pointer-events:none;display:none;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 43.6vmin,#000 44.2vmin)}#eyepiece::after{content:"";position:absolute;left:50%;top:50%;width:88.4vmin;height:88.4vmin;transform:translate(-50%,-50%);border-radius:50%;box-shadow:inset 0 0 40px 6px #000c,0 0 0 2px #1b1f24}@media(max-width:600px){#ui{top:8px;left:8px;padding:10px;max-height:48vh;width:min(310px,calc(100vw - 44px));font-size:12px}#viewHelp{right:8px;bottom:8px;font-size:11px}}h2{margin:0 0 8px}button,select,input{margin:3px;padding:7px;background:#183047;color:white;border:1px solid #55728c;border-radius:6px;font:inherit}button:hover{background:#22456a}p{line-height:1.5;margin:8px 0}label{display:inline-flex;align-items:center;gap:5px}#time,#speed{width:100%;box-sizing:border-box}#err{color:#ffbb99}#info{white-space:pre-line;font-size:13px;color:#cfe6ff}small{opacity:.7;line-height:1.4}#cineBtn{display:block;width:100%;margin:0 0 10px;padding:13px;font:600 16px system-ui;color:#fff;background:#0b1c38e6;border:1px solid #9fc4ff;border-radius:40px;box-shadow:0 0 24px #4f8dff88;cursor:pointer;white-space:nowrap}
+body.cine>*:not(canvas):not(.cn){display:none!important}
+.cn{position:fixed;display:none;pointer-events:none;z-index:4}body.cine .cn{display:block}
+#cineFade{inset:0;background:#01030a}
+#cineTitle{left:0;right:0;bottom:13%;text-align:center;color:#fff;font:300 clamp(30px,7vw,64px) serif;letter-spacing:.2em;text-shadow:0 0 24px #7fb0ff}
+#cineTitle small{display:block;font-size:.36em;margin-top:8px;color:#cfe0ff}
+#cineX{right:12px;top:calc(12px + env(safe-area-inset-top,0px));pointer-events:auto;background:none;border:0;color:#fff;opacity:.35;font-size:22px}
+.bar{left:0;right:0;height:7vh;background:#000}
+</style>
+<div id="ui"><h2>✦ AUSTRO 사계절 천문대</h2><button id="cineBtn">🎬 30초 사계절 별자리 여행</button>
 <div><button data-s="spring">봄</button><button data-s="summer">여름</button><button data-s="autumn">가을</button><button data-s="winter">겨울</button></div>
 <p>관측 위치 <select id="place"><option value="37.5665,126.978">서울</option><option value="37.4563,126.7052">인천</option><option value="35.1796,129.0756">부산</option><option value="33.4996,126.5312">제주</option><option value="39.0392,125.7625">평양</option><option value="36.3504,127.3845">대전</option><option value="35.8714,128.6014">대구</option></select></p>
 <p>관측 시각 (한국 표준시) <input id="time" type="datetime-local" step="60"></p>
@@ -12,7 +20,7 @@
 <p id="info"></p>
 <p>마우스 드래그: 시선 회전(망원경 관측 중엔 망원경 이동) · 휠: 확대/축소(망원경: 시야각)<br>더블클릭: 시점 초기화 · VR: 컨트롤러 조준 후 트리거</p>
 <small>교육용 시뮬레이션입니다. 밝은 별 5,000여 개와 6~8등급 배경별 수만 개(예일 밝은별 목록 기준, J2000 좌표·실제 등급·색지수)와 근사 항성시·태양 위치를 사용하며, 수성~해왕성은 케플러 근사궤도(오차 약 1°)로 계산하며, 은하수·배경별은 절차적으로 생성한 것이고 달·대기 굴절은 단순화했습니다. 별자리 선은 학습용으로 강조한 것입니다.</small>
-<p id="err"></p></div><div id="eyepiece"></div><div id="viewHelp">마우스 드래그: 하늘 관찰 · 휠: 확대/축소 · 더블클릭: 시점 초기화 · E: 망원경 관측</div>
+<p id="err"></p></div><div id="eyepiece"></div><div class="cn" id="cineFade"></div><div class="cn bar" style="top:0"></div><div class="cn bar" style="bottom:0"></div><div class="cn" id="cineTitle"></div><button class="cn" id="cineX" aria-label="종료">✕</button><div id="viewHelp">마우스 드래그: 하늘 관찰 · 휠: 확대/축소 · 더블클릭: 시점 초기화 · E: 망원경 관측</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 <script type="module">
 import * as T from 'three';import{VRButton}from'three/addons/webxr/VRButton.js';import{RoomEnvironment}from'three/addons/environments/RoomEnvironment.js';
@@ -282,17 +290,42 @@ updateSky();buildConstellations();aim($('#target').value);updateScope(0,true);up
 let infoT=0,timeT=0,first=true;const _p=new T.Vector3(),_q=new T.Quaternion(),_c=new T.Vector3();
 // 천구 중심을 관측자(카메라) 위치에 붙여 시차를 없앰 → 망원경 시야 중앙에 정확히 별이 놓임
 function anchorSky(v){metG.position.copy(v);const e=sky.matrix.elements;e[12]=v.x;e[13]=v.y;e[14]=v.z;sky.matrixWorldNeedsUpdate=true;dome.position.copy(v);sunGlow.position.copy(sunDir).multiplyScalar(900).add(v);sunCore.position.copy(sunGlow.position)}
+let cine=null;
+const CINE={spring:['봄','사자와 처녀가 깨어나는 밤'],summer:['여름','은하수를 건너는 백조와 거문고'],autumn:['가을','페가수스가 날아오르는 하늘'],winter:['겨울','오리온이 빛나는 가장 화려한 밤']},SEG=6;
+const ease=x=>x*x*(3-2*x);
+function cineShot(k){const key=Object.keys(CINE)[k];$(`#ui [data-s="${key}"]`).click();playing=false;updateSky();
+const v=groups.filter(g=>g[1]===key&&stars[g[4]]).map(g=>eqv(stars[g[4]][0],stars[g[4]][1],1).applyMatrix4(skyM).normalize()).filter(p=>p.y>.2).sort((a,b)=>Math.atan2(a.x,a.z)-Math.atan2(b.x,b.z));
+const a=v[0]||new T.Vector3(0,.6,-.8),b=v[v.length>>1]||a,c=v[v.length-1]||b;
+const low=new T.Vector3(a.x,0,a.z).normalize().setY(.08).normalize();
+cine.path=[low,a,b,c];cine.k=k;$('#cineTitle').innerHTML=`${CINE[key][0]}<small>${CINE[key][1]}</small>`}
+function cineStep(dt,t){if(cine.t0===null)cine.t0=t;const e=t-cine.t0;if(e>=30)return cineEnd();
+if(e>=24)return cineFinale((e-24)/6);const k=Math.floor(e/SEG);if(k!==cine.k)cineShot(k);const u=(e-k*SEG)/SEG;
+const x=ease(u)*3,i=Math.min(2,Math.floor(x)),d=cine.path[i].clone().lerp(cine.path[i+1],x-i).normalize();
+yaw=Math.atan2(-d.x,-d.z)+Math.sin(u*Math.PI*2)*.12;pitch=Math.asin(clamp(d.y,-1,1));
+freeFov=[u=>100-45*ease(u),u=>48+42*ease(u),u=>95-50*Math.sin(u*Math.PI),u=>42+58*ease(u)][k](u);
+cine.roll=(k%2?-1:1)*.16*Math.cos(u*Math.PI);scope=false;
+lines.forEach(l=>{l.visible=true;l.material.transparent=true;l.material.opacity=clamp((u-.18)*3,0,1)*.75});labels.forEach(l=>l.visible=u>.3);
+$('#cineFade').style.opacity=clamp(1-Math.min(u,1-u)*SEG/.7,0,1);$('#cineTitle').style.opacity=clamp(Math.min(u-.08,.92-u)*6,0,1);
+if(t-cine.met>1.6){cine.met=t;spawnMeteor(t)}}
+function cineFinale(u){if(cine.fin===undefined)$('#cineTitle').innerHTML='AUSTRO<small>별을 만나는 천문대</small>';cine.fin=u;cine.roll=0;scope=false;
+freeFov=58+16*ease(u);lines.forEach(l=>{l.visible=true;l.material.opacity=.75*(1-u*.5)});labels.forEach(l=>l.visible=u<.4);
+$('#cineFade').style.opacity=clamp(1-u*8,0,1);$('#cineTitle').style.opacity=clamp((u-.45)*4,0,1);const t=clock.elapsedTime;if(t-cine.met>1.2){cine.met=t;spawnMeteor(t)}}
+function cineCam(){const u=ease(cine.fin),a=Math.PI-.9+1.2*u,r=2.5+2*u;camera.position.set(PIER.x+Math.sin(a)*r,1+.5*u,PIER.z+Math.cos(a)*r);camera.lookAt(PIER.x,1.6+.9*u,PIER.z);anchorSky(camera.position)}
+function cineStart(){if(cine||renderer.xr.isPresenting)return;if(scope)toggle();cine={t0:null,k:-1,met:0,roll:0,old:{season,simTime,yaw,pitch,freeFov,playing}};document.body.classList.add('cine')}
+function cineEnd(){if(!cine)return;const o=cine.old;cine=null;document.body.classList.remove('cine');({season,playing}=o);yaw=Math.atan2(-PIER.x,-PIER.z);pitch=-.14;freeFov=65;setTime(o.simTime);updateSky();buildConstellations()}
+$('#cineBtn').onclick=cineStart;$('#cineX').onclick=cineEnd;addEventListener('keydown',e=>{if(e.key==='Escape')cineEnd()});
+if(location.hash==='#cinema')cineStart();
 renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
 if(playing){simTime=new Date(simTime.getTime()+dt*speed*1000);if(t-timeT>.25){timeT=t;$('#time').value=kstInput(simTime)}}
-updateSky();updateScope(dt,false);
+if(cine)cineStep(dt,t);updateSky();updateScope(dt,false);
 if(scope&&(!deepC||deepC.angleTo(eqv(tRA,tDec,1))>3*D2R))genDeep(tRA,tDec);
 deepPts.visible=scope;const zoom=clamp(65/(scope?scopeFov:freeFov),.7,40);
 starMat.uniforms.uTime.value=deepPts.material.uniforms.uTime.value=t;starMat.uniforms.uZoom.value=deepPts.material.uniforms.uZoom.value=zoom;planetMat.uniforms.uTime.value=t;planetMat.uniforms.uZoom.value=zoom;mwMat.uniforms.uVis.value=clamp((magLim-3.5)/3,0,1)*($('#mw').checked?1:0)*clamp(1.25-zoom*.12,0,1);
 const xr=renderer.xr.isPresenting;ota.updateWorldMatrix(true,true);scopeEye.getWorldPosition(_p);scopeEye.getWorldQuaternion(_q);
 $('#eyepiece').style.display=scope&&!xr?'block':'none';
-if(!xr){anchorSky(scope?_p:_c.set(0,1.65,0));if(scope){camera.position.copy(_p);camera.quaternion.copy(_q);const f=scopeFov;if(camera.fov!==f){camera.fov=f;camera.updateProjectionMatrix()}}else{camera.position.set(0,1.65,0);camera.rotation.set(pitch,yaw,0,'YXZ');if(camera.fov!==freeFov){camera.fov=freeFov;camera.updateProjectionMatrix()}}}
+if(!xr){anchorSky(scope?_p:_c.set(0,1.65,0));if(scope){camera.position.copy(_p);camera.quaternion.copy(_q);const f=scopeFov;if(camera.fov!==f){camera.fov=f;camera.updateProjectionMatrix()}}else{camera.position.set(0,1.65,0);camera.rotation.set(pitch,yaw,cine?cine.roll:0,'YXZ');if(camera.fov!==freeFov){camera.fov=freeFov;camera.updateProjectionMatrix()}}}
 else if(scope){vrScreen.visible=false;anchorSky(_p);scopeCam.position.copy(_p);scopeCam.quaternion.copy(_q);scopeCam.fov=scopeFov;scopeCam.updateProjectionMatrix();const en=renderer.xr.enabled;renderer.xr.enabled=false;renderer.setRenderTarget(rt);renderer.render(scene,scopeCam);renderer.setRenderTarget(null);renderer.xr.enabled=en;vrScreen.visible=true}else vrScreen.visible=false;
-if(xr){camera.getWorldPosition(_c);anchorSky(_c)}
+if(!xr&&cine&&cine.fin!==undefined)cineCam();if(xr){camera.getWorldPosition(_c);anchorSky(_c)}
 if(t-infoT>.25||first){infoT=t;updateInfo();first=false}
 updateMeteors(t);renderer.render(scene,camera)});
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
