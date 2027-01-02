@@ -115,9 +115,7 @@ footer{border-top:1px solid var(--line);padding:16px 0;color:var(--muted);font-s
 footer .wrap{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 footer a:hover{color:var(--cyan)}
 .links{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-.hall-links{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:9.5px;line-height:1.3;opacity:.5;margin-top:-3px}
-.hall-links a{color:var(--muted)}
-.hall-links:hover,.hall-links:focus-within{opacity:1}
+.hall-links{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 [hidden]{display:none!important}
